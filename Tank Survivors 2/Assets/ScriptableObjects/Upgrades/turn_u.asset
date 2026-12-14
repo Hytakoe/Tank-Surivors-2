@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8e2eefdbfa1dd04ca0cb6e9674ee759, type: 3}
+  m_Name: turn_u
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.UpgradeCardData
+  upgradeId: turn_u
+  rarity: 1
+  title:
+    ru: "\u0421\u0442\u0430\u0431\u0438\u043B\u0438\u0437\u0430\u0442\u043E\u0440"
+    en: Stabilizer
+    tr: "Stabilizat\xF6r"
+  description:
+    ru: "+15% \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u044C \u0431\u0430\u0448\u043D\u0438"
+    en: +15% Turret Speed
+    tr: "+15% Kule H\u0131z\u0131"
+  icon: {fileID: 0}
+  maxStacks: 5
+  mods:
+  - type: 13
+    value: 0.15
+    isPercent: 1

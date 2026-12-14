@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24595118943b7b64fb5a9a3a0a63549c, type: 3}
+  m_Name: char_valkyrie
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.CharacterProfileData
+  characterId: char_valkyrie
+  speakerName:
+    ru: "\u0418\u0418 \xAB\u0412\u0430\u043B\u044C\u043A\u0438\u0440\u0438\u044F\xBB"
+    en: AI Valkyrie
+    tr: YZ Valkyrie
+  speakerRole:
+    ru: "\u0411\u043E\u0440\u0442\u043E\u0432\u043E\u0439 \u0442\u0430\u043A\u0442\u0438\u043A"
+    en: Tactical Core
+    tr: "Taktik \xC7ekirdek"
+  portraitSprite: {fileID: 0}
+  frameAccentColor: {r: 0.32, g: 0.95, b: 0.55, a: 1}
+  voicePitch: 1.22

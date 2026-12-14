@@ -1,0 +1,229 @@
+using Game.Core;
+using Game.UI.Common;
+using Game.World;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using YG;
+
+namespace Game.UI.Modals
+{
+    /// <summary>
+    /// Светлое дружелюбное окно паузы с двумя раздельными ползунками громкости («Музыка» и «Звуки», по умолчанию 15%),
+    /// динамическими иконками звука, процентами в AtariFont, тумблером автоприцела и сменой языка.
+    /// </summary>
+    public sealed class PauseModalView : MonoBehaviour
+    {
+        private TMP_Text _titleText;
+        private TMP_Text _resumeLabel;
+        private Slider _musicSlider;
+        private TMP_Text _musicTitleLabel;
+        private TMP_Text _musicPctLabel;
+        private Image _musicIcon;
+
+        private Slider _sfxSlider;
+        private TMP_Text _sfxTitleLabel;
+        private TMP_Text _sfxPctLabel;
+        private Image _sfxIcon;
+
+        private TMP_Text _aimLabel;
+        private TMP_Text _shakeLabel;
+        private Image _shakeBg;
+        private BeveledBorder _shakeBorder;
+        private TMP_Text _langLabel;
+        private TMP_Text _hangarLabel;
+
+        public void Build(Transform parent)
+        {
+            var backdrop = UIThemeConfig.CreatePanel(transform, "Backdrop", UIThemeConfig.ModalBackdrop, null, true);
+            backdrop.sprite = null;
+            UIThemeConfig.StretchFull(backdrop.rectTransform);
+
+            var panel = UIThemeConfig.CreatePanel(backdrop.transform, "PausePanel", UIThemeConfig.SurfaceDark, UIThemeConfig.BorderSubtle, true);
+            var pRt = panel.rectTransform;
+            pRt.anchorMin = new Vector2(0.5f, 0.5f);
+            pRt.anchorMax = new Vector2(0.5f, 0.5f);
+            pRt.sizeDelta = new Vector2(600f, 660f);
+
+            _titleText = UIThemeConfig.CreateText(pRt, "Title", LocalizationService.T("pause_title"), 36f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _titleText.rectTransform.anchorMin = new Vector2(0f, 1f);
+            _titleText.rectTransform.anchorMax = new Vector2(1f, 1f);
+            _titleText.rectTransform.pivot = new Vector2(0.5f, 1f);
+            _titleText.rectTransform.anchoredPosition = new Vector2(0f, -18f);
+            _titleText.rectTransform.sizeDelta = new Vector2(0f, 48f);
+
+            var resume = UIThemeConfig.CreateButton(pRt, "ResumeBtn", LocalizationService.T("resume_btn"), UIThemeConfig.ActionAmber, UIThemeConfig.TextOnLight, 24f);
+            PlaceRow(resume.button.GetComponent<RectTransform>(), -84f, 64f);
+            _resumeLabel = resume.label;
+            resume.button.onClick.AddListener(() =>
+            {
+                GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                GameBootstrapper.Instance?.SetAppState(AppState.Playing);
+            });
+
+            // Ползунок 1: Музыка (по умолчанию 15%)
+            float initMusic = YG2.saves != null ? YG2.saves.musicVolume : 0.15f;
+            var mRow = UIThemeConfig.CreateVolumeSliderRow(pRt, "MusicSliderRow", LocalizationService.T("music_vol"), initMusic, UIThemeConfig.TacticalCyan, v =>
+            {
+                if (YG2.saves != null)
+                {
+                    YG2.saves.musicVolume = v;
+                    if (v > 0.005f) YG2.saves.isMuted = false;
+                }
+                GameBootstrapper.Instance?.Audio?.ApplyVolumes();
+                GameBootstrapper.Instance?.YandexPlatform?.RefreshAudioSettings();
+                GameBootstrapper.Instance?.Platform?.SaveProgress(false);
+            });
+            PlaceRow((RectTransform)mRow.slider.transform.parent, -162f, 58f);
+            _musicSlider = mRow.slider;
+            _musicTitleLabel = mRow.titleLabel;
+            _musicPctLabel = mRow.percentLabel;
+            _musicIcon = mRow.soundIcon;
+
+            // Ползунок 2: Звуки эффектов (по умолчанию 15%)
+            float initSfx = YG2.saves != null ? YG2.saves.sfxVolume : 0.15f;
+            var sRow = UIThemeConfig.CreateVolumeSliderRow(pRt, "SfxSliderRow", LocalizationService.T("sfx_vol"), initSfx, UIThemeConfig.HpGreen, v =>
+            {
+                if (YG2.saves != null)
+                {
+                    YG2.saves.sfxVolume = v;
+                    if (v > 0.005f) YG2.saves.isMuted = false;
+                }
+                GameBootstrapper.Instance?.Audio?.ApplyVolumes();
+                GameBootstrapper.Instance?.YandexPlatform?.RefreshAudioSettings();
+                GameBootstrapper.Instance?.Platform?.SaveProgress(false);
+            });
+            PlaceRow((RectTransform)sRow.slider.transform.parent, -232f, 58f);
+            _sfxSlider = sRow.slider;
+            _sfxTitleLabel = sRow.titleLabel;
+            _sfxPctLabel = sRow.percentLabel;
+            _sfxIcon = sRow.soundIcon;
+
+            var aim = UIThemeConfig.CreateButton(pRt, "AutoAimBtn", "", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, 20f, UIThemeConfig.BorderButton);
+            PlaceRow(aim.button.GetComponent<RectTransform>(), -304f, 58f);
+            _aimLabel = aim.label;
+            aim.button.onClick.AddListener(() =>
+            {
+                if (YG2.saves != null) YG2.saves.pcAutoAim = !YG2.saves.pcAutoAim;
+                GameBootstrapper.Instance?.Platform?.SaveProgress(false);
+                RefreshLocalization();
+            });
+
+            var shake = UIThemeConfig.CreateButton(pRt, "ScreenShakeBtn", "", UIThemeConfig.TacticalLime, UIThemeConfig.TextOnLight, 20f, UIThemeConfig.TacticalLime);
+            PlaceRow(shake.button.GetComponent<RectTransform>(), -374f, 58f);
+            _shakeLabel = shake.label;
+            _shakeBg = shake.bg;
+            _shakeBorder = shake.button.GetComponent<BeveledBorder>();
+            shake.button.onClick.AddListener(() =>
+            {
+                GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                TopDownCameraRig3D camRig = RunSessionController.Instance != null ? RunSessionController.Instance.CameraRig : null;
+                bool current = camRig != null ? camRig.IsScreenShakeEnabled : TopDownCameraRig3D.LoadScreenShakePref();
+                bool next = !current;
+                if (camRig != null)
+                {
+                    camRig.SetScreenShakeEnabled(next);
+                }
+                else
+                {
+                    PlayerPrefs.SetInt("ts2_screen_shake_enabled", next ? 1 : 0);
+                    PlayerPrefs.Save();
+                }
+                RefreshLocalization();
+            });
+
+            var lang = UIThemeConfig.CreateButton(pRt, "LangBtn", "", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, 20f, UIThemeConfig.BorderButton);
+            PlaceRow(lang.button.GetComponent<RectTransform>(), -444f, 58f);
+            _langLabel = lang.label;
+            if (UIThemeConfig.WorldIcon != null)
+            {
+                var wImg = UIThemeConfig.CreateIconImage(lang.button.transform, "Globe", UIThemeConfig.WorldIcon, UIThemeConfig.TacticalCyan, new Vector2(26f, 26f));
+                wImg.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+                wImg.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+                wImg.rectTransform.pivot = new Vector2(0f, 0.5f);
+                wImg.rectTransform.anchoredPosition = new Vector2(18f, 0f);
+            }
+            lang.button.onClick.AddListener(() => LocalizationService.CycleLanguage(GameBootstrapper.Instance?.Platform));
+
+            var hangar = UIThemeConfig.CreateButton(pRt, "HangarBtn", LocalizationService.T("hangar_return_btn"), UIThemeConfig.DangerRed, Color.white, 22f);
+            PlaceRow(hangar.button.GetComponent<RectTransform>(), -536f, 64f);
+            _hangarLabel = hangar.label;
+            hangar.button.onClick.AddListener(() => RunSessionController.Instance?.ReturnToHangar(true));
+
+            RefreshLocalization();
+            gameObject.SetActive(false);
+        }
+
+        private static void PlaceRow(RectTransform rt, float y, float height)
+        {
+            rt.anchorMin = new Vector2(0.08f, 1f);
+            rt.anchorMax = new Vector2(0.92f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.anchoredPosition = new Vector2(0f, y);
+            rt.sizeDelta = new Vector2(0f, height);
+        }
+
+        public void Show()
+        {
+            SyncSlidersFromSave();
+            RefreshLocalization();
+            gameObject.SetActive(true);
+        }
+
+        public void Hide() => gameObject.SetActive(false);
+
+        private void SyncSlidersFromSave()
+        {
+            if (YG2.saves == null) return;
+            float mv = Mathf.Clamp01(YG2.saves.musicVolume);
+            float sv = Mathf.Clamp01(YG2.saves.sfxVolume);
+            if (_musicSlider != null)
+            {
+                _musicSlider.SetValueWithoutNotify(mv);
+                _musicPctLabel.text = $"{Mathf.RoundToInt(mv * 100f)}%";
+                Sprite sp = UIThemeConfig.GetSoundIcon(mv, false);
+                if (sp != null && _musicIcon != null) _musicIcon.sprite = sp;
+            }
+            if (_sfxSlider != null)
+            {
+                _sfxSlider.SetValueWithoutNotify(sv);
+                _sfxPctLabel.text = $"{Mathf.RoundToInt(sv * 100f)}%";
+                Sprite sp = UIThemeConfig.GetSoundIcon(sv, false);
+                if (sp != null && _sfxIcon != null) _sfxIcon.sprite = sp;
+            }
+        }
+
+        public void RefreshLocalization()
+        {
+            if (_titleText == null) return;
+            UIThemeConfig.SetDualText(_titleText, LocalizationService.T("pause_title"));
+            UIThemeConfig.SetDualText(_resumeLabel, LocalizationService.T("resume_btn"));
+            UIThemeConfig.SetDualText(_musicTitleLabel, LocalizationService.T("music_vol"));
+            UIThemeConfig.SetDualText(_sfxTitleLabel, LocalizationService.T("sfx_vol"));
+
+            bool autoAim = YG2.saves != null && YG2.saves.pcAutoAim;
+            string stateWord = LocalizationService.T(autoAim ? "on_short" : "off_short");
+            UIThemeConfig.SetDualText(_aimLabel, $"{LocalizationService.T("auto_aim_pc")}: {stateWord}");
+
+            TopDownCameraRig3D camRig = RunSessionController.Instance != null ? RunSessionController.Instance.CameraRig : null;
+            bool shakeOn = camRig != null ? camRig.IsScreenShakeEnabled : TopDownCameraRig3D.LoadScreenShakePref();
+            string shakeStateWord = LocalizationService.T(shakeOn ? "on_short" : "off_short");
+            UIThemeConfig.SetDualText(_shakeLabel, $"{LocalizationService.T("screen_shake_label")}: {shakeStateWord}");
+            if (_shakeBg != null)
+            {
+                _shakeBg.color = shakeOn ? UIThemeConfig.TacticalLime : UIThemeConfig.SurfaceElevated;
+            }
+            if (_shakeLabel != null)
+            {
+                _shakeLabel.color = shakeOn ? UIThemeConfig.TextOnLight : UIThemeConfig.TextPrimary;
+            }
+            if (_shakeBorder != null && _shakeBorder.BorderImage != null)
+            {
+                _shakeBorder.BorderImage.color = shakeOn ? UIThemeConfig.ButtonInnerContour : UIThemeConfig.BorderButton;
+            }
+
+            UIThemeConfig.SetDualText(_langLabel, $"{LocalizationService.T("language_label")} {LocalizationService.GetNativeName()}");
+            UIThemeConfig.SetDualText(_hangarLabel, LocalizationService.T("hangar_return_btn"));
+        }
+    }
+}

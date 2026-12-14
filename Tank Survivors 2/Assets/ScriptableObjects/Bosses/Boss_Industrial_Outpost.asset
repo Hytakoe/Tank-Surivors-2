@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bcdc66bad66ae5043a309ce93fa48704, type: 3}
+  m_Name: Boss_Industrial_Outpost
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.BossEncounterData
+  bossId: boss_industrial_outpost
+  bossTitle:
+    ru: "\u041E\u0441\u0430\u0434\u043D\u044B\u0439 \u0414\u0440\u0435\u0434\u043D\u043E\u0443\u0442
+      \xAB\u0410\u0432\u0430\u043D\u0433\u0430\u0440\u0434\xBB"
+    en: Vanguard Siege Dreadnought
+    tr: "\xD6nc\xFC Ku\u015Fatma Dretnotu"
+  bossSubtitle:
+    ru: "\u0422\u044F\u0436\u0435\u043B\u0430\u044F \u043F\u043B\u0430\u0442\u0444\u043E\u0440\u043C\u0430
+      \u043F\u0440\u043E\u0440\u044B\u0432\u0430"
+    en: Heavy Siege Platform
+    tr: "A\u011F\u0131r Ku\u015Fatma Platformu"
+  bossPrefab3D: {fileID: 1842855763049140579, guid: 796310de516d7fd4ab2e53af4a4f3f21, type: 3}
+  scale: 1.65
+  hoverMinY: 0.62
+  hitRadius: 2.5
+  maxHp: 5500
+  moveSpeed: 1.75
+  contactDamage: 32
+  projectileDamage: 20
+  projectileSpeed: 10.5
+  destructibleCoreCount: 3
+  coreHpFraction: 0.14
+  phases:
+  - triggerHpFraction: 1
+    primaryPattern: 0
+    secondaryPattern: 0
+    attackCooldown: 3.4
+    speedMultiplier: 1
+    phaseAuraColor: {r: 1, g: 0.55, b: 0.15, a: 1}
+  - triggerHpFraction: 0.65
+    primaryPattern: 1
+    secondaryPattern: 0
+    attackCooldown: 2.6
+    speedMultiplier: 1.25
+    phaseAuraColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  - triggerHpFraction: 0.3
+    primaryPattern: 1
+    secondaryPattern: 4
+    attackCooldown: 2
+    speedMultiplier: 1.45
+    phaseAuraColor: {r: 1, g: 0.1, b: 0.45, a: 1}
+  rewardScrap: 250
+  introDialogue: {fileID: 11400000, guid: 13ccbcea223b7ca43aa44f1047f968ab, type: 2}
+  defeatDialogue: {fileID: 11400000, guid: a53db9a96204f1d48a787f8f942c950e, type: 2}

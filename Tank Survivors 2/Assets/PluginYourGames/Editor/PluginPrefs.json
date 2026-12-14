@@ -1,0 +1,15 @@
+{
+    "stringPrefs": [
+        {
+            "key": "SelectModuleToggle_YG2",
+            "value": "PluginYG2;Authorization;AutoTranslateLangs;BannerAdv;EnvirData;Fullscreen;InterstitialAdv;Leaderboards;Localization;RewardedAdv;StickyAdv;Storage;Payments"
+        }
+    ],
+    "intPrefs": [
+        {
+            "key": "FirstStartup_YG2",
+            "value": 2
+        }
+    ],
+    "floatPrefs": []
+}

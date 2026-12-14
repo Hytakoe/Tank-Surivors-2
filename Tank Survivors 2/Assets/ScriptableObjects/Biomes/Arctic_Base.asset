@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3cd66d4ef908c19468f7f9f77ae9e225, type: 3}
+  m_Name: Arctic_Base
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.BiomeVisualConfigData
+  biomeId: Arctic_Base
+  biomeName:
+    ru: "\u0410\u0440\u043A\u0442\u0438\u0447\u0435\u0441\u043A\u0430\u044F \u0431\u0430\u0437\u0430"
+    en: Arctic Research Base
+    tr: "Arktik \xDCss\xFC"
+  floorTilePrefab: {fileID: 2970693850217185737, guid: c8986aa6e961dd942a36d91b8b126699, type: 3}
+  obstaclePrefabs:
+  - {fileID: 2773651359575959271, guid: 968ad411e5648d243b8df191b17bb599, type: 3}
+  - {fileID: 1382892070214503228, guid: 7a9e91b326032494d9b4ea4ed989e492, type: 3}
+  - {fileID: 4029296293626844175, guid: 620a90fc6b77b224883c74cddc348b2d, type: 3}
+  explosiveObstaclePrefabs: []
+  decorPrefabs:
+  - {fileID: 6901616300302666703, guid: c0316c3d88ac4b648b651839e8b55fb1, type: 3}
+  - {fileID: 6259477653890414739, guid: 81f5c91df565b8a4b8f92b85cd89c00e, type: 3}
+  fogColor: {r: 0.16, g: 0.22, b: 0.28, a: 1}
+  fogDensity: 0.012
+  directionalLightColor: {r: 0.9, g: 0.95, b: 1, a: 1}
+  directionalLightIntensity: 1.15
+  obstacleDensityPerChunk: 0.7
+  decorDensityPerChunk: 1.8

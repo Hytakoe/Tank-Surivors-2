@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4dbd83554e97a4645b0372bcb09571bd, type: 3}
+  m_Name: scrap_pack_large
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.ShopProductData
+  yandexPurchaseId: scrap_pack_large
+  category: 0
+  fallbackTitle:
+    ru: "\u041A\u043E\u043D\u0432\u043E\u0439 \u0441\u043D\u0430\u0431\u0436\u0435\u043D\u0438\u044F"
+    en: Heavy Scrap Convoy
+    tr: "B\xFCy\xFCk Hurda Konvoyu"
+  fallbackDescription:
+    ru: "+3 000 \u0442\u0435\u0445\u043D\u043E-\u043B\u043E\u043C\u0430 (\u0432\u044B\u0433\u043E\u0434\u0430
+      +50%)"
+    en: +3,000 Tech Scrap (+50% value)
+    tr: +3.000 Tekno Hurda
+  icon: {fileID: 0}
+  grantScrapAmount: 3000
+  unlockSkin: {fileID: 0}
+  grantDoubleScrapMultiplier: 0
+  startRunWithEpicBlueprint: 0
+  isConsumable: 1
+  editorMockPrice: 149

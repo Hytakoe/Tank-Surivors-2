@@ -1,0 +1,255 @@
+using System;
+using System.Collections.Generic;
+using Game.Platform;
+using YG;
+
+namespace Game.Core
+{
+    public enum GameLanguage
+    {
+        Ru = 0,
+        En = 1,
+        Tr = 2
+    }
+
+    /// <summary>
+    /// Сервис локализации (Ru / En / Tr) с автоопределением через SDK (п. 2.14)
+    /// и универсальными самоназваниями для переключения (п. 6.9).
+    /// Все строки очищены от неподдерживаемых символов и эмодзи под связку Bulatov + AtariFont.
+    /// </summary>
+    public static class LocalizationService
+    {
+        private static readonly GameLanguage[] Order = { GameLanguage.Ru, GameLanguage.En, GameLanguage.Tr };
+        private static readonly string[] Codes = { "ru", "en", "tr" };
+        private static readonly string[] NativeNames = { "Русский", "English", "Turkce" };
+
+        private const string PrefsKey = "ts2_lang";
+        private const string PrefsUserFlag = "ts2_lang_manual";
+
+        public static GameLanguage Current { get; private set; } = GameLanguage.Ru;
+
+        public static void Initialize(IPlatformService platform)
+        {
+            string sdkCode = platform != null ? platform.GetSdkLanguageCode() : "ru";
+            bool hasSdk = TryParse(sdkCode, out GameLanguage fromSdk);
+
+            bool hasManual = YG2.saves != null && !string.IsNullOrEmpty(YG2.saves.manualLanguageCode);
+            if (hasManual && TryParse(YG2.saves.manualLanguageCode, out GameLanguage fromCloud))
+            {
+                Current = fromCloud;
+                return;
+            }
+
+            if (UnityEngine.PlayerPrefs.HasKey(PrefsUserFlag) &&
+                TryParse(UnityEngine.PlayerPrefs.GetString(PrefsKey, "ru"), out GameLanguage fromPrefs))
+            {
+                Current = fromPrefs;
+                return;
+            }
+
+            Current = hasSdk ? fromSdk : GameLanguage.Ru;
+        }
+
+        public static void CycleLanguage(IPlatformService platform)
+        {
+            int idx = Array.IndexOf(Order, Current);
+            SetLanguage(Order[(idx + 1) % Order.Length], platform);
+        }
+
+        public static void SetLanguage(GameLanguage lang, IPlatformService platform)
+        {
+            Current = lang;
+            string code = Codes[(int)lang];
+
+            if (YG2.saves != null) YG2.saves.manualLanguageCode = code;
+            UnityEngine.PlayerPrefs.SetString(PrefsKey, code);
+            UnityEngine.PlayerPrefs.SetString(PrefsUserFlag, "1");
+            platform?.SaveProgress(false);
+
+            EventBus.Publish(new LanguageChangedEvent { LanguageCode = code });
+        }
+
+        public static string GetCode() => Codes[(int)Current];
+        public static string GetNativeName() => NativeNames[(int)Current];
+        public static string GetNativeName(GameLanguage lang) => NativeNames[(int)lang];
+
+        public static bool TryParse(string code, out GameLanguage lang)
+        {
+            lang = GameLanguage.Ru;
+            if (string.IsNullOrEmpty(code)) return false;
+            for (int i = 0; i < Codes.Length; i++)
+            {
+                if (code.StartsWith(Codes[i], StringComparison.OrdinalIgnoreCase))
+                {
+                    lang = Order[i];
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public static string T(string key)
+        {
+            if (!Table.TryGetValue(key, out string[] variants)) return key;
+            int idx = (int)Current;
+            if (idx >= 0 && idx < variants.Length && !string.IsNullOrEmpty(variants[idx]))
+                return variants[idx];
+            return variants[0];
+        }
+
+        public static string Format(string key, object arg0) => string.Format(T(key), arg0);
+        public static string Format(string key, object arg0, object arg1) => string.Format(T(key), arg0, arg1);
+        public static string Format(string key, object arg0, object arg1, object arg2) => string.Format(T(key), arg0, arg1, arg2);
+
+        private static readonly Dictionary<string, string[]> Table = new Dictionary<string, string[]>
+        {
+            // Брендинг (пп. 5.1.3, 6.5-6.6)
+            ["game_title"] = new[] { "ТАНКОВЫЙ РУБЕЖ 2", "TANK FRONTIER 2", "TANK CEPHESİ 2" },
+            ["game_subtitle"] = new[] { "Модульный 3D рогалик-выживание", "Modular 3D Roguelike Survival", "Modüler 3D Hayatta Kalma" },
+
+            // Редкости
+            ["rarity_Common"] = new[] { "Обычный", "Common", "Standart" },
+            ["rarity_Uncommon"] = new[] { "Необычный", "Uncommon", "Olağandışı" },
+            ["rarity_Rare"] = new[] { "Редкий", "Rare", "Nadir" },
+            ["rarity_Epic"] = new[] { "Эпический", "Epic", "Epik" },
+            ["rarity_Legendary"] = new[] { "Легендарный", "Legendary", "Efsanevi" },
+            ["rarity_Mythic"] = new[] { "Мифический", "Mythic", "Mitik" },
+            ["mythic_tag"] = new[] { "МИФ", "MYTH", "MİT" },
+
+            // Полный 1:1 список всех StatType из GameEnums.StatType (исправляет stat_Regen / stat_Projectiles / stat_Pierce / stat_TurnSpeed!)
+            ["stat_MaxHp"] = new[] { "Прочность", "Max HP", "Dayanıklılık" },
+            ["stat_MoveSpeed"] = new[] { "Скорость", "Move Speed", "Hız" },
+            ["stat_Armor"] = new[] { "Броня", "Armor", "Zırh" },
+            ["stat_Regen"] = new[] { "Регенерация", "HP Regen", "Yenilenme" },
+            ["stat_Damage"] = new[] { "Урон", "Damage", "Hasar" },
+            ["stat_FireRate"] = new[] { "Скорострельность", "Fire Rate", "Atış Hızı" },
+            ["stat_ProjectileSpeed"] = new[] { "Скорость снаряда", "Proj Speed", "Mermi Hızı" },
+            ["stat_Projectiles"] = new[] { "Снаряды", "Projectiles", "Mermiler" },
+            ["stat_ProjectileCount"] = new[] { "Снаряды", "Projectiles", "Mermiler" },
+            ["stat_Pierce"] = new[] { "Пробитие", "Pierce", "Delme" },
+            ["stat_PierceCount"] = new[] { "Пробитие", "Pierce", "Delme" },
+            ["stat_CritChance"] = new[] { "Шанс крита", "Crit Chance", "Kritik Şans" },
+            ["stat_CritDamage"] = new[] { "Крит. урон", "Crit Damage", "Kritik Hasar" },
+            ["stat_XpGain"] = new[] { "Бонус опыта", "XP Gain", "XP Artışı" },
+            ["stat_MagnetRadius"] = new[] { "Магнит", "Magnet", "Mıknatıs" },
+            ["stat_TurnSpeed"] = new[] { "Поворот башни", "Turret Speed", "Kule Hızı" },
+            ["stat_BlastRadius"] = new[] { "Радиус взрыва", "Blast Radius", "Patlama Alanı" },
+            ["stat_ScrapGain"] = new[] { "Добыча лома", "Scrap Gain", "Hurda Kazancı" },
+
+            // Ангар и табы
+            ["tab_operations"] = new[] { "ВЫСАДКА", "OPERATIONS", "OPERASYONLAR" },
+            ["tab_workshop"] = new[] { "МАСТЕРСКАЯ", "WORKSHOP", "ATÖLYE" },
+            ["tab_skins"] = new[] { "СКИНЫ", "SKINS", "KAPLAMALAR" },
+            ["tab_shop"] = new[] { "МАГАЗИН", "SHOP", "MAĞAZA" },
+            ["tab_leaderboard"] = new[] { "ЛИДЕРЫ", "RANKS", "SIRALAMA" },
+            ["deploy_btn"] = new[] { "В БОЙ!", "DEPLOY!", "SAVAŞA GİR!" },
+            ["deploy_endless"] = new[] { "БЕСКОНЕЧНЫЙ БОЙ", "ENDLESS MODE", "SONSUZ MOD" },
+            ["scrap_currency"] = new[] { "Техно-лом: {0}", "Tech Scrap: {0}", "Tekno Hurda: {0}" },
+            ["scrap_label_only"] = new[] { "Лом:", "Scrap:", "Hurda:" },
+            ["level_locked"] = new[] { "Пройдите предыдущий сектор", "Complete previous sector", "Önceki sektörü tamamla" },
+            ["level_completed"] = new[] { "ПРОЙДЕН", "CLEARED", "GEÇİLDİ" },
+            ["selected_short"] = new[] { "ВЫБРАН", "ACTIVE", "SEÇİLİ" },
+            ["select_short"] = new[] { "ВЫБРАТЬ", "SELECT", "SEÇ" },
+            ["locked_short"] = new[] { "ЗАКРЫТО", "LOCKED", "KİLİTLİ" },
+            ["operation_duration"] = new[] { "Время: 20:00  /  Финальный Босс", "Time: 20:00  /  Final Boss", "Süre: 20:00  /  Son Boss" },
+
+            // Мастерская / Скины / Магазин
+            ["upgrade_btn"] = new[] { "УЛУЧШИТЬ", "UPGRADE", "GELİŞTİR" },
+            ["max_level"] = new[] { "МАКС.", "MAX", "MAKS." },
+            ["equip_skin"] = new[] { "НАДЕТЬ", "EQUIP", "KUŞAN" },
+            ["equipped_skin"] = new[] { "НАДЕТО", "EQUIPPED", "KUŞANILDI" },
+            ["buy_btn"] = new[] { "КУПИТЬ", "BUY", "SATIN AL" },
+            ["purchased"] = new[] { "КУПЛЕНО", "OWNED", "ALINDI" },
+            ["shop_unavailable"] = new[] { "Внутриигровые покупки пока не активированы в Консоли.", "In-app purchases are currently unavailable.", "Uygulama içi satın alımlar şu anda kapalı." },
+            ["daily_supply_ad"] = new[] { "ЯЩИК +120 ЛОМА (ВИДЕО)", "SUPPLY +120 SCRAP (VIDEO)", "SANDIK +120 HURDA (REKLAM)" },
+
+            // Настройки, авторизация, поддержка (пп. 1.2.1, 6.1, 6.9)
+            ["settings_title"] = new[] { "НАСТРОЙКИ", "SETTINGS", "AYARLAR" },
+            ["language_label"] = new[] { "Язык:", "Language:", "Dil:" },
+            ["sound_label"] = new[] { "Звук", "Audio", "Ses" },
+            ["music_vol"] = new[] { "Музыка", "Music", "Müzik" },
+            ["sfx_vol"] = new[] { "Звуки", "SFX", "Efektler" },
+            ["auto_aim_pc"] = new[] { "Автоприцел башни", "Turret Auto-Aim", "Otomatik Nişan" },
+            ["screen_shake_label"] = new[] { "ТРЯСКА ЭКРАНА", "SCREEN SHAKE", "EKRAN TİTREŞİMİ" },
+            ["on_short"] = new[] { "ВКЛ", "ON", "AÇIK" },
+            ["off_short"] = new[] { "ВЫКЛ", "OFF", "KAPALI" },
+            ["login_btn"] = new[] { "ВОЙТИ С ЯНДЕКС ID", "SIGN IN YANDEX ID", "YANDEX ID GİRİŞ" },
+            ["login_benefit"] = new[] { "Авторизация сохранит покупки и прогресс на всех устройствах и откроет таблицу лидеров.", "Sign in to sync purchases and progress across devices and enter the leaderboard.", "Satın alımları ve ilerlemeyi tüm cihazlarda eşitlemek için giriş yapın." },
+            ["support_label"] = new[] { "Поддержка: {0}", "Support: {0}", "Destek: {0}" },
+            ["close_btn"] = new[] { "ЗАКРЫТЬ", "CLOSE", "KAPAT" },
+
+            // HUD
+            ["hud_level_word"] = new[] { "УР.", "LVL", "SEV." },
+            ["hud_level"] = new[] { "УР. {0}", "LVL {0}", "SEV. {0}" },
+            ["hud_kills_word"] = new[] { "Враги:", "Kills:", "İmha:" },
+            ["hud_score_word"] = new[] { "Счёт:", "Score:", "Puan:" },
+            ["hud_kills"] = new[] { "Враги: {0}", "Kills: {0}", "İmha: {0}" },
+            ["hud_score"] = new[] { "Счёт: {0}", "Score: {0}", "Puan: {0}" },
+            ["hud_boss_word"] = new[] { "Босс через", "Boss in", "Boss" },
+            ["hud_boss_in"] = new[] { "Босс через {0:00}:{1:00}", "Boss in {0:00}:{1:00}", "Boss {0:00}:{1:00}" },
+            ["hud_endless"] = new[] { "БЕСКОНЕЧНО: {0:00}:{1:00}", "ENDLESS: {0:00}:{1:00}", "SONSUZ: {0:00}:{1:00}" },
+            ["hud_pause"] = new[] { "ПАУЗА", "PAUSE", "DURAKLAT" },
+            ["cores_label"] = new[] { "Ядра: {0}", "Cores: {0}", "Çekirdek: {0}" },
+            ["mythic_ready"] = new[] { "Q - НАВЫК", "Q - SKILL", "Q - YETENEK" },
+            ["mythic_cd"] = new[] { "КД {0}с", "CD {0}s", "{0}sn" },
+            ["mythic_active"] = new[] { "БОНУС {0}с", "BUFF {0}s", "AKTİF {0}sn" },
+
+            // Слоты
+            ["slot_Hull"] = new[] { "Корпус", "Hull", "Gövde" },
+            ["slot_Turret"] = new[] { "Башня", "Turret", "Kule" },
+            ["slot_Weapon"] = new[] { "Орудие", "Weapon", "Silah" },
+
+            // Карточки и Сравнение деталей
+            ["level_up_title"] = new[] { "ПОВЫШЕНИЕ УРОВНЯ", "LEVEL UP", "SEVİYE ATLADIN" },
+            ["reroll_ad_btn"] = new[] { "ПЕРЕБРОСИТЬ КАРТЫ (ВИДЕО)", "REROLL CARDS (VIDEO)", "KARTLARI YENİLE (REKLAM)" },
+            ["part_found_title"] = new[] { "НАЙДЕН МОДУЛЬ ТАНКА", "TANK MODULE FOUND", "TANK PARÇASI BULUNDU" },
+            ["cmp_new"] = new[] { "НАЙДЕНО", "FOUND", "YENİ" },
+            ["cmp_stat"] = new[] { "ПАРАМЕТР", "STAT", "ÖZELLİK" },
+            ["cmp_current"] = new[] { "УСТАНОВЛЕНО", "EQUIPPED", "TAKILI" },
+            ["nothing_equipped"] = new[] { "Пусто", "Empty", "Boş" },
+            ["equip_btn"] = new[] { "УСТАНОВИТЬ [1]", "EQUIP [1]", "TAK [1]" },
+            ["scrap_btn"] = new[] { "РАЗОБРАТЬ (+{0} XP, +{1} Лома) [2]", "SCRAP (+{0} XP, +{1} Scrap) [2]", "PARÇALA (+{0} XP, +{1} Hurda) [2]" },
+
+            // Пауза и Итоги
+            ["pause_title"] = new[] { "ПАУЗА", "PAUSED", "DURAKLATILDI" },
+            ["resume_btn"] = new[] { "ПРОДОЛЖИТЬ", "RESUME", "DEVAM ET" },
+            ["hangar_return_btn"] = new[] { "В АНГАР", "TO HANGAR", "HANGARA DÖN" },
+            ["defeat_title"] = new[] { "ТАНК УНИЧТОЖЕН", "TANK DESTROYED", "TANK İMHA EDİLDİ" },
+            ["victory_title"] = new[] { "СЕКТОР ЗАЧИЩЕН!", "SECTOR CLEARED!", "SEKTÖR TEMİZLENDİ!" },
+            ["new_record_badge"] = new[] { "НОВЫЙ РЕКОРД!", "NEW RECORD!", "YENİ REKOR!" },
+            ["revive_ad_btn"] = new[] { "ВОЗРОДИТЬСЯ 100% HP (ВИДЕО)", "REVIVE 100% HP (VIDEO)", "CANLAN %100 HP (REKLAM)" },
+            ["double_scrap_ad_btn"] = new[] { "УДВОИТЬ ЛОМ: +{0} (ВИДЕО)", "DOUBLE SCRAP: +{0} (VIDEO)", "HURDAYI İKİYE KATLA: +{0} (REKLAM)" },
+            ["play_again_btn"] = new[] { "ПОВТОРИТЬ", "RETRY", "TEKRAR" },
+
+            // Диалоги и Туториал (пп. 2.2, 6.8)
+            ["dialogue_next"] = new[] { "ДАЛЕЕ [Пробел]", "NEXT [Space]", "İLERİ [Boşluk]" },
+            ["dialogue_skip"] = new[] { "ПРОПУСТИТЬ", "SKIP", "ATLA" },
+            ["tutorial_title"] = new[] { "КАК ИГРАТЬ", "HOW TO PLAY", "NASIL OYNANIR" },
+            ["tutorial_desktop"] = new[] {
+                "1. Движение: WASD или стрелки (в любой раскладке).\n2. Прицел: мышь (или Автоприцел в настройках), огонь автоматический.\n3. Собирайте опыт и ящики модулей (Корпус / Башня / Орудие).\n4. Взрывайте цистерны против орды и победите Босса сектора на 20:00.\n5. Активный мифический навык: клавиша Q.",
+                "1. Move: WASD or Arrow keys (layout-independent).\n2. Aim: Mouse (or Auto-Aim in settings), firing is automatic.\n3. Collect XP crystals and module crates (Hull / Turret / Weapon).\n4. Detonate fuel tanks against swarms and defeat the 20:00 Sector Boss.\n5. Active mythic ability: Q key.",
+                "1. Hareket: WASD veya Ok tuşları.\n2. Nişan: Fare (veya Otomatik Nişan), ateş otomatiktir.\n3. XP kristalleri ve parça sandıkları topla.\n4. Patlayıcı varilleri kullan ve 20:00 Sektör Bossunu yok et.\n5. Mitik yetenek: Q tuşu."
+            },
+            ["tutorial_mobile"] = new[] {
+                "1. Движение: плавающий джойстик на экране.\n2. Прицеливание и стрельба: автоматические.\n3. Подбирайте опыт и контейнеры модулей танка.\n4. Уклоняйтесь от зон удара Босса и взрывайте цистерны.\n5. Активный мифический навык: кнопка справа внизу.",
+                "1. Move: Floating on-screen joystick.\n2. Aiming and firing: Fully automatic.\n3. Collect XP crystals and module crates.\n4. Dodge Boss attack zones and shoot explosive tanks.\n5. Active mythic skill: Button at bottom-right.",
+                "1. Hareket: Ekrandaki sanal joystick.\n2. Nişan ve ateş: Otomatik.\n3. XP kristalleri ve parça sandıkları topla.\n4. Boss saldırılarından kaç.\n5. Mitik yetenek: Sağ alttaki buton."
+            },
+            ["tutorial_ok"] = new[] { "В БОЙ!", "LET US GO!", "BAŞLA!" },
+
+            // Лидерборд
+            ["lb_loading"] = new[] { "Загрузка таблицы...", "Loading leaderboard...", "Sıralama yükleniyor..." },
+            ["lb_empty"] = new[] { "Пока нет результатов - станьте первым!", "No records yet - be the first!", "Henüz skor yok - ilk siz olun!" },
+            ["lb_your_best"] = new[] { "Ваш рекорд: {0}", "Your best: {0}", "En iyi skorun: {0}" },
+            ["lb_your_rank"] = new[] { "Место #{0}  /  {1}", "Rank #{0}  /  {1}", "Sıra #{0}  /  {1}" },
+
+            // Уведомления
+            ["toast_saved"] = new[] { "Прогресс сохранён", "Progress saved", "İlerleme kaydedildi" },
+            ["toast_purchase_ok"] = new[] { "Покупка получена!", "Purchase received!", "Satın alma tamamlandı!" },
+            ["toast_purchase_fail"] = new[] { "Покупка отменена", "Purchase cancelled", "Satın alma iptal edildi" },
+            ["toast_boss_incoming"] = new[] { "ВНИМАНИЕ! ОБНАРУЖЕН БОСС СЕКТОРА!", "WARNING! SECTOR BOSS INBOUND!", "DİKKAT! SEKTÖR BOSSU YAKLAŞIYOR!" },
+            ["toast_core_destroyed"] = new[] { "Энергоядро босса уничтожено!", "Boss energy core destroyed!", "Boss enerji çekirdeği imha edildi!" },
+            ["toast_medkit"] = new[] { "Ремкомплект: +{0} прочности", "Repair kit: +{0} HP", "Tamir kiti: +{0} HP" }
+        };
+    }
+}

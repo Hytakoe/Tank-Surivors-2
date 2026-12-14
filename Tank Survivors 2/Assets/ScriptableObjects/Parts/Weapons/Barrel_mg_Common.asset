@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6518ff4f804f97640bbff88e9ec4bb9d, type: 3}
+  m_Name: Barrel_mg_Common
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.TankWeaponData
+  partId: Barrel_mg_Common
+  archetypeId: barrel_mg
+  rarity: 0
+  title:
+    ru: "\u041F\u0443\u043B\u0435\u043C\u0451\u0442"
+    en: Machine Gun
+    tr: "Makineli T\xFCfek"
+  description:
+    ru: "+45% \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u0440\u0435\u043B\u044C\u043D\u043E\u0441\u0442\u044C,
+      -25% \u0443\u0440\u043E\u043D"
+    en: +45% Fire Rate, -25% Damage
+    tr: "+45% At\u0131\u015F H\u0131z\u0131, -25% Hasar"
+  icon: {fileID: 21300000, guid: 5cc99cd6b26e23b468a8f42944e43833, type: 3}
+  prefab3D: {fileID: 1538794172922947479, guid: 0302f0c5ab72b2c4b936302c58a1967a, type: 3}
+  accentTint: {r: 0.75, g: 0.85, b: 0.8, a: 1}
+  mods:
+  - type: 5
+    value: 0.45
+    isPercent: 1
+  - type: 4
+    value: -0.25
+    isPercent: 1
+  mythicAbility: 0
+  fireMode: 2
+  spreadAngleDeg: 12
+  recoilDistance: 0.06
+  rotarySpinSpeed: 900
+  activeCooldown: 15
+  activeDuration: 10

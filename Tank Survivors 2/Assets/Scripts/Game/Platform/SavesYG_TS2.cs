@@ -1,0 +1,49 @@
+using System;
+using System.Collections.Generic;
+
+namespace YG
+{
+    /// <summary>
+    /// Расширение облачных и локальных сохранений YG2 для Tank Survivors 2.
+    /// </summary>
+    public partial class SavesYG
+    {
+        public int schemaVersion = 1;
+
+        // Мета-прогрессия Ангара
+        public long scrapBalance = 0;
+        public List<string> metaUpgradeIds = new List<string>();
+        public List<int> metaUpgradeLevels = new List<int>();
+        public List<string> unlockedPartArchetypes = new List<string>();
+
+        // Скины и покупки за Ян
+        public string equippedSkinId = "skin_default";
+        public List<string> ownedSkinIds = new List<string> { "skin_default" };
+        public List<string> ownedPermanentProductIds = new List<string>();
+        public bool hasDoubleScrapMultiplier = false;
+        public List<string> processedPurchaseTokens = new List<string>();
+
+        // Уровни (5 биомов) и диалоги
+        public int highestUnlockedLevelIndex = 0;
+        public List<string> completedLevelIds = new List<string>();
+        public List<string> seenDialogueIds = new List<string>();
+        public bool endlessModeUnlocked = false;
+        public bool tutorialCompleted = false;
+
+        // Рекорды и статистика
+        public int bestScore = 0;
+        public float bestSurvivalTime = 0f;
+        public int bestKills = 0;
+        public int bestRunLevel = 0;
+
+        // Пользовательские настройки (по умолчанию громкость 15%)
+        public string manualLanguageCode = "";
+        public float masterVolume = 1f;
+        public float musicVolume = 0.15f;
+        public float sfxVolume = 0.15f;
+        public bool volumeDefault15Initialized = false;
+        public bool isMuted = false;
+        public bool pcAutoAim = false;
+        public bool showOnlyNewDialogues = true;
+    }
+}

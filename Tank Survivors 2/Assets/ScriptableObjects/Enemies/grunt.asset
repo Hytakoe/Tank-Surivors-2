@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed6a4ad58f95b2a439bc6671d24d72e6, type: 3}
+  m_Name: grunt
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.EnemyArchetypeData
+  enemyId: grunt
+  displayName:
+    ru: "\u0421\u0442\u0430\u0436\u0451\u0440"
+    en: Rookie
+    tr: "Yeni\xE7i"
+  prefab3D: {fileID: 3351696447006730521, guid: f9e543bd34ac9a34781c68fdaa073b05, type: 3}
+  scale: 1
+  hoverMinY: 0.46
+  hitRadius: 0.85
+  maxHp: 14
+  moveSpeed: 1.955
+  contactDamage: 8
+  contactCooldown: 0.6
+  isRanged: 0
+  attackRange: 8.1
+  preferredRange: 6.0750003
+  shotInterval: 2
+  shotDamage: 10
+  shotSpeed: 8.1
+  startTimeSeconds: 0
+  spawnWeight: 10
+  xpReward: 1
+  partDropChance: 0.03
+  medkitDropChance: 0.02
+  scrapDropChance: 0.12
+  scrapAmount: 2
+  isMiniBoss: 0
+  deathStyle: 0
+  enableSwarmWeave: 1
+  weaveAmplitude: 0.34
+  weaveFrequency: 2.6

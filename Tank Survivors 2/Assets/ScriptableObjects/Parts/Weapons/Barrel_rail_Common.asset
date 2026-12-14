@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6518ff4f804f97640bbff88e9ec4bb9d, type: 3}
+  m_Name: Barrel_rail_Common
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.TankWeaponData
+  partId: Barrel_rail_Common
+  archetypeId: barrel_rail
+  rarity: 0
+  title:
+    ru: "\u0420\u0435\u043B\u044C\u0441\u043E\u0432\u0430\u044F \u043F\u0443\u0448\u043A\u0430"
+    en: Railgun
+    tr: Raygun
+  description:
+    ru: "+65% \u0443\u0440\u043E\u043D, +1 \u043F\u0440\u043E\u0431\u0438\u0442\u0438\u0435,
+      -30% \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u0440\u0435\u043B\u044C\u043D\u043E\u0441\u0442\u044C"
+    en: +65% Damage, +1 Pierce, -30% Fire Rate
+    tr: "+65% Hasar, +1 Delme, -30% At\u0131\u015F H\u0131z\u0131"
+  icon: {fileID: 21300000, guid: cffa78f895fc2d8458134068b86b3413, type: 3}
+  prefab3D: {fileID: 5382116311681255952, guid: 0169a138a0dc2ee4ebcc45b0cd5d3805, type: 3}
+  accentTint: {r: 0.85, g: 0.7, b: 1, a: 1}
+  mods:
+  - type: 4
+    value: 0.65
+    isPercent: 1
+  - type: 8
+    value: 1
+    isPercent: 0
+  - type: 5
+    value: -0.3
+    isPercent: 1
+  mythicAbility: 0
+  fireMode: 4
+  spreadAngleDeg: 12
+  recoilDistance: 0.24
+  rotarySpinSpeed: 720
+  activeCooldown: 10
+  activeDuration: 10

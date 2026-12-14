@@ -1,0 +1,334 @@
+﻿using System;
+using System.Collections.Generic;
+using Game.Core;
+using Game.Data;
+using Game.UI.Common;
+using TMPro;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace Game.UI.Modals
+{
+    /// <summary>
+    /// Светлое окно сравнения найденного модуля танка с текущим установленным:
+    /// - Названия статов строго в Bulatov, значения строго в AtariFont
+    /// - Векторные спрайты стрелок (icon_arrow_up / icon_arrow_down) и мифик-бейджа (icon_star_badge) вместо текстовых символов.
+    /// </summary>
+    public sealed class PartComparisonModalView : MonoBehaviour
+    {
+        private TMP_Text _titleText;
+        private TMP_Text _newHeaderText;
+        private TMP_Text _curHeaderText;
+        private UnityEngine.UI.Image _newIcon;
+        private UnityEngine.UI.Image _curIcon;
+        private BeveledBorder _newCardOutline;
+        private BeveledBorder _curCardOutline;
+        private GameObject _newMythicBadge;
+        private TMP_Text _newMythicBadgeText;
+
+        private RectTransform _rowsRoot;
+        private GameObject _mythicFooterBox;
+        private TMP_Text _mythicFooterText;
+
+        private TMP_Text _equipBtnText;
+        private TMP_Text _scrapBtnText;
+
+        private readonly Dictionary<StatType, float> _newMap = new Dictionary<StatType, float>(16);
+        private readonly Dictionary<StatType, float> _curMap = new Dictionary<StatType, float>(16);
+        private readonly List<GameObject> _spawnedStatRows = new List<GameObject>(12);
+
+        public void Build(Transform parent)
+        {
+            var backdrop = UIThemeConfig.CreatePanel(transform, "Backdrop", UIThemeConfig.ModalBackdrop, null, true);
+            backdrop.sprite = null;
+            UIThemeConfig.StretchFull(backdrop.rectTransform);
+
+            var frame = UIThemeConfig.CreatePanel(backdrop.transform, "Panel", UIThemeConfig.SurfaceDark, UIThemeConfig.BorderSubtle, true);
+            var fRt = frame.rectTransform;
+            fRt.anchorMin = new Vector2(0.08f, 0.07f);
+            fRt.anchorMax = new Vector2(0.92f, 0.93f);
+            fRt.offsetMin = Vector2.zero;
+            fRt.offsetMax = Vector2.zero;
+
+            _titleText = UIThemeConfig.CreateText(frame.transform, "Title", LocalizationService.T("part_found_title"), 34f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _titleText.rectTransform.anchorMin = new Vector2(0f, 1f);
+            _titleText.rectTransform.anchorMax = new Vector2(1f, 1f);
+            _titleText.rectTransform.pivot = new Vector2(0.5f, 1f);
+            _titleText.rectTransform.anchoredPosition = new Vector2(0f, -16f);
+            _titleText.rectTransform.sizeDelta = new Vector2(0f, 46f);
+
+            // Левая карточка (Новая деталь)
+            var newCard = UIThemeConfig.CreatePanel(frame.transform, "NewCard", UIThemeConfig.SurfaceCard, UIThemeConfig.TacticalCyan, false);
+            _newCardOutline = newCard.GetComponent<BeveledBorder>();
+            if (_newCardOutline != null) _newCardOutline.effectDistance = new Vector2(2.5f, -2.5f);
+            newCard.rectTransform.anchorMin = new Vector2(0.04f, 0.64f);
+            newCard.rectTransform.anchorMax = new Vector2(0.48f, 0.88f);
+            newCard.rectTransform.offsetMin = Vector2.zero;
+            newCard.rectTransform.offsetMax = Vector2.zero;
+
+            _newIcon = UIThemeConfig.CreateIconImage(newCard.transform, "NewIcon", null, Color.white, new Vector2(88f, 88f));
+            _newIcon.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+            _newIcon.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+            _newIcon.rectTransform.pivot = new Vector2(0f, 0.5f);
+            _newIcon.rectTransform.anchoredPosition = new Vector2(16f, 0f);
+
+            _newHeaderText = UIThemeConfig.CreateText(newCard.transform, "NewTitle", "", 21f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            UIThemeConfig.StretchFull(_newHeaderText.rectTransform, 118f, 12f, 14f, 12f);
+
+            // Графическая плашка МИФ со звездой-спрайтом
+            var mythPill = UIThemeConfig.CreatePanel(newCard.transform, "MythicBadge", UIThemeConfig.DangerRed, null, false, true);
+            _newMythicBadge = mythPill.gameObject;
+            mythPill.rectTransform.anchorMin = new Vector2(1f, 1f);
+            mythPill.rectTransform.anchorMax = new Vector2(1f, 1f);
+            mythPill.rectTransform.pivot = new Vector2(1f, 1f);
+            mythPill.rectTransform.anchoredPosition = new Vector2(-10f, -10f);
+            mythPill.rectTransform.sizeDelta = new Vector2(92f, 28f);
+
+            var starSp = UIThemeConfig.CreateIconImage(mythPill.transform, "Star", UIThemeConfig.Assets.StarBadgeIcon, Color.white, new Vector2(18f, 18f));
+            starSp.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+            starSp.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+            starSp.rectTransform.pivot = new Vector2(0f, 0.5f);
+            starSp.rectTransform.anchoredPosition = new Vector2(8f, 0f);
+
+            _newMythicBadgeText = UIThemeConfig.CreateText(mythPill.transform, "Label", "МИФ", 15f, Color.white, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            UIThemeConfig.StretchFull(_newMythicBadgeText.rectTransform, 26f, 2f, 6f, 2f);
+
+            // Правая карточка (Текущая деталь)
+            var curCard = UIThemeConfig.CreatePanel(frame.transform, "CurCard", UIThemeConfig.SurfaceCard, UIThemeConfig.BorderSubtle, false);
+            _curCardOutline = curCard.GetComponent<BeveledBorder>();
+            curCard.rectTransform.anchorMin = new Vector2(0.52f, 0.64f);
+            curCard.rectTransform.anchorMax = new Vector2(0.96f, 0.88f);
+            curCard.rectTransform.offsetMin = Vector2.zero;
+            curCard.rectTransform.offsetMax = Vector2.zero;
+
+            _curIcon = UIThemeConfig.CreateIconImage(curCard.transform, "CurIcon", null, Color.white, new Vector2(88f, 88f));
+            _curIcon.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+            _curIcon.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+            _curIcon.rectTransform.pivot = new Vector2(0f, 0.5f);
+            _curIcon.rectTransform.anchoredPosition = new Vector2(16f, 0f);
+
+            _curHeaderText = UIThemeConfig.CreateText(curCard.transform, "CurTitle", "", 21f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            UIThemeConfig.StretchFull(_curHeaderText.rectTransform, 118f, 12f, 14f, 12f);
+
+            // Таблица сравнения посередине
+            var statsBox = UIThemeConfig.CreatePanel(frame.transform, "StatsComparison", UIThemeConfig.SurfaceCard, UIThemeConfig.BorderSubtle, false);
+            statsBox.rectTransform.anchorMin = new Vector2(0.04f, 0.25f);
+            statsBox.rectTransform.anchorMax = new Vector2(0.96f, 0.61f);
+            statsBox.rectTransform.offsetMin = Vector2.zero;
+            statsBox.rectTransform.offsetMax = Vector2.zero;
+
+            var rowsGo = new GameObject("RowsContainer", typeof(RectTransform), typeof(VerticalLayoutGroup));
+            rowsGo.transform.SetParent(statsBox.transform, false);
+            _rowsRoot = rowsGo.GetComponent<RectTransform>();
+            UIThemeConfig.StretchFull(_rowsRoot, 24f, 10f, 24f, 10f);
+            var vl = rowsGo.GetComponent<VerticalLayoutGroup>();
+            vl.spacing = 6f;
+            vl.childAlignment = TextAnchor.MiddleCenter;
+            vl.childControlWidth = true;
+            vl.childControlHeight = false;
+            vl.childForceExpandWidth = true;
+            vl.childForceExpandHeight = false;
+
+            // Плашка мифического описания под статами
+            var mythFooter = UIThemeConfig.CreatePanel(frame.transform, "MythicDescFooter", UIThemeConfig.MythicFooterBg, UIThemeConfig.DangerRed, false, true);
+            _mythicFooterBox = mythFooter.gameObject;
+            mythFooter.rectTransform.anchorMin = new Vector2(0.04f, 0.16f);
+            mythFooter.rectTransform.anchorMax = new Vector2(0.96f, 0.235f);
+            mythFooter.rectTransform.offsetMin = Vector2.zero;
+            mythFooter.rectTransform.offsetMax = Vector2.zero;
+
+            var fStar = UIThemeConfig.CreateIconImage(mythFooter.transform, "Star", UIThemeConfig.Assets.StarBadgeIcon, UIThemeConfig.DangerRed, new Vector2(24f, 24f));
+            fStar.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+            fStar.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+            fStar.rectTransform.pivot = new Vector2(0f, 0.5f);
+            fStar.rectTransform.anchoredPosition = new Vector2(16f, 0f);
+
+            _mythicFooterText = UIThemeConfig.CreateText(mythFooter.transform, "MythicText", "", 17f, UIThemeConfig.DangerRed, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _mythicFooterText.enableAutoSizing = true;
+            _mythicFooterText.fontSizeMin = 13f;
+            _mythicFooterText.fontSizeMax = 18f;
+            UIThemeConfig.StretchFull(_mythicFooterText.rectTransform, 48f, 4f, 16f, 4f);
+
+            // Кнопки Установить / Разобрать
+            var eqBtn = UIThemeConfig.CreateButton(frame.transform, "EquipBtn", LocalizationService.T("equip_btn"), UIThemeConfig.HpGreen, Color.white, 23f);
+            var eqRt = eqBtn.button.GetComponent<RectTransform>();
+            eqRt.anchorMin = new Vector2(0.04f, 0.03f);
+            eqRt.anchorMax = new Vector2(0.48f, 0.14f);
+            eqRt.offsetMin = Vector2.zero;
+            eqRt.offsetMax = Vector2.zero;
+            _equipBtnText = eqBtn.label;
+            eqBtn.button.onClick.AddListener(() =>
+            {
+                GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                RunSessionController.Instance?.EquipPendingPart();
+            });
+
+            var scBtn = UIThemeConfig.CreateButton(frame.transform, "ScrapBtn", LocalizationService.T("scrap_btn"), UIThemeConfig.ActionAmber, Color.white, 20f);
+            var scRt = scBtn.button.GetComponent<RectTransform>();
+            scRt.anchorMin = new Vector2(0.52f, 0.03f);
+            scRt.anchorMax = new Vector2(0.96f, 0.14f);
+            scRt.offsetMin = Vector2.zero;
+            scRt.offsetMax = Vector2.zero;
+            _scrapBtnText = scBtn.label;
+            scBtn.button.onClick.AddListener(() =>
+            {
+                GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                RunSessionController.Instance?.ScrapPendingPart();
+            });
+
+            gameObject.SetActive(false);
+        }
+
+        public void Show(TankPartData newPart, int scrapXp, int scrapCoins)
+        {
+            if (newPart == null) return;
+            var run = RunSessionController.Instance;
+            TankPartData curPart = null;
+            if (run != null && run.TankAssembler != null)
+            {
+                curPart = newPart.SlotType switch
+                {
+                    PartSlotType.Hull => run.TankAssembler.HullData,
+                    PartSlotType.Turret => run.TankAssembler.TurretData,
+                    _ => run.TankAssembler.WeaponData
+                };
+            }
+
+            UIThemeConfig.SetDualText(_titleText, LocalizationService.T("part_found_title"));
+            UIThemeConfig.SetDualText(_equipBtnText, LocalizationService.T("equip_btn"));
+            UIThemeConfig.SetDualText(_scrapBtnText, LocalizationService.Format("scrap_btn", scrapXp, scrapCoins));
+
+            Color newCol = RarityStyles.GetUiColor(newPart.rarity);
+            string newHex = ColorUtility.ToHtmlStringRGB(newCol);
+            _newCardOutline.effectColor = newCol;
+            _newIcon.sprite = newPart.icon;
+            _newIcon.enabled = newPart.icon != null;
+            UIThemeConfig.SetDualText(_newHeaderText, $"{LocalizationService.T("cmp_new")}:\n<color=#{newHex}>{newPart.title.Get()} ({LocalizationService.T("rarity_" + newPart.rarity)})</color>");
+
+            bool isMythic = newPart.rarity == Rarity.Mythic || newPart.mythicAbility != MythicAbilityId.None;
+            _newMythicBadge.SetActive(isMythic);
+            if (isMythic) UIThemeConfig.SetDualText(_newMythicBadgeText, LocalizationService.T("mythic_tag"));
+
+            if (curPart != null)
+            {
+                Color curCol = RarityStyles.GetUiColor(curPart.rarity);
+                string curHex = ColorUtility.ToHtmlStringRGB(curCol);
+                _curCardOutline.effectColor = curCol;
+                _curIcon.sprite = curPart.icon;
+                _curIcon.enabled = curPart.icon != null;
+                UIThemeConfig.SetDualText(_curHeaderText, $"{LocalizationService.T("cmp_current")}:\n<color=#{curHex}>{curPart.title.Get()} ({LocalizationService.T("rarity_" + curPart.rarity)})</color>");
+            }
+            else
+            {
+                _curCardOutline.effectColor = UIThemeConfig.BorderSubtle;
+                _curIcon.enabled = false;
+                UIThemeConfig.SetDualText(_curHeaderText, LocalizationService.T("nothing_equipped"));
+            }
+
+            BuildComparisonRows(newPart, curPart);
+            gameObject.SetActive(true);
+        }
+
+        public void Hide() => gameObject.SetActive(false);
+
+        private void BuildComparisonRows(TankPartData newPart, TankPartData curPart)
+        {
+            for (int i = 0; i < _spawnedStatRows.Count; i++)
+            {
+                if (_spawnedStatRows[i] != null)
+                {
+                    _spawnedStatRows[i].SetActive(false);
+                    _spawnedStatRows[i].transform.SetParent(null, false);
+                    Destroy(_spawnedStatRows[i]);
+                }
+            }
+            _spawnedStatRows.Clear();
+
+            _newMap.Clear();
+            _curMap.Clear();
+            if (newPart.mods != null) foreach (var m in newPart.mods) _newMap[m.type] = (_newMap.TryGetValue(m.type, out float oldV) ? oldV : 0f) + m.value;
+            if (curPart != null && curPart.mods != null) foreach (var m in curPart.mods) _curMap[m.type] = (_curMap.TryGetValue(m.type, out float oldC) ? oldC : 0f) + m.value;
+
+            foreach (StatType t in Enum.GetValues(typeof(StatType)))
+            {
+                bool hasN = _newMap.TryGetValue(t, out float nv);
+                bool hasC = _curMap.TryGetValue(t, out float cv);
+                if (!hasN && !hasC) continue;
+
+                var rowGo = new GameObject("StatRow_" + t, typeof(RectTransform), typeof(LayoutElement));
+                rowGo.transform.SetParent(_rowsRoot, false);
+                var le = rowGo.GetComponent<LayoutElement>();
+                le.preferredHeight = 36f;
+                le.minHeight = 32f;
+                var rRt = rowGo.GetComponent<RectTransform>();
+
+                float diff = nv - cv;
+                bool better = diff > 0.0005f;
+                bool worse = diff < -0.0005f;
+
+                Color newValColor = better ? UIThemeConfig.HpGreen : (worse ? UIThemeConfig.DangerRed : UIThemeConfig.TextPrimary);
+                var newValTmp = UIThemeConfig.CreateDigitsText(rRt, "NewVal", hasN ? FormatStat(t, nv) : "0", 20f, newValColor, TextAlignmentOptions.Right);
+                newValTmp.rectTransform.anchorMin = new Vector2(0f, 0f);
+                newValTmp.rectTransform.anchorMax = new Vector2(0.28f, 1f);
+                newValTmp.rectTransform.offsetMin = Vector2.zero;
+                newValTmp.rectTransform.offsetMax = new Vector2(-8f, 0f);
+
+                if (better || worse)
+                {
+                    Sprite arrowSp = better ? UIThemeConfig.Assets.ArrowUpIcon : UIThemeConfig.Assets.ArrowDownIcon;
+                    var arrowImg = UIThemeConfig.CreateIconImage(rRt, "Arrow", arrowSp, newValColor, new Vector2(18f, 18f));
+                    arrowImg.rectTransform.anchorMin = new Vector2(0.30f, 0.5f);
+                    arrowImg.rectTransform.anchorMax = new Vector2(0.30f, 0.5f);
+                    arrowImg.rectTransform.anchoredPosition = Vector2.zero;
+                }
+
+                var nameTmp = UIThemeConfig.CreateText(rRt, "StatName", StatModifier.GetStatDisplayName(t), 20f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Center, true, FontStyles.Bold);
+                nameTmp.rectTransform.anchorMin = new Vector2(0.33f, 0f);
+                nameTmp.rectTransform.anchorMax = new Vector2(0.69f, 1f);
+                nameTmp.rectTransform.offsetMin = Vector2.zero;
+                nameTmp.rectTransform.offsetMax = Vector2.zero;
+
+                var curValTmp = UIThemeConfig.CreateDigitsText(rRt, "CurVal", hasC ? FormatStat(t, cv) : "0", 19f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left);
+                curValTmp.rectTransform.anchorMin = new Vector2(0.71f, 0f);
+                curValTmp.rectTransform.anchorMax = new Vector2(1f, 1f);
+                curValTmp.rectTransform.offsetMin = new Vector2(8f, 0f);
+                curValTmp.rectTransform.offsetMax = Vector2.zero;
+
+                _spawnedStatRows.Add(rowGo);
+            }
+
+            bool showMythFooter = newPart.mythicAbility != MythicAbilityId.None && !string.IsNullOrEmpty(newPart.description.Get());
+            _mythicFooterBox.SetActive(showMythFooter);
+            if (showMythFooter)
+            {
+                UIThemeConfig.SetDualText(_mythicFooterText, newPart.description.Get());
+            }
+
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_rowsRoot);
+        }
+
+        private static string FormatStat(StatType t, float val)
+        {
+            var m = new StatModifier
+            {
+                type = t,
+                value = val,
+                isPercent = Mathf.Abs(val) < 1.5f &&
+                            t != StatType.MaxHp && t != StatType.MoveSpeed &&
+                            t != StatType.Projectiles && t != StatType.Pierce &&
+                            t != StatType.MagnetRadius && t != StatType.BlastRadius && t != StatType.Regen
+            };
+            return m.FormatValueSigned();
+        }
+
+        private void Update()
+        {
+            if (!gameObject.activeSelf) return;
+            Keyboard kb = Keyboard.current;
+            if (kb == null) return;
+            if (kb.digit1Key.wasPressedThisFrame) RunSessionController.Instance?.EquipPendingPart();
+            else if (kb.digit2Key.wasPressedThisFrame) RunSessionController.Instance?.ScrapPendingPart();
+        }
+    }
+}

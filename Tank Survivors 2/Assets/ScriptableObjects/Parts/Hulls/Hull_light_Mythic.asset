@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2d73120ff665c1418c5bb437a75b607, type: 3}
+  m_Name: Hull_light_Mythic
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.TankHullData
+  partId: Hull_light_Mythic
+  archetypeId: hull_light
+  rarity: 5
+  title:
+    ru: "\u041B\u0451\u0433\u043A\u0430\u044F \u043E\u0441\u043D\u043E\u0432\u0430"
+    en: Light Hull
+    tr: "Hafif G\xF6vde"
+  description:
+    ru: "+41 \u043F\u0440\u043E\u0447\u043D\u043E\u0441\u0442\u044C, +41% \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u044C,
+      +2 \u0440\u0435\u0433\u0435\u043D\u0435\u0440\u0430\u0446\u0438\u044F, +0,5
+      \u0440\u0430\u0434\u0438\u0443\u0441 \u0441\u0431\u043E\u0440\u0430, +1 \u0440\u0430\u0434\u0438\u0443\u0441
+      \u0441\u0431\u043E\u0440\u0430\n<color=#C82436>\u041C\u0418\u0424: \u041F\u0430\u0441\u0441\u0438\u0432:
+      \u0432 \u0434\u0432\u0438\u0436\u0435\u043D\u0438\u0438 +250% \u0443\u0440\u043E\u043D\u0430</color>"
+    en: +41 HP, +41% Speed, +2 Regen, +0,5 Magnet Radius, +1 Magnet Radius
+    tr: "+41 Can, +41% H\u0131z, +2 Yenilenme, +0,5 M\u0131knat\u0131s Yar\u0131\xE7ap\u0131,
+      +1 M\u0131knat\u0131s Yar\u0131\xE7ap\u0131\n<color=#C82436>M\u0130T: Pasif:
+      hareket halinde +%250 hasar</color>"
+  icon: {fileID: 21300000, guid: cdd8b74c7c6a97f4fbf5a666deda9803, type: 3}
+  prefab3D: {fileID: 1960373492685792773, guid: f699dd6416bb19c429e5897a2af4a578, type: 3}
+  accentTint: {r: 0.78, g: 0.92, b: 0.78, a: 1}
+  mods:
+  - type: 0
+    value: 41
+    isPercent: 0
+  - type: 1
+    value: 0.41
+    isPercent: 1
+  - type: 3
+    value: 2
+    isPercent: 0
+  - type: 12
+    value: 0.5
+    isPercent: 0
+  - type: 12
+    value: 1
+    isPercent: 0
+  mythicAbility: 2
+  colliderHalfExtent: 1.15
+  turnSpeedDegPerSec: 420
+  baseMoveSpeed: 6.4
+  baseMaxHp: 90

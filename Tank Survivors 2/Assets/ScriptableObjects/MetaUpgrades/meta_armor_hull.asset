@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c01b1a399216ee147bea3b25f8adb0d4, type: 3}
+  m_Name: meta_armor_hull
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.MetaUpgradeData
+  upgradeId: meta_armor_hull
+  title:
+    ru: "\u0423\u0441\u0438\u043B\u0435\u043D\u043D\u0430\u044F \u0431\u0440\u043E\u043D\u044F"
+    en: Reinforced Chassis
+    tr: "G\xFC\xE7lendirilmi\u015F G\xF6vde"
+  description:
+    ru: "+20 \u043A \u0431\u0430\u0437\u043E\u0432\u043E\u0439 \u043F\u0440\u043E\u0447\u043D\u043E\u0441\u0442\u0438
+      \u0437\u0430 \u0443\u0440\u043E\u0432\u0435\u043D\u044C"
+    en: +20 Base Max HP per level
+    tr: "Seviye ba\u015F\u0131na +20 Can"
+  icon: {fileID: 0}
+  perLevelBonus:
+    type: 0
+    value: 20
+    isPercent: 0
+  maxLevel: 10
+  baseScrapCost: 40
+  costGrowthFactor: 1.38

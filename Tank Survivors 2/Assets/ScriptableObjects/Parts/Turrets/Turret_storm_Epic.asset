@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a38a3c2b7a7c1d447b66a29678aa85df, type: 3}
+  m_Name: Turret_storm_Epic
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.TankTurretData
+  partId: Turret_storm_Epic
+  archetypeId: turret_storm
+  rarity: 3
+  title:
+    ru: "\u0428\u0442\u0443\u0440\u043C\u043E\u0432\u0430\u044F \u0431\u0430\u0448\u043D\u044F"
+    en: Assault Turret
+    tr: Taarruz Kulesi
+  description:
+    ru: "+15% \u0443\u0440\u043E\u043D, +25% \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u044C
+      \u0431\u0430\u0448\u043D\u0438, +4% \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u0440\u0435\u043B\u044C\u043D\u043E\u0441\u0442\u044C"
+    en: +15% Damage, +25% Turret Speed, +4% Fire Rate
+    tr: "+15% Hasar, +25% Kule H\u0131z\u0131, +4% At\u0131\u015F H\u0131z\u0131"
+  icon: {fileID: 21300000, guid: 7604c9b39925f1f489fe369c49c923d5, type: 3}
+  prefab3D: {fileID: 5576837636642179906, guid: 402dffc87ecc6424b8482eabd7d18827, type: 3}
+  accentTint: {r: 0.95, g: 0.8, b: 0.8, a: 1}
+  mods:
+  - type: 4
+    value: 0.14999999
+    isPercent: 1
+  - type: 13
+    value: 0.25
+    isPercent: 1
+  - type: 5
+    value: 0.04
+    isPercent: 1
+  mythicAbility: 0
+  baseTurnSpeed: 250

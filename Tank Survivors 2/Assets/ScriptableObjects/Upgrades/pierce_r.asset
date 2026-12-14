@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8e2eefdbfa1dd04ca0cb6e9674ee759, type: 3}
+  m_Name: pierce_r
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.UpgradeCardData
+  upgradeId: pierce_r
+  rarity: 2
+  title:
+    ru: "\u0411\u0440\u043E\u043D\u0435\u0431\u043E\u0439\u043D\u044B\u0435 \u0441\u043D\u0430\u0440\u044F\u0434\u044B"
+    en: AP Shells
+    tr: "Z\u0131rh Delici Mermiler"
+  description:
+    ru: "+1 \u043F\u0440\u043E\u0431\u0438\u0442\u0438\u0435"
+    en: +1 Pierce
+    tr: +1 Delme
+  icon: {fileID: 0}
+  maxStacks: 3
+  mods:
+  - type: 8
+    value: 1
+    isPercent: 0

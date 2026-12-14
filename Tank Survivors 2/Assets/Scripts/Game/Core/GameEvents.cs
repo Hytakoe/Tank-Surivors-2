@@ -1,0 +1,74 @@
+using UnityEngine;
+
+namespace Game.Core
+{
+    public struct AppStateChangedEvent
+    {
+        public AppState Previous;
+        public AppState Current;
+    }
+
+    public struct PlayerHpChangedEvent
+    {
+        public float Hp;
+        public float MaxHp;
+        public float Shield;
+    }
+
+    public struct XpChangedEvent
+    {
+        public float CurrentXp;
+        public float RequiredXp;
+        public int Level;
+    }
+
+    public struct RunTimerSecondEvent
+    {
+        public int Minutes;
+        public int Seconds;
+        public float TotalSeconds;
+        public float OperationDuration;
+    }
+
+    public struct KillsScoreChangedEvent
+    {
+        public int Kills;
+        public int Score;
+        public int RunScrap;
+    }
+
+    public struct BossStateEvent
+    {
+        public bool IsActive;
+        public string BossName;
+        public float Hp;
+        public float MaxHp;
+        public int AliveCores;
+        public int PhaseIndex;
+    }
+
+    public struct ScrapChangedEvent
+    {
+        public long TotalScrap;
+    }
+
+    public struct SkinChangedEvent
+    {
+        public string SkinId;
+    }
+
+    public struct LanguageChangedEvent
+    {
+        public string LanguageCode;
+    }
+
+    public struct PartsUpdatedEvent
+    {
+    }
+
+    public struct ToastEvent
+    {
+        public string Message;
+        public Color AccentColor;
+    }
+}

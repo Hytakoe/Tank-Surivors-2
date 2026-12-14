@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a38a3c2b7a7c1d447b66a29678aa85df, type: 3}
+  m_Name: Turret_fast_Uncommon
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.TankTurretData
+  partId: Turret_fast_Uncommon
+  archetypeId: turret_fast
+  rarity: 1
+  title:
+    ru: "\u0421\u043A\u043E\u0440\u043E\u0441\u0442\u043D\u0430\u044F \u0431\u0430\u0448\u043D\u044F"
+    en: Fast Turret
+    tr: "H\u0131zl\u0131 Kule"
+  description:
+    ru: "+56% \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u044C \u0431\u0430\u0448\u043D\u0438,
+      +4,2% \u0448\u0430\u043D\u0441 \u043A\u0440\u0438\u0442\u0430"
+    en: +56% Turret Speed, +4,2% Crit Chance
+    tr: "+56% Kule H\u0131z\u0131, +4,2% Krit \u015Eans"
+  icon: {fileID: 21300000, guid: 7c2270bc4ff3cb1498f4807eb39d31bd, type: 3}
+  prefab3D: {fileID: 29951758424648291, guid: 53cb34cfa56e6a94fac4fb90b7232da5, type: 3}
+  accentTint: {r: 0.7, g: 0.85, b: 1, a: 1}
+  mods:
+  - type: 13
+    value: 0.56
+    isPercent: 1
+  - type: 9
+    value: 0.042
+    isPercent: 0
+  mythicAbility: 0
+  baseTurnSpeed: 380

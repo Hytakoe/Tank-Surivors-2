@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8e2eefdbfa1dd04ca0cb6e9674ee759, type: 3}
+  m_Name: crit_r
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.UpgradeCardData
+  upgradeId: crit_r
+  rarity: 2
+  title:
+    ru: "\u0421\u043D\u0430\u0439\u043F\u0435\u0440\u0441\u043A\u0438\u0439 \u043F\u0440\u0438\u0446\u0435\u043B"
+    en: Sniper Scope
+    tr: "Keskin Ni\u015Fanc\u0131 D\xFCrb\xFCn\xFC"
+  description:
+    ru: "+8% \u0448\u0430\u043D\u0441 \u043A\u0440\u0438\u0442\u0430"
+    en: +8% Crit Chance
+    tr: "+8% Krit \u015Eans"
+  icon: {fileID: 0}
+  maxStacks: 5
+  mods:
+  - type: 9
+    value: 0.08
+    isPercent: 0

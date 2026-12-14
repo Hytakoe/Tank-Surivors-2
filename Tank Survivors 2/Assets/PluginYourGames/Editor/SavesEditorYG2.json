@@ -1,0 +1,64 @@
+{
+    "intExample": 5,
+    "strExample": "Hello!",
+    "boolExample": [
+        false,
+        false,
+        false,
+        false
+    ],
+    "idSave": 682,
+    "schemaVersion": 1,
+    "scrapBalance": 1378,
+    "metaUpgradeIds": [
+        "meta_armor_hull",
+        "meta_ordnance",
+        "meta_engine",
+        "meta_autoloader",
+        "meta_magnet",
+        "meta_scrap_scanner"
+    ],
+    "metaUpgradeLevels": [
+        5,
+        3,
+        5,
+        8,
+        8,
+        2
+    ],
+    "unlockedPartArchetypes": [],
+    "equippedSkinId": "skin_crimson",
+    "ownedSkinIds": [
+        "skin_default",
+        "skin_cobalt",
+        "skin_crimson"
+    ],
+    "ownedPermanentProductIds": [],
+    "hasDoubleScrapMultiplier": false,
+    "processedPurchaseTokens": [],
+    "highestUnlockedLevelIndex": 1,
+    "completedLevelIds": [
+        "level_1_industrial_outpost"
+    ],
+    "seenDialogueIds": [
+        "diag_hangar_welcome",
+        "diag_level_1_intro",
+        "diag_boss_1_intro",
+        "diag_boss_1_victory",
+        "diag_level_2_intro"
+    ],
+    "endlessModeUnlocked": true,
+    "tutorialCompleted": true,
+    "bestScore": 39870,
+    "bestSurvivalTime": 1203.3499755859375,
+    "bestKills": 1444,
+    "bestRunLevel": 52,
+    "manualLanguageCode": "ru",
+    "masterVolume": 1.0,
+    "musicVolume": 0.018236955627799035,
+    "sfxVolume": 0.15000000596046449,
+    "volumeDefault15Initialized": true,
+    "isMuted": false,
+    "pcAutoAim": false,
+    "showOnlyNewDialogues": true
+}

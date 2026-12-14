@@ -1,0 +1,123 @@
+using UnityEngine;
+
+namespace Game.Data
+{
+    public enum Rarity
+    {
+        Common = 0,
+        Uncommon = 1,
+        Rare = 2,
+        Epic = 3,
+        Legendary = 4,
+        Mythic = 5
+    }
+
+    public enum PartSlotType
+    {
+        Hull = 0,
+        Turret = 1,
+        Weapon = 2
+    }
+
+    public enum StatType
+    {
+        MaxHp = 0,
+        MoveSpeed = 1,
+        Armor = 2,
+        Regen = 3,
+        Damage = 4,
+        FireRate = 5,
+        ProjectileSpeed = 6,
+        Projectiles = 7,
+        Pierce = 8,
+        CritChance = 9,
+        CritDamage = 10,
+        XpGain = 11,
+        MagnetRadius = 12,
+        TurnSpeed = 13,
+        BlastRadius = 14,
+        ScrapGain = 15
+    }
+
+    public enum WeaponFireMode
+    {
+        SingleProjectile = 0,
+        AlternatingDuplex = 1,
+        RotaryGatling = 2,
+        BuckshotSpread = 3,
+        HitscanRailBeam = 4
+    }
+
+    public enum MythicAbilityId
+    {
+        None = 0,
+        HullStandardOverload,
+        HullLightMomentum,
+        HullScoutAuxTurret,
+        HullHeavyMineDropper,
+        HullFortressThorns,
+        TurretStandardBackfire,
+        TurretFastGyro,
+        TurretSniperAlwaysCrit,
+        TurretCommandXpBoost,
+        TurretStormRapid,
+        WeaponStandardGiant,
+        WeaponApHyperPierce,
+        WeaponCannonOrbitalStrike,
+        WeaponDuplexDoubleSalvo,
+        WeaponMgOverdrive,
+        WeaponRailLaserBeam,
+        WeaponShotgunNova
+    }
+
+    public enum SkinUnlockType
+    {
+        DefaultFree = 0,
+        ScrapCurrency = 1,
+        LevelCompletion = 2,
+        YandexIAP = 3
+    }
+
+    public enum ShopProductCategory
+    {
+        ScrapPack = 0,
+        SkinUnlock = 1,
+        PermanentBooster = 2,
+        StarterBundle = 3
+    }
+
+    public enum BossAttackPattern
+    {
+        PlasmaVolleyFan = 0,
+        TelegraphedBarrage = 1,
+        RotatingBeamSweep = 2,
+        FrostPulseRing = 3,
+        SwarmMinionCall = 4
+    }
+
+    public static class RarityStyles
+    {
+        // Цвета редкости для светлого дружелюбного интерфейса (высокий контраст на светлых карточках)
+        public static Color GetUiColor(Rarity r) => r switch
+        {
+            Rarity.Common => new Color(0.62f, 0.69f, 0.78f, 1f),    // #9EB0C7
+            Rarity.Uncommon => new Color(0.20f, 0.83f, 0.45f, 1f),  // #33D473
+            Rarity.Rare => new Color(0.22f, 0.66f, 1.00f, 1f),      // #38A8FF
+            Rarity.Epic => new Color(0.70f, 0.42f, 1.00f, 1f),      // #B36BFF
+            Rarity.Legendary => new Color(1.00f, 0.66f, 0.12f, 1f), // #FFA81F
+            Rarity.Mythic => new Color(1.00f, 0.29f, 0.36f, 1f),    // #FF4A5C
+            _ => new Color(0.62f, 0.69f, 0.78f, 1f)
+        };
+
+        public static Color GetEmissionHdrColor(Rarity r) => r switch
+        {
+            Rarity.Common => new Color(0.22f, 0.24f, 0.28f, 1f) * 0.8f,
+            Rarity.Uncommon => new Color(0.18f, 0.95f, 0.32f, 1f) * 1.4f,
+            Rarity.Rare => new Color(0.15f, 0.62f, 1.00f, 1f) * 1.7f,
+            Rarity.Epic => new Color(0.70f, 0.25f, 1.00f, 1f) * 2.0f,
+            Rarity.Legendary => new Color(1.00f, 0.62f, 0.10f, 1f) * 2.2f,
+            Rarity.Mythic => new Color(1.00f, 0.15f, 0.22f, 1f) * 2.6f,
+            _ => Color.white
+        };
+    }
+}
