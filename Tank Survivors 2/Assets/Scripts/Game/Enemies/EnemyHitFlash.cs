@@ -31,7 +31,21 @@ namespace Game.Enemies
         {
             if (_renderers == null)
             {
-                _renderers = GetComponentsInChildren<Renderer>(true);
+                Renderer[] all = GetComponentsInChildren<Renderer>(true);
+                int count = 0;
+                for (int i = 0; i < all.Length; i++)
+                {
+                    if (all[i] != null && !(all[i] is ParticleSystemRenderer)) count++;
+                }
+                _renderers = new Renderer[count];
+                int idx = 0;
+                for (int i = 0; i < all.Length; i++)
+                {
+                    if (all[i] != null && !(all[i] is ParticleSystemRenderer))
+                    {
+                        _renderers[idx++] = all[i];
+                    }
+                }
             }
             if (_mpb == null)
             {

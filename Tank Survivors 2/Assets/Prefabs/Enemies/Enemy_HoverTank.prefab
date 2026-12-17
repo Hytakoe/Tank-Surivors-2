@@ -224,6 +224,7 @@ GameObject:
   - component: {fileID: 5880329504344297361}
   - component: {fileID: 1878767616134139310}
   - component: {fileID: 2210670251095661364}
+  - component: {fileID: 7210670251095661364}
   m_Layer: 0
   m_Name: Enemy_HoverTank
   m_TagString: Untagged
@@ -284,3 +285,26 @@ MonoBehaviour:
   normalFlashColor: {r: 1, g: 1, b: 1, a: 1}
   critFlashColor: {r: 1, g: 0.55, b: 0.12, a: 1}
   emissionIntensity: 2
+--- !u!114 &7210670251095661364
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6543994330305041707}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f3a1c4e9b2d47a69c5e120f7a8b34d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Enemies.EnemyDamageStateVfx
+  damagedHpThreshold: 0.65
+  criticalHpThreshold: 0.3
+  smokeMaterial: {fileID: 2100000, guid: 030d0f6339d7aa84bacceb2968fc26fb, type: 2}
+  sparkFireMaterial: {fileID: 2100000, guid: 5d4b873da21377f4c841da15e06f0a60, type: 2}
+  emitterLocalOffset: {x: 0, y: 0.92, z: 0}
+  effectScale: 1.05
+  enableCriticalHullTilt: 1
+  criticalTiltDeg: 7.5
+  criticalJitterAmplitude: 0.025
+  smokeParticles: {fileID: 0}
+  sparkFireParticles: {fileID: 0}

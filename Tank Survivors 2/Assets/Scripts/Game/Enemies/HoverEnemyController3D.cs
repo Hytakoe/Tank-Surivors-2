@@ -20,6 +20,7 @@ namespace Game.Enemies
         private EnemyArchetypeData _data;
 
         private EnemyHitFlash _hitFlash;
+        private EnemyDamageStateVfx _damageVfx;
         private Collider[] _colliders;
         private Transform _visualRoot;
         private Transform _alienTurret;
@@ -83,6 +84,7 @@ namespace Game.Enemies
             {
                 _hitFlash = gameObject.AddComponent<EnemyHitFlash>();
             }
+            _damageVfx = GetComponent<EnemyDamageStateVfx>();
             _colliders = GetComponentsInChildren<Collider>(true);
             _visualRoot = transform.Find("VisualRoot");
             _alienTurret = FindChildRecursive(transform, "Alien_Turret");
@@ -164,6 +166,7 @@ namespace Game.Enemies
                 _alienTurret.localRotation = _initialTurretLocalRot;
             }
             _hitFlash?.ResetFlash();
+            _damageVfx?.ResetState();
 
             if (_combatTargetId < 0)
             {
@@ -321,6 +324,10 @@ namespace Game.Enemies
             {
                 Die();
             }
+            else
+            {
+                _damageVfx?.SetHealthRatio(_maxHp > 0f ? _hp / _maxHp : 0f);
+            }
         }
 
         public void ForceReleaseToPool()
@@ -343,6 +350,7 @@ namespace Game.Enemies
                 _alienTurret.localRotation = _initialTurretLocalRot;
             }
             _hitFlash?.ResetFlash();
+            _damageVfx?.ResetState();
             UnregisterTarget();
             if (_pools != null) _pools.Release(gameObject);
             else gameObject.SetActive(false);
@@ -482,8 +490,15 @@ namespace Game.Enemies
             _currentPitchDeg = Mathf.Lerp(_currentPitchDeg, targetPitch, smooth);
             _currentBankDeg = Mathf.Lerp(_currentBankDeg, targetBank, smooth);
 
-            _visualRoot.localPosition = new Vector3(0f, bobY, 0f);
-            _visualRoot.localRotation = Quaternion.Euler(_currentPitchDeg, 0f, _currentBankDeg);
+            Vector3 dmgOffset = Vector3.zero;
+            float dmgRollDeg = 0f;
+            if (_damageVfx != null)
+            {
+                _damageVfx.GetCriticalHullOffsets(dt, out dmgOffset, out dmgRollDeg);
+            }
+
+            _visualRoot.localPosition = new Vector3(dmgOffset.x, bobY + dmgOffset.y, dmgOffset.z);
+            _visualRoot.localRotation = Quaternion.Euler(_currentPitchDeg, 0f, _currentBankDeg + dmgRollDeg);
         }
 
         private void ResetVisualTransform()

@@ -37,6 +37,7 @@
 - `Game/Enemies/WaveDirector.cs` — спавн волн врагов, масштабирование сложности и запуск боссов.
 - `Game/Enemies/HoverEnemyController3D.cs` — логика движения, атаки и получения урона обычных врагов.
 - `Game/Enemies/EnemyHitFlash.cs` — визуальная вспышка материала врага при получении урона.
+- `Game/Enemies/EnemyDamageStateVfx.cs` — визуальная индикация повреждений (дым/искры/огонь/крен при <65% и <30% HP) без изменения цвета врага и с очисткой в пуле.
 - `Game/Enemies/Bosses/BossController3D.cs` — поведение босса, фазы боя и специальные атаки.
 - `Game/Enemies/Bosses/BossCoreWeakpoint3D.cs` — логика уязвимых точек (weakpoints) босса.
 

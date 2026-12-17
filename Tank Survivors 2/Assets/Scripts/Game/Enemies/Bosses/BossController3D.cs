@@ -35,6 +35,7 @@ namespace Game.Enemies.Bosses
         private Transform _firePointL;
         private Transform _firePointR;
         private EnemyHitFlash _hitFlash;
+        private EnemyDamageStateVfx _damageVfx;
         private Collider[] _colliders;
         private Quaternion _initialTurretLocalRot = Quaternion.identity;
 
@@ -103,6 +104,7 @@ namespace Game.Enemies.Bosses
             {
                 _hitFlash = gameObject.AddComponent<EnemyHitFlash>();
             }
+            _damageVfx = GetComponent<EnemyDamageStateVfx>();
             _colliders = GetComponentsInChildren<Collider>(true);
             _visualRoot = transform.Find("VisualRoot");
             _turret = FindChildRecursive(transform, "Alien_Turret");
@@ -185,6 +187,7 @@ namespace Game.Enemies.Bosses
                 _turret.localRotation = _initialTurretLocalRot;
             }
             _hitFlash?.ResetFlash();
+            _damageVfx?.ResetState();
 
             if (_combatTargetId < 0)
             {
@@ -322,8 +325,14 @@ namespace Game.Enemies.Bosses
                 float smooth = 1f - Mathf.Exp(-5f * dt);
                 _currentPitchDeg = Mathf.Lerp(_currentPitchDeg, targetPitch, smooth);
                 _currentBankDeg = Mathf.Lerp(_currentBankDeg, targetBank, smooth);
-                _visualRoot.localPosition = new Vector3(0f, bobY, 0f);
-                _visualRoot.localRotation = Quaternion.Euler(_currentPitchDeg, 0f, _currentBankDeg);
+                Vector3 dmgOffset = Vector3.zero;
+                float dmgRollDeg = 0f;
+                if (_damageVfx != null)
+                {
+                    _damageVfx.GetCriticalHullOffsets(dt, out dmgOffset, out dmgRollDeg);
+                }
+                _visualRoot.localPosition = new Vector3(dmgOffset.x, bobY + dmgOffset.y, dmgOffset.z);
+                _visualRoot.localRotation = Quaternion.Euler(_currentPitchDeg, 0f, _currentBankDeg + dmgRollDeg);
             }
             else
             {
@@ -367,6 +376,10 @@ namespace Game.Enemies.Bosses
             if (_hp <= 0f)
             {
                 DefeatBoss();
+            }
+            else
+            {
+                _damageVfx?.SetHealthRatio(_maxHp > 0f ? _hp / _maxHp : 0f);
             }
         }
 
@@ -651,6 +664,7 @@ namespace Game.Enemies.Bosses
                 _turret.localRotation = _initialTurretLocalRot;
             }
             _hitFlash?.ResetFlash();
+            _damageVfx?.ResetState();
             if (_combatTargetId >= 0)
             {
                 CombatTargetRegistry.Unregister(_combatTargetId);
