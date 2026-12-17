@@ -149,6 +149,7 @@ namespace Game.Core
             if (obsLayer < 0) obsLayer = 8;
             _obstacleMask = 1 << obsLayer;
             TankMovement?.SetObstacleLayerMask(_obstacleMask);
+            TankAim?.SetObstacleLayerMask(_obstacleMask);
 
             if (biomeStreamer != null)
             {
@@ -386,7 +387,7 @@ namespace Game.Core
 
             // 3. Башня, стрельба, здоровье, визуальная подвеска и мифики
             bool isMobile = boot.Platform != null && boot.Platform.IsMobile;
-            TankAim.TickAimAndFire(Stats, Mythic, boot.EnemyGrid, isMobile, SpawnPlayerProjectile, FirePlayerRailBeam, dt);
+            TankAim.TickAimAndFire(Stats, Mythic, boot.EnemyGrid, isMobile, SpawnPlayerProjectileFromTurret, FirePlayerRailBeam, dt);
             PlayerHealth.TickHealth(Stats.Get(StatType.Regen), dt);
             TankMovement.TickVisualSuspension(TankAssembler.HullRoot, PlayerHealth.CurrentRecoilPitch, dt);
             Mythic.TickMythics(
@@ -436,13 +437,18 @@ namespace Game.Core
             PlayerHealth?.SyncMaxHpAndArmor(Stats.Get(StatType.MaxHp), Stats.Get(StatType.Armor));
         }
 
-        private void SpawnPlayerProjectile(Vector3 pos, Vector3 velocity, float dmg, bool crit, int pierce, float blast, float scaleMult)
+        private void SpawnPlayerProjectileFromTurret(Vector3 pos, Vector3 velocity, float dmg, bool crit, int pierce, float blast, float scaleMult, Vector3 turretCenter)
+        {
+            SpawnPlayerProjectile(pos, velocity, dmg, crit, pierce, blast, scaleMult, turretCenter);
+        }
+
+        private void SpawnPlayerProjectile(Vector3 pos, Vector3 velocity, float dmg, bool crit, int pierce, float blast, float scaleMult, Vector3? muzzleCheckOrigin = null)
         {
             var pools = GameBootstrapper.Instance.Pools;
             var grid = GameBootstrapper.Instance.EnemyGrid;
             if (projectilePlayerPrefab == null || pools == null) return;
             var p = pools.Get<Projectile3D>(projectilePlayerPrefab, pos, Quaternion.identity);
-            if (p != null) p.Launch(pools, grid, explosionPrefab, velocity, dmg, crit, pierce, blast, scaleMult, _obstacleMask);
+            if (p != null) p.Launch(pools, grid, explosionPrefab, velocity, dmg, crit, pierce, blast, scaleMult, _obstacleMask, muzzleCheckOrigin);
         }
 
         private void FirePlayerRailBeam(Vector3 origin, Vector3 dir, float dmg)
@@ -452,7 +458,7 @@ namespace Game.Core
             dir.y = 0f;
             dir.Normalize();
 
-            HitTargetsAlongRay(grid, origin, dir, 28f, 0.9f, dmg, true);
+            HitTargetsAlongRay(grid, origin - dir * 1.5f, dir, 29.5f, 0.9f, dmg, true);
 
             if (railBeamPrefab != null && pools != null)
             {

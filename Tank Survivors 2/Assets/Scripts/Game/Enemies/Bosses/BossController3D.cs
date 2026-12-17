@@ -299,19 +299,31 @@ namespace Game.Enemies.Bosses
             float deadlySpd = _data.deadlyEnrageSpeedMultiplier > 1f ? _data.deadlyEnrageSpeedMultiplier : 3.2f;
             float enrageSpeedMult = _isDeadlyEnraged ? deadlySpd : Mathf.Lerp(1f, maxEnrageSpd, _enrageProgress);
             float speed = _data.moveSpeed * Mathf.Max(0.8f, phase.speedMultiplier) * enrageSpeedMult;
-            float stopDist = _isDeadlyEnraged ? TargetHitRadius + 0.8f : 7.5f;
+            float minPlayerDist = _player.HullRadius + TargetHitRadius;
+            float stopDist = _isDeadlyEnraged ? minPlayerDist : 7.5f;
             bool isAdvancing = dist > stopDist;
             Vector3 desiredVel = isAdvancing ? dir * speed : Vector3.zero;
+            float bossObstacleRadius = TargetHitRadius * 0.85f;
             myPos = ObstacleCollisionHelper.MoveAndSlideXZ(
                 myPos,
                 desiredVel,
                 speed,
-                TargetHitRadius * 0.85f,
+                bossObstacleRadius,
                 _obstacleMask,
                 dt,
                 ref _slideSign,
                 ref _slideMemoryTimer,
                 _combatTargetId);
+            Vector3 bossFromPlayer = myPos - playerPos;
+            bossFromPlayer.y = 0f;
+            float bossNextDist = bossFromPlayer.magnitude;
+            if (bossNextDist < minPlayerDist)
+            {
+                Vector3 pushDir = bossNextDist > 0.001f ? bossFromPlayer / bossNextDist : -dir;
+                float targetDist = Mathf.Lerp(bossNextDist, minPlayerDist, 1f - Mathf.Exp(-14f * dt));
+                myPos = new Vector3(playerPos.x + pushDir.x * targetDist, myPos.y, playerPos.z + pushDir.z * targetDist);
+                ObstacleCollisionHelper.PushOutOfObstacles(ref myPos, bossObstacleRadius, _obstacleMask);
+            }
             myPos.y = _data.hoverMinY;
             transform.position = myPos;
 

@@ -26,6 +26,19 @@ namespace Game.Tank
 
         private const float MuzzleFlashDuration = 0.04f;
         private const float RightStickDeadzoneSqr = 0.02f;
+        private const float AutoAimRange = 36f;
+        private const float LosScanInterval = 0.08f;
+        private const float LosCastHeightY = 0.8f;
+        private const int MaxLosCandidates = 16;
+
+        private readonly int[] _losCandidateIds = new int[MaxLosCandidates];
+        private readonly float[] _losCandidateDistSq = new float[MaxLosCandidates];
+        private readonly RaycastHit[] _losHits = new RaycastHit[8];
+
+        private int _obstacleMask;
+        private int _cachedTargetId = -1;
+        private float _losScanTimer;
+        private bool _hasValidAutoTarget;
 
         private float _fireCooldown;
         private float _recoilOffset;
@@ -55,6 +68,14 @@ namespace Game.Tank
             _rightStickInput = Vector2.zero;
             _turretWorldRot = Quaternion.Euler(0f, _turretYawDeg, 0f);
             AimForward = _turretWorldRot * Vector3.forward;
+            _cachedTargetId = -1;
+            _losScanTimer = 0f;
+            _hasValidAutoTarget = false;
+        }
+
+        public void SetObstacleLayerMask(int mask)
+        {
+            _obstacleMask = mask;
         }
 
         public void SetRightStickInput(Vector2 input)
@@ -72,7 +93,7 @@ namespace Game.Tank
             MythicAbilityController3D mythic,
             SpatialHashGridXZ enemyGrid,
             bool isMobile,
-            System.Action<Vector3, Vector3, float, bool, int, float, float> onSpawnProjectile,
+            System.Action<Vector3, Vector3, float, bool, int, float, float, Vector3> onSpawnProjectile,
             System.Action<Vector3, Vector3, float> onFireRailBeam,
             float dt)
         {
@@ -80,7 +101,7 @@ namespace Game.Tank
             Transform turret = _assembler.SocketTurret;
 
             bool isTwinStick = YG2.saves != null && YG2.saves.twinStickMode;
-            Vector3 desiredDir = DetermineDesiredAimDirection(enemyGrid, isMobile, isTwinStick);
+            Vector3 desiredDir = DetermineDesiredAimDirection(enemyGrid, isMobile, isTwinStick, dt);
             if (desiredDir.sqrMagnitude > 0.001f)
             {
                 float targetYaw = Mathf.Atan2(desiredDir.x, desiredDir.z) * Mathf.Rad2Deg;
@@ -101,7 +122,7 @@ namespace Game.Tank
             bool shouldFire;
             if (!isTwinStick)
             {
-                shouldFire = enemyGrid != null && enemyGrid.Count > 0;
+                shouldFire = _hasValidAutoTarget;
             }
             else if (isMobile)
             {
@@ -124,20 +145,16 @@ namespace Game.Tank
             }
         }
 
-        private Vector3 DetermineDesiredAimDirection(SpatialHashGridXZ enemyGrid, bool isMobile, bool isTwinStick)
+        private Vector3 DetermineDesiredAimDirection(SpatialHashGridXZ enemyGrid, bool isMobile, bool isTwinStick, float dt)
         {
             Vector3 origin = _assembler.SocketTurret != null ? _assembler.SocketTurret.position : transform.position;
 
             if (!isTwinStick)
             {
-                if (enemyGrid != null && enemyGrid.TryFindNearest(origin.x, origin.z, 36f, out _, out Vector3 nearest))
-                {
-                    Vector3 toEnemy = nearest - origin;
-                    toEnemy.y = 0f;
-                    if (toEnemy.sqrMagnitude > 0.01f) return toEnemy.normalized;
-                }
-                return AimForward;
+                return ResolveAutoAimDirection(origin, enemyGrid, dt);
             }
+
+            _hasValidAutoTarget = false;
 
             if (isMobile)
             {
@@ -165,10 +182,101 @@ namespace Game.Tank
             return AimForward;
         }
 
+        private Vector3 ResolveAutoAimDirection(Vector3 origin, SpatialHashGridXZ enemyGrid, float dt)
+        {
+            if (enemyGrid == null || enemyGrid.Count == 0)
+            {
+                _cachedTargetId = -1;
+                _hasValidAutoTarget = false;
+                return AimForward;
+            }
+
+            _losScanTimer -= dt;
+
+            ICombatTarget cachedTarget = _cachedTargetId >= 0 ? CombatTargetRegistry.Get(_cachedTargetId) : null;
+            if (cachedTarget == null || !cachedTarget.IsTargetAlive)
+            {
+                _cachedTargetId = -1;
+                _hasValidAutoTarget = false;
+                _losScanTimer = 0f;
+            }
+            else
+            {
+                Vector3 toCached = cachedTarget.TargetPosition - origin;
+                toCached.y = 0f;
+                if (toCached.sqrMagnitude > AutoAimRange * AutoAimRange)
+                {
+                    _cachedTargetId = -1;
+                    _hasValidAutoTarget = false;
+                    _losScanTimer = 0f;
+                }
+                else if (_losScanTimer > 0f)
+                {
+                    _hasValidAutoTarget = true;
+                    return toCached.sqrMagnitude > 0.01f ? toCached.normalized : AimForward;
+                }
+            }
+
+            if (_losScanTimer <= 0f)
+            {
+                _losScanTimer = LosScanInterval;
+                int candCount = enemyGrid.FindNearestCandidatesNonAlloc(
+                    origin.x,
+                    origin.z,
+                    AutoAimRange,
+                    _losCandidateIds,
+                    _losCandidateDistSq,
+                    MaxLosCandidates);
+
+                for (int i = 0; i < candCount; i++)
+                {
+                    int candId = _losCandidateIds[i];
+                    ICombatTarget target = CombatTargetRegistry.Get(candId);
+                    if (target == null || !target.IsTargetAlive) continue;
+
+                    Vector3 targetPos = target.TargetPosition;
+                    if (!HasLineOfSight(origin, targetPos)) continue;
+
+                    _cachedTargetId = candId;
+                    _hasValidAutoTarget = true;
+                    Vector3 toTarget = targetPos - origin;
+                    toTarget.y = 0f;
+                    return toTarget.sqrMagnitude > 0.01f ? toTarget.normalized : AimForward;
+                }
+
+                _cachedTargetId = -1;
+                _hasValidAutoTarget = false;
+            }
+
+            return AimForward;
+        }
+
+        private bool HasLineOfSight(Vector3 turretPos, Vector3 targetPos)
+        {
+            if (_obstacleMask == 0) return true;
+
+            Vector3 start = new Vector3(turretPos.x, LosCastHeightY, turretPos.z);
+            Vector3 end = new Vector3(targetPos.x, LosCastHeightY, targetPos.z);
+            Vector3 delta = end - start;
+            float dist = delta.magnitude;
+            if (dist <= 0.05f) return true;
+
+            int hitCount = Physics.RaycastNonAlloc(start, delta / dist, _losHits, dist, _obstacleMask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < hitCount; i++)
+            {
+                Collider col = _losHits[i].collider;
+                if (col == null) continue;
+                if (col.GetComponentInParent<ExplosiveObstacle3D>() != null) continue;
+                return false;
+            }
+
+            return true;
+        }
+
         private void FireSalvo(
             RunStatsCalculator stats,
             MythicAbilityController3D mythic,
-            System.Action<Vector3, Vector3, float, bool, int, float, float> onSpawnProjectile,
+            System.Action<Vector3, Vector3, float, bool, int, float, float, Vector3> onSpawnProjectile,
             System.Action<Vector3, Vector3, float> onFireRailBeam)
         {
             TankWeaponData weapon = _assembler.WeaponData;
@@ -184,6 +292,7 @@ namespace Game.Tank
             float blast = stats.Get(StatType.BlastRadius);
             float scaleMult = mythic != null && mythic.IsStandardBarrelBuffActive ? 1.8f : 1f;
 
+            Vector3 turretCenter = _assembler.SocketTurret != null ? _assembler.SocketTurret.position : transform.position;
             Vector3 muzzlePos = ResolveMuzzlePosition(mode, out bool isLeft);
             Vector3 baseDir = AimForward;
 
@@ -217,13 +326,13 @@ namespace Game.Tank
                 }
 
                 Vector3 shotDir = Quaternion.AngleAxis(offsetAngle, Vector3.up) * baseDir;
-                onSpawnProjectile?.Invoke(muzzlePos, shotDir * projSpeed, finalDmg, isCrit, pierce, blast, scaleMult);
+                onSpawnProjectile?.Invoke(muzzlePos, shotDir * projSpeed, finalDmg, isCrit, pierce, blast, scaleMult, turretCenter);
             }
 
             // Мифическая башня «Стандарт»: дублирующий выстрел назад
             if (mythic != null && mythic.ShouldFireBackward)
             {
-                onSpawnProjectile?.Invoke(muzzlePos - baseDir * 1.1f, -baseDir * projSpeed, finalDmg, isCrit, pierce, blast, scaleMult);
+                onSpawnProjectile?.Invoke(muzzlePos - baseDir * 1.1f, -baseDir * projSpeed, finalDmg, isCrit, pierce, blast, scaleMult, turretCenter);
             }
 
             GameBootstrapper.Instance?.Audio?.PlayShoot(mode);

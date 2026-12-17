@@ -17,6 +17,8 @@ namespace Game.Combat
         private readonly int[] _hitQueryBuffer = new int[32];
         private readonly int[] _alreadyHitIds = new int[MaxHitTracking];
         private readonly int[] _aoeBuffer = new int[64];
+        private readonly RaycastHit[] _muzzleCastHits = new RaycastHit[8];
+        private readonly Collider[] _muzzleOverlapHits = new Collider[8];
 
         private int _alreadyHitCount;
         private Vector3 _velocity;
@@ -55,7 +57,8 @@ namespace Game.Combat
             int pierce,
             float blastRadius,
             float scaleMult,
-            int obstacleMask = 0)
+            int obstacleMask = 0,
+            Vector3? muzzleCheckOrigin = null)
         {
             _pools = pools;
             _grid = grid;
@@ -92,6 +95,119 @@ namespace Game.Combat
                 _trail.startColor = projColor;
                 _trail.endColor = new Color(projColor.r, projColor.g, projColor.b, 0f);
                 _trail.emitting = true;
+            }
+
+            if (muzzleCheckOrigin.HasValue && TryResolveMuzzleBlindZone(muzzleCheckOrigin.Value, transform.position))
+            {
+                return;
+            }
+        }
+
+        private bool TryResolveMuzzleBlindZone(Vector3 turretCenter, Vector3 muzzlePos)
+        {
+            Vector3 castOrigin = new Vector3(turretCenter.x, muzzlePos.y, turretCenter.z);
+            Vector3 delta = muzzlePos - castOrigin;
+            float dist = delta.magnitude;
+            if (dist <= 0.05f) return false;
+
+            if (ObstacleCollisionHelper.TryCastObstacleSegment(
+                castOrigin,
+                muzzlePos,
+                0.18f,
+                _obstacleMask,
+                true,
+                out RaycastHit obstacleHit,
+                out Collider obstacleCollider))
+            {
+                HandleObstacleImpact(obstacleHit.point, obstacleCollider);
+                ReleaseSelf();
+                return true;
+            }
+
+            int enemyCastMask = (_obstacleMask != 0 ? ~_obstacleMask : Physics.DefaultRaycastLayers) & ~(1 << 2);
+
+            int overlapCount = Physics.OverlapSphereNonAlloc(
+                castOrigin,
+                ProjectileRadius,
+                _muzzleOverlapHits,
+                enemyCastMask,
+                QueryTriggerInteraction.Ignore);
+
+            for (int i = 0; i < overlapCount; i++)
+            {
+                if (TryHitColliderTarget(_muzzleOverlapHits[i], castOrigin))
+                {
+                    return true;
+                }
+            }
+
+            int castCount = Physics.SphereCastNonAlloc(
+                castOrigin,
+                ProjectileRadius,
+                delta / dist,
+                _muzzleCastHits,
+                dist,
+                enemyCastMask,
+                QueryTriggerInteraction.Ignore);
+
+            for (int i = 0; i < castCount; i++)
+            {
+                RaycastHit hit = _muzzleCastHits[i];
+                if (TryHitColliderTarget(hit.collider, hit.point))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private bool TryHitColliderTarget(Collider col, Vector3 hitPos)
+        {
+            if (col == null) return false;
+            ICombatTarget target = col.GetComponentInParent<ICombatTarget>();
+            if (target == null || !target.IsTargetAlive) return false;
+
+            int targetId = target.CombatTargetId;
+            if (WasAlreadyHit(targetId)) return false;
+
+            MarkHit(targetId);
+            target.ApplyDamage(_damage, _isCrit);
+
+            if (_blastRadius > 0f)
+            {
+                ExplodeAt(hitPos, targetId);
+            }
+
+            if (_pierceLeft <= 0)
+            {
+                ReleaseSelf();
+                return true;
+            }
+
+            _pierceLeft--;
+            return false;
+        }
+
+        private void HandleObstacleImpact(Vector3 pos, Collider obstacleCollider)
+        {
+            ExplosiveObstacle3D explosive = obstacleCollider != null
+                ? obstacleCollider.GetComponentInParent<ExplosiveObstacle3D>()
+                : null;
+            if (explosive != null && explosive.IsTargetAlive && !WasAlreadyHit(explosive.CombatTargetId))
+            {
+                MarkHit(explosive.CombatTargetId);
+                explosive.ApplyDamage(_damage, _isCrit);
+            }
+
+            if (_blastRadius > 0f)
+            {
+                ExplodeAt(pos, explosive != null ? explosive.CombatTargetId : -1);
+            }
+            else if (_explosionPrefab != null && _pools != null)
+            {
+                var fx = _pools.Get<Explosion3D>(_explosionPrefab, pos, Quaternion.identity);
+                if (fx != null) fx.Play(_pools, 0.35f, _projColor, 0.12f);
             }
         }
 
@@ -158,25 +274,7 @@ namespace Game.Combat
 
             if (hitObstacle)
             {
-                ExplosiveObstacle3D explosive = obstacleCollider != null
-                    ? obstacleCollider.GetComponentInParent<ExplosiveObstacle3D>()
-                    : null;
-                if (explosive != null && explosive.IsTargetAlive && !WasAlreadyHit(explosive.CombatTargetId))
-                {
-                    MarkHit(explosive.CombatTargetId);
-                    explosive.ApplyDamage(_damage, _isCrit);
-                }
-
-                if (_blastRadius > 0f)
-                {
-                    ExplodeAt(pos, explosive != null ? explosive.CombatTargetId : -1);
-                }
-                else if (_explosionPrefab != null && _pools != null)
-                {
-                    var fx = _pools.Get<Explosion3D>(_explosionPrefab, pos, Quaternion.identity);
-                    if (fx != null) fx.Play(_pools, 0.35f, _projColor, 0.12f);
-                }
-
+                HandleObstacleImpact(pos, obstacleCollider);
                 ReleaseSelf();
             }
         }

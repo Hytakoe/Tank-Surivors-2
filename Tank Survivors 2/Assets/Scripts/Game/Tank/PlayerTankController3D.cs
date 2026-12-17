@@ -23,6 +23,7 @@ namespace Game.Tank
         public float MaxHp => _maxHp;
         public bool IsDead { get; private set; }
         public float CurrentRecoilPitch => _currentHullPitch;
+        public float HullRadius => _assembler != null && _assembler.HullData != null ? _assembler.HullData.colliderHalfExtent : 1.15f;
 
         public event System.Action OnTankDestroyed;
 

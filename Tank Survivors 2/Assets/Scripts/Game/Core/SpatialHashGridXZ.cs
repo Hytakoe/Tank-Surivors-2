@@ -130,6 +130,53 @@ namespace Game.Core
             return found;
         }
 
+        /// <summary>
+        /// Находит до <paramref name="maxCandidates"/> ближайших целей в радиусе <paramref name="maxRange"/>,
+        /// отсортированных по возрастанию квадрата расстояния в XZ (0 аллокаций).
+        /// </summary>
+        public int FindNearestCandidatesNonAlloc(float x, float z, float maxRange, int[] outExternalIds, float[] outDistSq, int maxCandidates)
+        {
+            if (_count == 0 || outExternalIds == null || outDistSq == null) return 0;
+            int cap = Mathf.Min(maxCandidates, Mathf.Min(outExternalIds.Length, outDistSq.Length));
+            if (cap <= 0) return 0;
+
+            int minX = Mathf.FloorToInt((x - maxRange) * _invCellSize);
+            int maxX = Mathf.FloorToInt((x + maxRange) * _invCellSize);
+            int minZ = Mathf.FloorToInt((z - maxRange) * _invCellSize);
+            int maxZ = Mathf.FloorToInt((z + maxRange) * _invCellSize);
+
+            float maxSq = maxRange * maxRange;
+            int written = 0;
+
+            for (int cz = minZ; cz <= maxZ; cz++)
+            {
+                for (int cx = minX; cx <= maxX; cx++)
+                {
+                    int idx = _cellHeads[Hash(cx, cz)];
+                    while (idx != -1)
+                    {
+                        float dx = _posX[idx] - x;
+                        float dz = _posZ[idx] - z;
+                        float sq = dx * dx + dz * dz;
+                        if (sq <= maxSq && (written < cap || sq < outDistSq[written - 1]))
+                        {
+                            int insertAt = written < cap ? written++ : cap - 1;
+                            while (insertAt > 0 && sq < outDistSq[insertAt - 1])
+                            {
+                                outDistSq[insertAt] = outDistSq[insertAt - 1];
+                                outExternalIds[insertAt] = outExternalIds[insertAt - 1];
+                                insertAt--;
+                            }
+                            outDistSq[insertAt] = sq;
+                            outExternalIds[insertAt] = _externalIds[idx];
+                        }
+                        idx = _nextIndex[idx];
+                    }
+                }
+            }
+            return written;
+        }
+
         public Vector3 ComputeSeparation(int selfExternalId, float x, float z, float selfRadius)
         {
             int minX = Mathf.FloorToInt((x - selfRadius * 2.5f) * _invCellSize);

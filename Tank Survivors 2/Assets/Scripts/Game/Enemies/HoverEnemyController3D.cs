@@ -186,12 +186,23 @@ namespace Game.Enemies
             }
 
             float effectiveSpeed = _data.moveSpeed * _speedMult;
-            Vector3 desiredVel = holdRange ? Vector3.zero : steerDir * effectiveSpeed;
+            float minPlayerDist = _player.HullRadius + TargetHitRadius;
+            bool atPlayerContact = dist <= minPlayerDist;
+            Vector3 desiredVel = (holdRange || atPlayerContact) ? Vector3.zero : steerDir * effectiveSpeed;
 
             if (_grid != null && _combatTargetId >= 0)
             {
                 Vector3 sep = _grid.ComputeSeparation(_combatTargetId, myPos.x, myPos.z, TargetHitRadius);
                 desiredVel += sep * (effectiveSpeed * 1.4f);
+            }
+
+            if (atPlayerContact)
+            {
+                float inwardVel = Vector3.Dot(desiredVel, moveDir);
+                if (inwardVel > 0f)
+                {
+                    desiredVel -= moveDir * inwardVel;
+                }
             }
 
             float obstacleRadius = TargetHitRadius * 0.85f;
@@ -205,6 +216,18 @@ namespace Game.Enemies
                 ref _slideSign,
                 ref _slideMemoryTimer,
                 _combatTargetId);
+
+            // Мягкое выталкивание врага наружу от центра танка игрока, если его продавила толпа или наехал игрок
+            Vector3 fromPlayer = nextPos - playerPos;
+            fromPlayer.y = 0f;
+            float nextDist = fromPlayer.magnitude;
+            if (nextDist < minPlayerDist)
+            {
+                Vector3 pushDir = nextDist > 0.001f ? fromPlayer / nextDist : -moveDir;
+                float targetDist = Mathf.Lerp(nextDist, minPlayerDist, 1f - Mathf.Exp(-14f * dt));
+                nextPos = new Vector3(playerPos.x + pushDir.x * targetDist, nextPos.y, playerPos.z + pushDir.z * targetDist);
+                ObstacleCollisionHelper.PushOutOfObstacles(ref nextPos, obstacleRadius, _obstacleMask);
+            }
             nextPos.y = _data.hoverMinY;
 
             // Деспавн слишком далеко улетевших врагов (если игрок быстро уехал)
@@ -240,9 +263,9 @@ namespace Game.Enemies
                 _alienTurret.rotation = Quaternion.LookRotation(moveDir, Vector3.up);
             }
 
-            // Контактный урон
+            // Контактный урон (учитываем minPlayerDist + небольшой зазор для срабатывания при касании)
             if (_contactTimer > 0f) _contactTimer -= dt;
-            float contactDist = TargetHitRadius + 1.05f;
+            float contactDist = minPlayerDist + 0.15f;
             if (dist <= contactDist && _contactTimer <= 0f)
             {
                 _contactTimer = _data.contactCooldown;
