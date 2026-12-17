@@ -25,11 +25,11 @@ namespace Game.Tank
         private MythicAbilityId _activeWeaponMythic = MythicAbilityId.None;
 
         public bool HasActiveWeaponMythic => _activeWeaponMythic != MythicAbilityId.None;
-        public float CooldownRemaining => Mathf.Max(0f, _cooldownEndTime - Time.time);
+        public float CooldownRemaining => IsBuffActive ? _cooldownTotal : Mathf.Max(0f, _cooldownEndTime - Time.time);
         public float CooldownTotal => _cooldownTotal;
         public float BuffRemaining => Mathf.Max(0f, _buffEndTime - Time.time);
         public bool IsBuffActive => BuffRemaining > 0f && HasActiveWeaponMythic;
-        public bool CanActivate => HasActiveWeaponMythic && Time.time >= _cooldownEndTime;
+        public bool CanActivate => HasActiveWeaponMythic && !IsBuffActive && Time.time >= _cooldownEndTime;
 
         public bool ShouldFireBackward =>
             _assembler != null && _assembler.TurretData != null && _assembler.TurretData.mythicAbility == MythicAbilityId.TurretStandardBackfire;
@@ -151,12 +151,13 @@ namespace Game.Tank
             System.Action onRequestStatRebuild)
         {
             if (!CanActivate) return;
-            _cooldownEndTime = Time.time + _cooldownTotal;
 
             switch (_activeWeaponMythic)
             {
                 case MythicAbilityId.WeaponRailLaserBeam:
                 {
+                    _buffEndTime = 0f;
+                    _cooldownEndTime = Time.time + _cooldownTotal;
                     Vector3 start = _assembler.FirePoint != null ? _assembler.FirePoint.position : (transform.position + Vector3.up * 0.85f);
                     Vector3 dir = _assembler.SocketTurret != null ? _assembler.SocketTurret.forward : transform.forward;
                     onRailBeamAbility?.Invoke(start, dir, stats.Get(StatType.Damage) * 10f);
@@ -164,6 +165,8 @@ namespace Game.Tank
                 }
                 case MythicAbilityId.WeaponCannonOrbitalStrike:
                 {
+                    _buffEndTime = 0f;
+                    _cooldownEndTime = Time.time + _cooldownTotal;
                     Vector3 target = transform.position + transform.forward * 6f;
                     if (enemyGrid != null && enemyGrid.TryFindNearest(transform.position.x, transform.position.z, 26f, out _, out Vector3 nearest))
                     {
@@ -174,6 +177,8 @@ namespace Game.Tank
                 }
                 case MythicAbilityId.WeaponShotgunNova:
                 {
+                    _buffEndTime = 0f;
+                    _cooldownEndTime = Time.time + _cooldownTotal;
                     onCircularNovaAbility?.Invoke(stats.Get(StatType.Damage));
                     break;
                 }
@@ -181,6 +186,8 @@ namespace Game.Tank
                 {
                     float dur = _assembler.WeaponData != null && _assembler.WeaponData.activeDuration > 0f ? _assembler.WeaponData.activeDuration : 10f;
                     _buffEndTime = Time.time + dur;
+                    // Откат длительных баффов начинается строго после завершения активной фазы
+                    _cooldownEndTime = _buffEndTime + _cooldownTotal;
                     onRequestStatRebuild?.Invoke();
                     break;
                 }
