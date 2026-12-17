@@ -28,9 +28,10 @@ MonoBehaviour:
     tr: "20 dakikal\u0131k dalgalara direnin ve \xD6nc\xFC Ku\u015Fatma Dretnotu
       d\xFC\u015Fman\u0131n\u0131 yok edin."
   biome: {fileID: 11400000, guid: 2db7609d4645fa647b61cf6327acf2b2, type: 2}
-  operationDurationSeconds: 1200
-  firstMiniBossSeconds: 390
-  secondMiniBossSeconds: 780
+  waveConfig: {fileID: 11400000, guid: 13389d1162ed3694888f34980aa6b838, type: 2}
+  operationDurationSeconds: 450
+  firstMiniBossSeconds: 150
+  secondMiniBossSeconds: 300
   enemyScalingPerMinute: 0.16
   completionScrapReward: 300
   waves:

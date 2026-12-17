@@ -329,7 +329,7 @@ namespace Game.EditorTools
                     ParseYamlString(text, "displayNameTr"));
 
                 asset.maxHp = ParseFloat(text, "maxHp", 20f);
-                asset.moveSpeed = ParseFloat(text, "moveSpeed", 2f) * 1.15f;
+                asset.moveSpeed = ParseFloat(text, "moveSpeed", 2f) * 1.725f;
                 asset.contactDamage = ParseFloat(text, "contactDamage", 8f);
                 asset.contactCooldown = ParseFloat(text, "contactCooldown", 0.6f);
                 asset.xpReward = ParseFloat(text, "xpValue", 2f);
@@ -697,22 +697,22 @@ namespace Game.EditorTools
                     $"Operation {i + 1}: {bSpec.name.en}",
                     $"Operasyon {i + 1}: {bSpec.name.tr}");
                 lvl.briefingText = new LocalizedText(
-                    $"Выдержите 20-минутный натиск волн и уничтожьте босса: {bTitle.t.ru}.",
-                    $"Survive 20 minutes of escalating waves and defeat {bTitle.t.en}.",
-                    $"20 dakikalık dalgalara direnin ve {bTitle.t.tr} düşmanını yok edin.");
+                    $"Выдержите 7.5-минутный натиск волн и уничтожьте босса: {bTitle.t.ru}.",
+                    $"Survive 7.5 minutes of escalating waves and defeat {bTitle.t.en}.",
+                    $"7.5 dakikalık dalgalara direnin ve {bTitle.t.tr} düşmanını yok edin.");
                 lvl.biome = biome;
-                lvl.operationDurationSeconds = 1200f; // 20 минут
-                lvl.firstMiniBossSeconds = 390f;      // 6:30
-                lvl.secondMiniBossSeconds = 780f;     // 13:00
-                lvl.enemyScalingPerMinute = 0.16f + i * 0.03f;
+                lvl.operationDurationSeconds = 450f; // 7.5 минут
+                lvl.firstMiniBossSeconds = 150f;      // 2:30
+                lvl.secondMiniBossSeconds = 300f;     // 5:00
+                lvl.enemyScalingPerMinute = 0.14f + i * 0.025f;
                 lvl.completionScrapReward = 300 + i * 150;
                 lvl.miniBossArchetype = miniBoss;
                 lvl.finalBoss = boss;
                 lvl.introDialogue = CreateDialogue($"diag_level_{i + 1}_intro", true,
                     (cmdOrlov, new LocalizedText(
-                        $"Высадка в сектор «{bSpec.name.ru}» завершена. Босс выйдет на орбиту через 20:00 - соберите лучшие модули!",
-                        $"Drop into «{bSpec.name.en}» complete. Final Boss arrives at 20:00 - gather modular upgrades!",
-                        $"«{bSpec.name.tr}» sektörüne iniş tamamlandı. Son Boss 20:00da gelecek - modülleri topla!")));
+                        $"Высадка в сектор «{bSpec.name.ru}» завершена. Босс выйдет на орбиту через 07:30 - соберите лучшие модули!",
+                        $"Drop into «{bSpec.name.en}» complete. Final Boss arrives at 07:30 - gather modular upgrades!",
+                        $"«{bSpec.name.tr}» sektörüne iniş tamamlandı. Son Boss 07:30da gelecek - modülleri topla!")));
                 lvl.victoryDialogue = boss.defeatDialogue;
                 lvl.waves = BuildWavesForLevel(db.enemies, bSpec.hpScale);
 

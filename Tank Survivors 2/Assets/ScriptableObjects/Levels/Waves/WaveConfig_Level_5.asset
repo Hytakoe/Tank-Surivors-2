@@ -1,0 +1,119 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a89b1254592a304b8b2c734fb320443, type: 3}
+  m_Name: WaveConfig_Level_5
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.LevelWaveConfig
+  operationDurationSeconds: 450
+  enemyScalingPerMinute: 0.24
+  endlessMiniBossIntervalSeconds: 180
+  miniBossTimings:
+  - triggerSeconds: 120
+    miniBossArchetype: {fileID: 11400000, guid: 94851bd0b54aedb4ba539e4ee9921fdc, type: 2}
+    hpMultiplier: 2
+    damageMultiplier: 1.55
+    speedMultiplier: 1.15
+    showToastWarning: 1
+  - triggerSeconds: 270
+    miniBossArchetype: {fileID: 11400000, guid: 94851bd0b54aedb4ba539e4ee9921fdc, type: 2}
+    hpMultiplier: 2.6
+    damageMultiplier: 1.8
+    speedMultiplier: 1.22
+    showToastWarning: 1
+  finalBossSpawnSeconds: -1
+  finalBoss: {fileID: 11400000, guid: 863f1556298cbad40b91fd5ec4febffe, type: 2}
+  phases:
+  - phaseName: "0:00 - \u0422\u043E\u043A\u0441\u0438\u0447\u043D\u044B\u0439 \u0430\u0432\u0430\u043D\u0433\u0430\u0440\u0434"
+    startSeconds: 0
+    spawnInterval: 0.9
+    spawnBatchCount: 2
+    maxConcurrentEnemies: 30
+    hpMultiplier: 2.4
+    damageMultiplier: 1.6
+    speedMultiplier: 1.14
+    enemies:
+    - enemy: {fileID: 11400000, guid: 4ef8c7c442b2a34469b783424bd79a1b, type: 2}
+      weight: 8
+    - enemy: {fileID: 11400000, guid: ca4df56331f826c4d8a98c98438d1620, type: 2}
+      weight: 8
+    - enemy: {fileID: 11400000, guid: a953519d49535ae4885bc98e3989abeb, type: 2}
+      weight: 6
+    - enemy: {fileID: 11400000, guid: 4820907a985f643438c81c5139e45237, type: 2}
+      weight: 5
+  - phaseName: "1:30 - \u041C\u0443\u0442\u0430\u043D\u0442\u044B \u0431\u043E\u043B\u043E\u0442"
+    startSeconds: 90
+    spawnInterval: 0.75
+    spawnBatchCount: 2
+    maxConcurrentEnemies: 40
+    hpMultiplier: 2.95
+    damageMultiplier: 1.8
+    speedMultiplier: 1.18
+    enemies:
+    - enemy: {fileID: 11400000, guid: 0eb85f23d8e64ba4d904ffb0896e46f8, type: 2}
+      weight: 8
+    - enemy: {fileID: 11400000, guid: b28d26b2e06b2e2419c0d89c797f9465, type: 2}
+      weight: 7
+    - enemy: {fileID: 11400000, guid: 4820907a985f643438c81c5139e45237, type: 2}
+      weight: 6
+    - enemy: {fileID: 11400000, guid: a242d2f70c5348248a36116155f71f0e, type: 2}
+      weight: 5
+  - phaseName: "3:00 - \u0422\u044F\u0436\u0451\u043B\u0430\u044F \u0433\u0432\u0430\u0440\u0434\u0438\u044F"
+    startSeconds: 180
+    spawnInterval: 0.65
+    spawnBatchCount: 3
+    maxConcurrentEnemies: 50
+    hpMultiplier: 3.6
+    damageMultiplier: 2
+    speedMultiplier: 1.22
+    enemies:
+    - enemy: {fileID: 11400000, guid: cc4715787316e3d4da8b6c9bdff93130, type: 2}
+      weight: 8
+    - enemy: {fileID: 11400000, guid: a242d2f70c5348248a36116155f71f0e, type: 2}
+      weight: 6
+    - enemy: {fileID: 11400000, guid: e3c3e186c56fdd9419c41f0d1fac4157, type: 2}
+      weight: 4
+    - enemy: {fileID: 11400000, guid: 0eb85f23d8e64ba4d904ffb0896e46f8, type: 2}
+      weight: 7
+  - phaseName: "4:30 - \u0427\u0443\u043C\u043D\u043E\u0439 \u043D\u0430\u0442\u0438\u0441\u043A"
+    startSeconds: 270
+    spawnInterval: 0.55
+    spawnBatchCount: 3
+    maxConcurrentEnemies: 58
+    hpMultiplier: 4.4
+    damageMultiplier: 2.25
+    speedMultiplier: 1.26
+    enemies:
+    - enemy: {fileID: 11400000, guid: cc4715787316e3d4da8b6c9bdff93130, type: 2}
+      weight: 8
+    - enemy: {fileID: 11400000, guid: e3c3e186c56fdd9419c41f0d1fac4157, type: 2}
+      weight: 6
+    - enemy: {fileID: 11400000, guid: 0eb85f23d8e64ba4d904ffb0896e46f8, type: 2}
+      weight: 8
+    - enemy: {fileID: 11400000, guid: b28d26b2e06b2e2419c0d89c797f9465, type: 2}
+      weight: 6
+  - phaseName: "6:00 - \u0410\u043F\u043E\u043A\u0430\u043B\u0438\u043F\u0441\u0438\u0441
+      \u0441\u0435\u043A\u0442\u043E\u0440\u0430"
+    startSeconds: 360
+    spawnInterval: 0.45
+    spawnBatchCount: 3
+    maxConcurrentEnemies: 65
+    hpMultiplier: 5.3
+    damageMultiplier: 2.5
+    speedMultiplier: 1.32
+    enemies:
+    - enemy: {fileID: 11400000, guid: e3c3e186c56fdd9419c41f0d1fac4157, type: 2}
+      weight: 7
+    - enemy: {fileID: 11400000, guid: cc4715787316e3d4da8b6c9bdff93130, type: 2}
+      weight: 9
+    - enemy: {fileID: 11400000, guid: 0eb85f23d8e64ba4d904ffb0896e46f8, type: 2}
+      weight: 8
+    - enemy: {fileID: 11400000, guid: a242d2f70c5348248a36116155f71f0e, type: 2}
+      weight: 6

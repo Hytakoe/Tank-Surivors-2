@@ -28,9 +28,10 @@ MonoBehaviour:
     tr: "20 dakikal\u0131k dalgalara direnin ve Kriyo Dev S\u0131f\u0131r d\xFC\u015Fman\u0131n\u0131
       yok edin."
   biome: {fileID: 11400000, guid: 61a402bb4825cc44eb52a9952b8f7c68, type: 2}
-  operationDurationSeconds: 1200
-  firstMiniBossSeconds: 390
-  secondMiniBossSeconds: 780
+  waveConfig: {fileID: 11400000, guid: ac03e2c43003397429ca04af612554a6, type: 2}
+  operationDurationSeconds: 450
+  firstMiniBossSeconds: 150
+  secondMiniBossSeconds: 300
   enemyScalingPerMinute: 0.22
   completionScrapReward: 600
   waves:

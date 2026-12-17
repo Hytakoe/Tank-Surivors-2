@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4dbd83554e97a4645b0372bcb09571bd, type: 3}
+  m_Name: scrap_pack_medium
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.ShopProductData
+  yandexPurchaseId: scrap_pack_medium
+  category: 0
+  fallbackTitle:
+    ru: "\u0413\u0440\u0443\u0437 \u0442\u0435\u0445\u043D\u043E-\u043B\u043E\u043C\u0430"
+    en: Medium Scrap Supply
+    tr: Orta Hurda Paketi
+  fallbackDescription:
+    ru: "+1 000 \u0442\u0435\u0445\u043D\u043E-\u043B\u043E\u043C\u0430 \u0434\u043B\u044F
+      \u043F\u0440\u043E\u043A\u0430\u0447\u043A\u0438 \u0410\u043D\u0433\u0430\u0440\u0430"
+    en: +1,000 Tech Scrap for Hangar upgrades
+    tr: "At\xF6lye i\xE7in +1.000 Tekno Hurda"
+  icon: {fileID: 0}
+  grantScrapAmount: 1000
+  unlockSkin: {fileID: 0}
+  grantDoubleScrapMultiplier: 0
+  startRunWithEpicBlueprint: 0
+  isConsumable: 1
+  editorMockPrice: 69

@@ -28,9 +28,10 @@ MonoBehaviour:
     tr: "20 dakikal\u0131k dalgalara direnin ve Kristal Y\u0131k\u0131c\u0131 d\xFC\u015Fman\u0131n\u0131
       yok edin."
   biome: {fileID: 11400000, guid: 4691ad9ea505de244bd12ebe39b7a2c4, type: 2}
-  operationDurationSeconds: 1200
-  firstMiniBossSeconds: 390
-  secondMiniBossSeconds: 780
+  waveConfig: {fileID: 11400000, guid: c304326228aa71749a5ae42ce10ff9c3, type: 2}
+  operationDurationSeconds: 450
+  firstMiniBossSeconds: 150
+  secondMiniBossSeconds: 300
   enemyScalingPerMinute: 0.19
   completionScrapReward: 450
   waves:

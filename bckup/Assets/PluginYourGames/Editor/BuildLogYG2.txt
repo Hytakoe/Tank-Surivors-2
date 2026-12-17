@@ -1,0 +1,3 @@
+﻿Build path: H:/UnityProjects/Tank_survivors_2_build
+Build number: 5
+PluginYG version: 2.0092

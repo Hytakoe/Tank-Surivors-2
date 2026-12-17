@@ -28,9 +28,10 @@ MonoBehaviour:
     tr: "20 dakikal\u0131k dalgalara direnin ve Veba Biyo-Titan\u0131 d\xFC\u015Fman\u0131n\u0131
       yok edin."
   biome: {fileID: 11400000, guid: 70a539b77fc9f3747ada06310e89c27c, type: 2}
-  operationDurationSeconds: 1200
-  firstMiniBossSeconds: 390
-  secondMiniBossSeconds: 780
+  waveConfig: {fileID: 11400000, guid: 18445d830dd933941bbe0f4e3501d513, type: 2}
+  operationDurationSeconds: 450
+  firstMiniBossSeconds: 150
+  secondMiniBossSeconds: 300
   enemyScalingPerMinute: 0.28
   completionScrapReward: 900
   waves:

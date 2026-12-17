@@ -885,7 +885,9 @@ namespace Game.Core
             PublishXp();
             PublishKillsScore();
             EventBus.Publish(new PartsUpdatedEvent());
-            EventBus.Publish(new RunTimerSecondEvent { Minutes = 0, Seconds = 0, TotalSeconds = 0f, OperationDuration = LevelProgression.SelectedEndlessMode ? -1f : 1200f });
+            LevelConfigData selectedLvl = LevelProgression != null ? LevelProgression.GetSelectedLevel() : null;
+            float opDuration = selectedLvl != null ? selectedLvl.GetOperationDurationSeconds() : 450f;
+            EventBus.Publish(new RunTimerSecondEvent { Minutes = 0, Seconds = 0, TotalSeconds = 0f, OperationDuration = LevelProgression != null && LevelProgression.SelectedEndlessMode ? -1f : opDuration });
         }
 
         private void PublishXp()

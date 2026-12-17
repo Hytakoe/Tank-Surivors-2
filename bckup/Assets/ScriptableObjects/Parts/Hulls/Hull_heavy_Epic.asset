@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2d73120ff665c1418c5bb437a75b607, type: 3}
+  m_Name: Hull_heavy_Epic
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.TankHullData
+  partId: Hull_heavy_Epic
+  archetypeId: hull_heavy
+  rarity: 3
+  title:
+    ru: "\u0422\u044F\u0436\u0451\u043B\u0430\u044F \u043E\u0441\u043D\u043E\u0432\u0430"
+    en: Heavy Hull
+    tr: "A\u011F\u0131r G\xF6vde"
+  description:
+    ru: "+150 \u043F\u0440\u043E\u0447\u043D\u043E\u0441\u0442\u044C, +15% \u0431\u0440\u043E\u043D\u044F,
+      -5,12% \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u044C, +4 \u0440\u0435\u0433\u0435\u043D\u0435\u0440\u0430\u0446\u0438\u044F,
+      +0,5 \u0440\u0435\u0433\u0435\u043D\u0435\u0440\u0430\u0446\u0438\u044F"
+    en: +150 HP, +15% Armor, -5,12% Speed, +4 Regen, +0,5 Regen
+    tr: "+150 Can, +15% Z\u0131rh, -5,12% H\u0131z, +4 Yenilenme, +0,5 Yenilenme"
+  icon: {fileID: 21300000, guid: 70eeca7ecb5b8c642bef6a217f24be5f, type: 3}
+  prefab3D: {fileID: 6332362534896670007, guid: 4dfdead45acd6a7419effe31af885877, type: 3}
+  accentTint: {r: 0.9, g: 0.82, b: 0.65, a: 1}
+  mods:
+  - type: 0
+    value: 150
+    isPercent: 0
+  - type: 2
+    value: 0.14999999
+    isPercent: 0
+  - type: 1
+    value: -0.0512
+    isPercent: 1
+  - type: 3
+    value: 4
+    isPercent: 0
+  - type: 3
+    value: 0.5
+    isPercent: 0
+  mythicAbility: 0
+  colliderHalfExtent: 1.35
+  turnSpeedDegPerSec: 420
+  baseMoveSpeed: 5.4
+  baseMaxHp: 140

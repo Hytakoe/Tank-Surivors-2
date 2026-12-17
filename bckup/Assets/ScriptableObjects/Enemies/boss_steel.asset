@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed6a4ad58f95b2a439bc6671d24d72e6, type: 3}
+  m_Name: boss_steel
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.EnemyArchetypeData
+  enemyId: boss_steel
+  displayName:
+    ru: "\u0411\u041E\u0421\u0421: \u041A\u043E\u043C\u0430\u043D\u0434\u0438\u0440
+      \u0421\u0442\u0430\u043B\u044C"
+    en: 'BOSS: Commander Steel'
+    tr: "BOSS: Komutan \xC7elik"
+  prefab3D: {fileID: 1842855763049140579, guid: 796310de516d7fd4ab2e53af4a4f3f21, type: 3}
+  scale: 1.35
+  hoverMinY: 0.62
+  hitRadius: 2
+  maxHp: 3200
+  moveSpeed: 1.72
+  contactDamage: 36
+  contactCooldown: 0.6
+  isRanged: 0
+  attackRange: 8.1
+  preferredRange: 6.0750003
+  shotInterval: 2
+  shotDamage: 10
+  shotSpeed: 8.1
+  startTimeSeconds: 0
+  spawnWeight: 0
+  xpReward: 120
+  partDropChance: 1
+  medkitDropChance: 0.02
+  scrapDropChance: 1
+  scrapAmount: 35
+  isMiniBoss: 1
+  deathStyle: 1
+  enableSwarmWeave: 0
+  weaveAmplitude: 0.38
+  weaveFrequency: 2.8

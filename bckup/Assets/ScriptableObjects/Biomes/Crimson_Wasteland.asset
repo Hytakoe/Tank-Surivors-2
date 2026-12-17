@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3cd66d4ef908c19468f7f9f77ae9e225, type: 3}
+  m_Name: Crimson_Wasteland
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.BiomeVisualConfigData
+  biomeId: Crimson_Wasteland
+  biomeName:
+    ru: "\u0411\u0430\u0433\u0440\u043E\u0432\u044B\u0435 \u043F\u0443\u0441\u0442\u043E\u0448\u0438"
+    en: Crimson Wasteland
+    tr: "K\u0131z\u0131l \xC7orak Topraklar"
+  floorTilePrefab: {fileID: 7660565418243467703, guid: 4bd9a1f1216c36d4f86e56d8458c299b, type: 3}
+  obstaclePrefabs:
+  - {fileID: 8986650005162844519, guid: 8adc2e3fe1c101d45934883ccbe534c9, type: 3}
+  - {fileID: 1785744595602600845, guid: 7b971cb5b2fab9048a47df03333d44a3, type: 3}
+  - {fileID: 7829988322481479228, guid: c08887443d1967c408ba74f0d464c18f, type: 3}
+  explosiveObstaclePrefabs: []
+  decorPrefabs:
+  - {fileID: 8513598830312891881, guid: e3a84e5bb344d214e9284b5a9e5a1162, type: 3}
+  - {fileID: 4918550102994645990, guid: 7cde8835a5e28b84a93e3a8932a3ce7c, type: 3}
+  fogColor: {r: 0.2, g: 0.11, b: 0.1, a: 1}
+  fogDensity: 0.012
+  directionalLightColor: {r: 1, g: 0.88, b: 0.78, a: 1}
+  directionalLightIntensity: 1.15
+  obstacleDensityPerChunk: 0.7
+  decorDensityPerChunk: 1.8

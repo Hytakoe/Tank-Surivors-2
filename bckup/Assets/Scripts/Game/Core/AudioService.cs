@@ -1,0 +1,225 @@
+using Game.Data;
+using Game.Platform;
+using UnityEngine;
+using YG;
+
+namespace Game.Core
+{
+    /// <summary>
+    /// Управление музыкой и процедурными/семплированными SFX без внешнего аудио-спама.
+    /// Учитывает AudioFocusGuard и громкость из SavesYG (пп. 1.3, 4.7, 6.2).
+    /// </summary>
+    public sealed class AudioService : MonoBehaviour
+    {
+        private const float MinShootSfxInterval = 0.065f;
+        private const float MinHitMarkerSfxInterval = 0.06f;
+        private const float MinEnemyKillSfxInterval = 0.08f;
+
+        [SerializeField] private AudioClip musicClip;
+        [SerializeField] private AudioClip shootMgClip;
+        [SerializeField] private AudioClip shootCannonClip;
+        [SerializeField] private AudioClip shootPlasmaClip;
+        [SerializeField] private AudioClip hitMarkerClip;
+        [SerializeField] private AudioClip enemyKillClip;
+
+        private AudioSource _musicSource;
+        private AudioSource[] _sfxPool;
+        private int _sfxCursor;
+        private YandexPlatformService _platform;
+
+        private AudioClip _shootClip;
+        private AudioClip _hitClip;
+        private AudioClip _explosionClip;
+        private AudioClip _pickupClip;
+        private AudioClip _uiClickClip;
+        private float _lastShootSoundTime;
+        private float _lastHitSoundTime;
+        private float _lastHitMarkerSoundTime;
+        private float _lastEnemyKillSoundTime;
+
+        public void Initialize(YandexPlatformService platform)
+        {
+            _platform = platform;
+            if (YG2.saves != null && !YG2.saves.volumeDefault15Initialized)
+            {
+                YG2.saves.musicVolume = 0.15f;
+                YG2.saves.sfxVolume = 0.15f;
+                YG2.saves.isMuted = false;
+                YG2.saves.volumeDefault15Initialized = true;
+                platform?.SaveProgress(false);
+            }
+
+            if (musicClip == null)
+            {
+                musicClip = Resources.Load<AudioClip>("Audio/NeonRoadTrip");
+            }
+
+            _musicSource = gameObject.AddComponent<AudioSource>();
+            _musicSource.loop = true;
+            _musicSource.playOnAwake = false;
+            _musicSource.spatialBlend = 0f;
+
+            _sfxPool = new AudioSource[10];
+            for (int i = 0; i < _sfxPool.Length; i++)
+            {
+                var src = gameObject.AddComponent<AudioSource>();
+                src.playOnAwake = false;
+                src.spatialBlend = 0f;
+                _sfxPool[i] = src;
+            }
+
+            GenerateProceduralSfxClips();
+            ApplyVolumes();
+
+            if (musicClip != null)
+            {
+                _musicSource.clip = musicClip;
+                _musicSource.Play();
+            }
+
+            if (_platform != null)
+            {
+                _platform.OnAudioOrPauseStateChanged += ApplyVolumes;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (_platform != null)
+            {
+                _platform.OnAudioOrPauseStateChanged -= ApplyVolumes;
+            }
+        }
+
+        public void ApplyVolumes()
+        {
+            if (YG2.saves == null) return;
+            float master = YG2.saves.isMuted ? 0f : Mathf.Clamp01(YG2.saves.masterVolume);
+            if (_musicSource != null)
+            {
+                _musicSource.volume = master * Mathf.Clamp01(YG2.saves.musicVolume);
+            }
+        }
+
+        public void PlayShoot()
+        {
+            PlayShoot(WeaponFireMode.SingleProjectile);
+        }
+
+        public void PlayShoot(WeaponFireMode fireMode)
+        {
+            if (Time.unscaledTime - _lastShootSoundTime < MinShootSfxInterval) return;
+            _lastShootSoundTime = Time.unscaledTime;
+
+            AudioClip clip = ResolveShootClip(fireMode);
+            float baseVol = fireMode == WeaponFireMode.RotaryGatling ? 0.24f : 0.32f;
+            float volRand = Random.Range(0.95f, 1.0f);
+            float pitchRand = Random.Range(0.92f, 1.08f);
+            PlaySfx(clip, baseVol * volRand, pitchRand);
+        }
+
+        private AudioClip ResolveShootClip(WeaponFireMode fireMode)
+        {
+            switch (fireMode)
+            {
+                case WeaponFireMode.RotaryGatling:
+                case WeaponFireMode.AlternatingDuplex:
+                    return shootMgClip != null ? shootMgClip : _shootClip;
+                case WeaponFireMode.HitscanRailBeam:
+                    return shootPlasmaClip != null ? shootPlasmaClip : _shootClip;
+                default:
+                    return shootCannonClip != null ? shootCannonClip : _shootClip;
+            }
+        }
+
+        public void PlayHit()
+        {
+            if (Time.unscaledTime - _lastHitSoundTime < 0.05f) return;
+            _lastHitSoundTime = Time.unscaledTime;
+            PlaySfx(_hitClip, 0.24f, Random.Range(0.9f, 1.15f));
+        }
+
+        public void PlayHitMarker()
+        {
+            if (Time.unscaledTime - _lastHitMarkerSoundTime < MinHitMarkerSfxInterval) return;
+            _lastHitMarkerSoundTime = Time.unscaledTime;
+            AudioClip clip = hitMarkerClip != null ? hitMarkerClip : _hitClip;
+            PlaySfx(clip, 0.30f, Random.Range(0.95f, 1.15f));
+        }
+
+        public void PlayEnemyKill()
+        {
+            if (Time.unscaledTime - _lastEnemyKillSoundTime < MinEnemyKillSfxInterval) return;
+            _lastEnemyKillSoundTime = Time.unscaledTime;
+            AudioClip clip = enemyKillClip != null ? enemyKillClip : _explosionClip;
+            PlaySfx(clip, 0.44f, Random.Range(0.90f, 1.10f));
+        }
+
+        public void PlayExplosion() => PlaySfx(_explosionClip, 0.45f, Random.Range(0.88f, 1.05f));
+        public void PlayPickup() => PlaySfx(_pickupClip, 0.35f, Random.Range(0.98f, 1.12f));
+        public void PlayUiClick() => PlaySfx(_uiClickClip, 0.32f, 1f);
+
+        private void PlaySfx(AudioClip clip, float baseVol, float pitch)
+        {
+            if (clip == null || YG2.saves == null || YG2.saves.isMuted) return;
+            if (AudioListener.pause) return;
+
+            float vol = baseVol * Mathf.Clamp01(YG2.saves.masterVolume) * Mathf.Clamp01(YG2.saves.sfxVolume);
+            if (vol <= 0.005f) return;
+
+            AudioSource src = _sfxPool[_sfxCursor];
+            _sfxCursor = (_sfxCursor + 1) % _sfxPool.Length;
+            src.pitch = pitch;
+            src.PlayOneShot(clip, vol);
+        }
+
+        private void GenerateProceduralSfxClips()
+        {
+            _shootClip = MakeToneClip("sfx_shoot", 0.08f, 420f, 140f, 0.35f);
+            _hitClip = MakeToneClip("sfx_hit", 0.05f, 220f, 95f, 0.4f);
+            _explosionClip = MakeNoiseBurstClip("sfx_boom", 0.24f);
+            _pickupClip = MakeToneClip("sfx_pickup", 0.11f, 520f, 880f, 0.1f);
+            _uiClickClip = MakeToneClip("sfx_ui", 0.045f, 640f, 520f, 0.05f);
+        }
+
+        private static AudioClip MakeToneClip(string name, float duration, float startHz, float endHz, float noiseMix)
+        {
+            const int sampleRate = 22050;
+            int count = Mathf.Max(256, Mathf.RoundToInt(sampleRate * duration));
+            float[] samples = new float[count];
+            float phase = 0f;
+            for (int i = 0; i < count; i++)
+            {
+                float t = i / (float)count;
+                float env = (1f - t) * (1f - t);
+                float freq = Mathf.Lerp(startHz, endHz, t);
+                phase += (2f * Mathf.PI * freq) / sampleRate;
+                float tone = Mathf.Sin(phase);
+                float noise = ((i * 1103515245 + 12345) & 0xFFFF) / 32768f - 1f;
+                samples[i] = Mathf.Clamp((tone * (1f - noiseMix) + noise * noiseMix) * env, -1f, 1f);
+            }
+            var clip = AudioClip.Create(name, count, 1, sampleRate, false);
+            clip.SetData(samples, 0);
+            return clip;
+        }
+
+        private static AudioClip MakeNoiseBurstClip(string name, float duration)
+        {
+            const int sampleRate = 22050;
+            int count = Mathf.Max(512, Mathf.RoundToInt(sampleRate * duration));
+            float[] samples = new float[count];
+            float lp = 0f;
+            for (int i = 0; i < count; i++)
+            {
+                float t = i / (float)count;
+                float env = Mathf.Pow(1f - t, 1.5f);
+                float n = ((i * 214013 + 2531011) & 0xFFFF) / 32768f - 1f;
+                lp = Mathf.Lerp(lp, n, 0.18f);
+                samples[i] = Mathf.Clamp(lp * env * 1.4f, -1f, 1f);
+            }
+            var clip = AudioClip.Create(name, count, 1, sampleRate, false);
+            clip.SetData(samples, 0);
+            return clip;
+        }
+    }
+}

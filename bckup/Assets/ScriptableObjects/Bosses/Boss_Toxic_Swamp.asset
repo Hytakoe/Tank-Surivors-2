@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bcdc66bad66ae5043a309ce93fa48704, type: 3}
+  m_Name: Boss_Toxic_Swamp
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.BossEncounterData
+  bossId: boss_toxic_swamp
+  bossTitle:
+    ru: "\u0411\u0438\u043E-\u0422\u0438\u0442\u0430\u043D \u0427\u0443\u043C\u044B"
+    en: Plague Bio-Titan
+    tr: "Veba Biyo-Titan\u0131"
+  bossSubtitle:
+    ru: "\u0412\u0435\u0440\u0445\u043E\u0432\u043D\u044B\u0439 \u0432\u043B\u0430\u0434\u044B\u043A\u0430
+      \u043A\u0441\u0435\u043D\u043E\u0441\u043E\u0432"
+    en: Apex Xeno Sovereign
+    tr: "Y\xFCce Uzayl\u0131 H\xFCk\xFCmdar\u0131"
+  bossPrefab3D: {fileID: 1842855763049140579, guid: 796310de516d7fd4ab2e53af4a4f3f21, type: 3}
+  scale: 2.1299999
+  hoverMinY: 0.62
+  hitRadius: 2.5
+  maxHp: 15674.999
+  moveSpeed: 2.23
+  contactDamage: 91.2
+  projectileDamage: 57
+  projectileSpeed: 10.5
+  destructibleCoreCount: 3
+  coreHpFraction: 0.14
+  phases:
+  - triggerHpFraction: 1
+    primaryPattern: 1
+    secondaryPattern: 0
+    attackCooldown: 3.4
+    speedMultiplier: 1
+    phaseAuraColor: {r: 1, g: 0.55, b: 0.15, a: 1}
+  - triggerHpFraction: 0.65
+    primaryPattern: 4
+    secondaryPattern: 1
+    attackCooldown: 2.6
+    speedMultiplier: 1.25
+    phaseAuraColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  - triggerHpFraction: 0.3
+    primaryPattern: 4
+    secondaryPattern: 4
+    attackCooldown: 2
+    speedMultiplier: 1.45
+    phaseAuraColor: {r: 1, g: 0.1, b: 0.45, a: 1}
+  rewardScrap: 730
+  introDialogue: {fileID: 11400000, guid: df9d70ef0b3bb0b43af42b00eded81d3, type: 2}
+  defeatDialogue: {fileID: 11400000, guid: c1dc48dabc78e2e4d9f3cc215b5322af, type: 2}

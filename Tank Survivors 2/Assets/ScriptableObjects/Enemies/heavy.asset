@@ -22,7 +22,7 @@ MonoBehaviour:
   hoverMinY: 0.51
   hitRadius: 1.25
   maxHp: 95
-  moveSpeed: 1.0925
+  moveSpeed: 1.64
   contactDamage: 20
   contactCooldown: 0.6
   isRanged: 0

@@ -23,11 +23,14 @@ namespace Game.Data
         public LocalizedText briefingText;
         public BiomeVisualConfigData biome;
 
-        [Header("20-Minute Operation Structure")]
-        public float operationDurationSeconds = 1200f; // 20 минут до Финального Босса
-        public float firstMiniBossSeconds = 390f;      // 6:30
-        public float secondMiniBossSeconds = 780f;     // 13:00
-        public float enemyScalingPerMinute = 0.16f;
+        [Header("Wave & Boss Config")]
+        public LevelWaveConfig waveConfig;
+
+        [Header("Legacy / Fallback Operation Structure")]
+        public float operationDurationSeconds = 450f; // 7.5 минут до Финального Босса
+        public float firstMiniBossSeconds = 150f;      // 2:30
+        public float secondMiniBossSeconds = 300f;     // 5:00
+        public float enemyScalingPerMinute = 0.14f;
         public int completionScrapReward = 300;
 
         [Header("Waves & Boss")]
@@ -39,5 +42,10 @@ namespace Game.Data
         public DialogueSequenceData introDialogue;
         public DialogueSequenceData midRunDialogue;
         public DialogueSequenceData victoryDialogue;
+
+        public float GetOperationDurationSeconds()
+        {
+            return waveConfig != null ? waveConfig.operationDurationSeconds : operationDurationSeconds;
+        }
     }
 }

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8e2eefdbfa1dd04ca0cb6e9674ee759, type: 3}
+  m_Name: dmg_e
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.UpgradeCardData
+  upgradeId: dmg_e
+  rarity: 3
+  title:
+    ru: "\u041C\u043E\u0449\u043D\u044B\u0439 \u0437\u0430\u0440\u044F\u0434"
+    en: Power Charge
+    tr: "G\xFC\xE7l\xFC \u015Earj"
+  description:
+    ru: "+25% \u0443\u0440\u043E\u043D"
+    en: +25% Damage
+    tr: +25% Hasar
+  icon: {fileID: 0}
+  maxStacks: 4
+  mods:
+  - type: 4
+    value: 0.25
+    isPercent: 1

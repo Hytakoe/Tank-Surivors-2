@@ -1,0 +1,52 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Game.Data
+{
+    /// <summary>
+    /// Главная база конфигураций игры (Assets/Resources/Configs/GameCatalogDatabase.asset).
+    /// Обеспечивает быстрый безмусорный доступ ко всем частям, карточкам, уровням, скинам и товарам.
+    /// </summary>
+    [CreateAssetMenu(menuName = "TS2/Game Catalog Database", fileName = "GameCatalogDatabase")]
+    public sealed class GameCatalogDatabase : ScriptableObject
+    {
+        [Header("Player Starter Parts")]
+        public TankHullData defaultHull;
+        public TankTurretData defaultTurret;
+        public TankWeaponData defaultWeapon;
+
+        [Header("All Modular Parts")]
+        public List<TankHullData> hulls = new List<TankHullData>();
+        public List<TankTurretData> turrets = new List<TankTurretData>();
+        public List<TankWeaponData> weapons = new List<TankWeaponData>();
+
+        [Header("Run & Hangar Upgrades")]
+        public List<UpgradeCardData> runUpgrades = new List<UpgradeCardData>();
+        public List<MetaUpgradeData> metaUpgrades = new List<MetaUpgradeData>();
+
+        [Header("Enemies, Biomes & Levels")]
+        public List<EnemyArchetypeData> enemies = new List<EnemyArchetypeData>();
+        public List<BiomeVisualConfigData> biomes = new List<BiomeVisualConfigData>();
+        public List<LevelConfigData> levels = new List<LevelConfigData>();
+
+        [Header("Skins, Yandex IAP Shop & Narrative")]
+        public List<TankSkinData> skins = new List<TankSkinData>();
+        public List<ShopProductData> shopProducts = new List<ShopProductData>();
+        public List<CharacterProfileData> characters = new List<CharacterProfileData>();
+        public DialogueSequenceData firstHangarDialogue;
+
+        public TankPartData FindPartById(string partId)
+        {
+            for (int i = 0; i < hulls.Count; i++) if (hulls[i] != null && hulls[i].partId == partId) return hulls[i];
+            for (int i = 0; i < turrets.Count; i++) if (turrets[i] != null && turrets[i].partId == partId) return turrets[i];
+            for (int i = 0; i < weapons.Count; i++) if (weapons[i] != null && weapons[i].partId == partId) return weapons[i];
+            return null;
+        }
+
+        public TankSkinData FindSkin(string skinId)
+        {
+            for (int i = 0; i < skins.Count; i++) if (skins[i] != null && skins[i].skinId == skinId) return skins[i];
+            return skins.Count > 0 ? skins[0] : null;
+        }
+    }
+}

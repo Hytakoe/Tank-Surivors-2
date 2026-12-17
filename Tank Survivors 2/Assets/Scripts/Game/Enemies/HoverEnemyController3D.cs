@@ -30,6 +30,7 @@ namespace Game.Enemies
         private float _hp;
         private float _maxHp;
         private float _damageMult = 1f;
+        private float _speedMult = 1f;
         private float _contactTimer;
         private float _shotTimer;
         private float _hoverPhase;
@@ -89,13 +90,15 @@ namespace Game.Enemies
             System.Action<HoverEnemyController3D, EnemyArchetypeData, Vector3> onKilled,
             System.Action<Vector3, Vector3, float, float> onSpawnEnemyShot,
             System.Action<Vector3, float, int, bool> onSpawnDeathBurst = null,
-            int obstacleMask = 0)
+            int obstacleMask = 0,
+            float speedMult = 1f)
         {
             _pools = pools;
             _grid = grid;
             _player = player;
             _data = data;
             _damageMult = dmgMult;
+            _speedMult = Mathf.Max(0.1f, speedMult);
             _onKilled = onKilled;
             _onSpawnEnemyShot = onSpawnEnemyShot;
             _onSpawnDeathBurst = onSpawnDeathBurst;
@@ -174,19 +177,20 @@ namespace Game.Enemies
                 steerDir = (moveDir + right * lateral).normalized;
             }
 
-            Vector3 desiredVel = holdRange ? Vector3.zero : steerDir * _data.moveSpeed;
+            float effectiveSpeed = _data.moveSpeed * _speedMult;
+            Vector3 desiredVel = holdRange ? Vector3.zero : steerDir * effectiveSpeed;
 
             if (_grid != null && _combatTargetId >= 0)
             {
                 Vector3 sep = _grid.ComputeSeparation(_combatTargetId, myPos.x, myPos.z, TargetHitRadius);
-                desiredVel += sep * (_data.moveSpeed * 1.4f);
+                desiredVel += sep * (effectiveSpeed * 1.4f);
             }
 
             float obstacleRadius = TargetHitRadius * 0.85f;
             Vector3 nextPos = ObstacleCollisionHelper.MoveAndSlideXZ(
                 myPos,
                 desiredVel,
-                _data.moveSpeed,
+                effectiveSpeed,
                 obstacleRadius,
                 _obstacleMask,
                 dt,

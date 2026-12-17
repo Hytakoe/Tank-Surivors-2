@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c01b1a399216ee147bea3b25f8adb0d4, type: 3}
+  m_Name: meta_xp_core
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.MetaUpgradeData
+  upgradeId: meta_xp_core
+  title:
+    ru: "\u0410\u043D\u0430\u043B\u0438\u0437\u0430\u0442\u043E\u0440 \u0431\u043E\u044F"
+    en: Tactical XP Core
+    tr: "Taktik XP \xC7ekirde\u011Fi"
+  description:
+    ru: "+10% \u043A \u043F\u043E\u043B\u0443\u0447\u0430\u0435\u043C\u043E\u043C\u0443
+      \u043E\u043F\u044B\u0442\u0443 \u0437\u0430 \u0443\u0440\u043E\u0432\u0435\u043D\u044C"
+    en: +10% XP Gain per level
+    tr: "Seviye ba\u015F\u0131na +%10 XP"
+  icon: {fileID: 0}
+  perLevelBonus:
+    type: 11
+    value: 0.1
+    isPercent: 1
+  maxLevel: 8
+  baseScrapCost: 50
+  costGrowthFactor: 1.4

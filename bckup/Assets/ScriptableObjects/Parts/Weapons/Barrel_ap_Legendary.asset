@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6518ff4f804f97640bbff88e9ec4bb9d, type: 3}
+  m_Name: Barrel_ap_Legendary
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.TankWeaponData
+  partId: Barrel_ap_Legendary
+  archetypeId: barrel_ap
+  rarity: 4
+  title:
+    ru: "\u0411\u0440\u043E\u043D\u0435\u0431\u043E\u0439\u043D\u0430\u044F \u043F\u0443\u0448\u043A\u0430"
+    en: AP Gun
+    tr: "Z\u0131rh Delici Namlu"
+  description:
+    ru: "+3 \u043F\u0440\u043E\u0431\u0438\u0442\u0438\u0435, -4,16% \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u0440\u0435\u043B\u044C\u043D\u043E\u0441\u0442\u044C,
+      +8% \u0443\u0440\u043E\u043D, +1 \u043F\u0440\u043E\u0431\u0438\u0442\u0438\u0435"
+    en: +3 Pierce, -4,16% Fire Rate, +8% Damage, +1 Pierce
+    tr: "+3 Delme, -4,16% At\u0131\u015F H\u0131z\u0131, +8% Hasar, +1 Delme"
+  icon: {fileID: 21300000, guid: 8a521c4baf6cbec4981c0433c0090b4a, type: 3}
+  prefab3D: {fileID: 8072902093409501993, guid: ac561fcd2ef614248865e5b887061ceb, type: 3}
+  accentTint: {r: 0.7, g: 0.75, b: 0.85, a: 1}
+  mods:
+  - type: 8
+    value: 3
+    isPercent: 0
+  - type: 5
+    value: -0.0416
+    isPercent: 1
+  - type: 4
+    value: 0.08
+    isPercent: 1
+  - type: 8
+    value: 1
+    isPercent: 0
+  mythicAbility: 0
+  fireMode: 0
+  spreadAngleDeg: 12
+  recoilDistance: 0.16
+  rotarySpinSpeed: 720
+  activeCooldown: 10
+  activeDuration: 10

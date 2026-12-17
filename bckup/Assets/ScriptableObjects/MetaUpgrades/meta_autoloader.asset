@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c01b1a399216ee147bea3b25f8adb0d4, type: 3}
+  m_Name: meta_autoloader
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.MetaUpgradeData
+  upgradeId: meta_autoloader
+  title:
+    ru: "\u0410\u0432\u0442\u043E\u0437\u0430\u0440\u044F\u0436\u0430\u0442\u0435\u043B\u044C"
+    en: Autoloader Mechanism
+    tr: "Otomatik Y\xFCkleyici"
+  description:
+    ru: "+6% \u043A \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u0440\u0435\u043B\u044C\u043D\u043E\u0441\u0442\u0438
+      \u0437\u0430 \u0443\u0440\u043E\u0432\u0435\u043D\u044C"
+    en: +6% Fire Rate per level
+    tr: "Seviye ba\u015F\u0131na +%6 At\u0131\u015F H\u0131z\u0131"
+  icon: {fileID: 0}
+  perLevelBonus:
+    type: 5
+    value: 0.06
+    isPercent: 1
+  maxLevel: 8
+  baseScrapCost: 55
+  costGrowthFactor: 1.45

@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2d73120ff665c1418c5bb437a75b607, type: 3}
+  m_Name: Hull_fortress_Uncommon
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.TankHullData
+  partId: Hull_fortress_Uncommon
+  archetypeId: hull_fortress
+  rarity: 1
+  title:
+    ru: "\u041E\u0441\u043D\u043E\u0432\u0430 \xAB\u041A\u0440\u0435\u043F\u043E\u0441\u0442\u044C\xBB"
+    en: Fortress Hull
+    tr: "Kale G\xF6vdesi"
+  description:
+    ru: "+154 \u043F\u0440\u043E\u0447\u043D\u043E\u0441\u0442\u044C, +14% \u0431\u0440\u043E\u043D\u044F,
+      -13,2% \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u044C, +3 \u0440\u0435\u0433\u0435\u043D\u0435\u0440\u0430\u0446\u0438\u044F"
+    en: +154 HP, +14% Armor, -13,2% Speed, +3 Regen
+    tr: "+154 Can, +14% Z\u0131rh, -13,2% H\u0131z, +3 Yenilenme"
+  icon: {fileID: 21300000, guid: b010c13091b79c14c9710ed080559f5c, type: 3}
+  prefab3D: {fileID: 2417380989610502047, guid: 381561e99770e974a876e9cd7ab61943, type: 3}
+  accentTint: {r: 0.88, g: 0.7, b: 0.55, a: 1}
+  mods:
+  - type: 0
+    value: 154
+    isPercent: 0
+  - type: 2
+    value: 0.14
+    isPercent: 0
+  - type: 1
+    value: -0.132
+    isPercent: 1
+  - type: 3
+    value: 3
+    isPercent: 0
+  mythicAbility: 0
+  colliderHalfExtent: 1.35
+  turnSpeedDegPerSec: 420
+  baseMoveSpeed: 4.6
+  baseMaxHp: 140

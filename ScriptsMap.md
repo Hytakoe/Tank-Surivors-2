@@ -15,6 +15,7 @@
 - `Game/World/InfiniteBiomeChunkStreamer.cs` — процедурная подгрузка и переработка чанков бесконечной арены.
 - `Game/World/TopDownCameraRig3D.cs` — управление 3D-камерой вида сверху и следование за танком.
 - `Game/World/ExplosiveObstacle3D.cs` — разрушаемые/взрывные препятствия на арене.
+- `Game/World/ObstacleCollisionHelper.cs` — вспомогательная логика коллизий с препятствиями на арене.
 - `Game/Dialogue/DialogueDirector.cs` — управление диалоговыми последовательностями и репликами.
 
 ## Audio
@@ -86,6 +87,7 @@
 - `Game/Data/Enemies/EnemyArchetypeData.cs` — архетипы обычных врагов.
 - `Game/Data/Enemies/BossEncounterData.cs` — конфигурации боссов.
 - `Game/Data/Levels/LevelConfigData.cs` — конфигурации уровней и волн.
+- `Game/Data/Levels/LevelWaveConfig.cs` — ScriptableObject-конфигурация фаз волн, весов врагов, лимитов WebGL и таймингов боссов.
 - `Game/Data/Levels/BiomeVisualConfigData.cs` — визуальные настройки биомов.
 - `Game/Data/Dialogue/CharacterProfileData.cs` — профили персонажей для диалогов.
 - `Game/Data/Dialogue/DialogueSequenceData.cs` — данные диалоговых сцен.

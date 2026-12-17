@@ -1,0 +1,152 @@
+using Game.Core;
+using UnityEngine;
+
+namespace Game.Tank
+{
+    /// <summary>
+    /// Управляет прочностью, броней, регенерацией, вспышкой урона и событиями смерти танка игрока.
+    /// </summary>
+    public sealed class PlayerTankController3D : MonoBehaviour
+    {
+        [SerializeField] private float pitchReturnSpeed = 14f;
+
+        private ModularTankAssembler _assembler;
+        private float _hp = 100f;
+        private float _maxHp = 100f;
+        private float _armor;
+        private float _invulnTimer;
+        private float _hitFlashTimer;
+        private bool _isHitFlashing;
+        private float _currentHullPitch;
+
+        public float Hp => _hp;
+        public float MaxHp => _maxHp;
+        public bool IsDead { get; private set; }
+        public float CurrentRecoilPitch => _currentHullPitch;
+
+        public event System.Action OnTankDestroyed;
+
+        public void Init(ModularTankAssembler assembler, float maxHp)
+        {
+            _assembler = assembler;
+            _maxHp = Mathf.Max(1f, maxHp);
+            _hp = _maxHp;
+            IsDead = false;
+            _invulnTimer = 0f;
+            _currentHullPitch = 0f;
+            PublishHp();
+        }
+
+        public void SyncMaxHpAndArmor(float newMaxHp, float armor)
+        {
+            _armor = Mathf.Clamp(armor, 0f, 0.8f);
+            float prevMax = _maxHp;
+            _maxHp = Mathf.Max(1f, newMaxHp);
+            if (_maxHp > prevMax)
+            {
+                _hp += (_maxHp - prevMax);
+            }
+            _hp = Mathf.Min(_hp, _maxHp);
+            PublishHp();
+        }
+
+        public void TriggerHullPitchRecoil(float angleDeg)
+        {
+            float clamped = Mathf.Clamp(angleDeg, 1.5f, 4f);
+            if (clamped > _currentHullPitch)
+            {
+                _currentHullPitch = clamped;
+            }
+        }
+
+        public void TickHealth(float regenPerSec, float dt)
+        {
+            TickHullPitchRecoil(dt);
+            if (IsDead) return;
+
+            if (_invulnTimer > 0f) _invulnTimer -= dt;
+            if (_isHitFlashing)
+            {
+                _hitFlashTimer -= dt;
+                if (_hitFlashTimer <= 0f)
+                {
+                    _isHitFlashing = false;
+                    _assembler?.SetHitFlash(false);
+                }
+            }
+
+            if (regenPerSec > 0f && _hp < _maxHp)
+            {
+                float before = _hp;
+                _hp = Mathf.Min(_maxHp, _hp + regenPerSec * dt);
+                if (Mathf.FloorToInt(before) != Mathf.FloorToInt(_hp))
+                {
+                    PublishHp();
+                }
+            }
+        }
+
+        public void TakeDamage(float rawDamage)
+        {
+            if (IsDead || _invulnTimer > 0f || rawDamage <= 0f) return;
+
+            float reduced = rawDamage * (1f - _armor);
+            _hp = Mathf.Max(0f, _hp - reduced);
+            _invulnTimer = 0.22f;
+            _isHitFlashing = true;
+            _hitFlashTimer = 0.08f;
+            _assembler?.SetHitFlash(true);
+
+            PublishHp();
+            GameBootstrapper.Instance?.Audio?.PlayHit();
+
+            if (_hp <= 0f)
+            {
+                IsDead = true;
+                OnTankDestroyed?.Invoke();
+            }
+        }
+
+        public float Heal(float amount)
+        {
+            if (IsDead || amount <= 0f) return 0f;
+            float prev = _hp;
+            _hp = Mathf.Min(_maxHp, _hp + amount);
+            float gained = _hp - prev;
+            if (gained > 0.01f) PublishHp();
+            return gained;
+        }
+
+        public void ReviveFull()
+        {
+            IsDead = false;
+            _hp = _maxHp;
+            _invulnTimer = 2.5f;
+            _isHitFlashing = false;
+            _currentHullPitch = 0f;
+            _assembler?.SetHitFlash(false);
+            PublishHp();
+        }
+
+        private void TickHullPitchRecoil(float dt)
+        {
+            if (_currentHullPitch <= 0f) return;
+
+            _currentHullPitch = Mathf.Lerp(_currentHullPitch, 0f, 1f - Mathf.Exp(-pitchReturnSpeed * dt));
+            if (_currentHullPitch < 0.01f)
+            {
+                _currentHullPitch = 0f;
+            }
+        }
+
+        private void PublishHp()
+        {
+            EventBus.Publish(new PlayerHpChangedEvent
+            {
+                Hp = _hp,
+                MaxHp = _maxHp,
+                Shield = 0f
+            });
+        }
+    }
+}

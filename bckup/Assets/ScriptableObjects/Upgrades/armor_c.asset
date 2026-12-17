@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8e2eefdbfa1dd04ca0cb6e9674ee759, type: 3}
+  m_Name: armor_c
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.UpgradeCardData
+  upgradeId: armor_c
+  rarity: 0
+  title:
+    ru: "\u0414\u043E\u043F\u043E\u043B\u043D\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0435
+      \u043F\u043B\u0438\u0442\u044B"
+    en: Extra Plates
+    tr: Ek Plakalar
+  description:
+    ru: "+4% \u0431\u0440\u043E\u043D\u044F"
+    en: +4% Armor
+    tr: "+4% Z\u0131rh"
+  icon: {fileID: 0}
+  maxStacks: 6
+  mods:
+  - type: 2
+    value: 0.04
+    isPercent: 0
