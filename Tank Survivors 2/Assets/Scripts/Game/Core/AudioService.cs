@@ -14,6 +14,7 @@ namespace Game.Core
         private const float MinShootSfxInterval = 0.065f;
         private const float MinHitMarkerSfxInterval = 0.06f;
         private const float MinEnemyKillSfxInterval = 0.08f;
+        private const float MinPropBreakSfxInterval = 0.095f;
 
         [SerializeField] private AudioClip musicClip;
         [SerializeField] private AudioClip shootMgClip;
@@ -21,6 +22,7 @@ namespace Game.Core
         [SerializeField] private AudioClip shootPlasmaClip;
         [SerializeField] private AudioClip hitMarkerClip;
         [SerializeField] private AudioClip enemyKillClip;
+        [SerializeField] private AudioClip propBreakClip;
 
         private AudioSource _musicSource;
         private AudioSource[] _sfxPool;
@@ -32,10 +34,12 @@ namespace Game.Core
         private AudioClip _explosionClip;
         private AudioClip _pickupClip;
         private AudioClip _uiClickClip;
+        private AudioClip _propBreakClip;
         private float _lastShootSoundTime;
         private float _lastHitSoundTime;
         private float _lastHitMarkerSoundTime;
         private float _lastEnemyKillSoundTime;
+        private float _lastPropBreakSoundTime;
 
         public void Initialize(YandexPlatformService platform)
         {
@@ -159,6 +163,14 @@ namespace Game.Core
         public void PlayPickup() => PlaySfx(_pickupClip, 0.35f, Random.Range(0.98f, 1.12f));
         public void PlayUiClick() => PlaySfx(_uiClickClip, 0.32f, 1f);
 
+        public void PlayPropBreak()
+        {
+            if (Time.unscaledTime - _lastPropBreakSoundTime < MinPropBreakSfxInterval) return;
+            _lastPropBreakSoundTime = Time.unscaledTime;
+            AudioClip clip = propBreakClip != null ? propBreakClip : _propBreakClip;
+            PlaySfx(clip, 0.22f, Random.Range(0.84f, 1.12f));
+        }
+
         private void PlaySfx(AudioClip clip, float baseVol, float pitch)
         {
             if (clip == null || YG2.saves == null || YG2.saves.isMuted) return;
@@ -180,6 +192,7 @@ namespace Game.Core
             _explosionClip = MakeNoiseBurstClip("sfx_boom", 0.24f);
             _pickupClip = MakeToneClip("sfx_pickup", 0.11f, 520f, 880f, 0.1f);
             _uiClickClip = MakeToneClip("sfx_ui", 0.045f, 640f, 520f, 0.05f);
+            _propBreakClip = MakeToneClip("sfx_prop_break", 0.085f, 150f, 55f, 0.78f);
         }
 
         private static AudioClip MakeToneClip(string name, float duration, float startHz, float endHz, float noiseMix)

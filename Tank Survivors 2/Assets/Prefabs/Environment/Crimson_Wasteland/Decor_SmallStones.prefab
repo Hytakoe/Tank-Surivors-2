@@ -55,5 +55,57 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 23feba1de65de9e4aa2a307a7ce2d723, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4476816048521518461}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 23feba1de65de9e4aa2a307a7ce2d723, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7125628315258635892}
   m_SourcePrefab: {fileID: 100100000, guid: 23feba1de65de9e4aa2a307a7ce2d723, type: 3}
+--- !u!1 &8513598830312891881 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 23feba1de65de9e4aa2a307a7ce2d723, type: 3}
+  m_PrefabInstance: {fileID: 8856056910096767160}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &4476816048521518461
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8513598830312891881}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.6410327, y: 0.4743298, z: 1.2947485}
+  m_Center: {x: -0.011432648, y: 0.2371649, z: -0.046171904}
+--- !u!114 &7125628315258635892
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8513598830312891881}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54f6ff533ebffa24d811d5a7bfbfb194, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.World.DestructibleProp
+  debrisCount: 4
+  debrisScale: 0.2
+  debrisColor: {r: 0.58, g: 0.32, b: 0.28, a: 1}
+  debrisPrefabOverride: {fileID: 0}
+  dustColor: {r: 0.68, g: 0.64, b: 0.56, a: 0.48}
+  dustStartScale: 0.75
+  dustEndScale: 2.15
+  dustDuration: 0.38

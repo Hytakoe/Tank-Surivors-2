@@ -106,6 +106,11 @@ namespace Game.Enemies.Bosses
             }
             _damageVfx = GetComponent<EnemyDamageStateVfx>();
             _colliders = GetComponentsInChildren<Collider>(true);
+
+            var rb = GetComponent<Rigidbody>();
+            if (rb == null) rb = gameObject.AddComponent<Rigidbody>();
+            rb.isKinematic = true;
+            rb.useGravity = false;
             _visualRoot = transform.Find("VisualRoot");
             _turret = FindChildRecursive(transform, "Alien_Turret");
             if (_turret != null)

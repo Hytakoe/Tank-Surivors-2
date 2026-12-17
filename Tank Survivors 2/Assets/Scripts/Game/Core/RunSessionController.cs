@@ -49,6 +49,8 @@ namespace Game.Core
         [SerializeField] private Transform playerTankRoot;
 
         public GameCatalogDatabase Catalog => catalog;
+        public GameObject EnemyDebrisPrefab => enemyDebrisPrefab;
+        public TrackDustPool3D TrackDustPool => _trackDustPool;
         public TopDownCameraRig3D CameraRig => cameraRig;
         public HangarUpgradeService HangarUpgrades { get; private set; }
         public LevelProgressionService LevelProgression { get; private set; }
@@ -196,6 +198,17 @@ namespace Game.Core
 
             TankAim.Init(TankAssembler, cameraRig != null ? cameraRig.CameraComponent : null, PlayerHealth, cameraRig);
             PlayerHealth.OnTankDestroyed += HandlePlayerDestroyed;
+
+            // Кинематический Rigidbody и триггер-коллайдер для срабатывания OnTriggerEnter на DestructibleProp
+            var rb = GetOrAdd<Rigidbody>(playerTankRoot.gameObject);
+            rb.isKinematic = true;
+            rb.useGravity = false;
+
+            var propTrigger = GetOrAdd<SphereCollider>(playerTankRoot.gameObject);
+            propTrigger.isTrigger = true;
+            propTrigger.radius = 1.25f;
+            propTrigger.center = new Vector3(0f, 0.6f, 0f);
+
             playerTankRoot.gameObject.SetActive(false);
         }
 
