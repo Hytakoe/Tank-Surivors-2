@@ -53,6 +53,7 @@ namespace Game.Platform
 
         public event Action OnAudioOrPauseStateChanged;
         public event Action OnSdkDataUpdated;
+        public event Action OnFocusLostPauseRequested;
 
         private void Awake()
         {
@@ -80,6 +81,7 @@ namespace Game.Platform
             _hasFocus = hasFocus;
             ApplyAudioAndTimeScale();
             EvaluateGameplayMarkup();
+            if (!hasFocus) RequestPauseIfPlaying();
         }
 
         private void OnApplicationPause(bool pauseStatus)
@@ -87,6 +89,7 @@ namespace Game.Platform
             _hasFocus = !pauseStatus;
             ApplyAudioAndTimeScale();
             EvaluateGameplayMarkup();
+            if (pauseStatus) RequestPauseIfPlaying();
         }
 
         private void Update()
@@ -220,6 +223,7 @@ namespace Game.Platform
             _isSdkPaused = paused;
             ApplyAudioAndTimeScale();
             EvaluateGameplayMarkup();
+            if (paused) RequestPauseIfPlaying();
         }
 
         private void HandleWindowFocus(bool visible)
@@ -227,6 +231,15 @@ namespace Game.Platform
             _hasFocus = visible;
             ApplyAudioAndTimeScale();
             EvaluateGameplayMarkup();
+            if (!visible) RequestPauseIfPlaying();
+        }
+
+        private void RequestPauseIfPlaying()
+        {
+            if (_isGameplayLogicalActive && !_hasBlockingModal && !YG2.nowAdsShow)
+            {
+                OnFocusLostPauseRequested?.Invoke();
+            }
         }
 
         private void HandleOpenAnyAd()

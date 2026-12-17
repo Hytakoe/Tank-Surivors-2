@@ -12,7 +12,7 @@ namespace Game.World
     public sealed class InfiniteBiomeChunkStreamer : MonoBehaviour
     {
         private const float TileSize = 10f;
-        private const int HalfExtent = 3; // 7x7 = 49 тайлов (70x70м)
+        private const int HalfExtent = 4; // 9x9 = 81 тайл (90x90м) — без пустых углов на 18:9 / 2:1
 
         private struct ChunkRecord
         {
@@ -108,6 +108,8 @@ namespace Game.World
                         }
                     }
                 }
+
+                Physics.SyncTransforms();
             }
         }
 
@@ -124,6 +126,8 @@ namespace Game.World
                         exps[i].RegisterInGrid();
                     }
                 }
+
+                Physics.SyncTransforms();
             }
         }
 
@@ -137,7 +141,7 @@ namespace Game.World
 
         private void PrewarmBiome(BiomeVisualConfigData biome)
         {
-            _pools.Prewarm(biome.floorTilePrefab, 52);
+            _pools.Prewarm(biome.floorTilePrefab, 85);
             if (biome.obstaclePrefabs != null)
             {
                 foreach (var p in biome.obstaclePrefabs) if (p != null) _pools.Prewarm(p, 16);

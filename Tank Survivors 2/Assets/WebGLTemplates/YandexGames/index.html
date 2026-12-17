@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <link rel="stylesheet" href="./style.css">
 
     <!-- Yandex Games SDK -->
@@ -41,6 +41,8 @@
     <div id="loading-cover" style="display:none;">
         <div id="unity-loading-bar">
             <div id="unity-logo"><img src="Images/logo.png"></div>
+            <h1 class="ts2-title">TANK SURVIVORS 2</h1>
+            <div class="ts2-subtitle">INITIALIZING SYSTEMS</div>
             <div id="unity-progress-bar-empty" style="display: none;">
                 <div id="unity-progress-bar-full"></div>
             </div>
@@ -116,6 +118,7 @@
         const NO_DATA = 'no data';
 
         document.addEventListener('contextmenu', event => event.preventDefault());
+        document.addEventListener('selectstart', event => event.preventDefault());
         document.addEventListener('visibilitychange', () => SetVisibility(!document.hidden));
         window.addEventListener('blur', () => SetVisibility(false));
         window.addEventListener('focus', () => SetVisibility(true));
@@ -224,7 +227,10 @@
                     SendInitSDKComplete();
 
                     loadingCover.style.background = "";
-                    loadingCover.style.display = "none";
+                    loadingCover.classList.add("ts2-hidden");
+                    setTimeout(() => {
+                        loadingCover.style.display = "none";
+                    }, 350);
                     FocusGame();
                     // Fill Background [Build Modify]
                 }).catch((message) => {

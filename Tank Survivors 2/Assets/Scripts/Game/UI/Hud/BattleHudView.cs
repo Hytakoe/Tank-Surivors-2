@@ -26,7 +26,6 @@ namespace Game.UI.Hud
 
         private readonly BeveledBorder[] _slotOutlines = new BeveledBorder[3];
         private readonly UnityEngine.UI.Image[] _slotStrips = new UnityEngine.UI.Image[3];
-        private readonly UnityEngine.UI.Image[] _slotIcons = new UnityEngine.UI.Image[3];
         private readonly TMP_Text[] _slotLabels = new TMP_Text[3];
 
         private GameObject _bossBarRoot;
@@ -41,39 +40,48 @@ namespace Game.UI.Hud
 
         private TMP_Text _pauseBtnText;
 
+        private RectTransform _xpRt;
+        private RectTransform _levelRt;
+        private RectTransform _hpRt;
+        private readonly RectTransform[] _slotRts = new RectTransform[3];
+        private RectTransform _topCenterRt;
+        private RectTransform _bossRt;
+        private RectTransform _pauseRt;
+        private RectTransform _mythicRt;
+
         public void Build(Transform parent)
         {
             _root = gameObject;
 
             // 1. Изящная полоса XP по верхнему краю
             var xpBar = UIThemeConfig.CreateBar(transform, "XpBar", UIThemeConfig.SliderTrack, UIThemeConfig.TacticalCyan);
-            var xpRt = xpBar.bg.rectTransform;
-            xpRt.anchorMin = new Vector2(0f, 1f);
-            xpRt.anchorMax = new Vector2(1f, 1f);
-            xpRt.pivot = new Vector2(0.5f, 1f);
-            xpRt.anchoredPosition = new Vector2(0f, -4f);
-            xpRt.sizeDelta = new Vector2(-32f, 14f);
+            _xpRt = xpBar.bg.rectTransform;
+            _xpRt.anchorMin = new Vector2(0f, 1f);
+            _xpRt.anchorMax = new Vector2(1f, 1f);
+            _xpRt.pivot = new Vector2(0.5f, 1f);
+            _xpRt.anchoredPosition = new Vector2(0f, -6f);
+            _xpRt.sizeDelta = new Vector2(-32f, 14f);
             _xpFill = xpBar.fill;
 
             // 2. Бейдж уровня + скруглённая капсула HP (слева сверху, без громоздкой коробки)
             var lvlPill = UIThemeConfig.CreatePanel(transform, "LevelPill", UIThemeConfig.HudPillBg, UIThemeConfig.TacticalCyan, false, true);
-            var lvlRt = lvlPill.rectTransform;
-            lvlRt.anchorMin = new Vector2(0f, 1f);
-            lvlRt.anchorMax = new Vector2(0f, 1f);
-            lvlRt.pivot = new Vector2(0f, 1f);
-            lvlRt.anchoredPosition = new Vector2(20f, -26f);
-            lvlRt.sizeDelta = new Vector2(104f, 36f);
+            _levelRt = lvlPill.rectTransform;
+            _levelRt.anchorMin = new Vector2(0f, 1f);
+            _levelRt.anchorMax = new Vector2(0f, 1f);
+            _levelRt.pivot = new Vector2(0f, 1f);
+            _levelRt.anchoredPosition = new Vector2(20f, -28f);
+            _levelRt.sizeDelta = new Vector2(104f, 36f);
 
-            _levelText = UIThemeConfig.CreateText(lvlRt, "LevelBadge", "УР. 1", 19f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _levelText = UIThemeConfig.CreateText(_levelRt, "LevelBadge", "УР. 1", 19f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
             UIThemeConfig.StretchFull(_levelText.rectTransform, 6f, 2f, 6f, 2f);
 
             var hpBar = UIThemeConfig.CreateBar(transform, "HpBar", UIThemeConfig.SliderTrack, UIThemeConfig.HpGreen);
-            var hpRt = hpBar.bg.rectTransform;
-            hpRt.anchorMin = new Vector2(0f, 1f);
-            hpRt.anchorMax = new Vector2(0f, 1f);
-            hpRt.pivot = new Vector2(0f, 1f);
-            hpRt.anchoredPosition = new Vector2(132f, -26f);
-            hpRt.sizeDelta = new Vector2(256f, 36f);
+            _hpRt = hpBar.bg.rectTransform;
+            _hpRt.anchorMin = new Vector2(0f, 1f);
+            _hpRt.anchorMax = new Vector2(0f, 1f);
+            _hpRt.pivot = new Vector2(0f, 1f);
+            _hpRt.anchoredPosition = new Vector2(132f, -28f);
+            _hpRt.sizeDelta = new Vector2(256f, 36f);
             _hpFill = hpBar.fill;
 
             _hpText = UIThemeConfig.CreateDigitsText(hpBar.bg.transform, "HpValue", "110 / 110", 18f, Color.white);
@@ -84,21 +92,15 @@ namespace Game.UI.Hud
             {
                 var pill = UIThemeConfig.CreatePanel(transform, "PartSlot_" + i, UIThemeConfig.HudPillBg, UIThemeConfig.BorderSubtle, false, true);
                 var rt = pill.rectTransform;
+                _slotRts[i] = rt;
                 rt.anchorMin = new Vector2(0f, 1f);
                 rt.anchorMax = new Vector2(0f, 1f);
                 rt.pivot = new Vector2(0f, 1f);
-                rt.anchoredPosition = new Vector2(20f, -70f - i * 42f);
+                rt.anchoredPosition = new Vector2(20f, -72f - i * 42f);
                 rt.sizeDelta = new Vector2(248f, 36f);
 
                 _slotOutlines[i] = pill.GetComponent<BeveledBorder>();
                 _slotStrips[i] = UIThemeConfig.CreateRarityStrip(rt, UIThemeConfig.TextSecondary);
-
-                var iconImg = UIThemeConfig.CreateIconImage(rt, "Icon", null, Color.white, new Vector2(26f, 26f));
-                iconImg.rectTransform.anchorMin = new Vector2(0f, 0.5f);
-                iconImg.rectTransform.anchorMax = new Vector2(0f, 0.5f);
-                iconImg.rectTransform.pivot = new Vector2(0f, 0.5f);
-                iconImg.rectTransform.anchoredPosition = new Vector2(16f, 0f);
-                _slotIcons[i] = iconImg;
 
                 var lbl = UIThemeConfig.CreateText(rt, "Label", "", 16f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
                 lbl.textWrappingMode = TextWrappingModes.NoWrap;
@@ -107,17 +109,18 @@ namespace Game.UI.Hud
                 lbl.fontSizeMax = 16f;
                 lbl.rectTransform.anchorMin = new Vector2(0f, 0f);
                 lbl.rectTransform.anchorMax = new Vector2(1f, 1f);
-                lbl.rectTransform.offsetMin = new Vector2(50f, 3f);
+                lbl.rectTransform.offsetMin = new Vector2(16f, 3f);
                 lbl.rectTransform.offsetMax = new Vector2(-10f, -3f);
                 _slotLabels[i] = lbl;
             }
 
             // 4. Верх центр: лёгкая полупрозрачная капсула Таймера и Счёта
             var topCenter = UIThemeConfig.CreatePanel(transform, "HudTopCenter", UIThemeConfig.HudPillBg, UIThemeConfig.BorderSubtle, false, true).rectTransform;
+            _topCenterRt = topCenter;
             topCenter.anchorMin = new Vector2(0.5f, 1f);
             topCenter.anchorMax = new Vector2(0.5f, 1f);
             topCenter.pivot = new Vector2(0.5f, 1f);
-            topCenter.anchoredPosition = new Vector2(0f, -26f);
+            topCenter.anchoredPosition = new Vector2(0f, -28f);
             topCenter.sizeDelta = new Vector2(356f, 70f);
 
             _timerText = UIThemeConfig.CreateText(topCenter, "Timer", "20:00", 25f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Center, true, FontStyles.Bold);
@@ -138,10 +141,11 @@ namespace Game.UI.Hud
             var bossPanel = UIThemeConfig.CreatePanel(transform, "BossHealthBar", UIThemeConfig.SurfaceDark, UIThemeConfig.DangerRed, false);
             _bossBarRoot = bossPanel.gameObject;
             var bossRt = bossPanel.rectTransform;
+            _bossRt = bossRt;
             bossRt.anchorMin = new Vector2(0.5f, 1f);
             bossRt.anchorMax = new Vector2(0.5f, 1f);
             bossRt.pivot = new Vector2(0.5f, 1f);
-            bossRt.anchoredPosition = new Vector2(0f, -104f);
+            bossRt.anchoredPosition = new Vector2(0f, -106f);
             bossRt.sizeDelta = new Vector2(540f, 64f);
 
             _bossNameText = UIThemeConfig.CreateText(bossRt, "BossName", "BOSS", 19f, UIThemeConfig.DangerRed, TextAlignmentOptions.Left, true, FontStyles.Bold);
@@ -167,10 +171,11 @@ namespace Game.UI.Hud
             // 6. Кнопка Паузы справа сверху
             var pauseTuple = UIThemeConfig.CreateButton(transform, "PauseButton", LocalizationService.T("hud_pause"), UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, 19f, UIThemeConfig.BorderButton);
             var pRt = pauseTuple.button.GetComponent<RectTransform>();
+            _pauseRt = pRt;
             pRt.anchorMin = new Vector2(1f, 1f);
             pRt.anchorMax = new Vector2(1f, 1f);
             pRt.pivot = new Vector2(1f, 1f);
-            pRt.anchoredPosition = new Vector2(-20f, -26f);
+            pRt.anchoredPosition = new Vector2(-20f, -28f);
             pRt.sizeDelta = new Vector2(138f, 52f);
             _pauseBtnText = pauseTuple.label;
             pauseTuple.button.onClick.AddListener(() =>
@@ -180,20 +185,23 @@ namespace Game.UI.Hud
                     GameBootstrapper.Instance.SetAppState(AppState.Paused);
             });
 
-            // 7. Крупная кнопка мифического навыка справа снизу (>= 150x104 px)
+            // 7. Крупная кнопка мифического навыка справа снизу (поднята выше зоны нижнего стики-баннера)
             var mythTuple = UIThemeConfig.CreateButton(transform, "MythicActiveButton", LocalizationService.T("mythic_ready"), UIThemeConfig.DangerRed, Color.white, 20f);
             _mythicBtnRoot = mythTuple.button.gameObject;
             _mythicBtn = mythTuple.button;
             _mythicFill = mythTuple.bg;
             _mythicLabel = mythTuple.label;
             var mRt = _mythicBtnRoot.GetComponent<RectTransform>();
+            _mythicRt = mRt;
             mRt.anchorMin = new Vector2(1f, 0f);
             mRt.anchorMax = new Vector2(1f, 0f);
             mRt.pivot = new Vector2(1f, 0f);
-            mRt.anchoredPosition = new Vector2(-24f, 28f);
+            mRt.anchoredPosition = new Vector2(-24f, 84f);
             mRt.sizeDelta = new Vector2(160f, 104f);
             _mythicBtn.onClick.AddListener(() => RunSessionController.Instance?.TriggerActiveMythicButton());
             _mythicBtnRoot.SetActive(false);
+
+            ApplyResponsiveLayout(Screen.width < Screen.height);
 
             EventBus.Subscribe<PlayerHpChangedEvent>(OnHpChanged);
             EventBus.Subscribe<XpChangedEvent>(OnXpChanged);
@@ -216,7 +224,63 @@ namespace Game.UI.Hud
         public void SetVisible(bool visible)
         {
             if (_root != null) _root.SetActive(visible);
-            if (visible) RefreshParts();
+            if (visible)
+            {
+                ApplyResponsiveLayout(Screen.width < Screen.height);
+                RefreshParts();
+            }
+        }
+
+        public void ApplyResponsiveLayout(bool isPortrait)
+        {
+            if (_xpRt != null)
+            {
+                _xpRt.anchoredPosition = new Vector2(0f, -6f);
+                _xpRt.sizeDelta = new Vector2(isPortrait ? -24f : -32f, 14f);
+            }
+
+            if (_levelRt != null)
+            {
+                _levelRt.anchoredPosition = new Vector2(isPortrait ? 16f : 20f, -28f);
+                _levelRt.sizeDelta = new Vector2(isPortrait ? 92f : 104f, isPortrait ? 34f : 36f);
+            }
+
+            if (_hpRt != null)
+            {
+                _hpRt.anchoredPosition = new Vector2(isPortrait ? 114f : 132f, -28f);
+                _hpRt.sizeDelta = new Vector2(isPortrait ? 204f : 256f, isPortrait ? 34f : 36f);
+            }
+
+            for (int i = 0; i < _slotRts.Length; i++)
+            {
+                if (_slotRts[i] == null) continue;
+                _slotRts[i].anchoredPosition = new Vector2(isPortrait ? 16f : 20f, (isPortrait ? -70f : -72f) - i * (isPortrait ? 40f : 42f));
+                _slotRts[i].sizeDelta = new Vector2(isPortrait ? 196f : 248f, isPortrait ? 34f : 36f);
+            }
+
+            if (_topCenterRt != null)
+            {
+                _topCenterRt.anchoredPosition = new Vector2(0f, -28f);
+                _topCenterRt.sizeDelta = new Vector2(isPortrait ? 252f : 356f, isPortrait ? 66f : 70f);
+            }
+
+            if (_bossRt != null)
+            {
+                _bossRt.anchoredPosition = new Vector2(0f, isPortrait ? -102f : -106f);
+                _bossRt.sizeDelta = new Vector2(isPortrait ? 410f : 540f, isPortrait ? 60f : 64f);
+            }
+
+            if (_pauseRt != null)
+            {
+                _pauseRt.anchoredPosition = new Vector2(isPortrait ? -16f : -20f, -28f);
+                _pauseRt.sizeDelta = new Vector2(isPortrait ? 120f : 138f, isPortrait ? 46f : 52f);
+            }
+
+            if (_mythicRt != null)
+            {
+                _mythicRt.anchoredPosition = new Vector2(isPortrait ? -18f : -24f, isPortrait ? 96f : 84f);
+                _mythicRt.sizeDelta = new Vector2(isPortrait ? 152f : 160f, isPortrait ? 98f : 104f);
+            }
         }
 
         public void RefreshLocalization()
@@ -323,17 +387,11 @@ namespace Game.UI.Hud
             if (part == null)
             {
                 _slotLabels[idx].text = "-";
-                _slotIcons[idx].enabled = false;
                 return;
             }
             Color rCol = RarityStyles.GetUiColor(part.rarity);
             if (_slotOutlines[idx] != null) _slotOutlines[idx].effectColor = new Color(rCol.r, rCol.g, rCol.b, 0.6f);
             if (_slotStrips[idx] != null) _slotStrips[idx].color = rCol;
-            if (_slotIcons[idx] != null)
-            {
-                _slotIcons[idx].sprite = part.icon;
-                _slotIcons[idx].enabled = part.icon != null;
-            }
             _slotLabels[idx].color = UIThemeConfig.TextPrimary;
             UIThemeConfig.SetDualText(_slotLabels[idx], part.title.Get());
         }

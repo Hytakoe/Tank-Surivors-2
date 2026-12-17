@@ -116,9 +116,9 @@ namespace Game.UI.Common
             Transform container = safeAreaFitter != null ? safeAreaFitter.transform : transform;
             Canvas rootCanvas = GetComponent<Canvas>();
 
-            // 1. Джойстик (под HUD-кнопками)
+            // 1. Джойстик (под HUD-кнопками, выше зоны нижнего стики-баннера)
             var joyRect = UIThemeConfig.CreateRect(container, "TouchJoystickArea");
-            joyRect.anchorMin = Vector2.zero;
+            joyRect.anchorMin = new Vector2(0f, 0.08f);
             joyRect.anchorMax = new Vector2(0.55f, 0.85f);
             joyRect.offsetMin = Vector2.zero;
             joyRect.offsetMax = Vector2.zero;
@@ -267,6 +267,7 @@ namespace Game.UI.Common
         private void HandleOrientationChanged(bool isPortrait)
         {
             _hangarView?.ApplyResponsiveLayout(isPortrait);
+            _hudView?.ApplyResponsiveLayout(isPortrait);
             _cardsModal?.ApplyResponsiveLayout(isPortrait);
         }
 

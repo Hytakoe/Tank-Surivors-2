@@ -3,6 +3,7 @@ using Game.Combat;
 using Game.Core;
 using Game.Data;
 using Game.Tank;
+using Game.World;
 using UnityEngine;
 
 namespace Game.Enemies.Bosses
@@ -48,6 +49,9 @@ namespace Game.Enemies.Bosses
         private float _currentBankDeg;
         private float _coreCooldownBonusMult = 1f;
         private float _baseScale = 1.65f;
+        private int _obstacleMask;
+        private float _slideSign;
+        private float _slideMemoryTimer;
         private bool _isAlive;
         private bool _isDead;
         private bool _isDying;
@@ -109,7 +113,8 @@ namespace Game.Enemies.Bosses
             GameObject railBeamPrefab,
             System.Action<BossEncounterData, Vector3> onDefeated,
             System.Action<int> onSpawnMinions,
-            System.Action<Vector3, float, int, bool> onSpawnDeathBurst = null)
+            System.Action<Vector3, float, int, bool> onSpawnDeathBurst = null,
+            int obstacleMask = 0)
         {
             _pools = pools;
             _grid = grid;
@@ -123,6 +128,9 @@ namespace Game.Enemies.Bosses
             _onBossDefeated = onDefeated;
             _onSpawnMinionsRequested = onSpawnMinions;
             _onSpawnDeathBurst = onSpawnDeathBurst;
+            _obstacleMask = obstacleMask;
+            _slideSign = 0f;
+            _slideMemoryTimer = 0f;
 
             _maxHp = Mathf.Max(500f, data.maxHp);
             _hp = _maxHp;
@@ -203,10 +211,17 @@ namespace Game.Enemies.Bosses
             // Медленное грозное сближение и левитация
             float speed = _data.moveSpeed * Mathf.Max(0.8f, phase.speedMultiplier);
             bool isAdvancing = dist > 7.5f;
-            if (isAdvancing)
-            {
-                myPos += dir * (speed * dt);
-            }
+            Vector3 desiredVel = isAdvancing ? dir * speed : Vector3.zero;
+            myPos = ObstacleCollisionHelper.MoveAndSlideXZ(
+                myPos,
+                desiredVel,
+                speed,
+                TargetHitRadius * 0.85f,
+                _obstacleMask,
+                dt,
+                ref _slideSign,
+                ref _slideMemoryTimer,
+                _combatTargetId);
             myPos.y = _data.hoverMinY;
             transform.position = myPos;
 
@@ -397,7 +412,7 @@ namespace Game.Enemies.Bosses
         {
             if (_enemyShotPrefab == null || _pools == null) return;
             var shot = _pools.Get<EnemyProjectile3D>(_enemyShotPrefab, pos, Quaternion.identity);
-            if (shot != null) shot.Launch(_pools, _player, dir, _data.projectileSpeed, _data.projectileDamage);
+            if (shot != null) shot.Launch(_pools, _player, dir, _data.projectileSpeed, _data.projectileDamage, _obstacleMask, _explosionPrefab);
         }
 
         private void SetupWeakpointCores()

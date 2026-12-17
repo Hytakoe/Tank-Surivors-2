@@ -147,6 +147,8 @@ namespace Game.Core
             ["scrap_currency"] = new[] { "Техно-лом: {0}", "Tech Scrap: {0}", "Tekno Hurda: {0}" },
             ["scrap_label_only"] = new[] { "Лом:", "Scrap:", "Hurda:" },
             ["level_locked"] = new[] { "Пройдите предыдущий сектор", "Complete previous sector", "Önceki sektörü tamamla" },
+            ["locked_title"] = new[] { "Заблокировано", "Locked", "Kilitli" },
+            ["complete_previous_level"] = new[] { "Пройдите предыдущий уровень", "Complete previous level", "Önceki seviyeyi tamamla" },
             ["level_completed"] = new[] { "ПРОЙДЕН", "CLEARED", "GEÇİLDİ" },
             ["selected_short"] = new[] { "ВЫБРАН", "ACTIVE", "SEÇİLİ" },
             ["select_short"] = new[] { "ВЫБРАТЬ", "SELECT", "SEÇ" },

@@ -20,13 +20,12 @@ namespace Game.UI.Modals
         private TMP_Text _titleText;
         private TMP_Text _newHeaderText;
         private TMP_Text _curHeaderText;
-        private UnityEngine.UI.Image _newIcon;
-        private UnityEngine.UI.Image _curIcon;
         private BeveledBorder _newCardOutline;
         private BeveledBorder _curCardOutline;
         private GameObject _newMythicBadge;
         private TMP_Text _newMythicBadgeText;
 
+        private ScrollRect _statsScrollRect;
         private RectTransform _rowsRoot;
         private GameObject _mythicFooterBox;
         private TMP_Text _mythicFooterText;
@@ -67,14 +66,8 @@ namespace Game.UI.Modals
             newCard.rectTransform.offsetMin = Vector2.zero;
             newCard.rectTransform.offsetMax = Vector2.zero;
 
-            _newIcon = UIThemeConfig.CreateIconImage(newCard.transform, "NewIcon", null, Color.white, new Vector2(88f, 88f));
-            _newIcon.rectTransform.anchorMin = new Vector2(0f, 0.5f);
-            _newIcon.rectTransform.anchorMax = new Vector2(0f, 0.5f);
-            _newIcon.rectTransform.pivot = new Vector2(0f, 0.5f);
-            _newIcon.rectTransform.anchoredPosition = new Vector2(16f, 0f);
-
             _newHeaderText = UIThemeConfig.CreateText(newCard.transform, "NewTitle", "", 21f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
-            UIThemeConfig.StretchFull(_newHeaderText.rectTransform, 118f, 12f, 14f, 12f);
+            UIThemeConfig.StretchFull(_newHeaderText.rectTransform, 16f, 12f, 16f, 12f);
 
             // Графическая плашка МИФ со звездой-спрайтом
             var mythPill = UIThemeConfig.CreatePanel(newCard.transform, "MythicBadge", UIThemeConfig.DangerRed, null, false, true);
@@ -102,33 +95,49 @@ namespace Game.UI.Modals
             curCard.rectTransform.offsetMin = Vector2.zero;
             curCard.rectTransform.offsetMax = Vector2.zero;
 
-            _curIcon = UIThemeConfig.CreateIconImage(curCard.transform, "CurIcon", null, Color.white, new Vector2(88f, 88f));
-            _curIcon.rectTransform.anchorMin = new Vector2(0f, 0.5f);
-            _curIcon.rectTransform.anchorMax = new Vector2(0f, 0.5f);
-            _curIcon.rectTransform.pivot = new Vector2(0f, 0.5f);
-            _curIcon.rectTransform.anchoredPosition = new Vector2(16f, 0f);
-
             _curHeaderText = UIThemeConfig.CreateText(curCard.transform, "CurTitle", "", 21f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, true, FontStyles.Bold);
-            UIThemeConfig.StretchFull(_curHeaderText.rectTransform, 118f, 12f, 14f, 12f);
+            UIThemeConfig.StretchFull(_curHeaderText.rectTransform, 16f, 12f, 16f, 12f);
 
-            // Таблица сравнения посередине
+            // Таблица сравнения посередине со скроллом
             var statsBox = UIThemeConfig.CreatePanel(frame.transform, "StatsComparison", UIThemeConfig.SurfaceCard, UIThemeConfig.BorderSubtle, false);
             statsBox.rectTransform.anchorMin = new Vector2(0.04f, 0.25f);
             statsBox.rectTransform.anchorMax = new Vector2(0.96f, 0.61f);
             statsBox.rectTransform.offsetMin = Vector2.zero;
             statsBox.rectTransform.offsetMax = Vector2.zero;
 
-            var rowsGo = new GameObject("RowsContainer", typeof(RectTransform), typeof(VerticalLayoutGroup));
-            rowsGo.transform.SetParent(statsBox.transform, false);
+            _statsScrollRect = statsBox.gameObject.AddComponent<ScrollRect>();
+            _statsScrollRect.horizontal = false;
+            _statsScrollRect.vertical = true;
+            _statsScrollRect.movementType = ScrollRect.MovementType.Clamped;
+            _statsScrollRect.scrollSensitivity = 28f;
+
+            var viewportGo = new GameObject("Viewport", typeof(RectTransform), typeof(RectMask2D));
+            viewportGo.transform.SetParent(statsBox.transform, false);
+            var viewportRt = viewportGo.GetComponent<RectTransform>();
+            UIThemeConfig.StretchFull(viewportRt, 16f, 8f, 16f, 8f);
+            _statsScrollRect.viewport = viewportRt;
+
+            var rowsGo = new GameObject("RowsContainer", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+            rowsGo.transform.SetParent(viewportGo.transform, false);
             _rowsRoot = rowsGo.GetComponent<RectTransform>();
-            UIThemeConfig.StretchFull(_rowsRoot, 24f, 10f, 24f, 10f);
+            _rowsRoot.anchorMin = new Vector2(0f, 1f);
+            _rowsRoot.anchorMax = new Vector2(1f, 1f);
+            _rowsRoot.pivot = new Vector2(0.5f, 1f);
+            _rowsRoot.anchoredPosition = Vector2.zero;
+            _rowsRoot.sizeDelta = Vector2.zero;
+            _statsScrollRect.content = _rowsRoot;
+
             var vl = rowsGo.GetComponent<VerticalLayoutGroup>();
             vl.spacing = 6f;
-            vl.childAlignment = TextAnchor.MiddleCenter;
+            vl.childAlignment = TextAnchor.UpperCenter;
             vl.childControlWidth = true;
             vl.childControlHeight = false;
             vl.childForceExpandWidth = true;
             vl.childForceExpandHeight = false;
+
+            var csf = rowsGo.GetComponent<ContentSizeFitter>();
+            csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
             // Плашка мифического описания под статами
             var mythFooter = UIThemeConfig.CreatePanel(frame.transform, "MythicDescFooter", UIThemeConfig.MythicFooterBg, UIThemeConfig.DangerRed, false, true);
@@ -202,8 +211,6 @@ namespace Game.UI.Modals
             Color newCol = RarityStyles.GetUiColor(newPart.rarity);
             string newHex = ColorUtility.ToHtmlStringRGB(newCol);
             _newCardOutline.effectColor = newCol;
-            _newIcon.sprite = newPart.icon;
-            _newIcon.enabled = newPart.icon != null;
             UIThemeConfig.SetDualText(_newHeaderText, $"{LocalizationService.T("cmp_new")}:\n<color=#{newHex}>{newPart.title.Get()} ({LocalizationService.T("rarity_" + newPart.rarity)})</color>");
 
             bool isMythic = newPart.rarity == Rarity.Mythic || newPart.mythicAbility != MythicAbilityId.None;
@@ -215,18 +222,16 @@ namespace Game.UI.Modals
                 Color curCol = RarityStyles.GetUiColor(curPart.rarity);
                 string curHex = ColorUtility.ToHtmlStringRGB(curCol);
                 _curCardOutline.effectColor = curCol;
-                _curIcon.sprite = curPart.icon;
-                _curIcon.enabled = curPart.icon != null;
                 UIThemeConfig.SetDualText(_curHeaderText, $"{LocalizationService.T("cmp_current")}:\n<color=#{curHex}>{curPart.title.Get()} ({LocalizationService.T("rarity_" + curPart.rarity)})</color>");
             }
             else
             {
                 _curCardOutline.effectColor = UIThemeConfig.BorderSubtle;
-                _curIcon.enabled = false;
                 UIThemeConfig.SetDualText(_curHeaderText, LocalizationService.T("nothing_equipped"));
             }
 
             BuildComparisonRows(newPart, curPart);
+            if (_statsScrollRect != null) _statsScrollRect.verticalNormalizedPosition = 1f;
             gameObject.SetActive(true);
         }
 

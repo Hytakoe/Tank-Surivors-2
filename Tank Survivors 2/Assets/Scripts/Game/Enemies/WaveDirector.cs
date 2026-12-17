@@ -44,6 +44,7 @@ namespace Game.Enemies
         private bool _finalBossSpawned;
         private int _lastEndlessBossMinute;
         private int _lastPublishedSecond = -1;
+        private int _obstacleMask;
 
         public BossController3D ActiveBoss { get; private set; }
         public int ActiveEnemyCount => _activeEnemies.Count;
@@ -64,7 +65,8 @@ namespace Game.Enemies
             GameObject railBeamPrefab,
             GameObject shockwaveRingPrefab = null,
             GameObject enemyDebrisPrefab = null,
-            TopDownCameraRig3D cameraRig = null)
+            TopDownCameraRig3D cameraRig = null,
+            int obstacleMask = 0)
         {
             _pools = pools;
             _grid = grid;
@@ -77,6 +79,7 @@ namespace Game.Enemies
             _shockwaveRingPrefab = shockwaveRingPrefab;
             _enemyDebrisPrefab = enemyDebrisPrefab;
             _cameraRig = cameraRig;
+            _obstacleMask = obstacleMask;
 
             _cachedOnEnemyKilled = HandleEnemyKilledInternal;
             _cachedOnEnemyShot = HandleEnemyShotInternal;
@@ -269,6 +272,7 @@ namespace Game.Enemies
             float ang = Random.value * Mathf.PI * 2f;
             float radius = Random.Range(24f, 32f);
             Vector3 pos = _player.transform.position + new Vector3(Mathf.Cos(ang) * radius, 0f, Mathf.Sin(ang) * radius);
+            ObstacleCollisionHelper.PushOutOfObstacles(ref pos, archetype.hitRadius * 0.85f, _obstacleMask);
             pos.y = archetype.hoverMinY;
 
             GameObject go = _pools.Get(archetype.prefab3D, pos, Quaternion.identity);
@@ -284,7 +288,8 @@ namespace Game.Enemies
                 dmgMult,
                 _cachedOnEnemyKilled,
                 _cachedOnEnemyShot,
-                _cachedOnSpawnDeathBurst);
+                _cachedOnSpawnDeathBurst,
+                _obstacleMask);
 
             _activeEnemies.Add(ctrl);
         }
@@ -294,6 +299,8 @@ namespace Game.Enemies
             if (bossData == null || bossData.bossPrefab3D == null || _pools == null || _player == null) return;
 
             Vector3 spawnPos = _player.transform.position + new Vector3(0f, bossData.hoverMinY, 22f);
+            ObstacleCollisionHelper.PushOutOfObstacles(ref spawnPos, bossData.hitRadius * 0.85f, _obstacleMask);
+            spawnPos.y = bossData.hoverMinY;
             GameObject go = _pools.Get(bossData.bossPrefab3D, spawnPos, Quaternion.identity);
             var boss = go.GetComponent<BossController3D>();
             if (boss == null) boss = go.AddComponent<BossController3D>();
@@ -323,7 +330,8 @@ namespace Game.Enemies
                         SpawnSingleEnemy(list[i % list.Length], 1.5f, 1.2f);
                     }
                 },
-                _cachedOnSpawnDeathBurst);
+                _cachedOnSpawnDeathBurst,
+                _obstacleMask);
 
             ActiveBoss = boss;
             EventBus.Publish(new ToastEvent

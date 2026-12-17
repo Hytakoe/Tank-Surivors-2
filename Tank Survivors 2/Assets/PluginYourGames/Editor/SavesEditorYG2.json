@@ -7,9 +7,9 @@
         false,
         false
     ],
-    "idSave": 682,
+    "idSave": 693,
     "schemaVersion": 1,
-    "scrapBalance": 1378,
+    "scrapBalance": 1396,
     "metaUpgradeIds": [
         "meta_armor_hull",
         "meta_ordnance",
@@ -59,6 +59,6 @@
     "sfxVolume": 0.15000000596046449,
     "volumeDefault15Initialized": true,
     "isMuted": false,
-    "pcAutoAim": false,
+    "pcAutoAim": true,
     "showOnlyNewDialogues": true
 }

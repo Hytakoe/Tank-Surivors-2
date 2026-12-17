@@ -579,33 +579,48 @@ namespace Game.UI.Hangar
                 bool selected = run.LevelProgression.SelectedLevelIndex == i;
                 bool completed = run.LevelProgression.IsLevelCompleted(lvl.levelId);
 
-                Color border = selected ? UIThemeConfig.ActionAmber : (unlocked ? UIThemeConfig.TacticalCyan : UIThemeConfig.BorderSubtle);
+                Color border = selected ? UIThemeConfig.ActionAmber : (unlocked ? UIThemeConfig.TacticalCyan : UIThemeConfig.DangerRed);
                 var card = CreateRowCard(120f, border);
 
-                string titleStr = lvl.levelTitle.Get();
-                if (completed) titleStr += $"  <color=#1C9E4D>[{LocalizationService.T("level_completed")}]</color>";
+                if (unlocked)
+                {
+                    string titleStr = lvl.levelTitle.Get();
+                    if (completed) titleStr += $"  <color=#1C9E4D>[{LocalizationService.T("level_completed")}]</color>";
 
-                var t = UIThemeConfig.CreateText(card.transform, "LvlTitle", titleStr, 20f, unlocked ? UIThemeConfig.TextPrimary : UIThemeConfig.TextDisabled, TextAlignmentOptions.Left, true, FontStyles.Bold);
-                t.textWrappingMode = TextWrappingModes.NoWrap;
-                t.enableAutoSizing = true;
-                t.fontSizeMin = 14f;
-                t.fontSizeMax = 21f;
-                t.rectTransform.anchorMin = new Vector2(0f, 0.56f);
-                t.rectTransform.anchorMax = new Vector2(0.71f, 0.94f);
-                t.rectTransform.offsetMin = new Vector2(16f, 0f);
-                t.rectTransform.offsetMax = Vector2.zero;
+                    var t = UIThemeConfig.CreateText(card.transform, "LvlTitle", titleStr, 22f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+                    t.textWrappingMode = TextWrappingModes.NoWrap;
+                    t.enableAutoSizing = true;
+                    t.fontSizeMin = 16f;
+                    t.fontSizeMax = 24f;
+                    t.rectTransform.anchorMin = new Vector2(0f, 0.12f);
+                    t.rectTransform.anchorMax = new Vector2(0.71f, 0.88f);
+                    t.rectTransform.offsetMin = new Vector2(16f, 0f);
+                    t.rectTransform.offsetMax = Vector2.zero;
+                }
+                else
+                {
+                    var lockTitle = UIThemeConfig.CreateText(card.transform, "LockedTitle", LocalizationService.T("locked_title"), 22f, UIThemeConfig.DangerRed, TextAlignmentOptions.Left, true, FontStyles.Bold);
+                    lockTitle.textWrappingMode = TextWrappingModes.NoWrap;
+                    lockTitle.enableAutoSizing = true;
+                    lockTitle.fontSizeMin = 16f;
+                    lockTitle.fontSizeMax = 24f;
+                    lockTitle.rectTransform.anchorMin = new Vector2(0f, 0.52f);
+                    lockTitle.rectTransform.anchorMax = new Vector2(0.71f, 0.92f);
+                    lockTitle.rectTransform.offsetMin = new Vector2(16f, 0f);
+                    lockTitle.rectTransform.offsetMax = Vector2.zero;
 
-                string statusDesc = unlocked
-                    ? $"{lvl.briefingText.Get()}\n<color=#207EE6>{LocalizationService.T("operation_duration")}</color>"
-                    : $"<color=#E0394A>{LocalizationService.T("level_locked")}</color>\n{lvl.briefingText.Get()}";
-                var desc = UIThemeConfig.CreateText(card.transform, "LvlDesc", statusDesc, 15f, UIThemeConfig.TextSecondary);
-                desc.rectTransform.anchorMin = new Vector2(0f, 0.06f);
-                desc.rectTransform.anchorMax = new Vector2(0.71f, 0.55f);
-                desc.rectTransform.offsetMin = new Vector2(16f, 0f);
-                desc.rectTransform.offsetMax = Vector2.zero;
+                    var lockHint = UIThemeConfig.CreateText(card.transform, "LockedHint", LocalizationService.T("complete_previous_level"), 18f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Normal);
+                    lockHint.enableAutoSizing = true;
+                    lockHint.fontSizeMin = 14f;
+                    lockHint.fontSizeMax = 19f;
+                    lockHint.rectTransform.anchorMin = new Vector2(0f, 0.08f);
+                    lockHint.rectTransform.anchorMax = new Vector2(0.71f, 0.50f);
+                    lockHint.rectTransform.offsetMin = new Vector2(16f, 0f);
+                    lockHint.rectTransform.offsetMax = Vector2.zero;
+                }
 
-                Color btnBg = selected ? UIThemeConfig.HpGreen : (unlocked ? UIThemeConfig.TacticalCyan : UIThemeConfig.SurfaceElevated);
-                Color btnTxtCol = unlocked ? Color.white : UIThemeConfig.TextDisabled;
+                Color btnBg = selected ? UIThemeConfig.HpGreen : (unlocked ? UIThemeConfig.TacticalCyan : UIThemeConfig.DangerRed);
+                Color btnTxtCol = Color.white;
                 string btnTxt = unlocked
                     ? LocalizationService.T(selected ? "selected_short" : "select_short")
                     : LocalizationService.T("locked_short");

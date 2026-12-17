@@ -36,6 +36,7 @@ namespace Game.World
         private const string ScreenShakePrefsKey = "ts2_screen_shake_enabled";
 
         private Camera _cam;
+        private Camera _backdropCam;
         private Transform _combatTarget;
         private Transform _hangarPodiumTarget;
         private bool _inHangarMode = true;
@@ -56,8 +57,35 @@ namespace Game.World
         private void Awake()
         {
             _cam = GetComponent<Camera>();
+            EnsureBackdropCamera();
             IsScreenShakeEnabled = LoadScreenShakePref();
             ApplyAtmosphere(_inHangarMode);
+        }
+
+        private void EnsureBackdropCamera()
+        {
+            if (_backdropCam != null || _cam == null) return;
+            Transform existing = transform.Find("CombatBackdropCamera");
+            if (existing != null)
+            {
+                _backdropCam = existing.GetComponent<Camera>();
+            }
+            if (_backdropCam == null)
+            {
+                var go = new GameObject("CombatBackdropCamera");
+                go.transform.SetParent(transform, false);
+                _backdropCam = go.AddComponent<Camera>();
+            }
+
+            _backdropCam.depth = _cam.depth - 10f;
+            _backdropCam.cullingMask = 0;
+            _backdropCam.clearFlags = CameraClearFlags.SolidColor;
+            _backdropCam.backgroundColor = Color.black;
+            _backdropCam.rect = new Rect(0f, 0f, 1f, 1f);
+            _backdropCam.useOcclusionCulling = false;
+            _backdropCam.allowHDR = false;
+            _backdropCam.allowMSAA = false;
+            _backdropCam.enabled = false;
         }
 
         public void SetScreenShakeEnabled(bool enabled)
@@ -213,26 +241,45 @@ namespace Game.World
             if (_inHangarMode)
             {
                 _cam.rect = new Rect(0f, 0f, 1f, 1f);
+                if (_backdropCam != null) _backdropCam.enabled = false;
                 return;
             }
 
-            // Требование Яндекс Игр 1.6.2.2: длинная сторона активного игрового поля в бою не более 2:1
+            // Требование Яндекс Игр 1.6.2.1 и 1.6.2.2: активное поле заполняет доступную область,
+            // но длинная сторона активного игрового поля в бою не более 2:1 (ультраширокие >2:1 ограничиваются до 2.0f)
             const float MaxAspect = 2.0f;
             const float MinAspect = 0.5f;
 
+            bool needsBackdropClear = false;
             if (rawAspect > MaxAspect)
             {
                 float normalizedWidth = MaxAspect / rawAspect;
                 _cam.rect = new Rect((1f - normalizedWidth) * 0.5f, 0f, normalizedWidth, 1f);
+                needsBackdropClear = true;
             }
             else if (rawAspect < MinAspect)
             {
                 float normalizedHeight = rawAspect / MinAspect;
                 _cam.rect = new Rect(0f, (1f - normalizedHeight) * 0.5f, 1f, normalizedHeight);
+                needsBackdropClear = true;
             }
             else
             {
                 _cam.rect = new Rect(0f, 0f, 1f, 1f);
+            }
+
+            if (needsBackdropClear)
+            {
+                EnsureBackdropCamera();
+                if (_backdropCam != null)
+                {
+                    _backdropCam.depth = _cam.depth - 10f;
+                    _backdropCam.enabled = true;
+                }
+            }
+            else if (_backdropCam != null)
+            {
+                _backdropCam.enabled = false;
             }
         }
     }

@@ -1,6 +1,7 @@
 using Game.Core;
 using Game.Data;
 using Game.Tank;
+using Game.World;
 using UnityEngine;
 
 namespace Game.Enemies
@@ -36,6 +37,9 @@ namespace Game.Enemies
         private float _currentPitchDeg;
         private float _currentBankDeg;
         private float _baseScale = 1f;
+        private int _obstacleMask;
+        private float _slideSign;
+        private float _slideMemoryTimer;
         private bool _isAlive;
         private bool _isDead;
         private bool _isDying;
@@ -84,7 +88,8 @@ namespace Game.Enemies
             float dmgMult,
             System.Action<HoverEnemyController3D, EnemyArchetypeData, Vector3> onKilled,
             System.Action<Vector3, Vector3, float, float> onSpawnEnemyShot,
-            System.Action<Vector3, float, int, bool> onSpawnDeathBurst = null)
+            System.Action<Vector3, float, int, bool> onSpawnDeathBurst = null,
+            int obstacleMask = 0)
         {
             _pools = pools;
             _grid = grid;
@@ -94,6 +99,9 @@ namespace Game.Enemies
             _onKilled = onKilled;
             _onSpawnEnemyShot = onSpawnEnemyShot;
             _onSpawnDeathBurst = onSpawnDeathBurst;
+            _obstacleMask = obstacleMask;
+            _slideSign = 0f;
+            _slideMemoryTimer = 0f;
 
             _maxHp = Mathf.Max(1f, data.maxHp * hpMult);
             _hp = _maxHp;
@@ -174,7 +182,17 @@ namespace Game.Enemies
                 desiredVel += sep * (_data.moveSpeed * 1.4f);
             }
 
-            Vector3 nextPos = myPos + desiredVel * dt;
+            float obstacleRadius = TargetHitRadius * 0.85f;
+            Vector3 nextPos = ObstacleCollisionHelper.MoveAndSlideXZ(
+                myPos,
+                desiredVel,
+                _data.moveSpeed,
+                obstacleRadius,
+                _obstacleMask,
+                dt,
+                ref _slideSign,
+                ref _slideMemoryTimer,
+                _combatTargetId);
             nextPos.y = _data.hoverMinY;
 
             // Деспавн слишком далеко улетевших врагов (если игрок быстро уехал)
@@ -182,13 +200,17 @@ namespace Game.Enemies
             {
                 float ang = Random.value * Mathf.PI * 2f;
                 nextPos = playerPos + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * 28f;
+                ObstacleCollisionHelper.PushOutOfObstacles(ref nextPos, obstacleRadius, _obstacleMask);
                 nextPos.y = _data.hoverMinY;
             }
 
             transform.position = nextPos;
 
+            Vector3 actualVel = dt > 0.0001f ? (nextPos - myPos) / dt : desiredVel;
+            actualVel.y = 0f;
+
             float yawRateDeg = 0f;
-            Vector3 headingDir = desiredVel.sqrMagnitude > 0.04f ? desiredVel.normalized : moveDir;
+            Vector3 headingDir = actualVel.sqrMagnitude > 0.04f ? actualVel.normalized : moveDir;
             if (headingDir.sqrMagnitude > 0.01f)
             {
                 Vector3 prevForward = transform.forward;
@@ -199,7 +221,7 @@ namespace Game.Enemies
             }
 
             // Процедурная левитация, наклон вперёд и виражный крен строго на дочернем VisualRoot
-            TickVisualHoverMotion(desiredVel, holdRange, yawRateDeg, dt);
+            TickVisualHoverMotion(actualVel, holdRange, yawRateDeg, dt);
 
             if (_alienTurret != null && dist > 0.05f)
             {

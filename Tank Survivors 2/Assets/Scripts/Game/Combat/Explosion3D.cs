@@ -26,7 +26,7 @@ namespace Game.Combat
         public void Play(PoolService pools, float radius, Color color, float duration = 0.26f)
         {
             _pools = pools;
-            _targetDiameter = Mathf.Max(1.2f, radius * 2.1f);
+            _targetDiameter = Mathf.Max(0.45f, radius * 2.1f);
             _duration = Mathf.Max(0.1f, duration);
             _elapsed = 0f;
             _color = color;

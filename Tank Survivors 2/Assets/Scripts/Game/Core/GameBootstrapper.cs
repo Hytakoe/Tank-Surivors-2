@@ -46,7 +46,24 @@ namespace Game.Core
 
         private void Start()
         {
+            platformService.OnFocusLostPauseRequested += HandleFocusLostPauseRequested;
             platformService.Initialize(OnPlatformInitialized);
+        }
+
+        private void OnDestroy()
+        {
+            if (platformService != null)
+            {
+                platformService.OnFocusLostPauseRequested -= HandleFocusLostPauseRequested;
+            }
+        }
+
+        private void HandleFocusLostPauseRequested()
+        {
+            if (CurrentState == AppState.Playing)
+            {
+                SetAppState(AppState.Paused);
+            }
         }
 
         private void OnPlatformInitialized()

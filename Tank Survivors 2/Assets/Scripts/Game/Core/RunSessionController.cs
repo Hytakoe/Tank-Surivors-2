@@ -86,6 +86,7 @@ namespace Game.Core
         private TankPartData _pendingPartChoice;
         private int _partChoiceScrapXp;
         private int _partChoiceScrapCoins;
+        private int _obstacleMask;
         private bool _servicesInitialized;
         private bool _wasPausedBeforeDialogue;
 
@@ -144,14 +145,15 @@ namespace Game.Core
 
             int obsLayer = LayerMask.NameToLayer("EnvironmentObstacle");
             if (obsLayer < 0) obsLayer = 8;
-            TankMovement?.SetObstacleLayerMask(1 << obsLayer);
+            _obstacleMask = 1 << obsLayer;
+            TankMovement?.SetObstacleLayerMask(_obstacleMask);
 
             if (biomeStreamer != null)
             {
                 biomeStreamer.Init(boot.Pools, boot.EnemyGrid, explosionPrefab, obsLayer);
             }
 
-            Waves.Init(boot.Pools, boot.EnemyGrid, PlayerHealth, TankMovement, projectileEnemyPrefab, explosionPrefab, telegraphPrefab, railBeamPrefab, shockwaveRingPrefab, enemyDebrisPrefab, cameraRig);
+            Waves.Init(boot.Pools, boot.EnemyGrid, PlayerHealth, TankMovement, projectileEnemyPrefab, explosionPrefab, telegraphPrefab, railBeamPrefab, shockwaveRingPrefab, enemyDebrisPrefab, cameraRig, _obstacleMask);
             Waves.OnEnemyKilled += HandleEnemyKilled;
             Waves.OnEnemyProjectileRequested += HandleEnemyProjectileRequested;
             Waves.OnFinalBossTriggered += HandleFinalBossTriggered;
@@ -202,7 +204,7 @@ namespace Game.Core
             if (pools == null) return;
             pools.Prewarm(projectilePlayerPrefab, 48);
             pools.Prewarm(projectileEnemyPrefab, 40);
-            pools.Prewarm(explosionPrefab, 16);
+            pools.Prewarm(explosionPrefab, 32);
             pools.Prewarm(shockwaveRingPrefab, 24);
             pools.Prewarm(enemyDebrisPrefab, 64);
             pools.Prewarm(railBeamPrefab, 6);
@@ -426,7 +428,7 @@ namespace Game.Core
             var grid = GameBootstrapper.Instance.EnemyGrid;
             if (projectilePlayerPrefab == null || pools == null) return;
             var p = pools.Get<Projectile3D>(projectilePlayerPrefab, pos, Quaternion.identity);
-            if (p != null) p.Launch(pools, grid, explosionPrefab, velocity, dmg, crit, pierce, blast, scaleMult);
+            if (p != null) p.Launch(pools, grid, explosionPrefab, velocity, dmg, crit, pierce, blast, scaleMult, _obstacleMask);
         }
 
         private void FirePlayerRailBeam(Vector3 origin, Vector3 dir, float dmg)
@@ -550,7 +552,7 @@ namespace Game.Core
             var pools = GameBootstrapper.Instance.Pools;
             if (projectileEnemyPrefab == null || pools == null) return;
             var shot = pools.Get<EnemyProjectile3D>(projectileEnemyPrefab, muzzle, Quaternion.identity);
-            if (shot != null) shot.Launch(pools, PlayerHealth, dir, speed, dmg);
+            if (shot != null) shot.Launch(pools, PlayerHealth, dir, speed, dmg, _obstacleMask, explosionPrefab);
         }
 
         private void HandleEnemyKilled(HoverEnemyController3D enemy, EnemyArchetypeData data, Vector3 pos)

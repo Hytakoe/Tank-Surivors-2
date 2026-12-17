@@ -1,0 +1,100 @@
+# ScriptsMap — Tank Survivors 2
+
+Карта ключевых C#-скриптов из `Tank Survivors 2/Tank Survivors 2/Assets/Scripts`.
+
+## Core / GameLoop
+- `Game/Core/GameBootstrapper.cs` — точка входа, инициализация сервисов, каталога и стартового состояния игры.
+- `Game/Core/AppState.cs` — управление глобальным состоянием приложения (ангар, бой, пауза, итоги).
+- `Game/Core/RunSessionController.cs` — жизненный цикл боевого забега, таймер, волны, завершение и награды.
+- `Game/Core/EventBus.cs` — шина событий для слабосвязанной коммуникации между системами.
+- `Game/Core/GameEvents.cs` — определения игровых событий (урон, лут, повышение уровня, смена состояния).
+- `Game/Core/PoolService.cs` — пул объектов для снарядов, врагов, эффектов и пикапов.
+- `Game/Core/CombatTargetRegistry.cs` — реестр активных целей на арене для наведения и поиска врагов.
+- `Game/Core/SpatialHashGridXZ.cs` — пространственная сетка (XZ) для быстрого поиска ближайших объектов.
+- `Game/Core/LocalizationService.cs` — сервис локализации текстов (RU/EN и др.).
+- `Game/World/InfiniteBiomeChunkStreamer.cs` — процедурная подгрузка и переработка чанков бесконечной арены.
+- `Game/World/TopDownCameraRig3D.cs` — управление 3D-камерой вида сверху и следование за танком.
+- `Game/World/ExplosiveObstacle3D.cs` — разрушаемые/взрывные препятствия на арене.
+- `Game/Dialogue/DialogueDirector.cs` — управление диалоговыми последовательностями и репликами.
+
+## Audio
+- `Game/Core/AudioService.cs` — воспроизведение звуковых эффектов (SFX), музыки и управление громкостью.
+
+## Input
+- `Game/UI/Common/FloatingJoystick3D.cs` — плавающий экранный джойстик для мобильного и сенсорного управления.
+- `Game/Tank/TankMovement3D.cs` — обработка ввода движения (клавиатура/джойстик) и физика перемещения танка.
+
+## Player / Tank
+- `Game/Tank/PlayerTankController3D.cs` — главный контроллер танка игрока: здоровье, урон, подбор лута и интеграция модулей.
+- `Game/Tank/ModularTankAssembler.cs` — сборка 3D-модели танка из корпуса, башни, орудия и скина.
+- `Game/Tank/TankAimAndWeapon3D.cs` — наведение башни на ближайшую цель и автоматическая стрельба.
+- `Game/Tank/RunStatsCalculator.cs` — расчёт итоговых характеристик танка с учётом деталей, мета-апгрейдов и карточек.
+- `Game/Tank/MythicAbilityController3D.cs` — управление мифическими/уникальными способностями танка в бою.
+- `Game/Cosmetics/SkinLoadoutService.cs` — выбор и применение косметических скинов танка.
+
+## Enemies
+- `Game/Enemies/WaveDirector.cs` — спавн волн врагов, масштабирование сложности и запуск боссов.
+- `Game/Enemies/HoverEnemyController3D.cs` — логика движения, атаки и получения урона обычных врагов.
+- `Game/Enemies/EnemyHitFlash.cs` — визуальная вспышка материала врага при получении урона.
+- `Game/Enemies/Bosses/BossController3D.cs` — поведение босса, фазы боя и специальные атаки.
+- `Game/Enemies/Bosses/BossCoreWeakpoint3D.cs` — логика уязвимых точек (weakpoints) босса.
+
+## Projectiles / Combat
+- `Game/Combat/Projectile3D.cs` — полёт, столкновения и нанесение урона снарядами игрока.
+- `Game/Combat/EnemyProjectile3D.cs` — снаряды врагов и боссов.
+- `Game/Combat/RailBeam3D.cs` — рельсовый луч (мгновенный линейный урон и визуализация).
+- `Game/Combat/Mine3D.cs` — мины на арене, срабатывание по триггеру и взрыв.
+- `Game/Combat/Explosion3D.cs` — логика взрыва, урон по радиусу и визуальный эффект.
+- `Game/Combat/TelegraphZone3D.cs` — зоны предупреждения (телеграфы) перед атаками врагов/боссов.
+- `Game/Combat/ShockwaveRingVfx3D.cs` — визуальный эффект ударной волны.
+- `Game/Combat/EnemyDebrisVfx3D.cs` — разлёт обломков при уничтожении врага.
+- `Game/Combat/TrackDustPool3D.cs` — пул эффектов пыли из-под гусениц.
+- `Game/Combat/TrackDustVfx3D.cs` — отдельный эффект пыли гусениц.
+
+## UI
+- `Game/UI/Common/UIRootController.cs` — корневой контроллер UI, переключение экранов и модальных окон.
+- `Game/UI/Common/UIThemeConfig.cs` — конфигурация цветов, шрифтов и стилей интерфейса.
+- `Game/UI/Common/SafeAreaFitter.cs` — адаптация UI под вырезы экрана (Safe Area).
+- `Game/UI/Common/BeveledBorder.cs` — процедурная/графическая рамка со скошенными углами для UI.
+- `Game/UI/Common/ToastNotificationView.cs` — всплывающие уведомления (тосты).
+- `Game/UI/Hangar/HangarScreenView.cs` — экран ангара: выбор уровня, старт боя, магазин и улучшения.
+- `Game/UI/Hud/BattleHudView.cs` — боевой HUD: HP, опыт, уровень, таймер, счётчик убийств.
+- `Game/UI/Modals/LevelUpCardsModalView.cs` — окно выбора карточек улучшений при повышении уровня.
+- `Game/UI/Modals/PartComparisonModalView.cs` — окно сравнения найденной детали танка с текущей.
+- `Game/UI/Modals/PauseModalView.cs` — меню паузы в бою.
+- `Game/UI/Modals/RunResultModalView.cs` — экран результатов забега (победа/поражение, награды).
+- `Game/UI/Modals/DialogueOverlayView.cs` — оверлей диалогов.
+- `Game/UI/Modals/TutorialOverlayView.cs` — оверлей обучения.
+
+## Upgrades / Inventory / Meta
+- `Game/Meta/HangarUpgradeService.cs` — покупка и прокачка мета-улучшений в ангаре.
+- `Game/Meta/LevelProgressionService.cs` — прогрессия уровней, разблокировка локаций и наград.
+- `Game/Meta/HangarPodiumController3D.cs` — управление 3D-подиумом танка в ангаре (вращение, показ).
+- `Game/Loot/LootPartCrate3D.cs` — ящики с деталями танка, выпадающие на арене.
+- `Game/Loot/SimplePickup3D.cs` — подбираемые предметы (опыт, монеты, аптечки).
+- `Game/Shop/YandexShopService.cs` — внутриигровой магазин и покупки (включая интеграцию с Яндексом).
+- `Game/Data/GameCatalogDatabase.cs` — центральная база данных ScriptableObject-каталогов игры.
+- `Game/Data/Enums/GameEnums.cs` — перечисления (типы деталей, редкость, статы, состояния).
+- `Game/Data/Common/LocalizedAndStats.cs` — базовые структуры локализованных строк и модификаторов статов.
+- `Game/Data/Parts/TankPartData.cs` — базовые данные детали танка.
+- `Game/Data/Parts/TankHullData.cs` — данные корпуса танка.
+- `Game/Data/Parts/TankTurretData.cs` — данные башни танка.
+- `Game/Data/Parts/TankWeaponData.cs` — данные орудия танка.
+- `Game/Data/Upgrades/MetaUpgradeData.cs` — данные мета-улучшений ангара.
+- `Game/Data/Upgrades/UpgradeCardData.cs` — данные боевых карточек выбора при левел-апе.
+- `Game/Data/Cosmetics/TankSkinData.cs` — данные скинов танка.
+- `Game/Data/Enemies/EnemyArchetypeData.cs` — архетипы обычных врагов.
+- `Game/Data/Enemies/BossEncounterData.cs` — конфигурации боссов.
+- `Game/Data/Levels/LevelConfigData.cs` — конфигурации уровней и волн.
+- `Game/Data/Levels/BiomeVisualConfigData.cs` — визуальные настройки биомов.
+- `Game/Data/Dialogue/CharacterProfileData.cs` — профили персонажей для диалогов.
+- `Game/Data/Dialogue/DialogueSequenceData.cs` — данные диалоговых сцен.
+- `Game/Data/Shop/ShopProductData.cs` — описания товаров магазина.
+
+## YG2 / Saves
+- `Game/Platform/IPlatformService.cs` — интерфейс платформенного сервиса (сейвы, реклама, лидерборды).
+- `Game/Platform/YandexPlatformService.cs` — реализация `IPlatformService` поверх PluginYG2 (Яндекс Игры).
+- `Game/Platform/SavesYG_TS2.cs` — структура сохранений игрока для YG2 (прогресс, инвентарь, валюта, настройки).
+
+## WebGL
+- Отдельных WebGL-специфичных скриптов в `Assets/Scripts` нет; интеграция с WebGL и браузерной платформой выполняется через `YandexPlatformService.cs` и `YandexShopService.cs` (PluginYG2).

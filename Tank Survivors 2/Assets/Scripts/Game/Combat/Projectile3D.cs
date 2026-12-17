@@ -1,4 +1,5 @@
 using Game.Core;
+using Game.World;
 using UnityEngine;
 
 namespace Game.Combat
@@ -24,6 +25,9 @@ namespace Game.Combat
         private int _pierceLeft;
         private float _blastRadius;
         private float _life;
+        private int _obstacleMask;
+        private bool _justLaunched;
+        private Color _projColor;
 
         private PoolService _pools;
         private SpatialHashGridXZ _grid;
@@ -50,7 +54,8 @@ namespace Game.Combat
             bool isCrit,
             int pierce,
             float blastRadius,
-            float scaleMult)
+            float scaleMult,
+            int obstacleMask = 0)
         {
             _pools = pools;
             _grid = grid;
@@ -62,6 +67,8 @@ namespace Game.Combat
             _blastRadius = blastRadius;
             _life = MaxLifetime;
             _alreadyHitCount = 0;
+            _obstacleMask = obstacleMask;
+            _justLaunched = true;
 
             float baseScale = isCrit ? 1.28f : 1f;
             transform.localScale = Vector3.one * (baseScale * scaleMult);
@@ -71,6 +78,7 @@ namespace Game.Combat
             }
 
             Color projColor = isCrit ? new Color(1f, 0.7f, 0.2f, 1f) : new Color(0.35f, 0.92f, 1f, 1f);
+            _projColor = projColor;
             if (_renderer != null)
             {
                 _mpb.SetColor(BaseColorId, projColor);
@@ -92,7 +100,19 @@ namespace Game.Combat
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
 
-            transform.position += _velocity * dt;
+            Vector3 prevPos = transform.position;
+            Vector3 nextPos = prevPos + _velocity * dt;
+            bool hitObstacle = ObstacleCollisionHelper.TryCastObstacleSegment(
+                prevPos,
+                nextPos,
+                0.18f,
+                _obstacleMask,
+                _justLaunched,
+                out RaycastHit obstacleHit,
+                out Collider obstacleCollider);
+            _justLaunched = false;
+
+            transform.position = hitObstacle ? obstacleHit.point : nextPos;
             _life -= dt;
             if (_life <= 0f)
             {
@@ -100,38 +120,64 @@ namespace Game.Combat
                 return;
             }
 
-            if (_grid == null) return;
             Vector3 pos = transform.position;
-            int count = _grid.QueryRadiusNonAlloc(pos.x, pos.z, ProjectileRadius, _hitQueryBuffer);
-
-            for (int i = 0; i < count; i++)
+            if (_grid != null)
             {
-                int targetId = _hitQueryBuffer[i];
-                if (WasAlreadyHit(targetId)) continue;
+                int count = _grid.QueryRadiusNonAlloc(pos.x, pos.z, ProjectileRadius, _hitQueryBuffer);
 
-                ICombatTarget target = CombatTargetRegistry.Get(targetId);
-                if (target == null || !target.IsTargetAlive) continue;
+                for (int i = 0; i < count; i++)
+                {
+                    int targetId = _hitQueryBuffer[i];
+                    if (WasAlreadyHit(targetId)) continue;
 
-                Vector3 tPos = target.TargetPosition;
-                float dx = tPos.x - pos.x;
-                float dz = tPos.z - pos.z;
-                float hitSpan = ProjectileRadius + target.TargetHitRadius;
-                if (dx * dx + dz * dz > hitSpan * hitSpan) continue;
+                    ICombatTarget target = CombatTargetRegistry.Get(targetId);
+                    if (target == null || !target.IsTargetAlive) continue;
 
-                MarkHit(targetId);
-                target.ApplyDamage(_damage, _isCrit);
+                    Vector3 tPos = target.TargetPosition;
+                    float dx = tPos.x - pos.x;
+                    float dz = tPos.z - pos.z;
+                    float hitSpan = ProjectileRadius + target.TargetHitRadius;
+                    if (dx * dx + dz * dz > hitSpan * hitSpan) continue;
+
+                    MarkHit(targetId);
+                    target.ApplyDamage(_damage, _isCrit);
+
+                    if (_blastRadius > 0f)
+                    {
+                        ExplodeAt(pos, targetId);
+                    }
+
+                    if (_pierceLeft <= 0)
+                    {
+                        ReleaseSelf();
+                        return;
+                    }
+                    _pierceLeft--;
+                }
+            }
+
+            if (hitObstacle)
+            {
+                ExplosiveObstacle3D explosive = obstacleCollider != null
+                    ? obstacleCollider.GetComponentInParent<ExplosiveObstacle3D>()
+                    : null;
+                if (explosive != null && explosive.IsTargetAlive && !WasAlreadyHit(explosive.CombatTargetId))
+                {
+                    MarkHit(explosive.CombatTargetId);
+                    explosive.ApplyDamage(_damage, _isCrit);
+                }
 
                 if (_blastRadius > 0f)
                 {
-                    ExplodeAt(pos, targetId);
+                    ExplodeAt(pos, explosive != null ? explosive.CombatTargetId : -1);
+                }
+                else if (_explosionPrefab != null && _pools != null)
+                {
+                    var fx = _pools.Get<Explosion3D>(_explosionPrefab, pos, Quaternion.identity);
+                    if (fx != null) fx.Play(_pools, 0.35f, _projColor, 0.12f);
                 }
 
-                if (_pierceLeft <= 0)
-                {
-                    ReleaseSelf();
-                    return;
-                }
-                _pierceLeft--;
+                ReleaseSelf();
             }
         }
 
