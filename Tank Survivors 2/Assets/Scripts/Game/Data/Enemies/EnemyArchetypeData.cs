@@ -8,12 +8,6 @@ namespace Game.Data
         HeavyCrashAndExplode = 1
     }
 
-    public enum MiniBossTimeoutBehavior
-    {
-        DespawnWithoutReward = 0,
-        Enrage = 1
-    }
-
     [CreateAssetMenu(menuName = "TS2/Enemies/Enemy Archetype", fileName = "EnemyArchetype")]
     public sealed class EnemyArchetypeData : ScriptableObject
     {
@@ -47,13 +41,6 @@ namespace Game.Data
         public float scrapDropChance = 0.15f;
         public int scrapAmount = 2;
         public bool isMiniBoss;
-
-        [Header("Mini-Boss Timer & Timeout")]
-        [Tooltip("Длительность боя с мини-боссом в секундах (по умолчанию 60с)")]
-        [Min(1f)] public float miniBossDurationSeconds = 60f;
-        public MiniBossTimeoutBehavior miniBossTimeoutBehavior = MiniBossTimeoutBehavior.DespawnWithoutReward;
-        [Min(1f)] public float miniBossEnrageSpeedMultiplier = 1.6f;
-        [Min(1f)] public float miniBossEnrageDamageMultiplier = 1.5f;
 
         [Header("Death Feedback")]
         public EnemyDeathStyle deathStyle = EnemyDeathStyle.SmallInstantBurst;

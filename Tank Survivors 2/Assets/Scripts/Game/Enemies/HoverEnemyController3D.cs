@@ -55,19 +55,10 @@ namespace Game.Enemies
         private System.Action<HoverEnemyController3D, EnemyArchetypeData, Vector3> _onKilled;
         private System.Action<Vector3, Vector3, float, float> _onSpawnEnemyShot;
         private System.Action<Vector3, float, int, bool> _onSpawnDeathBurst;
-        private System.Action<HoverEnemyController3D> _onMiniBossTimedOut;
-
-        private bool _isMiniBoss;
-        private float _miniBossRemainingTime;
-        private float _miniBossTotalTime;
-        private bool _miniBossEnraged;
 
         public int BossTrackerId { get; set; } = -1;
         public float Hp => _hp;
         public float MaxHp => _maxHp;
-        public float MiniBossRemainingTime => _miniBossRemainingTime;
-        public float MiniBossTotalTime => _miniBossTotalTime;
-        public bool IsMiniBossEnraged => _miniBossEnraged;
 
         public int CombatTargetId => _combatTargetId;
         public bool IsTargetAlive => _isAlive && !_isDead && gameObject.activeInHierarchy;
@@ -106,9 +97,7 @@ namespace Game.Enemies
             System.Action<Vector3, Vector3, float, float> onSpawnEnemyShot,
             System.Action<Vector3, float, int, bool> onSpawnDeathBurst = null,
             int obstacleMask = 0,
-            float speedMult = 1f,
-            float miniBossDurationOverride = 0f,
-            System.Action<HoverEnemyController3D> onMiniBossTimedOut = null)
+            float speedMult = 1f)
         {
             _pools = pools;
             _grid = grid;
@@ -119,24 +108,9 @@ namespace Game.Enemies
             _onKilled = onKilled;
             _onSpawnEnemyShot = onSpawnEnemyShot;
             _onSpawnDeathBurst = onSpawnDeathBurst;
-            _onMiniBossTimedOut = onMiniBossTimedOut;
             _obstacleMask = obstacleMask;
             _slideSign = 0f;
             _slideMemoryTimer = 0f;
-
-            _isMiniBoss = data != null && data.isMiniBoss;
-            if (_isMiniBoss)
-            {
-                float fallback = data.miniBossDurationSeconds > 0f ? data.miniBossDurationSeconds : 60f;
-                _miniBossTotalTime = miniBossDurationOverride > 0f ? miniBossDurationOverride : fallback;
-                _miniBossRemainingTime = _miniBossTotalTime;
-            }
-            else
-            {
-                _miniBossTotalTime = 0f;
-                _miniBossRemainingTime = 0f;
-            }
-            _miniBossEnraged = false;
             BossTrackerId = -1;
 
             _maxHp = Mathf.Max(1f, data.maxHp * hpMult);
@@ -188,30 +162,6 @@ namespace Game.Enemies
             if (!_isAlive || _player == null || _player.IsDead || _data == null) return;
 
             _hitFlash?.TickFlash(dt);
-
-            if (_isMiniBoss)
-            {
-                _miniBossRemainingTime = Mathf.Max(0f, _miniBossRemainingTime - dt);
-                if (_miniBossRemainingTime <= 0f)
-                {
-                    if (_data.miniBossTimeoutBehavior == MiniBossTimeoutBehavior.DespawnWithoutReward)
-                    {
-                        var timeoutCb = _onMiniBossTimedOut;
-                        _onMiniBossTimedOut = null;
-                        timeoutCb?.Invoke(this);
-                        return;
-                    }
-                    if (!_miniBossEnraged)
-                    {
-                        _miniBossEnraged = true;
-                        float spdBoost = _data.miniBossEnrageSpeedMultiplier > 1f ? _data.miniBossEnrageSpeedMultiplier : 1.6f;
-                        float dmgBoost = _data.miniBossEnrageDamageMultiplier > 1f ? _data.miniBossEnrageDamageMultiplier : 1.5f;
-                        _speedMult *= spdBoost;
-                        _damageMult *= dmgBoost;
-                        _hitFlash?.SetOverheatGlow(new Color(1f, 0.22f, 0.1f, 1f), 1.4f);
-                    }
-                }
-            }
 
             Vector3 myPos = transform.position;
             Vector3 playerPos = _player.transform.position;
@@ -335,11 +285,6 @@ namespace Game.Enemies
             _isAlive = false;
             _isDead = true;
             _isDying = false;
-            _isMiniBoss = false;
-            _miniBossRemainingTime = 0f;
-            _miniBossTotalTime = 0f;
-            _miniBossEnraged = false;
-            _onMiniBossTimedOut = null;
             BossTrackerId = -1;
             SetCollidersEnabled(true);
             transform.localRotation = Quaternion.identity;

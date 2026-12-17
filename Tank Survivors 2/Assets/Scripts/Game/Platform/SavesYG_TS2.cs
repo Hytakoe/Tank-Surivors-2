@@ -44,6 +44,8 @@ namespace YG
         public bool volumeDefault15Initialized = false;
         public bool isMuted = false;
         public bool pcAutoAim = false;
+        public bool twinStickMode = false;
+        public bool twinStickAutoFire = false;
         public bool showOnlyNewDialogues = true;
     }
 }

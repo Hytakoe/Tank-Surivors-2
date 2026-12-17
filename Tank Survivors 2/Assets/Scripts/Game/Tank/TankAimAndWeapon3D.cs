@@ -2,6 +2,7 @@ using Game.Core;
 using Game.Data;
 using Game.World;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using YG;
 
@@ -18,12 +19,13 @@ namespace Game.Tank
         private ModularTankAssembler _assembler;
         private PlayerTankController3D _playerTank;
         private TopDownCameraRig3D _cameraRig;
-        private Plane _aimPlane = new Plane(Vector3.up, 0.85f);
         private Quaternion _turretWorldRot = Quaternion.identity;
         private float _turretYawDeg;
         private float _turretYawVelocity;
+        private Vector2 _rightStickInput;
 
         private const float MuzzleFlashDuration = 0.04f;
+        private const float RightStickDeadzoneSqr = 0.02f;
 
         private float _fireCooldown;
         private float _recoilOffset;
@@ -50,8 +52,14 @@ namespace Game.Tank
         {
             _turretYawDeg = initialYawDeg;
             _turretYawVelocity = 0f;
+            _rightStickInput = Vector2.zero;
             _turretWorldRot = Quaternion.Euler(0f, _turretYawDeg, 0f);
             AimForward = _turretWorldRot * Vector3.forward;
+        }
+
+        public void SetRightStickInput(Vector2 input)
+        {
+            _rightStickInput = input;
         }
 
         public void SetCamera(Camera cam)
@@ -71,7 +79,8 @@ namespace Game.Tank
             if (_assembler == null) return;
             Transform turret = _assembler.SocketTurret;
 
-            Vector3 desiredDir = DetermineDesiredAimDirection(enemyGrid, isMobile);
+            bool isTwinStick = YG2.saves != null && YG2.saves.twinStickMode;
+            Vector3 desiredDir = DetermineDesiredAimDirection(enemyGrid, isMobile, isTwinStick);
             if (desiredDir.sqrMagnitude > 0.001f)
             {
                 float targetYaw = Mathf.Atan2(desiredDir.x, desiredDir.z) * Mathf.Rad2Deg;
@@ -89,11 +98,25 @@ namespace Game.Tank
 
             AnimateWeaponParts(dt);
 
-            bool hasTarget = enemyGrid != null && enemyGrid.Count > 0;
-            bool forceManualFire = !isMobile && !(YG2.saves != null && YG2.saves.pcAutoAim);
+            bool shouldFire;
+            if (!isTwinStick)
+            {
+                shouldFire = enemyGrid != null && enemyGrid.Count > 0;
+            }
+            else if (isMobile)
+            {
+                shouldFire = _rightStickInput.sqrMagnitude > RightStickDeadzoneSqr;
+            }
+            else
+            {
+                bool autoFire = YG2.saves != null && YG2.saves.twinStickAutoFire;
+                bool mousePressed = Mouse.current != null && Mouse.current.leftButton.isPressed;
+                bool pointerOverUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+                shouldFire = autoFire || (mousePressed && !pointerOverUi);
+            }
 
-            _fireCooldown -= dt;
-            if (_fireCooldown <= 0f && (hasTarget || forceManualFire))
+            if (_fireCooldown > 0f) _fireCooldown -= dt;
+            if (_fireCooldown <= 0f && shouldFire)
             {
                 float rate = Mathf.Max(0.25f, stats.Get(StatType.FireRate));
                 _fireCooldown = 1f / rate;
@@ -101,26 +124,36 @@ namespace Game.Tank
             }
         }
 
-        private Vector3 DetermineDesiredAimDirection(SpatialHashGridXZ enemyGrid, bool isMobile)
+        private Vector3 DetermineDesiredAimDirection(SpatialHashGridXZ enemyGrid, bool isMobile, bool isTwinStick)
         {
-            bool useAutoAim = isMobile || (YG2.saves != null && YG2.saves.pcAutoAim);
             Vector3 origin = _assembler.SocketTurret != null ? _assembler.SocketTurret.position : transform.position;
 
-            if (useAutoAim && enemyGrid != null)
+            if (!isTwinStick)
             {
-                if (enemyGrid.TryFindNearest(origin.x, origin.z, 36f, out _, out Vector3 nearest))
+                if (enemyGrid != null && enemyGrid.TryFindNearest(origin.x, origin.z, 36f, out _, out Vector3 nearest))
                 {
                     Vector3 toEnemy = nearest - origin;
                     toEnemy.y = 0f;
                     if (toEnemy.sqrMagnitude > 0.01f) return toEnemy.normalized;
                 }
+                return AimForward;
             }
 
-            if (!isMobile && Mouse.current != null && gameplayCamera != null)
+            if (isMobile)
+            {
+                if (_rightStickInput.sqrMagnitude > RightStickDeadzoneSqr)
+                {
+                    return new Vector3(_rightStickInput.x, 0f, _rightStickInput.y).normalized;
+                }
+                return AimForward;
+            }
+
+            if (Mouse.current != null && gameplayCamera != null)
             {
                 Vector2 screenPos = Mouse.current.position.ReadValue();
                 Ray ray = gameplayCamera.ScreenPointToRay(screenPos);
-                if (_aimPlane.Raycast(ray, out float enter))
+                Plane aimPlane = new Plane(Vector3.up, origin);
+                if (aimPlane.Raycast(ray, out float enter))
                 {
                     Vector3 hit = ray.GetPoint(enter);
                     Vector3 dir = hit - origin;

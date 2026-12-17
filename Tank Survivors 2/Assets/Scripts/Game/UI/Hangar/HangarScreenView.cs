@@ -52,6 +52,11 @@ namespace Game.UI.Hangar
         private TMP_Text _sfxPctLabel;
         private Image _sfxIcon;
         private TMP_Text _settingsAimLabel;
+        private Image _settingsAimBg;
+        private BeveledBorder _settingsAimBorder;
+        private UnityEngine.UI.Button _settingsAutoFireBtn;
+        private TMP_Text _settingsAutoFireLabel;
+        private Image _settingsAutoFireBg;
         private TMP_Text _settingsSupportLabel;
         private TMP_Text _settingsAuthHint;
         private UnityEngine.UI.Button _settingsAuthBtn;
@@ -312,7 +317,7 @@ namespace Game.UI.Hangar
             var rt = panel.rectTransform;
             rt.anchorMin = new Vector2(0.5f, 0.5f);
             rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(640f, 620f);
+            rt.sizeDelta = new Vector2(640f, 686f);
 
             _settingsTitle = UIThemeConfig.CreateText(rt, "Title", "", 34f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
             _settingsTitle.rectTransform.anchorMin = new Vector2(0f, 1f);
@@ -359,20 +364,37 @@ namespace Game.UI.Hangar
             _sfxPctLabel = sRow.percentLabel;
             _sfxIcon = sRow.soundIcon;
 
-            // Тумблер автоприцела
+            // Переключатель режима управления (Автоприцел / Твин-стик)
             var aim = UIThemeConfig.CreateButton(rt, "AimBtn", "", UIThemeConfig.SurfaceCard, UIThemeConfig.TextPrimary, 20f, UIThemeConfig.BorderSubtle);
-            PlaceModalRow(aim.button.GetComponent<RectTransform>(), -222f, 56f);
+            PlaceModalRow(aim.button.GetComponent<RectTransform>(), -222f, 54f);
             _settingsAimLabel = aim.label;
+            _settingsAimBg = aim.bg;
+            _settingsAimBorder = aim.button.GetComponent<BeveledBorder>();
             aim.button.onClick.AddListener(() =>
             {
-                if (YG2.saves != null) YG2.saves.pcAutoAim = !YG2.saves.pcAutoAim;
-                GameBootstrapper.Instance?.Platform?.SaveProgress(false);
+                GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                if (YG2.saves != null) YG2.saves.twinStickMode = !YG2.saves.twinStickMode;
+                GameBootstrapper.Instance?.Platform?.SaveProgress(true);
+                RefreshSettingsModal();
+            });
+
+            // Опция автострельбы для ПК-твин-стика
+            var autoFire = UIThemeConfig.CreateButton(rt, "TwinStickAutoFireBtn", "", UIThemeConfig.SurfaceCard, UIThemeConfig.TextPrimary, 19f, UIThemeConfig.BorderSubtle);
+            PlaceModalRow(autoFire.button.GetComponent<RectTransform>(), -286f, 54f);
+            _settingsAutoFireBtn = autoFire.button;
+            _settingsAutoFireLabel = autoFire.label;
+            _settingsAutoFireBg = autoFire.bg;
+            autoFire.button.onClick.AddListener(() =>
+            {
+                GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                if (YG2.saves != null) YG2.saves.twinStickAutoFire = !YG2.saves.twinStickAutoFire;
+                GameBootstrapper.Instance?.Platform?.SaveProgress(true);
                 RefreshSettingsModal();
             });
 
             // 3 прямые кнопки выбора языка самоназваниями (п. 6.9)
             var langRow = UIThemeConfig.CreateRect(rt, "LangButtons");
-            PlaceModalRow(langRow, -292f, 58f);
+            PlaceModalRow(langRow, -354f, 58f);
             var hl = langRow.gameObject.AddComponent<HorizontalLayoutGroup>();
             hl.spacing = 10f;
             hl.childControlWidth = true;
@@ -394,17 +416,17 @@ namespace Game.UI.Hangar
 
             // Блок авторизации Яндекс ID с пояснением преимуществ (п. 1.2.1)
             _settingsAuthHint = UIThemeConfig.CreateText(rt, "AuthHint", "", 16f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center);
-            PlaceModalRow(_settingsAuthHint.rectTransform, -362f, 60f);
+            PlaceModalRow(_settingsAuthHint.rectTransform, -424f, 60f);
 
             var auth = UIThemeConfig.CreateButton(rt, "SettingsAuthBtn", "", UIThemeConfig.TacticalCyan, Color.white, 20f);
-            PlaceModalRow(auth.button.GetComponent<RectTransform>(), -430f, 58f);
+            PlaceModalRow(auth.button.GetComponent<RectTransform>(), -492f, 58f);
             _settingsAuthBtn = auth.button;
             _settingsAuthBtnLabel = auth.label;
             _settingsAuthBtn.onClick.AddListener(() => GameBootstrapper.Instance?.Platform?.OpenAuthDialog());
 
             // Почта поддержки разработчика обычным текстом (пп. 6.1, 8.4.4)
             _settingsSupportLabel = UIThemeConfig.CreateText(rt, "SupportEmail", "", 17f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center);
-            PlaceModalRow(_settingsSupportLabel.rectTransform, -498f, 36f);
+            PlaceModalRow(_settingsSupportLabel.rectTransform, -560f, 36f);
 
             var close = UIThemeConfig.CreateButton(rt, "CloseBtn", LocalizationService.T("close_btn"), UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, 21f, UIThemeConfig.BorderSubtle);
             var cRt = close.button.GetComponent<RectTransform>();
@@ -526,9 +548,26 @@ namespace Game.UI.Hangar
                 }
             }
 
-            bool aim = YG2.saves != null && YG2.saves.pcAutoAim;
-            string aimWord = LocalizationService.T(aim ? "on_short" : "off_short");
-            UIThemeConfig.SetDualText(_settingsAimLabel, $"{LocalizationService.T("auto_aim_pc")}: {aimWord}");
+            bool twinStick = YG2.saves != null && YG2.saves.twinStickMode;
+            string modeWord = LocalizationService.T(twinStick ? "control_mode_twinstick" : "control_mode_autoaim");
+            UIThemeConfig.SetDualText(_settingsAimLabel, $"{LocalizationService.T("control_mode_label")}: {modeWord}");
+            if (_settingsAimBg != null)
+                _settingsAimBg.color = twinStick ? UIThemeConfig.TacticalCyan : UIThemeConfig.SurfaceCard;
+            if (_settingsAimLabel != null)
+                _settingsAimLabel.color = twinStick ? UIThemeConfig.TextOnLight : UIThemeConfig.TextPrimary;
+            if (_settingsAimBorder != null && _settingsAimBorder.BorderImage != null)
+                _settingsAimBorder.BorderImage.color = twinStick ? UIThemeConfig.TacticalCyan : UIThemeConfig.BorderSubtle;
+
+            bool isMobile = GameBootstrapper.Instance != null && GameBootstrapper.Instance.Platform != null && GameBootstrapper.Instance.Platform.IsMobile;
+            bool autoFire = YG2.saves != null && YG2.saves.twinStickAutoFire;
+            string autoFireWord = LocalizationService.T(autoFire ? "on_short" : "off_short");
+            UIThemeConfig.SetDualText(_settingsAutoFireLabel, $"{LocalizationService.T("twinstick_autofire_label")}: {autoFireWord}");
+            if (_settingsAutoFireBtn != null)
+                _settingsAutoFireBtn.interactable = twinStick && !isMobile;
+            if (_settingsAutoFireBg != null)
+                _settingsAutoFireBg.color = (twinStick && !isMobile && autoFire) ? UIThemeConfig.TacticalLime : UIThemeConfig.SurfaceCard;
+            if (_settingsAutoFireLabel != null)
+                _settingsAutoFireLabel.color = (twinStick && !isMobile) ? (autoFire ? UIThemeConfig.TextOnLight : UIThemeConfig.TextPrimary) : UIThemeConfig.TextSecondary;
             UIThemeConfig.SetDualText(_settingsAuthHint, LocalizationService.T("login_benefit"));
             UIThemeConfig.SetDualText(_settingsAuthBtnLabel, LocalizationService.T("login_btn"));
             UIThemeConfig.SetDualText(_settingsSupportLabel, LocalizationService.Format("support_label", "selyutin.ratmir@yandex.ru"));

@@ -172,6 +172,10 @@ namespace Game.Core
             ["music_vol"] = new[] { "Музыка", "Music", "Müzik" },
             ["sfx_vol"] = new[] { "Звуки", "SFX", "Efektler" },
             ["auto_aim_pc"] = new[] { "Автоприцел башни", "Turret Auto-Aim", "Otomatik Nişan" },
+            ["control_mode_label"] = new[] { "Управление", "Controls", "Kontrol" },
+            ["control_mode_autoaim"] = new[] { "Автоприцел", "Auto-Aim", "Otomatik Nişan" },
+            ["control_mode_twinstick"] = new[] { "Твин-стик", "Twin-Stick", "Çift Çubuk" },
+            ["twinstick_autofire_label"] = new[] { "Автострельба (Твин-стик)", "Auto-Fire (Twin-Stick)", "Otomatik Ateş (Çift Çubuk)" },
             ["screen_shake_label"] = new[] { "ТРЯСКА ЭКРАНА", "SCREEN SHAKE", "EKRAN TİTREŞİMİ" },
             ["on_short"] = new[] { "ВКЛ", "ON", "AÇIK" },
             ["off_short"] = new[] { "ВЫКЛ", "OFF", "KAPALI" },
@@ -228,14 +232,14 @@ namespace Game.Core
             ["dialogue_skip"] = new[] { "ПРОПУСТИТЬ", "SKIP", "ATLA" },
             ["tutorial_title"] = new[] { "КАК ИГРАТЬ", "HOW TO PLAY", "NASIL OYNANIR" },
             ["tutorial_desktop"] = new[] {
-                "1. Движение: WASD или стрелки (в любой раскладке).\n2. Прицел: мышь (или Автоприцел в настройках), огонь автоматический.\n3. Собирайте опыт и ящики модулей (Корпус / Башня / Орудие).\n4. Взрывайте цистерны против орды и победите Босса сектора на 20:00.\n5. Активный мифический навык: клавиша Q.",
-                "1. Move: WASD or Arrow keys (layout-independent).\n2. Aim: Mouse (or Auto-Aim in settings), firing is automatic.\n3. Collect XP crystals and module crates (Hull / Turret / Weapon).\n4. Detonate fuel tanks against swarms and defeat the 20:00 Sector Boss.\n5. Active mythic ability: Q key.",
-                "1. Hareket: WASD veya Ok tuşları.\n2. Nişan: Fare (veya Otomatik Nişan), ateş otomatiktir.\n3. XP kristalleri ve parça sandıkları topla.\n4. Patlayıcı varilleri kullan ve 20:00 Sektör Bossunu yok et.\n5. Mitik yetenek: Q tuşu."
+                "1. Движение: WASD или стрелки (в любой раскладке).\n2. Прицел: Автоприцел или Твин-стик (мышь + ЛКМ) в настройках.\n3. Собирайте опыт и ящики модулей (Корпус / Башня / Орудие).\n4. Взрывайте цистерны против орды и победите Босса сектора на 20:00.\n5. Активный мифический навык: клавиша Q.",
+                "1. Move: WASD or Arrow keys (layout-independent).\n2. Aim: Auto-Aim or Twin-Stick (mouse + LMB) in settings.\n3. Collect XP crystals and module crates (Hull / Turret / Weapon).\n4. Detonate fuel tanks against swarms and defeat the 20:00 Sector Boss.\n5. Active mythic ability: Q key.",
+                "1. Hareket: WASD veya Ok tuşları.\n2. Nişan: Ayarlarda Otomatik Nişan veya Çift Çubuk (fare + sol tık).\n3. XP kristalleri ve parça sandıkları topla.\n4. Patlayıcı varilleri kullan ve 20:00 Sektör Bossunu yok et.\n5. Mitik yetenek: Q tuşu."
             },
             ["tutorial_mobile"] = new[] {
-                "1. Движение: плавающий джойстик на экране.\n2. Прицеливание и стрельба: автоматические.\n3. Подбирайте опыт и контейнеры модулей танка.\n4. Уклоняйтесь от зон удара Босса и взрывайте цистерны.\n5. Активный мифический навык: кнопка справа внизу.",
-                "1. Move: Floating on-screen joystick.\n2. Aiming and firing: Fully automatic.\n3. Collect XP crystals and module crates.\n4. Dodge Boss attack zones and shoot explosive tanks.\n5. Active mythic skill: Button at bottom-right.",
-                "1. Hareket: Ekrandaki sanal joystick.\n2. Nişan ve ateş: Otomatik.\n3. XP kristalleri ve parça sandıkları topla.\n4. Boss saldırılarından kaç.\n5. Mitik yetenek: Sağ alttaki buton."
+                "1. Движение: левый виртуальный джойстик.\n2. Прицел: Автоприцел или Твин-стик (правый стик) в настройках.\n3. Подбирайте опыт и контейнеры модулей танка.\n4. Уклоняйтесь от зон удара Босса и взрывайте цистерны.\n5. Активный мифический навык: кнопка справа внизу.",
+                "1. Move: Left virtual joystick.\n2. Aim: Auto-Aim or Twin-Stick (right stick) in settings.\n3. Collect XP crystals and module crates.\n4. Dodge Boss attack zones and shoot explosive tanks.\n5. Active mythic skill: Button at bottom-right.",
+                "1. Hareket: Sol sanal joystick.\n2. Nişan: Ayarlarda Otomatik Nişan veya Çift Çubuk (sağ çubuk).\n3. XP kristalleri ve parça sandıkları topla.\n4. Boss saldırılarından kaç.\n5. Mitik yetenek: Sağ alttaki buton."
             },
             ["tutorial_ok"] = new[] { "В БОЙ!", "LET US GO!", "BAŞLA!" },
 

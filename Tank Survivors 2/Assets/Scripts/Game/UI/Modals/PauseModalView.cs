@@ -27,6 +27,11 @@ namespace Game.UI.Modals
         private Image _sfxIcon;
 
         private TMP_Text _aimLabel;
+        private Image _aimBg;
+        private BeveledBorder _aimBorder;
+        private Button _autoFireBtn;
+        private TMP_Text _autoFireLabel;
+        private Image _autoFireBg;
         private TMP_Text _shakeLabel;
         private Image _shakeBg;
         private BeveledBorder _shakeBorder;
@@ -43,7 +48,7 @@ namespace Game.UI.Modals
             var pRt = panel.rectTransform;
             pRt.anchorMin = new Vector2(0.5f, 0.5f);
             pRt.anchorMax = new Vector2(0.5f, 0.5f);
-            pRt.sizeDelta = new Vector2(600f, 660f);
+            pRt.sizeDelta = new Vector2(600f, 720f);
 
             _titleText = UIThemeConfig.CreateText(pRt, "Title", LocalizationService.T("pause_title"), 36f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
             _titleText.rectTransform.anchorMin = new Vector2(0f, 1f);
@@ -99,18 +104,34 @@ namespace Game.UI.Modals
             _sfxPctLabel = sRow.percentLabel;
             _sfxIcon = sRow.soundIcon;
 
-            var aim = UIThemeConfig.CreateButton(pRt, "AutoAimBtn", "", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, 20f, UIThemeConfig.BorderButton);
-            PlaceRow(aim.button.GetComponent<RectTransform>(), -304f, 58f);
+            var aim = UIThemeConfig.CreateButton(pRt, "ControlModeBtn", "", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, 20f, UIThemeConfig.BorderButton);
+            PlaceRow(aim.button.GetComponent<RectTransform>(), -304f, 54f);
             _aimLabel = aim.label;
+            _aimBg = aim.bg;
+            _aimBorder = aim.button.GetComponent<BeveledBorder>();
             aim.button.onClick.AddListener(() =>
             {
-                if (YG2.saves != null) YG2.saves.pcAutoAim = !YG2.saves.pcAutoAim;
-                GameBootstrapper.Instance?.Platform?.SaveProgress(false);
+                GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                if (YG2.saves != null) YG2.saves.twinStickMode = !YG2.saves.twinStickMode;
+                GameBootstrapper.Instance?.Platform?.SaveProgress(true);
+                RefreshLocalization();
+            });
+
+            var autoFire = UIThemeConfig.CreateButton(pRt, "TwinStickAutoFireBtn", "", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, 19f, UIThemeConfig.BorderButton);
+            PlaceRow(autoFire.button.GetComponent<RectTransform>(), -366f, 54f);
+            _autoFireBtn = autoFire.button;
+            _autoFireLabel = autoFire.label;
+            _autoFireBg = autoFire.bg;
+            autoFire.button.onClick.AddListener(() =>
+            {
+                GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                if (YG2.saves != null) YG2.saves.twinStickAutoFire = !YG2.saves.twinStickAutoFire;
+                GameBootstrapper.Instance?.Platform?.SaveProgress(true);
                 RefreshLocalization();
             });
 
             var shake = UIThemeConfig.CreateButton(pRt, "ScreenShakeBtn", "", UIThemeConfig.TacticalLime, UIThemeConfig.TextOnLight, 20f, UIThemeConfig.TacticalLime);
-            PlaceRow(shake.button.GetComponent<RectTransform>(), -374f, 58f);
+            PlaceRow(shake.button.GetComponent<RectTransform>(), -432f, 58f);
             _shakeLabel = shake.label;
             _shakeBg = shake.bg;
             _shakeBorder = shake.button.GetComponent<BeveledBorder>();
@@ -133,7 +154,7 @@ namespace Game.UI.Modals
             });
 
             var lang = UIThemeConfig.CreateButton(pRt, "LangBtn", "", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, 20f, UIThemeConfig.BorderButton);
-            PlaceRow(lang.button.GetComponent<RectTransform>(), -444f, 58f);
+            PlaceRow(lang.button.GetComponent<RectTransform>(), -502f, 58f);
             _langLabel = lang.label;
             if (UIThemeConfig.WorldIcon != null)
             {
@@ -146,7 +167,7 @@ namespace Game.UI.Modals
             lang.button.onClick.AddListener(() => LocalizationService.CycleLanguage(GameBootstrapper.Instance?.Platform));
 
             var hangar = UIThemeConfig.CreateButton(pRt, "HangarBtn", LocalizationService.T("hangar_return_btn"), UIThemeConfig.DangerRed, Color.white, 22f);
-            PlaceRow(hangar.button.GetComponent<RectTransform>(), -536f, 64f);
+            PlaceRow(hangar.button.GetComponent<RectTransform>(), -594f, 64f);
             _hangarLabel = hangar.label;
             hangar.button.onClick.AddListener(() => RunSessionController.Instance?.ReturnToHangar(true));
 
@@ -201,9 +222,26 @@ namespace Game.UI.Modals
             UIThemeConfig.SetDualText(_musicTitleLabel, LocalizationService.T("music_vol"));
             UIThemeConfig.SetDualText(_sfxTitleLabel, LocalizationService.T("sfx_vol"));
 
-            bool autoAim = YG2.saves != null && YG2.saves.pcAutoAim;
-            string stateWord = LocalizationService.T(autoAim ? "on_short" : "off_short");
-            UIThemeConfig.SetDualText(_aimLabel, $"{LocalizationService.T("auto_aim_pc")}: {stateWord}");
+            bool twinStick = YG2.saves != null && YG2.saves.twinStickMode;
+            string modeWord = LocalizationService.T(twinStick ? "control_mode_twinstick" : "control_mode_autoaim");
+            UIThemeConfig.SetDualText(_aimLabel, $"{LocalizationService.T("control_mode_label")}: {modeWord}");
+            if (_aimBg != null)
+                _aimBg.color = twinStick ? UIThemeConfig.TacticalCyan : UIThemeConfig.SurfaceElevated;
+            if (_aimLabel != null)
+                _aimLabel.color = twinStick ? UIThemeConfig.TextOnLight : UIThemeConfig.TextPrimary;
+            if (_aimBorder != null && _aimBorder.BorderImage != null)
+                _aimBorder.BorderImage.color = twinStick ? UIThemeConfig.TacticalCyan : UIThemeConfig.BorderButton;
+
+            bool isMobile = GameBootstrapper.Instance != null && GameBootstrapper.Instance.Platform != null && GameBootstrapper.Instance.Platform.IsMobile;
+            bool autoFire = YG2.saves != null && YG2.saves.twinStickAutoFire;
+            string autoFireWord = LocalizationService.T(autoFire ? "on_short" : "off_short");
+            UIThemeConfig.SetDualText(_autoFireLabel, $"{LocalizationService.T("twinstick_autofire_label")}: {autoFireWord}");
+            if (_autoFireBtn != null)
+                _autoFireBtn.interactable = twinStick && !isMobile;
+            if (_autoFireBg != null)
+                _autoFireBg.color = (twinStick && !isMobile && autoFire) ? UIThemeConfig.TacticalLime : UIThemeConfig.SurfaceElevated;
+            if (_autoFireLabel != null)
+                _autoFireLabel.color = (twinStick && !isMobile) ? (autoFire ? UIThemeConfig.TextOnLight : UIThemeConfig.TextPrimary) : UIThemeConfig.TextSecondary;
 
             TopDownCameraRig3D camRig = RunSessionController.Instance != null ? RunSessionController.Instance.CameraRig : null;
             bool shakeOn = camRig != null ? camRig.IsScreenShakeEnabled : TopDownCameraRig3D.LoadScreenShakePref();

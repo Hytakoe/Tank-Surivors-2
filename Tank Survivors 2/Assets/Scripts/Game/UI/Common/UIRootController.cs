@@ -57,7 +57,8 @@ namespace Game.UI.Common
         private TutorialOverlayView _tutorialOverlay;
         private DialogueOverlayView _dialogueOverlay;
         private ToastNotificationView _toastView;
-        private FloatingJoystick3D _joystick;
+        private FloatingJoystick3D _leftJoystick;
+        private FloatingJoystick3D _rightJoystick;
 
         private bool _built;
 
@@ -116,15 +117,26 @@ namespace Game.UI.Common
             Transform container = safeAreaFitter != null ? safeAreaFitter.transform : transform;
             Canvas rootCanvas = GetComponent<Canvas>();
 
-            // 1. Джойстик (под HUD-кнопками, выше зоны нижнего стики-баннера)
-            var joyRect = UIThemeConfig.CreateRect(container, "TouchJoystickArea");
-            joyRect.anchorMin = new Vector2(0f, 0.08f);
-            joyRect.anchorMax = new Vector2(0.55f, 0.85f);
-            joyRect.offsetMin = Vector2.zero;
-            joyRect.offsetMax = Vector2.zero;
-            _joystick = joyRect.gameObject.AddComponent<FloatingJoystick3D>();
-            _joystick.BuildVisuals(rootCanvas);
-            joyRect.gameObject.SetActive(false);
+            // 1. Виртуальные джойстики для мобильных устройств (под HUD-кнопками, выше зоны нижнего стики-баннера)
+            var leftJoyRect = UIThemeConfig.CreateRect(container, "TouchJoystickLeftArea");
+            leftJoyRect.anchorMin = new Vector2(0f, 0.06f);
+            leftJoyRect.anchorMax = new Vector2(0.48f, 0.82f);
+            leftJoyRect.offsetMin = Vector2.zero;
+            leftJoyRect.offsetMax = Vector2.zero;
+            _leftJoystick = leftJoyRect.gameObject.AddComponent<FloatingJoystick3D>();
+            _leftJoystick.BuildVisuals(rootCanvas, new Color(0.13f, 0.50f, 0.90f, 0.85f));
+            _leftJoystick.SetInputHandler(v => RunSessionController.Instance?.TankMovement?.SetJoystickInput(v));
+            leftJoyRect.gameObject.SetActive(false);
+
+            var rightJoyRect = UIThemeConfig.CreateRect(container, "TouchJoystickRightArea");
+            rightJoyRect.anchorMin = new Vector2(0.52f, 0.06f);
+            rightJoyRect.anchorMax = new Vector2(1f, 0.82f);
+            rightJoyRect.offsetMin = Vector2.zero;
+            rightJoyRect.offsetMax = Vector2.zero;
+            _rightJoystick = rightJoyRect.gameObject.AddComponent<FloatingJoystick3D>();
+            _rightJoystick.BuildVisuals(rootCanvas, new Color(0.95f, 0.45f, 0.14f, 0.85f));
+            _rightJoystick.SetInputHandler(v => RunSessionController.Instance?.TankAim?.SetRightStickInput(v));
+            rightJoyRect.gameObject.SetActive(false);
 
             // 2. Основные экраны
             _hudView = CreateModule<BattleHudView>(container, "BattleHudView");
@@ -218,8 +230,12 @@ namespace Game.UI.Common
             _hangarView?.SetVisible(inHangar);
             _hudView?.SetVisible(showHud);
 
-            bool showJoystick = state == AppState.Playing;
-            if (_joystick != null) _joystick.gameObject.SetActive(showJoystick);
+            bool isMobile = GameBootstrapper.Instance != null && GameBootstrapper.Instance.Platform != null && GameBootstrapper.Instance.Platform.IsMobile;
+            bool isTwinStick = YG2.saves != null && YG2.saves.twinStickMode;
+            bool showLeftJoystick = state == AppState.Playing && isMobile;
+            bool showRightJoystick = state == AppState.Playing && isMobile && isTwinStick;
+            if (_leftJoystick != null) _leftJoystick.gameObject.SetActive(showLeftJoystick);
+            if (_rightJoystick != null) _rightJoystick.gameObject.SetActive(showRightJoystick);
 
             if (state != AppState.LevelUpChoice) _cardsModal?.Hide();
             if (state != AppState.PartCompareChoice) _partModal?.Hide();
@@ -266,6 +282,8 @@ namespace Game.UI.Common
 
         private void HandleOrientationChanged(bool isPortrait)
         {
+            _leftJoystick?.ResetJoystick();
+            _rightJoystick?.ResetJoystick();
             _hangarView?.ApplyResponsiveLayout(isPortrait);
             _hudView?.ApplyResponsiveLayout(isPortrait);
             _cardsModal?.ApplyResponsiveLayout(isPortrait);
