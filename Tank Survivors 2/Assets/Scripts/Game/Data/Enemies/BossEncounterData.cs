@@ -3,6 +3,12 @@ using UnityEngine;
 
 namespace Game.Data
 {
+    public enum FinalBossTimeoutBehavior
+    {
+        Defeat = 0,
+        DeadlyEnrage = 1
+    }
+
     [Serializable]
     public struct BossPhaseConfig
     {
@@ -36,6 +42,23 @@ namespace Game.Data
         public int destructibleCoreCount = 3;
         public float coreHpFraction = 0.14f;
         public BossPhaseConfig[] phases;
+
+        [Header("Timer & Anti-Kite Enrage")]
+        [Tooltip("Таймер обратного отсчёта финального босса в секундах (по умолчанию 105с)")]
+        [Min(1f)] public float encounterDurationSeconds = 105f;
+        public FinalBossTimeoutBehavior timeoutBehavior = FinalBossTimeoutBehavior.Defeat;
+        [Tooltip("Дистанция от босса, дальше которой начинается отсчёт уклонения игрока")]
+        [Min(5f)] public float kiteDistanceThreshold = 18f;
+        [Tooltip("Сколько секунд игрок может держаться далеко до включения ускорения")]
+        [Min(0.5f)] public float kiteGraceSeconds = 5f;
+        [Tooltip("Остаток времени таймера, при котором включается прогрессивное ускорение")]
+        [Min(0f)] public float lowTimerEnrageThresholdSeconds = 20f;
+        [Tooltip("Максимальный множитель скорости при прогрессивном ускорении")]
+        [Min(1f)] public float maxEnrageSpeedMultiplier = 2.6f;
+        [Tooltip("Скорость нарастания enrage в секунду (0..1)")]
+        [Min(0.01f)] public float enrageRampRate = 0.2f;
+        [Min(1f)] public float deadlyEnrageSpeedMultiplier = 3.2f;
+        [Min(1f)] public float deadlyEnrageDamageMultiplier = 3.0f;
 
         [Header("Rewards & Dialogues")]
         public int rewardScrap = 250;

@@ -64,6 +64,20 @@ namespace Game.Enemies.Bosses
         private System.Action<BossEncounterData, Vector3> _onBossDefeated;
         private System.Action<int> _onSpawnMinionsRequested;
         private System.Action<Vector3, float, int, bool> _onSpawnDeathBurst;
+        private System.Action<BossEncounterData> _onBossTimedOut;
+
+        private float _remainingTime;
+        private float _totalTime;
+        private float _farFromPlayerTimer;
+        private float _enrageProgress;
+        private bool _isDeadlyEnraged;
+        private bool _timeoutTriggered;
+
+        public int BossTrackerId { get; set; } = -1;
+        public float RemainingTime => _remainingTime;
+        public float TotalTime => _totalTime;
+        public bool IsEnraged => _enrageProgress > 0.01f || _isDeadlyEnraged;
+        public bool IsDeadlyEnraged => _isDeadlyEnraged;
 
         public int CombatTargetId => _combatTargetId;
         public bool IsTargetAlive => _isAlive && !_isDead && gameObject.activeInHierarchy;
@@ -114,7 +128,8 @@ namespace Game.Enemies.Bosses
             System.Action<BossEncounterData, Vector3> onDefeated,
             System.Action<int> onSpawnMinions,
             System.Action<Vector3, float, int, bool> onSpawnDeathBurst = null,
-            int obstacleMask = 0)
+            int obstacleMask = 0,
+            System.Action<BossEncounterData> onTimedOut = null)
         {
             _pools = pools;
             _grid = grid;
@@ -128,9 +143,18 @@ namespace Game.Enemies.Bosses
             _onBossDefeated = onDefeated;
             _onSpawnMinionsRequested = onSpawnMinions;
             _onSpawnDeathBurst = onSpawnDeathBurst;
+            _onBossTimedOut = onTimedOut;
             _obstacleMask = obstacleMask;
             _slideSign = 0f;
             _slideMemoryTimer = 0f;
+
+            _totalTime = data.encounterDurationSeconds > 0f ? data.encounterDurationSeconds : 105f;
+            _remainingTime = _totalTime;
+            _farFromPlayerTimer = 0f;
+            _enrageProgress = 0f;
+            _isDeadlyEnraged = false;
+            _timeoutTriggered = false;
+            BossTrackerId = -1;
 
             _maxHp = Mathf.Max(500f, data.maxHp);
             _hp = _maxHp;
@@ -208,9 +232,67 @@ namespace Game.Enemies.Bosses
             float dist = toPlayer.magnitude;
             Vector3 dir = dist > 0.01f ? toPlayer / dist : Vector3.forward;
 
-            // Медленное грозное сближение и левитация
-            float speed = _data.moveSpeed * Mathf.Max(0.8f, phase.speedMultiplier);
-            bool isAdvancing = dist > 7.5f;
+            // Таймер обратного отсчёта и прогрессивный анти-кайт enrage
+            if (_remainingTime > 0f)
+            {
+                _remainingTime = Mathf.Max(0f, _remainingTime - dt);
+            }
+
+            if (_remainingTime <= 0f)
+            {
+                if (_data.timeoutBehavior == FinalBossTimeoutBehavior.DeadlyEnrage)
+                {
+                    if (!_isDeadlyEnraged)
+                    {
+                        _isDeadlyEnraged = true;
+                        _enrageProgress = 1f;
+                        _hitFlash?.SetOverheatGlow(new Color(1f, 0.18f, 0.08f, 1f), 1.8f);
+                    }
+                }
+                else if (!_timeoutTriggered)
+                {
+                    _timeoutTriggered = true;
+                    var timeoutCb = _onBossTimedOut;
+                    _onBossTimedOut = null;
+                    timeoutCb?.Invoke(_data);
+                    return;
+                }
+            }
+            else
+            {
+                float kiteDist = _data.kiteDistanceThreshold > 0f ? _data.kiteDistanceThreshold : 18f;
+                float kiteGrace = _data.kiteGraceSeconds > 0f ? _data.kiteGraceSeconds : 5f;
+                float lowTimerThreshold = _data.lowTimerEnrageThresholdSeconds > 0f ? _data.lowTimerEnrageThresholdSeconds : 20f;
+                float rampRate = _data.enrageRampRate > 0f ? _data.enrageRampRate : 0.2f;
+
+                if (dist > kiteDist)
+                {
+                    _farFromPlayerTimer += dt;
+                }
+                else
+                {
+                    _farFromPlayerTimer = Mathf.Max(0f, _farFromPlayerTimer - dt * 1.5f);
+                }
+
+                bool isKiting = _farFromPlayerTimer >= kiteGrace;
+                bool isLowTimer = _remainingTime <= lowTimerThreshold;
+                if (isKiting || isLowTimer)
+                {
+                    _enrageProgress = Mathf.Min(1f, _enrageProgress + rampRate * dt);
+                }
+                else
+                {
+                    _enrageProgress = Mathf.Max(0f, _enrageProgress - rampRate * 0.5f * dt);
+                }
+            }
+
+            // Медленное грозное сближение и левитация (+ прогрессивное ускорение при кайте/конце таймера)
+            float maxEnrageSpd = _data.maxEnrageSpeedMultiplier > 1f ? _data.maxEnrageSpeedMultiplier : 2.6f;
+            float deadlySpd = _data.deadlyEnrageSpeedMultiplier > 1f ? _data.deadlyEnrageSpeedMultiplier : 3.2f;
+            float enrageSpeedMult = _isDeadlyEnraged ? deadlySpd : Mathf.Lerp(1f, maxEnrageSpd, _enrageProgress);
+            float speed = _data.moveSpeed * Mathf.Max(0.8f, phase.speedMultiplier) * enrageSpeedMult;
+            float stopDist = _isDeadlyEnraged ? TargetHitRadius + 0.8f : 7.5f;
+            bool isAdvancing = dist > stopDist;
             Vector3 desiredVel = isAdvancing ? dir * speed : Vector3.zero;
             myPos = ObstacleCollisionHelper.MoveAndSlideXZ(
                 myPos,
@@ -257,14 +339,14 @@ namespace Game.Enemies.Bosses
             if (dist <= TargetHitRadius + 1.2f && _contactTimer <= 0f)
             {
                 _contactTimer = 0.7f;
-                _player.TakeDamage(_data.contactDamage);
+                _player.TakeDamage(_data.contactDamage * GetDamageMultiplier());
             }
 
             _attackTimer -= dt;
             if (_attackTimer <= 0f)
             {
                 float baseCd = phase.attackCooldown > 0.5f ? phase.attackCooldown : 3f;
-                _attackTimer = baseCd * _coreCooldownBonusMult;
+                _attackTimer = baseCd * _coreCooldownBonusMult * (_isDeadlyEnraged ? 0.6f : 1f);
                 ExecuteAttackPattern(phase.primaryPattern, dir);
                 if (_currentPhaseIndex >= 1)
                 {
@@ -347,7 +429,7 @@ namespace Game.Enemies.Bosses
                                 GameBootstrapper.Instance?.Audio?.PlayExplosion();
                                 Vector3 d = _player.transform.position - pos;
                                 d.y = 0f;
-                                if (d.sqrMagnitude <= 3.2f * 3.2f) _player.TakeDamage(_data.projectileDamage * 1.35f);
+                                if (d.sqrMagnitude <= 3.2f * 3.2f) _player.TakeDamage(_data.projectileDamage * 1.35f * GetDamageMultiplier());
                             });
                         }
                     }
@@ -373,7 +455,7 @@ namespace Game.Enemies.Bosses
                             {
                                 Vector3 d = _player.transform.position - pos;
                                 d.y = 0f;
-                                if (d.sqrMagnitude <= 2.5f * 2.5f) _player.TakeDamage(_data.projectileDamage * 1.4f);
+                                if (d.sqrMagnitude <= 2.5f * 2.5f) _player.TakeDamage(_data.projectileDamage * 1.4f * GetDamageMultiplier());
                             }
                         });
                     }
@@ -393,7 +475,7 @@ namespace Game.Enemies.Bosses
                             d.y = 0f;
                             if (d.sqrMagnitude <= 9.5f * 9.5f)
                             {
-                                _player.TakeDamage(_data.projectileDamage);
+                                _player.TakeDamage(_data.projectileDamage * GetDamageMultiplier());
                                 _playerMovement?.ApplyFrostSlow(2.5f, 0.55f);
                             }
                         });
@@ -408,11 +490,17 @@ namespace Game.Enemies.Bosses
             }
         }
 
+        private float GetDamageMultiplier()
+        {
+            if (!_isDeadlyEnraged || _data == null) return 1f;
+            return _data.deadlyEnrageDamageMultiplier > 1f ? _data.deadlyEnrageDamageMultiplier : 3f;
+        }
+
         private void SpawnEnemyShot(Vector3 pos, Vector3 dir)
         {
             if (_enemyShotPrefab == null || _pools == null) return;
             var shot = _pools.Get<EnemyProjectile3D>(_enemyShotPrefab, pos, Quaternion.identity);
-            if (shot != null) shot.Launch(_pools, _player, dir, _data.projectileSpeed, _data.projectileDamage, _obstacleMask, _explosionPrefab);
+            if (shot != null) shot.Launch(_pools, _player, dir, _data.projectileSpeed, _data.projectileDamage * GetDamageMultiplier(), _obstacleMask, _explosionPrefab);
         }
 
         private void SetupWeakpointCores()
@@ -541,6 +629,14 @@ namespace Game.Enemies.Bosses
             _isAlive = false;
             _isDead = true;
             _isDying = false;
+            _remainingTime = 0f;
+            _totalTime = 0f;
+            _farFromPlayerTimer = 0f;
+            _enrageProgress = 0f;
+            _isDeadlyEnraged = false;
+            _timeoutTriggered = false;
+            _onBossTimedOut = null;
+            BossTrackerId = -1;
             SetCollidersEnabled(true);
             transform.localRotation = Quaternion.identity;
             transform.localScale = Vector3.one * _baseScale;

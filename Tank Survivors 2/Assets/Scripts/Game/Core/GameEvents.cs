@@ -47,6 +47,35 @@ namespace Game.Core
         public int PhaseIndex;
     }
 
+    public struct BossInfo
+    {
+        public int BossId;
+        public float Hp;
+        public float MaxHp;
+        public float RemainingTime;
+        public float TotalTime;
+        public string BossName;
+        public string LocalizationKey;
+        public bool IsFinalBoss;
+        public bool IsEnraged;
+    }
+
+    public struct BossSpawnedEvent
+    {
+        public BossInfo Boss;
+    }
+
+    public struct BossUpdatedEvent
+    {
+        public BossInfo Boss;
+    }
+
+    public struct BossDespawnedEvent
+    {
+        public BossInfo Boss;
+        public bool WasDefeated;
+    }
+
     public struct ScrapChangedEvent
     {
         public long TotalScrap;

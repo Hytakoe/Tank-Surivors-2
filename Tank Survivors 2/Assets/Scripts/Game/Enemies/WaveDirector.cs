@@ -20,6 +20,7 @@ namespace Game.Enemies
         private readonly List<EnemyArchetypeData> _eligibleCache = new List<EnemyArchetypeData>(16);
         private readonly List<WaveEnemyEntry> _phaseEligibleCache = new List<WaveEnemyEntry>(16);
         private readonly List<bool> _miniBossSpawnedFlags = new List<bool>(8);
+        private readonly List<BossInfo> _activeBosses = new List<BossInfo>(4);
 
         private PoolService _pools;
         private SpatialHashGridXZ _grid;
@@ -39,6 +40,7 @@ namespace Game.Enemies
         private System.Action<HoverEnemyController3D, EnemyArchetypeData, Vector3> _cachedOnEnemyKilled;
         private System.Action<Vector3, Vector3, float, float> _cachedOnEnemyShot;
         private System.Action<Vector3, float, int, bool> _cachedOnSpawnDeathBurst;
+        private System.Action<HoverEnemyController3D> _cachedOnMiniBossTimedOut;
 
         private float _spawnTimer;
         private bool _miniBoss1Spawned;
@@ -47,14 +49,20 @@ namespace Game.Enemies
         private int _lastEndlessBossStep;
         private int _lastPublishedSecond = -1;
         private int _obstacleMask;
+        private int _nextBossTrackerId = 1;
 
         public BossController3D ActiveBoss { get; private set; }
         public int ActiveEnemyCount => _activeEnemies.Count;
+        public IReadOnlyList<BossInfo> ActiveBosses => _activeBosses;
 
         public event System.Action<HoverEnemyController3D, EnemyArchetypeData, Vector3> OnEnemyKilled;
         public event System.Action<Vector3, Vector3, float, float> OnEnemyProjectileRequested;
         public event System.Action<BossEncounterData> OnFinalBossTriggered;
         public event System.Action<BossEncounterData, Vector3> OnFinalBossDefeated;
+        public event System.Action<BossEncounterData> OnFinalBossTimedOut;
+        public event System.Action<BossInfo> OnBossSpawned;
+        public event System.Action<BossInfo> OnBossUpdated;
+        public event System.Action<BossInfo> OnBossDespawned;
 
         public void Init(
             PoolService pools,
@@ -86,6 +94,7 @@ namespace Game.Enemies
             _cachedOnEnemyKilled = HandleEnemyKilledInternal;
             _cachedOnEnemyShot = HandleEnemyShotInternal;
             _cachedOnSpawnDeathBurst = SpawnDeathBurst;
+            _cachedOnMiniBossTimedOut = HandleMiniBossTimedOutInternal;
         }
 
         public void BeginLevel(LevelConfigData level, bool endless)
@@ -99,6 +108,7 @@ namespace Game.Enemies
             _finalBossSpawned = false;
             _lastEndlessBossStep = 0;
             _lastPublishedSecond = -1;
+            _nextBossTrackerId = 1;
 
             _miniBossSpawnedFlags.Clear();
             if (level != null && level.waveConfig != null && level.waveConfig.miniBossTimings != null)
@@ -134,6 +144,19 @@ namespace Game.Enemies
                 ActiveBoss.DeactivateBossOnly();
                 ActiveBoss = null;
             }
+
+            for (int i = _activeBosses.Count - 1; i >= 0; i--)
+            {
+                BossInfo info = _activeBosses[i];
+                OnBossDespawned?.Invoke(info);
+                EventBus.Publish(new BossDespawnedEvent { Boss = info, WasDefeated = false });
+            }
+            _activeBosses.Clear();
+        }
+
+        public void ResetAllBossesAndTimers()
+        {
+            ClearAllEnemies();
         }
 
         public void PopulateGrid()
@@ -196,6 +219,8 @@ namespace Game.Enemies
                 ActiveBoss.TickBoss(dt);
             }
 
+            UpdateActiveBossesTracker();
+
             LevelWaveConfig cfg = _level.waveConfig;
             float scalingPerMin = cfg != null ? cfg.enemyScalingPerMinute : _level.enemyScalingPerMinute;
 
@@ -218,7 +243,7 @@ namespace Game.Enemies
                                 float hpMult = Mathf.Max(0.1f, mb.hpMultiplier) * (1f + minFactor * scalingPerMin);
                                 float dmgMult = Mathf.Max(0.1f, mb.damageMultiplier) * (1f + minFactor * scalingPerMin * 0.4f);
                                 float spdMult = Mathf.Max(0.1f, mb.speedMultiplier);
-                                SpawnSingleEnemy(mbArch, hpMult, dmgMult, spdMult);
+                                SpawnSingleEnemy(mbArch, hpMult, dmgMult, spdMult, mb.durationSecondsOverride);
                                 if (mb.showToastWarning)
                                 {
                                     EventBus.Publish(new ToastEvent
@@ -369,7 +394,7 @@ namespace Game.Enemies
             SpawnSingleEnemy(chosen, hpMult, dmgMult);
         }
 
-        public void SpawnSingleEnemy(EnemyArchetypeData archetype, float hpMult, float dmgMult, float speedMult = 1f)
+        public void SpawnSingleEnemy(EnemyArchetypeData archetype, float hpMult, float dmgMult, float speedMult = 1f, float miniBossDurationOverride = 0f)
         {
             if (archetype == null || archetype.prefab3D == null || _pools == null || _player == null) return;
 
@@ -393,9 +418,34 @@ namespace Game.Enemies
                 _cachedOnEnemyKilled,
                 _cachedOnEnemyShot,
                 _cachedOnSpawnDeathBurst,
-                _obstacleMask);
+                _obstacleMask,
+                speedMult,
+                miniBossDurationOverride,
+                archetype.isMiniBoss ? _cachedOnMiniBossTimedOut : null);
 
             _activeEnemies.Add(ctrl);
+
+            if (archetype.isMiniBoss)
+            {
+                int trackerId = _nextBossTrackerId++;
+                ctrl.BossTrackerId = trackerId;
+                string title = archetype.displayName.Get();
+                BossInfo info = new BossInfo
+                {
+                    BossId = trackerId,
+                    Hp = ctrl.Hp,
+                    MaxHp = ctrl.MaxHp,
+                    RemainingTime = ctrl.MiniBossRemainingTime,
+                    TotalTime = ctrl.MiniBossTotalTime,
+                    BossName = title,
+                    LocalizationKey = !string.IsNullOrEmpty(archetype.enemyId) ? archetype.enemyId : title,
+                    IsFinalBoss = false,
+                    IsEnraged = ctrl.IsMiniBossEnraged
+                };
+                _activeBosses.Add(info);
+                OnBossSpawned?.Invoke(info);
+                EventBus.Publish(new BossSpawnedEvent { Boss = info });
+            }
         }
 
         private void SpawnFinalBoss(BossEncounterData bossData)
@@ -421,6 +471,10 @@ namespace Game.Enemies
                 _railBeamPrefab,
                 (data, pos) =>
                 {
+                    if (boss != null)
+                    {
+                        DespawnTrackedBoss(boss.BossTrackerId, true);
+                    }
                     ActiveBoss = null;
                     OnFinalBossDefeated?.Invoke(data, pos);
                 },
@@ -449,9 +503,37 @@ namespace Game.Enemies
                     }
                 },
                 _cachedOnSpawnDeathBurst,
-                _obstacleMask);
+                _obstacleMask,
+                data =>
+                {
+                    if (boss != null)
+                    {
+                        DespawnTrackedBoss(boss.BossTrackerId, false);
+                    }
+                    ActiveBoss = null;
+                    OnFinalBossTimedOut?.Invoke(data);
+                });
 
             ActiveBoss = boss;
+            int trackerId = _nextBossTrackerId++;
+            boss.BossTrackerId = trackerId;
+            string bossTitle = bossData.bossTitle.Get();
+            BossInfo finalInfo = new BossInfo
+            {
+                BossId = trackerId,
+                Hp = boss.Hp,
+                MaxHp = boss.MaxHp,
+                RemainingTime = boss.RemainingTime,
+                TotalTime = boss.TotalTime,
+                BossName = bossTitle,
+                LocalizationKey = !string.IsNullOrEmpty(bossData.bossId) ? bossData.bossId : bossTitle,
+                IsFinalBoss = true,
+                IsEnraged = boss.IsEnraged
+            };
+            _activeBosses.Add(finalInfo);
+            OnBossSpawned?.Invoke(finalInfo);
+            EventBus.Publish(new BossSpawnedEvent { Boss = finalInfo });
+
             EventBus.Publish(new ToastEvent
             {
                 Message = LocalizationService.T("toast_boss_incoming"),
@@ -463,11 +545,86 @@ namespace Game.Enemies
         private void HandleEnemyKilledInternal(HoverEnemyController3D enemy, EnemyArchetypeData data, Vector3 pos)
         {
             _activeEnemies.Remove(enemy);
+            if (enemy != null && enemy.BossTrackerId >= 0)
+            {
+                DespawnTrackedBoss(enemy.BossTrackerId, true);
+            }
             if (enemy != null && enemy.IsDying)
             {
                 _dyingEnemies.Add(enemy);
             }
             OnEnemyKilled?.Invoke(enemy, data, pos);
+        }
+
+        private void HandleMiniBossTimedOutInternal(HoverEnemyController3D enemy)
+        {
+            if (enemy == null) return;
+            _activeEnemies.Remove(enemy);
+            if (enemy.BossTrackerId >= 0)
+            {
+                DespawnTrackedBoss(enemy.BossTrackerId, false);
+            }
+            enemy.ForceReleaseToPool();
+        }
+
+        private void UpdateActiveBossesTracker()
+        {
+            if (_activeBosses.Count == 0) return;
+
+            for (int i = 0; i < _activeEnemies.Count; i++)
+            {
+                HoverEnemyController3D e = _activeEnemies[i];
+                if (e == null || !e.IsTargetAlive || e.BossTrackerId < 0) continue;
+                int idx = FindTrackedBossIndex(e.BossTrackerId);
+                if (idx < 0) continue;
+
+                BossInfo info = _activeBosses[idx];
+                info.Hp = Mathf.Max(0f, e.Hp);
+                info.MaxHp = e.MaxHp;
+                info.RemainingTime = e.MiniBossRemainingTime;
+                info.TotalTime = e.MiniBossTotalTime;
+                info.IsEnraged = e.IsMiniBossEnraged;
+                _activeBosses[idx] = info;
+                OnBossUpdated?.Invoke(info);
+                EventBus.Publish(new BossUpdatedEvent { Boss = info });
+            }
+
+            if (ActiveBoss != null && ActiveBoss.IsTargetAlive && ActiveBoss.BossTrackerId >= 0)
+            {
+                int idx = FindTrackedBossIndex(ActiveBoss.BossTrackerId);
+                if (idx >= 0)
+                {
+                    BossInfo info = _activeBosses[idx];
+                    info.Hp = Mathf.Max(0f, ActiveBoss.Hp);
+                    info.MaxHp = ActiveBoss.MaxHp;
+                    info.RemainingTime = ActiveBoss.RemainingTime;
+                    info.TotalTime = ActiveBoss.TotalTime;
+                    info.IsEnraged = ActiveBoss.IsEnraged;
+                    _activeBosses[idx] = info;
+                    OnBossUpdated?.Invoke(info);
+                    EventBus.Publish(new BossUpdatedEvent { Boss = info });
+                }
+            }
+        }
+
+        private int FindTrackedBossIndex(int bossId)
+        {
+            for (int i = 0; i < _activeBosses.Count; i++)
+            {
+                if (_activeBosses[i].BossId == bossId) return i;
+            }
+            return -1;
+        }
+
+        private void DespawnTrackedBoss(int bossId, bool wasDefeated)
+        {
+            int idx = FindTrackedBossIndex(bossId);
+            if (idx < 0) return;
+
+            BossInfo info = _activeBosses[idx];
+            _activeBosses.RemoveAt(idx);
+            OnBossDespawned?.Invoke(info);
+            EventBus.Publish(new BossDespawnedEvent { Boss = info, WasDefeated = wasDefeated });
         }
 
         private void HandleEnemyShotInternal(Vector3 muzzle, Vector3 dir, float speed, float dmg)

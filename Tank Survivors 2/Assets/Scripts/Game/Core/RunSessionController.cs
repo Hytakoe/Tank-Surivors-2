@@ -158,6 +158,7 @@ namespace Game.Core
             Waves.OnEnemyProjectileRequested += HandleEnemyProjectileRequested;
             Waves.OnFinalBossTriggered += HandleFinalBossTriggered;
             Waves.OnFinalBossDefeated += HandleFinalBossDefeated;
+            Waves.OnFinalBossTimedOut += HandleFinalBossTimedOut;
 
             if (hangarPodium != null)
             {
@@ -613,6 +614,7 @@ namespace Game.Core
 
         private void HandleFinalBossDefeated(BossEncounterData bossData, Vector3 deathPos)
         {
+            Waves.ResetAllBossesAndTimers();
             Score += 2500;
             int bonusScrap = Mathf.RoundToInt(bossData.rewardScrap * Stats.Get(StatType.ScrapGain));
             LevelConfigData lvl = LevelProgression.GetSelectedLevel();
@@ -643,6 +645,15 @@ namespace Game.Core
             }
         }
 
+        private void HandleFinalBossTimedOut(BossEncounterData bossData)
+        {
+            Waves.ResetAllBossesAndTimers();
+            SaveRunRecords();
+            LastRunVictory = false;
+            GameBootstrapper.Instance.SetAppState(AppState.DefeatResult);
+            OnRunEnded?.Invoke(false);
+        }
+
         private void HandlePlayerDestroyed()
         {
             SaveRunRecords();
@@ -652,6 +663,7 @@ namespace Game.Core
             }
             else
             {
+                Waves.ResetAllBossesAndTimers();
                 LastRunVictory = false;
                 GameBootstrapper.Instance.SetAppState(AppState.DefeatResult);
             }
@@ -678,6 +690,7 @@ namespace Game.Core
 
         public void DeclineReviveAndFinish()
         {
+            Waves.ResetAllBossesAndTimers();
             LastRunVictory = false;
             GameBootstrapper.Instance.SetAppState(AppState.DefeatResult);
         }
@@ -917,6 +930,7 @@ namespace Game.Core
             Waves.OnEnemyProjectileRequested -= HandleEnemyProjectileRequested;
             Waves.OnFinalBossTriggered -= HandleFinalBossTriggered;
             Waves.OnFinalBossDefeated -= HandleFinalBossDefeated;
+            Waves.OnFinalBossTimedOut -= HandleFinalBossTimedOut;
             if (PlayerHealth != null) PlayerHealth.OnTankDestroyed -= HandlePlayerDestroyed;
         }
 

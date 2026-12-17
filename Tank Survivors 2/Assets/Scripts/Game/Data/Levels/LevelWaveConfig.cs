@@ -32,6 +32,8 @@ namespace Game.Data
         [Min(0.1f)] public float hpMultiplier;
         [Min(0.1f)] public float damageMultiplier;
         [Min(0.1f)] public float speedMultiplier;
+        [Tooltip("Если > 0, переопределяет длительность таймера мини-босса из EnemyArchetypeData")]
+        [Min(0f)] public float durationSecondsOverride;
         public bool showToastWarning;
     }
 

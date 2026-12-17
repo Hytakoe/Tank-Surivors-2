@@ -7,9 +7,9 @@
         false,
         false
     ],
-    "idSave": 836,
+    "idSave": 853,
     "schemaVersion": 1,
-    "scrapBalance": 2923,
+    "scrapBalance": 1894,
     "metaUpgradeIds": [
         "meta_armor_hull",
         "meta_ordnance",
@@ -21,7 +21,7 @@
     "metaUpgradeLevels": [
         5,
         3,
-        5,
+        8,
         8,
         8,
         2
