@@ -54,6 +54,24 @@ namespace Game.Data
         [Header("Wave Phases")]
         public WavePhaseEntry[] phases;
 
+        [Header("Endless Mode Scaling & Boss Cycle")]
+        [Tooltip("Линейный прирост HP врагов в минуту после последней фазы в бесконечном режиме (+0.20 = +20%/мин)")]
+        [Min(0f)] public float endlessHpScalingPerMinute = 0.20f;
+        [Tooltip("Линейный прирост урона врагов в минуту после последней фазы в бесконечном режиме (+0.10 = +10%/мин)")]
+        [Min(0f)] public float endlessDamageScalingPerMinute = 0.10f;
+        [Tooltip("Безопасный минимальный интервал спавна в бесконечном режиме (сек)")]
+        [Min(0.15f)] public float endlessMinSpawnInterval = 0.30f;
+        [Tooltip("Уменьшение интервала спавна за минуту после последней фазы (сек/мин)")]
+        [Min(0f)] public float endlessSpawnIntervalDecayPerMinute = 0.04f;
+        [Tooltip("Жёсткий WebGL-лимит активных врагов в бесконечном режиме")]
+        [Min(1)] public int endlessMaxConcurrentEnemies = 60;
+        [Tooltip("Интервал спавна циклических боссов в бесконечном режиме (сек)")]
+        [Min(30f)] public float endlessBossIntervalSeconds = 180f;
+        [Tooltip("Передышка спавна обычных волн после убийства циклического босса (сек)")]
+        [Min(0f)] public float endlessBossBreatherSeconds = 18f;
+        [Tooltip("Циклический список боссов для бесконечного режима")]
+        public BossEncounterData[] endlessBossCycle;
+
         public float GetFinalBossTriggerSeconds()
         {
             return finalBossSpawnSeconds > 0f ? finalBossSpawnSeconds : operationDurationSeconds;

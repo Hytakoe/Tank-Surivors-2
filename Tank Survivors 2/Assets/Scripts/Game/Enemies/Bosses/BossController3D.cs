@@ -216,6 +216,8 @@ namespace Game.Enemies.Bosses
         private float _enrageProgress;
         private bool _isDeadlyEnraged;
         private bool _timeoutTriggered;
+        private float _externalDamageMultiplier = 1f;
+        private bool _disableTimeoutDefeat;
 
         public BossVariant Variant => variant;
         public int BossTrackerId { get; set; } = -1;
@@ -313,7 +315,10 @@ namespace Game.Enemies.Bosses
             System.Action<BossEncounterData> onTimedOut = null,
             GameObject shockwaveRingPrefab = null,
             System.Action<int> onSpawnKamikaze = null,
-            System.Action<int> onSpawnHoverSkiffs = null)
+            System.Action<int> onSpawnHoverSkiffs = null,
+            float hpMultiplier = 1f,
+            float damageMultiplier = 1f,
+            bool disableTimeoutDefeat = false)
         {
             _activationGeneration++;
             CancelAllActiveHazards();
@@ -344,9 +349,11 @@ namespace Game.Enemies.Bosses
             _enrageProgress = 0f;
             _isDeadlyEnraged = false;
             _timeoutTriggered = false;
+            _externalDamageMultiplier = Mathf.Max(0.1f, damageMultiplier);
+            _disableTimeoutDefeat = disableTimeoutDefeat;
             BossTrackerId = -1;
 
-            _maxHp = Mathf.Max(500f, data.maxHp);
+            _maxHp = Mathf.Max(500f, data.maxHp * Mathf.Max(0.1f, hpMultiplier));
             _hp = _maxHp;
             _currentPhaseIndex = 0;
             _attackTimer = variant == BossVariant.Dreadnought ? 2.2f : 1.6f;
@@ -473,7 +480,7 @@ namespace Game.Enemies.Bosses
 
             if (_remainingTime <= 0f)
             {
-                if (_data.timeoutBehavior == FinalBossTimeoutBehavior.DeadlyEnrage)
+                if (_disableTimeoutDefeat || _data.timeoutBehavior == FinalBossTimeoutBehavior.DeadlyEnrage)
                 {
                     if (!_isDeadlyEnraged)
                     {
@@ -1783,8 +1790,9 @@ namespace Game.Enemies.Bosses
 
         private float GetDamageMultiplier()
         {
-            if (!_isDeadlyEnraged || _data == null) return 1f;
-            return _data.deadlyEnrageDamageMultiplier > 1f ? _data.deadlyEnrageDamageMultiplier : 3f;
+            if (!_isDeadlyEnraged || _data == null) return _externalDamageMultiplier;
+            float enrageMult = _data.deadlyEnrageDamageMultiplier > 1f ? _data.deadlyEnrageDamageMultiplier : 3f;
+            return _externalDamageMultiplier * enrageMult;
         }
 
         private void SpawnEnemyShot(Vector3 pos, Vector3 dir)

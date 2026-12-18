@@ -641,6 +641,39 @@ namespace Game.Core
 
         private void HandleFinalBossDefeated(BossEncounterData bossData, Vector3 deathPos)
         {
+            if (Waves.IsEndlessMode)
+            {
+                Score += 2500;
+                int endlessScrap = Mathf.RoundToInt(bossData.rewardScrap * Stats.Get(StatType.ScrapGain));
+                RunScrapEarned += endlessScrap;
+                HangarUpgrades?.AddScrap(endlessScrap);
+
+                var pools = GameBootstrapper.Instance != null ? GameBootstrapper.Instance.Pools : null;
+                if (pools != null)
+                {
+                    if (lootCratePrefab != null)
+                    {
+                        TankPartData rolled = RollPartForDrop(true);
+                        if (rolled != null)
+                        {
+                            GameObject crateGo = pools.Get(lootCratePrefab, deathPos + Vector3.up * 0.2f, Quaternion.identity);
+                            GetOrAdd<LootPartCrate3D>(crateGo).Init(pools, rolled, PlayerHealth, OpenPartComparison);
+                        }
+                    }
+
+                    if (medkitPrefab != null && SimplePickup3D.ActiveMedkitCount < 10)
+                    {
+                        GameObject medGo = pools.Get(medkitPrefab, deathPos + new Vector3(-0.8f, 0.35f, 0.4f), Quaternion.identity);
+                        GetOrAdd<SimplePickup3D>(medGo).InitMedkit(pools, PlayerHealth);
+                    }
+                }
+
+                PublishKillsScore();
+                float bonusXp = Mathf.Max(35f, 25f + RunLevel * 8f);
+                AddXp(bonusXp);
+                return;
+            }
+
             Waves.ResetAllBossesAndTimers();
             Score += 2500;
             int bonusScrap = Mathf.RoundToInt(bossData.rewardScrap * Stats.Get(StatType.ScrapGain));
@@ -674,6 +707,7 @@ namespace Game.Core
 
         private void HandleFinalBossTimedOut(BossEncounterData bossData)
         {
+            if (Waves.IsEndlessMode) return;
             Waves.ResetAllBossesAndTimers();
             SaveRunRecords();
             LastRunVictory = false;

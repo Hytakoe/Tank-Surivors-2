@@ -19,106 +19,162 @@ MonoBehaviour:
   finalBossSpawnSeconds: -1
   finalBoss: {fileID: 0}
   phases:
-  - phaseName: 0:00 - Meadow Scout
+  - phaseName: 0:00 - Base Meadow Mix
     startSeconds: 0
-    spawnInterval: 1.2
+    spawnInterval: 1.15
     spawnBatchCount: 1
-    maxConcurrentEnemies: 20
+    maxConcurrentEnemies: 24
     hpMultiplier: 1
     damageMultiplier: 1
     speedMultiplier: 1
     enemies:
     - enemy: {fileID: 11400000, guid: 94b1dc3dc61bfa442bb87bfafabf00a2, type: 2}
-      weight: 12
+      weight: 10
     - enemy: {fileID: 11400000, guid: 35cc133748744354eb3293179abb9738, type: 2}
       weight: 7
     - enemy: {fileID: 11400000, guid: a953519d49535ae4885bc98e3989abeb, type: 2}
+      weight: 6
+    - enemy: {fileID: 11400000, guid: 4820907a985f643438c81c5139e45237, type: 2}
       weight: 4
-  - phaseName: 1:30 - Rising Horde
+    - enemy: {fileID: 11400000, guid: cc4715787316e3d4da8b6c9bdff93130, type: 2}
+      weight: 3
+  - phaseName: 1:30 - + Bombardier
     startSeconds: 90
     spawnInterval: 0.95
     spawnBatchCount: 1
-    maxConcurrentEnemies: 28
+    maxConcurrentEnemies: 32
     hpMultiplier: 1.25
     damageMultiplier: 1.1
     speedMultiplier: 1.04
     enemies:
     - enemy: {fileID: 11400000, guid: 94b1dc3dc61bfa442bb87bfafabf00a2, type: 2}
-      weight: 9
+      weight: 8
     - enemy: {fileID: 11400000, guid: 35cc133748744354eb3293179abb9738, type: 2}
       weight: 6
     - enemy: {fileID: 11400000, guid: a953519d49535ae4885bc98e3989abeb, type: 2}
-      weight: 6
-    - enemy: {fileID: 11400000, guid: 4ef8c7c442b2a34469b783424bd79a1b, type: 2}
-      weight: 6
-    - enemy: {fileID: 11400000, guid: ca4df56331f826c4d8a98c98438d1620, type: 2}
       weight: 5
-  - phaseName: 3:00 - Mixed Assault
+    - enemy: {fileID: 11400000, guid: 4ef8c7c442b2a34469b783424bd79a1b, type: 2}
+      weight: 5
+    - enemy: {fileID: 11400000, guid: 4820907a985f643438c81c5139e45237, type: 2}
+      weight: 4
+    - enemy: {fileID: 11400000, guid: cc4715787316e3d4da8b6c9bdff93130, type: 2}
+      weight: 4
+    - enemy: {fileID: 11400000, guid: 37fd93b1e17249a44bf57853980822a1, type: 2}
+      weight: 6
+  - phaseName: 3:00 - + CrystalSniper
     startSeconds: 180
     spawnInterval: 0.8
     spawnBatchCount: 2
-    maxConcurrentEnemies: 38
-    hpMultiplier: 1.6
-    damageMultiplier: 1.25
-    speedMultiplier: 1.08
+    maxConcurrentEnemies: 40
+    hpMultiplier: 1.55
+    damageMultiplier: 1.22
+    speedMultiplier: 1.07
     enemies:
-    - enemy: {fileID: 11400000, guid: 4ef8c7c442b2a34469b783424bd79a1b, type: 2}
-      weight: 8
-    - enemy: {fileID: 11400000, guid: a953519d49535ae4885bc98e3989abeb, type: 2}
+    - enemy: {fileID: 11400000, guid: ca4df56331f826c4d8a98c98438d1620, type: 2}
       weight: 6
-    - enemy: {fileID: 11400000, guid: 37fd93b1e17249a44bf57853980822a1, type: 2}
+    - enemy: {fileID: 11400000, guid: 4ef8c7c442b2a34469b783424bd79a1b, type: 2}
       weight: 6
     - enemy: {fileID: 11400000, guid: 4820907a985f643438c81c5139e45237, type: 2}
       weight: 5
-    - enemy: {fileID: 11400000, guid: ca4df56331f826c4d8a98c98438d1620, type: 2}
+    - enemy: {fileID: 11400000, guid: cc4715787316e3d4da8b6c9bdff93130, type: 2}
+      weight: 4
+    - enemy: {fileID: 11400000, guid: 37fd93b1e17249a44bf57853980822a1, type: 2}
       weight: 5
     - enemy: {fileID: 11400000, guid: b2069b1e8dda02e44864703e120baf6c, type: 2}
-      weight: 4
-  - phaseName: 4:30 - Heavy Vanguard
+      weight: 6
+  - phaseName: 4:30 - + CryoInterceptor
     startSeconds: 270
-    spawnInterval: 0.65
+    spawnInterval: 0.68
     spawnBatchCount: 2
     maxConcurrentEnemies: 48
-    hpMultiplier: 2.1
-    damageMultiplier: 1.45
-    speedMultiplier: 1.12
+    hpMultiplier: 1.9
+    damageMultiplier: 1.35
+    speedMultiplier: 1.1
     enemies:
-    - enemy: {fileID: 11400000, guid: 4820907a985f643438c81c5139e45237, type: 2}
-      weight: 7
+    - enemy: {fileID: 11400000, guid: ca4df56331f826c4d8a98c98438d1620, type: 2}
+      weight: 5
     - enemy: {fileID: 11400000, guid: b28d26b2e06b2e2419c0d89c797f9465, type: 2}
+      weight: 5
+    - enemy: {fileID: 11400000, guid: a242d2f70c5348248a36116155f71f0e, type: 2}
+      weight: 5
+    - enemy: {fileID: 11400000, guid: cc4715787316e3d4da8b6c9bdff93130, type: 2}
+      weight: 4
+    - enemy: {fileID: 11400000, guid: 37fd93b1e17249a44bf57853980822a1, type: 2}
+      weight: 5
+    - enemy: {fileID: 11400000, guid: b2069b1e8dda02e44864703e120baf6c, type: 2}
+      weight: 5
+    - enemy: {fileID: 11400000, guid: 6f8a4e605c4d7db47a9ab10b5c59a18c, type: 2}
       weight: 6
+  - phaseName: 6:00 - + AcidSprayer
+    startSeconds: 360
+    spawnInterval: 0.58
+    spawnBatchCount: 2
+    maxConcurrentEnemies: 54
+    hpMultiplier: 2.3
+    damageMultiplier: 1.5
+    speedMultiplier: 1.13
+    enemies:
+    - enemy: {fileID: 11400000, guid: ca4df56331f826c4d8a98c98438d1620, type: 2}
+      weight: 4
+    - enemy: {fileID: 11400000, guid: b28d26b2e06b2e2419c0d89c797f9465, type: 2}
+      weight: 5
+    - enemy: {fileID: 11400000, guid: a242d2f70c5348248a36116155f71f0e, type: 2}
+      weight: 5
+    - enemy: {fileID: 11400000, guid: 0eb85f23d8e64ba4d904ffb0896e46f8, type: 2}
+      weight: 4
+    - enemy: {fileID: 11400000, guid: 37fd93b1e17249a44bf57853980822a1, type: 2}
+      weight: 4
+    - enemy: {fileID: 11400000, guid: b2069b1e8dda02e44864703e120baf6c, type: 2}
+      weight: 4
     - enemy: {fileID: 11400000, guid: 6f8a4e605c4d7db47a9ab10b5c59a18c, type: 2}
       weight: 5
     - enemy: {fileID: 11400000, guid: f04b545aeeb249b43a10c5756210c98f, type: 2}
-      weight: 5
-    - enemy: {fileID: 11400000, guid: 48b7a41f42933dc46baee05ad11ba957, type: 2}
-      weight: 4
-    - enemy: {fileID: 11400000, guid: cc4715787316e3d4da8b6c9bdff93130, type: 2}
-      weight: 4
-  - phaseName: 6:00 - Endless Storm
-    startSeconds: 360
+      weight: 6
+  - phaseName: 7:30+ - Full Mix + PrismGuard
+    startSeconds: 450
     spawnInterval: 0.5
     spawnBatchCount: 3
     maxConcurrentEnemies: 60
-    hpMultiplier: 2.8
+    hpMultiplier: 2.7
     damageMultiplier: 1.65
     speedMultiplier: 1.16
     enemies:
-    - enemy: {fileID: 11400000, guid: cc4715787316e3d4da8b6c9bdff93130, type: 2}
-      weight: 7
-    - enemy: {fileID: 11400000, guid: a242d2f70c5348248a36116155f71f0e, type: 2}
-      weight: 6
-    - enemy: {fileID: 11400000, guid: 0eb85f23d8e64ba4d904ffb0896e46f8, type: 2}
-      weight: 5
-    - enemy: {fileID: 11400000, guid: e3c3e186c56fdd9419c41f0d1fac4157, type: 2}
-      weight: 3
-    - enemy: {fileID: 11400000, guid: 37fd93b1e17249a44bf57853980822a1, type: 2}
-      weight: 5
-    - enemy: {fileID: 11400000, guid: f04b545aeeb249b43a10c5756210c98f, type: 2}
-      weight: 5
-    - enemy: {fileID: 11400000, guid: 6f8a4e605c4d7db47a9ab10b5c59a18c, type: 2}
-      weight: 5
-    - enemy: {fileID: 11400000, guid: b2069b1e8dda02e44864703e120baf6c, type: 2}
-      weight: 5
-    - enemy: {fileID: 11400000, guid: 48b7a41f42933dc46baee05ad11ba957, type: 2}
+    - enemy: {fileID: 11400000, guid: 94b1dc3dc61bfa442bb87bfafabf00a2, type: 2}
       weight: 4
+    - enemy: {fileID: 11400000, guid: ca4df56331f826c4d8a98c98438d1620, type: 2}
+      weight: 4
+    - enemy: {fileID: 11400000, guid: 4ef8c7c442b2a34469b783424bd79a1b, type: 2}
+      weight: 4
+    - enemy: {fileID: 11400000, guid: b28d26b2e06b2e2419c0d89c797f9465, type: 2}
+      weight: 4
+    - enemy: {fileID: 11400000, guid: a242d2f70c5348248a36116155f71f0e, type: 2}
+      weight: 4
+    - enemy: {fileID: 11400000, guid: e3c3e186c56fdd9419c41f0d1fac4157, type: 2}
+      weight: 2
+    - enemy: {fileID: 11400000, guid: cc4715787316e3d4da8b6c9bdff93130, type: 2}
+      weight: 4
+    - enemy: {fileID: 11400000, guid: 0eb85f23d8e64ba4d904ffb0896e46f8, type: 2}
+      weight: 4
+    - enemy: {fileID: 11400000, guid: 37fd93b1e17249a44bf57853980822a1, type: 2}
+      weight: 4
+    - enemy: {fileID: 11400000, guid: b2069b1e8dda02e44864703e120baf6c, type: 2}
+      weight: 4
+    - enemy: {fileID: 11400000, guid: 6f8a4e605c4d7db47a9ab10b5c59a18c, type: 2}
+      weight: 4
+    - enemy: {fileID: 11400000, guid: f04b545aeeb249b43a10c5756210c98f, type: 2}
+      weight: 4
+    - enemy: {fileID: 11400000, guid: 48b7a41f42933dc46baee05ad11ba957, type: 2}
+      weight: 5
+  endlessHpScalingPerMinute: 0.2
+  endlessDamageScalingPerMinute: 0.1
+  endlessMinSpawnInterval: 0.3
+  endlessSpawnIntervalDecayPerMinute: 0.04
+  endlessMaxConcurrentEnemies: 60
+  endlessBossIntervalSeconds: 180
+  endlessBossBreatherSeconds: 18
+  endlessBossCycle:
+  - {fileID: 11400000, guid: a082b1a416089b542b1542686d4dd88f, type: 2}
+  - {fileID: 11400000, guid: d29e8cd4b8c785b44b573a6827b5fc24, type: 2}
+  - {fileID: 11400000, guid: 2171763dd6ae5c249b6d29dbc2706c75, type: 2}
+  - {fileID: 11400000, guid: 863f1556298cbad40b91fd5ec4febffe, type: 2}
+  - {fileID: 11400000, guid: e1ed0dd96d368bb489a46693d43e408b, type: 2}
