@@ -1,21 +1,21 @@
 [Licensing::Module] Trying to connect to existing licensing client channel...
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-selyutinrv" at "2026-12-18T20:59:13.9022825Z"
 Built from '6000.5/staging' branch; Version is '6000.5.9f1 (b57deb96f08d) revision 11894251'; Using compiler version '194234433'; Build Type 'Release'
-[Licensing::IpcConnector] Successfully connected to: "LicenseClient-selyutinrv" at "2026-12-18T08:53:28.4565915Z"
 OS: 'Windows 11  (10.0.26200) Professional' Language: 'ru' Physical Memory: 32598 MB
 BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
 System  architecture: x64
 Process architecture: x64
-Date: 2026-12-18T08:53:28Z
-[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 16292, path: "C:/Program Files/Unity/Hub/Editor/6000.5.9f1/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+Date: 2026-12-18T20:59:13Z
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 32160, path: "C:/Program Files/Unity/Hub/Editor/6000.5.9f1/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
 [Licensing::Module] LicensingClient has failed validation; ignoring
 [Licensing::Client] Handshaking with LicensingClient:
   Version:                 1.18.3+d7ffd15
-  Session Id:              e9a32db106b946079f948a2d25671a91
-  Correlation Id:          447b5c7e1c0bfaad3283a811c6da2d4d
-  External correlation Id: 1665013823180797743
+  Session Id:              5dcaee400df54bd1b7bc1cf8513e3305
+  Correlation Id:          e615ef36035f6b8d7cfe96c4e449eca6
+  External correlation Id: 8099533086976895092
   Machine Id:              hJNowm3JqYMtbBwsBvgmCSL2dx0=
 [Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-selyutinrv" (connect: 0.00s, validation: 0.00s, handshake: 0.06s)
-[Licensing::IpcConnector] Successfully connected to: "LicenseClient-selyutinrv-notifications" at "2026-12-18T08:53:28.5152167Z"
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-selyutinrv-notifications" at "2026-12-18T20:59:13.9632631Z"
 [Licensing::Module] Licensing Background thread has ended after 0.06s
 
 COMMAND LINE ARGUMENTS:
@@ -30,9 +30,9 @@ H:/UnityProjects/Tank Survivors 2/Tank Survivors 2
 -logFile
 Logs/AssetImportWorkerHW2.log
 -srvPort
-55820
+50293
 -parentPid
-37648
+36628
 -analyticsCloudUserId
 10170927998351
 -analyticsLocalProjectId
@@ -94,18 +94,18 @@ H:/UnityProjects/Tank Survivors 2/Tank Survivors 2
     "memorysetup-job-temp-allocator-block-size=2097152"
     "memorysetup-job-temp-allocator-block-size-background=1048576"
     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
-Player connection [38320]  Target information:
+Player connection [39540]  Target information:
 
-Player connection [38320]  * "[IP] 192.168.57.101 [Port] 0 [Flags] 2 [Guid] 2726985968 [EditorId] 2726985968 [Version] 1048832 [Id] WindowsEditor(7,ARKONA) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+Player connection [39540]  * "[IP] 192.168.57.101 [Port] 0 [Flags] 2 [Guid] 488198947 [EditorId] 488198947 [Version] 1048832 [Id] WindowsEditor(7,ARKONA) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
 
-Player connection [38320]  * "[IP] 26.125.235.154 [Port] 0 [Flags] 2 [Guid] 2726985968 [EditorId] 2726985968 [Version] 1048832 [Id] WindowsEditor(7,ARKONA) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+Player connection [39540]  * "[IP] 26.125.235.154 [Port] 0 [Flags] 2 [Guid] 488198947 [EditorId] 488198947 [Version] 1048832 [Id] WindowsEditor(7,ARKONA) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
 
-Player connection [38320]  * "[IP] 10.7.0.3 [Port] 0 [Flags] 2 [Guid] 2726985968 [EditorId] 2726985968 [Version] 1048832 [Id] WindowsEditor(7,ARKONA) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+Player connection [39540]  * "[IP] 10.7.0.3 [Port] 0 [Flags] 2 [Guid] 488198947 [EditorId] 488198947 [Version] 1048832 [Id] WindowsEditor(7,ARKONA) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
 
-Player connection [38320]  * "[IP] 10.20.0.1 [Port] 0 [Flags] 2 [Guid] 2726985968 [EditorId] 2726985968 [Version] 1048832 [Id] WindowsEditor(7,ARKONA) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+Player connection [39540]  * "[IP] 10.20.0.1 [Port] 0 [Flags] 2 [Guid] 488198947 [EditorId] 488198947 [Version] 1048832 [Id] WindowsEditor(7,ARKONA) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
 
-Player connection [38320] Host joined multi-casting on [225.0.0.222:54997]...
-Player connection [38320] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Player connection [39540] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [39540] Host joined alternative multi-casting on [225.0.0.222:34997]...
 JobSystem: Creating JobQueue using job-worker-count value 7
 Input System module state changed to: Initialized.
 [Physics::Module] Initialized fallback backend.
@@ -121,7 +121,7 @@ Active build profile path: `Assets/Settings/Build Profiles/Web - Desktop - Relea
 Got setting from build profile YAML, name `Color Space`, value `1`
 Got setting from build profile YAML, name `m_BuildTarget`, value `20`
 Got setting from build profile YAML, name `m_Subtarget`, value `0`
-Refreshing native plugins compatible for Editor in 8.63 ms, found 4 plugins.
+Refreshing native plugins compatible for Editor in 6.49 ms, found 4 plugins.
 Initialize engine version: 6000.5.9f1 (b57deb96f08d)
 [Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/6000.5.9f1/Editor/Data/Resources/UnitySubsystems
 [Subsystems] Discovering subsystems at path H:/UnityProjects/Tank Survivors 2/Tank Survivors 2/Assets
@@ -384,13 +384,13 @@ Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.5.9f1/Editor/Data/Managed
 Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.5.9f1/Editor/Data/BCLExtensions/runtime/netstandard2.1'
 Mono path[2] = 'C:/Program Files/Unity/Hub/Editor/6000.5.9f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
 Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.5.9f1/Editor/Data/MonoBleedingEdge/etc'
-Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56328
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56316
 CodeReloadManager initialized
 Begin MonoManager ReloadAssembly
 Registering precompiled unity dll's ...
 Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.5.9f1/Editor/Data/PlaybackEngines/WebGLSupport/UnityEditor.WebGL.Extensions.dll
 Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.5.9f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
-Registered in 0.005620 seconds.
+Registered in 0.005501 seconds.
 Native extension for WindowsStandalone target not found
 Native extension for WebGL target not found
 Package Manager log level set to [2]
@@ -602,23 +602,23 @@ Got setting from build profile YAML, name `Color Space`, value `1`
 Got setting from build profile YAML, name `Color Space`, value `1`
 Got setting from build profile YAML, name `Color Space`, value `1`
 Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  0.624 seconds
-Domain Reload Profiling: 1459ms
-	BeginReloadAssembly (262ms)
-	RebuildCommonClasses (7ms)
-	RebuildNativeTypeToScriptingClass (25ms)
-	initialDomainReloadingComplete (123ms)
-	LoadAllAssembliesAndSetupDomain (416ms)
-		LoadAssemblies (250ms)
-		AnalyzeDomain (300ms)
-			TypeCache.Refresh (298ms)
-				TypeCache.ScanAssembly (277ms)
-	FinalizeReload (626ms)
+- Finished resetting the current domain, in  0.601 seconds
+Domain Reload Profiling: 1361ms
+	BeginReloadAssembly (213ms)
+	RebuildCommonClasses (6ms)
+	RebuildNativeTypeToScriptingClass (20ms)
+	initialDomainReloadingComplete (100ms)
+	LoadAllAssembliesAndSetupDomain (420ms)
+		LoadAssemblies (208ms)
+		AnalyzeDomain (302ms)
+			TypeCache.Refresh (300ms)
+				TypeCache.ScanAssembly (281ms)
+	FinalizeReload (603ms)
 		SetupLoadedEditorAssemblies (0ms)
-			InitializePlatformSupportModulesInManaged (4ms)
-			BeforeProcessingInitializeOnLoad (110ms)
-			ProcessInitializeOnLoadAttributes (125ms)
-			ProcessInitializeOnLoadMethodAttributes (290ms)
+			InitializePlatformSupportModulesInManaged (3ms)
+			BeforeProcessingInitializeOnLoad (124ms)
+			ProcessInitializeOnLoadAttributes (119ms)
+			ProcessInitializeOnLoadMethodAttributes (254ms)
 Initializing Unity extensions:
 [Licensing::Client] Successfully resolved entitlement details
 [Licensing::Module] License group:
@@ -634,7 +634,7 @@ Got setting from build profile YAML, name `m_Development`, value `0`
 Got setting from build profile YAML, name `Color Space`, value `1`
 Begin MonoManager ReloadAssembly
 Symbol file LoadedFromMemory is not a mono symbol file
-Refreshing native plugins compatible for Editor in 4.04 ms, found 4 plugins.
+Refreshing native plugins compatible for Editor in 3.52 ms, found 4 plugins.
 Native extension for WindowsStandalone target not found
 Native extension for WebGL target not found
 [Package Manager] Failed to launch server process. Reason: Unity was launched with the -noUpm command-line argument
@@ -652,473 +652,65 @@ UnityEditor.EditorAssemblies:ProcessInitializeOnLoadAttributes (System.ReadOnlyS
 
 [Assets/PluginYourGames/Scripts/EditorScr/FileYG.cs line 143]
 
-Asset Pipeline Refresh (id=d07367309fb72264aa53a6ef2dc42439): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=419e04df3cc07c04c8b77c6c21d20ff9): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
 [ScriptCompilation] NOT recompiling all scripts because this is an import worker process. Reason to compile was: Define symbols changed
 [ScriptCompilation] NOT recompiling all scripts because this is an import worker process. Reason to compile was: Define symbols changed
-Refreshing native plugins compatible for Editor in 4.48 ms, found 4 plugins.
+Refreshing native plugins compatible for Editor in 2.98 ms, found 4 plugins.
 [Package Manager] Failed to launch server process. Reason: Unity was launched with the -noUpm command-line argument
 [Package Manager] Unable to send message (not connected to server process).
 [Package Manager] Cannot connect to Unity Package Manager local server
 ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
 Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  1.416 seconds
-Domain Reload Profiling: 3298ms
-	BeginReloadAssembly (363ms)
-		DisableScriptedObjects (53ms)
-		CreateAndSetChildDomain (39ms)
-	RebuildCommonClasses (11ms)
-	RebuildNativeTypeToScriptingClass (20ms)
-	initialDomainReloadingComplete (177ms)
-	LoadAllAssembliesAndSetupDomain (1309ms)
-		LoadAssemblies (717ms)
-		AnalyzeDomain (602ms)
-			TypeCache.Refresh (472ms)
-				TypeCache.ScanAssembly (446ms)
-			BuildScriptInfoCaches (119ms)
+- Finished resetting the current domain, in  1.255 seconds
+Domain Reload Profiling: 2737ms
+	BeginReloadAssembly (285ms)
+		DisableScriptedObjects (23ms)
+		CreateAndSetChildDomain (40ms)
+	RebuildCommonClasses (13ms)
+	RebuildNativeTypeToScriptingClass (23ms)
+	initialDomainReloadingComplete (121ms)
+	LoadAllAssembliesAndSetupDomain (1038ms)
+		LoadAssemblies (583ms)
+		AnalyzeDomain (450ms)
+			TypeCache.Refresh (354ms)
+				TypeCache.ScanAssembly (332ms)
+			BuildScriptInfoCaches (86ms)
 			ResolveRequiredComponents (7ms)
-	FinalizeReload (1417ms)
+	FinalizeReload (1256ms)
 		SetupLoadedEditorAssemblies (0ms)
 			InitializePlatformSupportModulesInManaged (3ms)
-			BeforeProcessingInitializeOnLoad (122ms)
-			ProcessInitializeOnLoadAttributes (645ms)
-			ProcessInitializeOnLoadMethodAttributes (173ms)
-			AfterProcessingInitializeOnLoad (17ms)
-		AwakeInstancesAfterBackupRestoration (26ms)
+			BeforeProcessingInitializeOnLoad (116ms)
+			ProcessInitializeOnLoadAttributes (557ms)
+			ProcessInitializeOnLoadMethodAttributes (155ms)
+			AfterProcessingInitializeOnLoad (13ms)
+		AwakeInstancesAfterBackupRestoration (22ms)
 AcceleratorClientConnectionCallback - disconnected - :0
-Launched and connected shader compiler UnityShaderCompiler.exe after 0.02 seconds
-Refreshing native plugins compatible for Editor in 5.64 ms, found 4 plugins.
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
+Refreshing native plugins compatible for Editor in 3.29 ms, found 4 plugins.
 Unloading 40 Unused Serialized files (Serialized files now loaded: 0)
 Curl error 3: URL rejected: Malformed input to a URL function
-Unloading 7581 unused Assets / (10.2 MB). Loaded Objects now: 8562.
-Memory consumption went from 394.2 MB to 384.0 MB.
-Total: 13.611000 ms (FindLiveObjects: 0.808500 ms CreateObjectMapping: 2.772900 ms MarkObjects: 4.765100 ms  DeleteObjects: 5.260700 ms)
+Unloading 7581 unused Assets / (8.9 MB). Loaded Objects now: 8562.
+Memory consumption went from 396.5 MB to 387.7 MB.
+Total: 15.021800 ms (FindLiveObjects: 1.006600 ms CreateObjectMapping: 3.235400 ms MarkObjects: 6.090000 ms  DeleteObjects: 4.685900 ms)
 
 Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
 ========================================================================
 Received Import Request.
-  Time of request: 2026-12-18T09:08:45.6158546Z
-  Time since last request: 15434.4045643999998 seconds.
-  importAddress: GUID: 3c324b893c37c0241bd056a8c3c88fd0 - Path: Assets/Resources/Configs/GameCatalogDatabase.asset - Importer: PreviewImporter
-Importing 'GUID: 3c324b893c37c0241bd056a8c3c88fd0 - Path: Assets/Resources/Configs/GameCatalogDatabase.asset - Importer: PreviewImporter' with importer (PreviewImporter)
-Imported 'GUID: 3c324b893c37c0241bd056a8c3c88fd0' -> (Import Result ID: 'e394c050f1d890bde3e4f19139c467be') in 0.104 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=526130dc6aa0279b93233d7b24171cb7 DependenciesID=690df7db5850d3dec21ea7532d187ddd StaticDependenciesID=d545e4953e5ed0c64112a1fdc4a4bbd0 
+  Time of request: 2026-12-18T20:59:23.1753782Z
+  Time since last request: 6176.96451780000007 seconds.
+  importAddress: GUID: a3c692d833614c84c893232aaebac848 - Path: Assets/PluginYourGames/Editor/ServerInfoYG2.json - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
+Importing 'GUID: a3c692d833614c84c893232aaebac848 - Path: Assets/PluginYourGames/Editor/ServerInfoYG2.json - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
+Imported 'GUID: a3c692d833614c84c893232aaebac848' -> (Import Result ID: 'faef678075945a91c2a7db2bb6958d95') in 0.068 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=78d9f1cb0180b39fcca1c83c60eb5459 DependenciesID=b4d64108278d5d929ef24b10ee308e2f StaticDependenciesID=5485558e7f4c6deb086f1d9018f8b41f 
 Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 698
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T09:08:54.7524059Z
-  Time since last request: 9.0170938 seconds.
-  importAddress: GUID: 80179264dc82b5149a80822827e542a0 - Path: Assets/Models/Enemies - Importer: PreviewImporter
-Importing 'GUID: 80179264dc82b5149a80822827e542a0 - Path: Assets/Models/Enemies - Importer: PreviewImporter' with importer (PreviewImporter)
-Imported 'GUID: 80179264dc82b5149a80822827e542a0' -> (Import Result ID: '22623cf1dd6c23cdbed7ae3e1b1dac70') in 0.001 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6252fa4b4cfc7617565251e9d071443a DependenciesID=bc30b7cd3020fa76f6bd0fa3ce90678e StaticDependenciesID=6e730db91bd64de450a71deb1437276f 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 0
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T09:08:54.8444551Z
-  Time since last request: 0.0821172 seconds.
-  importAddress: GUID: 550865456526f2c438542102cbb1092b - Path: Assets/Models/Enemies/Enemy_Dreadnought.fbx - Importer: PreviewImporter
-Importing 'GUID: 550865456526f2c438542102cbb1092b - Path: Assets/Models/Enemies/Enemy_Dreadnought.fbx - Importer: PreviewImporter' with importer (PreviewImporter)
-Imported 'GUID: 550865456526f2c438542102cbb1092b' -> (Import Result ID: '1a4fe768a8642d20e9a66f4db20b33f5') in 2.913 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=a9c85ffe510f73e71d25a46392bcd8cd DependenciesID=ac719b02e34448c6f3d6670a0c9cc75b StaticDependenciesID=2429c786d3b7a7e171e30e9d7fa11edc 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 28
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T09:08:57.7690167Z
-  Time since last request: 0.0000434 seconds.
-  importAddress: GUID: e749efbb3b7a5a546a08c952b20f09df - Path: Assets/Models/Enemies/Enemy_Kamikaze.fbx - Importer: PreviewImporter
-Importing 'GUID: e749efbb3b7a5a546a08c952b20f09df - Path: Assets/Models/Enemies/Enemy_Kamikaze.fbx - Importer: PreviewImporter' with importer (PreviewImporter)
-Imported 'GUID: e749efbb3b7a5a546a08c952b20f09df' -> (Import Result ID: 'b7302ca89bf7e2417f7b9c0455f50934') in 0.079 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=35130d0ed9a7a474169c037c564ab347 DependenciesID=415e793b7e48131d6eff345c61db0d1d StaticDependenciesID=0eaedeca4fa751fa3b9535200614f3b6 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 11
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T12:20:08.0256839Z
-  Time since last request: 11470.16764320000038 seconds.
-  importAddress: GUID: 043c8285a9b3db941a6092a5781092ed - Path: Assets/Models/Enemies/Enemy_Bombardier.fbx - Importer: PreviewImporter
-Importing 'GUID: 043c8285a9b3db941a6092a5781092ed - Path: Assets/Models/Enemies/Enemy_Bombardier.fbx - Importer: PreviewImporter' with importer (PreviewImporter)
-Imported 'GUID: 043c8285a9b3db941a6092a5781092ed' -> (Import Result ID: 'c17e8f5927ccb49ffdaac5e525842337') in 3.158 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=ebac9b0b99f1c68014e7a0a521cc26f0 DependenciesID=fdf1089879511f9cfe24f6f1810be334 StaticDependenciesID=d0c222612232809c087faca874e7b429 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 9
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T12:20:11.2131785Z
-  Time since last request: 0.0000878 seconds.
-  importAddress: GUID: 043c8285a9b3db941a6092a5781092ed - Path: Assets/Models/Enemies/Enemy_Bombardier.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: 043c8285a9b3db941a6092a5781092ed - Path: Assets/Models/Enemies/Enemy_Bombardier.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: 043c8285a9b3db941a6092a5781092ed' -> (Import Result ID: '980ca6af3cb3ba7f2c4752dc3f13da49') in 0.185 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=43d14ae15da2edcfdd3aa2afb1173db1 DependenciesID=bbf70ca6d83c0c76882d120114748f72 StaticDependenciesID=cb1f859a1480bac4b8bb05be00b27075 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 9
+Number of asset objects unloaded after import = 1
 ========================================================================
 Received Prepare
 AcceleratorClientConnectionCallback - disconnected - :0
-Refreshing native plugins compatible for Editor in 5.38 ms, found 4 plugins.
+Refreshing native plugins compatible for Editor in 3.05 ms, found 4 plugins.
 Unloading 39 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 39 unused Assets / (3.7 MB). Loaded Objects now: 8721.
-Memory consumption went from 412.3 MB to 408.6 MB.
-Total: 74.152400 ms (FindLiveObjects: 2.861000 ms CreateObjectMapping: 1.576000 ms MarkObjects: 67.984700 ms  DeleteObjects: 1.728400 ms)
-
-Prepare: number of updated asset objects reloaded= 0
-EnvironmentDependencyValues requested are different than current active one (requested -> active):
-  graphicsApiMask: 2048 -> 264192
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:10.3195413Z
-  Time since last request: 17758.9116455000003 seconds.
-  importAddress: GUID: ef1e85c0fe404568b0d1ca7fb0c2863c - Path: Assets/Models/Tank/Skins/Raider/Skin_Raider_BarrelGuard.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: ef1e85c0fe404568b0d1ca7fb0c2863c - Path: Assets/Models/Tank/Skins/Raider/Skin_Raider_BarrelGuard.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: ef1e85c0fe404568b0d1ca7fb0c2863c' -> (Import Result ID: '552a89176742306fcb7235b5694ef03e') in 0.023 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=18fc0f036b8c4f2b3b76659635d4aab3 DependenciesID=5fb5c569bf4e84b3d0700d94cdeb1d21 StaticDependenciesID=2a5f9e03d9d2fd79e28d21b40ff9d8f5 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 8
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:10.3568292Z
-  Time since last request: 0.0005427 seconds.
-  importAddress: GUID: b2c868dcee0c45f3a3cb0846ba70fc64 - Path: Assets/Models/Enemies/Bosses/Boss_SwarmMother_TentacleEmitter.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: b2c868dcee0c45f3a3cb0846ba70fc64 - Path: Assets/Models/Enemies/Bosses/Boss_SwarmMother_TentacleEmitter.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: b2c868dcee0c45f3a3cb0846ba70fc64' -> (Import Result ID: 'def1cec589c3627a22ecd914f0f2d84e') in 0.011 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=fcbe23543638c48f0e6e1aa904b671c6 DependenciesID=8b22cbf2874b3d196971874a78860ef7 StaticDependenciesID=8aa75c725321389ea08819c6b0948851 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 8
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:10.3811039Z
-  Time since last request: 0.0008042 seconds.
-  importAddress: GUID: 8091d8c9854b4854ba56e020693d7274 - Path: Assets/Models/Tank/Skins/Royal/Skin_Royal_HullFrontCrest.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: 8091d8c9854b4854ba56e020693d7274 - Path: Assets/Models/Tank/Skins/Royal/Skin_Royal_HullFrontCrest.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: 8091d8c9854b4854ba56e020693d7274' -> (Import Result ID: 'c4187a39378b93440cafbb1e8375ef79') in 0.011 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=dcf8a1d8df324214ce39046e7d3bb0af DependenciesID=60eb0895c86b230ff558ad7baadc2afe StaticDependenciesID=ad4c5c43f7b7f7d7d6f215f9ef30d3a6 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 8
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:10.401298Z
-  Time since last request: 0.0005577 seconds.
-  importAddress: GUID: 1a20e4cc4c5f4374ae245341b5eb31d7 - Path: Assets/Models/Enemies/Bosses/Boss_PolarLeviathan_Hull.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: 1a20e4cc4c5f4374ae245341b5eb31d7 - Path: Assets/Models/Enemies/Bosses/Boss_PolarLeviathan_Hull.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: 1a20e4cc4c5f4374ae245341b5eb31d7' -> (Import Result ID: '6d39f07daa827ec5686f7d49b62f53aa') in 0.031 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=49a5210ffb759004bcdc15afb81458e1 DependenciesID=95d7ffe596a6562a019935e480aee711 StaticDependenciesID=001eb9cdd52ac0311c213b1f8d12dd45 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 8
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:10.4421283Z
-  Time since last request: 0.0009997 seconds.
-  importAddress: GUID: bf075acf343d86c46b4c976e550ad564 - Path: Assets/Models/Tank/Skins/Valkyrie - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: bf075acf343d86c46b4c976e550ad564 - Path: Assets/Models/Tank/Skins/Valkyrie - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: bf075acf343d86c46b4c976e550ad564' -> (Import Result ID: '31884aa61267ac8b534754944daf4e87') in 0.007 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=08f0ceaabcfb677db9d456139d39a7c0 DependenciesID=f5d674ae1bd16cde0c99bb6056377ce6 StaticDependenciesID=87d113fbc75862c8dc7234e14bacf8ba 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 1
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:10.4623877Z
-  Time since last request: 0.0011101 seconds.
-  importAddress: GUID: e0f5a52bd69c4e2798f13039155f10ab - Path: Assets/Models/Enemies/Enemy_PrismGuard_Core.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: e0f5a52bd69c4e2798f13039155f10ab - Path: Assets/Models/Enemies/Enemy_PrismGuard_Core.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: e0f5a52bd69c4e2798f13039155f10ab' -> (Import Result ID: '09f352f148a2b43117cc2cb690bd52cc') in 0.008 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=61ca324eed92a97d9754e13db01a8266 DependenciesID=36405670e1bc16a74b8fa27bfe3c4f75 StaticDependenciesID=b0cb71a96141e7056c19008f1318e847 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 8
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:10.4823747Z
-  Time since last request: 0.0008745 seconds.
-  importAddress: GUID: 8487f974919d4d3bb500da727f9b8e12 - Path: Assets/Models/Tank/Skins/Valkyrie/Skin_Valkyrie_HullSideWings.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: 8487f974919d4d3bb500da727f9b8e12 - Path: Assets/Models/Tank/Skins/Valkyrie/Skin_Valkyrie_HullSideWings.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: 8487f974919d4d3bb500da727f9b8e12' -> (Import Result ID: '2bdba0e9b2f2637c1d0003a5b62b1d37') in 0.013 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=70ac2d52d8e4a5184a62bb05ef5f26c9 DependenciesID=dd6587c3bad33b862c4a0298fbb6c00d StaticDependenciesID=b077c25ec91a11dff46e82ab0f6c9a5b 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 8
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:10.5080465Z
-  Time since last request: 0.0016521 seconds.
-  importAddress: GUID: 94428e0f0dd7c0f439d157c7ae0dac26 - Path: Assets/Models/Environment/Endless_Meadow - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: 94428e0f0dd7c0f439d157c7ae0dac26 - Path: Assets/Models/Environment/Endless_Meadow - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: 94428e0f0dd7c0f439d157c7ae0dac26' -> (Import Result ID: '5f9b181ef8ad3528a9b274a0b98842cf') in 0.003 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b63e6833a06fb5666f1a6b6a6bb6b10f DependenciesID=0a177f79df9f2ee51ae63b0f23ed5f52 StaticDependenciesID=0b907dc97360ed8e6fc5183b2dc3dd34 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 1
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:10.5221183Z
-  Time since last request: 0.0006945 seconds.
-  importAddress: GUID: 899720ef23ca4af48fa1ae2c0a4b3947 - Path: Assets/Models/Tank/Skins/Raider/Skin_Raider_TurretCage.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: 899720ef23ca4af48fa1ae2c0a4b3947 - Path: Assets/Models/Tank/Skins/Raider/Skin_Raider_TurretCage.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: 899720ef23ca4af48fa1ae2c0a4b3947' -> (Import Result ID: 'e5d06075c31b4ecbedee18f434c15b31') in 0.011 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e7b1d4712696ad9426ef6e4ac7d0247d DependenciesID=1e4b8dd5e50c1459f606f39026c00c17 StaticDependenciesID=6eff7021e5fd52cd321e4328ebc4c180 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 8
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:10.5456913Z
-  Time since last request: 0.0008698 seconds.
-  importAddress: GUID: 239bb99013654ffd8018e961cfa02b44 - Path: Assets/Models/Tank/Skins/Architect/Skin_Architect_BarrelCrown.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: 239bb99013654ffd8018e961cfa02b44 - Path: Assets/Models/Tank/Skins/Architect/Skin_Architect_BarrelCrown.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: 239bb99013654ffd8018e961cfa02b44' -> (Import Result ID: 'ceef900e0f191381cb56680477fd1944') in 0.011 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=bd6aa2b741b92946d438d65daff77a4d DependenciesID=6b51c744fae44d1693486e816b89fbe5 StaticDependenciesID=9c7a6c8123dfdad55e3a094aa3ebe0dd 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 8
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:10.5754323Z
-  Time since last request: 0.000823 seconds.
-  importAddress: GUID: 32f9dd0bbbd24081a2f3386b24521bbf - Path: Assets/Models/Tank/Skins/Royal/Skin_Royal_BarrelCrown.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: 32f9dd0bbbd24081a2f3386b24521bbf - Path: Assets/Models/Tank/Skins/Royal/Skin_Royal_BarrelCrown.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: 32f9dd0bbbd24081a2f3386b24521bbf' -> (Import Result ID: 'ac4d9e6c2bfa8c0ee24c82378bc079f8') in 0.010 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e0bd952186c3877f9f60e0810d91e0cf DependenciesID=8241b72b0c60c7a8bc00c4918ba27789 StaticDependenciesID=2998aef722aa35c3984cf68d9a84c7f4 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 8
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:10.5986828Z
-  Time since last request: 0.0008657 seconds.
-  importAddress: GUID: b586cffabdb646dbbcd131a50211afbe - Path: Assets/Models/Enemies/Bosses/Boss_ObeliskRavager_Core.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: b586cffabdb646dbbcd131a50211afbe - Path: Assets/Models/Enemies/Bosses/Boss_ObeliskRavager_Core.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: b586cffabdb646dbbcd131a50211afbe' -> (Import Result ID: '8bcfb28689460bb047864906ad8c77fe') in 0.018 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5e911844c316bc968fece14406782d93 DependenciesID=25ea6115085050095127167727dc569f StaticDependenciesID=9a16756ed2762e9caf5841d93845dfd9 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 8
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:10.6273961Z
-  Time since last request: 0.0003572 seconds.
-  importAddress: GUID: 7aaa83a9eb9f4cddbd19c7f6a1bb4cc0 - Path: Assets/Models/Enemies/Enemy_CryoInterceptor.fbx - Importer: PreviewImporter
-Importing 'GUID: 7aaa83a9eb9f4cddbd19c7f6a1bb4cc0 - Path: Assets/Models/Enemies/Enemy_CryoInterceptor.fbx - Importer: PreviewImporter' with importer (PreviewImporter)
-Imported 'GUID: 7aaa83a9eb9f4cddbd19c7f6a1bb4cc0' -> (Import Result ID: 'e71f8e213d65a1d34c5439d1ddd760d2') in 0.092 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=a2066effaab16912c7bdd673ba215b5a DependenciesID=cb98093153463884770752af237bd2cd StaticDependenciesID=1b50b688b30d01287ecd159d9c7bd349 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 11
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:10.7337242Z
-  Time since last request: 0.0002919 seconds.
-  importAddress: GUID: 1e2944cfcd5211145879880a21e3ff36 - Path: Assets/Models/Enemies/Enemy_HoverRam.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: 1e2944cfcd5211145879880a21e3ff36 - Path: Assets/Models/Enemies/Enemy_HoverRam.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: 1e2944cfcd5211145879880a21e3ff36' -> (Import Result ID: '2458d4391171bddf2a94fdacb6a3eaff') in 0.009 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=087a377c7e2cc92929920f15a41172f3 DependenciesID=9b4f9f160d5c5ee18775ea36cb8a4f52 StaticDependenciesID=5a42e74f163610a51e64294c9daf2f04 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 8
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:10.757947Z
-  Time since last request: 0.0007568 seconds.
-  importAddress: GUID: 96a03067b0a54dac82c4a9944794e487 - Path: Assets/Models/Environment/Endless_Meadow/Obstacle_PineTree.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: 96a03067b0a54dac82c4a9944794e487 - Path: Assets/Models/Environment/Endless_Meadow/Obstacle_PineTree.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: 96a03067b0a54dac82c4a9944794e487' -> (Import Result ID: 'e5b11d29fdb8fcdf0795c404646158a1') in 0.009 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=ec6e2c62144ab8d0b21465dfc7ec806c DependenciesID=d327d276e5b86b1eee0a749fb2fa92ca StaticDependenciesID=8710f7ac6eaadae5c4d3ea6339e2122a 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 8
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:10.7781275Z
-  Time since last request: 0.0005664 seconds.
-  importAddress: GUID: 885bf9bb2c18475097f62de955d17ac1 - Path: Assets/Models/Enemies/Bosses/Boss_SkyCarrier_Turret.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: 885bf9bb2c18475097f62de955d17ac1 - Path: Assets/Models/Enemies/Bosses/Boss_SkyCarrier_Turret.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: 885bf9bb2c18475097f62de955d17ac1' -> (Import Result ID: '74c6f9373efa73320beb38a58cf09f58') in 0.011 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=be11997f52e01427dc8aba1269c9cecf DependenciesID=b35fe809282ff8c3591af02227261cc9 StaticDependenciesID=e5e00286c92fefa752821925f4d35d85 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 8
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:10.8025151Z
-  Time since last request: 0.0005624 seconds.
-  importAddress: GUID: 927143b846174192a28924f2bd78b9a0 - Path: Assets/Models/Tank/Skins/Royal/Skin_Royal_TurretCrown.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: 927143b846174192a28924f2bd78b9a0 - Path: Assets/Models/Tank/Skins/Royal/Skin_Royal_TurretCrown.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: 927143b846174192a28924f2bd78b9a0' -> (Import Result ID: 'a56506370aa3ad112bd4a0e205dfc57d') in 0.011 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e9d1b4dd2564f187ec56b5f321bd6cd1 DependenciesID=5148e530b692b60407ced5fe5de3b243 StaticDependenciesID=2b24e579fb5c38107a3bda20ab4e648b 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 8
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:10.825618Z
-  Time since last request: 0.000902 seconds.
-  importAddress: GUID: 4820907a985f643438c81c5139e45237 - Path: Assets/ScriptableObjects/Enemies/heavy.asset - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: 4820907a985f643438c81c5139e45237 - Path: Assets/ScriptableObjects/Enemies/heavy.asset - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: 4820907a985f643438c81c5139e45237' -> (Import Result ID: '2a02aa771fe15bace7a7963d0a4ce8ff') in 0.052 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e4f6952b3db7603da72e5e185bf5995c DependenciesID=e99c320e9aa6ff8aa59700638ae0611f StaticDependenciesID=7dbff89b65bed5319bd29c2a141be269 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 14
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:10.8947896Z
-  Time since last request: 0.0006293 seconds.
-  importAddress: GUID: 923b0c0924d24f07946b6119930a0755 - Path: Assets/Models/Enemies/Bosses/Boss_ArchitectCore_Center.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: 923b0c0924d24f07946b6119930a0755 - Path: Assets/Models/Enemies/Bosses/Boss_ArchitectCore_Center.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: 923b0c0924d24f07946b6119930a0755' -> (Import Result ID: '947d391883bf875218c0b12bf487c5d6') in 0.007 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=f21aed208832b752b260e089ea0d78c3 DependenciesID=b254d054ccdc9b3a86aacbf742a4d257 StaticDependenciesID=40b674a3ba71e983e06a6cbb557574db 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 8
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:10.9131571Z
-  Time since last request: 0.0008175 seconds.
-  importAddress: GUID: eac2899b862a49f9871101e491344a85 - Path: Assets/Models/Tank/Skins/Raider/Skin_Raider_HullSideArmor.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: eac2899b862a49f9871101e491344a85 - Path: Assets/Models/Tank/Skins/Raider/Skin_Raider_HullSideArmor.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: eac2899b862a49f9871101e491344a85' -> (Import Result ID: 'a29a476bbb0bb6477d1194d4388d3ef4') in 0.013 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=35ecf74e4238f9813abc399c65ee8959 DependenciesID=5659f18fb4dc1df31bf402e57a2ef8e2 StaticDependenciesID=50a953307a0947c7fbbaf54750967e37 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 8
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:10.9403829Z
-  Time since last request: 0.0008443 seconds.
-  importAddress: GUID: 1c41012ebb0e4dd48f76c4eea7ef0e51 - Path: Assets/Models/Tank/Skins/Shogun/Skin_Shogun_HullFrontPlate.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: 1c41012ebb0e4dd48f76c4eea7ef0e51 - Path: Assets/Models/Tank/Skins/Shogun/Skin_Shogun_HullFrontPlate.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: 1c41012ebb0e4dd48f76c4eea7ef0e51' -> (Import Result ID: '27aacd56b49d9936e522f1c3c8533480') in 0.009 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=75362acd0b903d6e2bdccaf0fd30f7aa DependenciesID=f557f36b4fcf32dd2ad5175b29288d62 StaticDependenciesID=45958f66e644fcea66b98625a0a271a8 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 8
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:10.9619675Z
-  Time since last request: 0.0006235 seconds.
-  importAddress: GUID: 5b1161556e5e45068c3a3a5e47dcd803 - Path: Assets/Models/Tank/Skins/Architect/Skin_Architect_TurretCrown.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: 5b1161556e5e45068c3a3a5e47dcd803 - Path: Assets/Models/Tank/Skins/Architect/Skin_Architect_TurretCrown.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: 5b1161556e5e45068c3a3a5e47dcd803' -> (Import Result ID: '523d74baea4cf5e77bad8ec56bd491c0') in 0.007 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=7c5c90b7d06a15c0783b2ef92afdb862 DependenciesID=21b3823c5c4fca1a891c0dc6579c22bc StaticDependenciesID=e70fdaae961c0fc935e83168fa48b093 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 8
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:10.9792161Z
-  Time since last request: 0.000484 seconds.
-  importAddress: GUID: 0aaa213fbd784f58bcb13b6282d21a3b - Path: Assets/Models/Tank/Skins/Valkyrie/Skin_Valkyrie_BarrelRail.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: 0aaa213fbd784f58bcb13b6282d21a3b - Path: Assets/Models/Tank/Skins/Valkyrie/Skin_Valkyrie_BarrelRail.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: 0aaa213fbd784f58bcb13b6282d21a3b' -> (Import Result ID: '35a41bd8120e0bb97138f2dae58acd9f') in 0.008 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=95d1318461a99a476c051db5fc363298 DependenciesID=e92a1b28ef4584a7f12d66f40a694d26 StaticDependenciesID=32fe6c25391d8654f1c10210f27d6548 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 8
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:10.9983973Z
-  Time since last request: 0.0008219 seconds.
-  importAddress: GUID: c52fb3257dff7974c9c167720febbb02 - Path: Assets/Models/Enemies/Bosses - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: c52fb3257dff7974c9c167720febbb02 - Path: Assets/Models/Enemies/Bosses - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: c52fb3257dff7974c9c167720febbb02' -> (Import Result ID: 'e526dd53eeacb7ea54724160013dcaf6') in 0.003 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=82e99b4f86c41f108bb04d0970d52e57 DependenciesID=cbdb01d79f952b2c5c4b9ad3408da9aa StaticDependenciesID=28a1e48b7400c9f234703bf0294cb2d9 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 1
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:11.011372Z
-  Time since last request: 0.0005316 seconds.
-  importAddress: GUID: b0d1a450721a8d547b200ee3145d33b2 - Path: Assets/Models/Tank/Skins/RuslanMartin - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: b0d1a450721a8d547b200ee3145d33b2 - Path: Assets/Models/Tank/Skins/RuslanMartin - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: b0d1a450721a8d547b200ee3145d33b2' -> (Import Result ID: 'b7929dcca177106d75782c4e1bd8f27d') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=d0301378c7c05781be23022bded1c683 DependenciesID=16ce807d77b40504e74ae6e6852c7cc0 StaticDependenciesID=d0911b3eed8de9ea6eb6e7c90a82feab 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 1
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:11.023536Z
-  Time since last request: 0.0008658 seconds.
-  importAddress: GUID: a4d92b7e1c834f5a90e6b2c1d7f48e32 - Path: Assets/Prefabs/Enemies/Enemy_HoverRam.prefab - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: a4d92b7e1c834f5a90e6b2c1d7f48e32 - Path: Assets/Prefabs/Enemies/Enemy_HoverRam.prefab - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: a4d92b7e1c834f5a90e6b2c1d7f48e32' -> (Import Result ID: '5bb53f5c8593fe56b4e291f3a9bfb0c6') in 0.029 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=326ebebe2948ce97579e6c9d41a25c09 DependenciesID=a974299efaf3ae5d3a0f2b494d1d142a StaticDependenciesID=1f16fe0865759bfa061e2111b44ad24c 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 14
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:11.0631539Z
-  Time since last request: 0.0006907 seconds.
-  importAddress: GUID: 0103c49cb71a4f68aebe769b578eeca8 - Path: Assets/Models/Environment/Endless_Meadow/Decor_StylizedBush.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: 0103c49cb71a4f68aebe769b578eeca8 - Path: Assets/Models/Environment/Endless_Meadow/Decor_StylizedBush.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: 0103c49cb71a4f68aebe769b578eeca8' -> (Import Result ID: '298a6976514eebcd595b40048e7ee094') in 0.006 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=ff6c03d1d8f53dc4b232ae2c5a69c35b DependenciesID=1f620fa32d8eeef67f48a690acd5ae2b StaticDependenciesID=8bdbd15d36e75c74cf49047467e9a603 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 8
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:11.0789219Z
-  Time since last request: 0.0005221 seconds.
-  importAddress: GUID: 1928bb6877b7468ba55676948f528aae - Path: Assets/Models/Tank/Skins/Shogun/Skin_Shogun_TurretKabuto.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: 1928bb6877b7468ba55676948f528aae - Path: Assets/Models/Tank/Skins/Shogun/Skin_Shogun_TurretKabuto.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: 1928bb6877b7468ba55676948f528aae' -> (Import Result ID: '33221d79931f784bd71565904ddfc96f') in 0.008 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=792b0d76cdf4615c58f47e95cc09ddb6 DependenciesID=a3adf6df2aa68384b8b6e3779417df51 StaticDependenciesID=5f1fa05a2599acd16eeff55111938504 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 8
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:11.0969661Z
-  Time since last request: 0.0004877 seconds.
-  importAddress: GUID: ff4050f3dcef457c934021e8b255613c - Path: Assets/Models/Tank/Skins/Shogun/Skin_Shogun_TurretBanner.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: ff4050f3dcef457c934021e8b255613c - Path: Assets/Models/Tank/Skins/Shogun/Skin_Shogun_TurretBanner.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: ff4050f3dcef457c934021e8b255613c' -> (Import Result ID: '016c27b3536004162e23cb777e7b4a55') in 0.007 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=9a0ce2227a8a4128e24421648ce1dd9b DependenciesID=8374f728bb8b3b4a6e94b375036e8e04 StaticDependenciesID=2e6130091a807a60b0019bb01d9d3a06 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 8
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:11.1142301Z
-  Time since last request: 0.000581 seconds.
-  importAddress: GUID: 5b4e8bb5a9314bae94274b586ba48f93 - Path: Assets/Models/Enemies/Enemy_AcidSprayer.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: 5b4e8bb5a9314bae94274b586ba48f93 - Path: Assets/Models/Enemies/Enemy_AcidSprayer.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: 5b4e8bb5a9314bae94274b586ba48f93' -> (Import Result ID: '39d8141f280b9b22d5149c020aa8f2c4') in 0.011 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=de6692a531161c50b9d0a3590a838440 DependenciesID=2c73666c76f2ac326233341f8aa9a21b StaticDependenciesID=1b29a9d4ebe8111ef4f76ba3c07cc190 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 8
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:11.1363373Z
-  Time since last request: 0.0004175 seconds.
-  importAddress: GUID: 1c90ecd1b1e94b2d8c88d79463c49b7a - Path: Assets/Models/Tank/Skins/RuslanMartin/Skin_RuslanMartin_HullFrontCrest.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: 1c90ecd1b1e94b2d8c88d79463c49b7a - Path: Assets/Models/Tank/Skins/RuslanMartin/Skin_RuslanMartin_HullFrontCrest.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: 1c90ecd1b1e94b2d8c88d79463c49b7a' -> (Import Result ID: 'ebfd02eb88dfbe6dd80ef51b94ae9d63') in 0.008 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=0da95bcdcc947f8816503ecb100f361e DependenciesID=0bb932f99aea533db24e340b70cf1b57 StaticDependenciesID=8ce6e72253c65b422447a4f0b71b7862 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 8
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:11.157467Z
-  Time since last request: 0.0009507 seconds.
-  importAddress: GUID: d1aca4c00de94051831f7c8cb9d62e3c - Path: Assets/Models/Enemies/Enemy_PrismGuard_Ring.fbx - Importer: PreviewImporter
-Importing 'GUID: d1aca4c00de94051831f7c8cb9d62e3c - Path: Assets/Models/Enemies/Enemy_PrismGuard_Ring.fbx - Importer: PreviewImporter' with importer (PreviewImporter)
-Imported 'GUID: d1aca4c00de94051831f7c8cb9d62e3c' -> (Import Result ID: 'eec6eb61583099f082112f47b1359241') in 0.026 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2cb0271d4a39130f313c0bdfa222bf08 DependenciesID=b34328a49b2c068c1f4899394502c25f StaticDependenciesID=64a9963f6e608b82a884890840b92def 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 11
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:11.1955574Z
-  Time since last request: 0.0007197 seconds.
-  importAddress: GUID: e3c3e186c56fdd9419c41f0d1fac4157 - Path: Assets/ScriptableObjects/Enemies/titan.asset - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: e3c3e186c56fdd9419c41f0d1fac4157 - Path: Assets/ScriptableObjects/Enemies/titan.asset - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: e3c3e186c56fdd9419c41f0d1fac4157' -> (Import Result ID: 'c0205d38d30c6d3281c201da1c686391') in 0.021 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2b32dbc786f49adb15c4fda1e54157d6 DependenciesID=c758351b15e38199d7c15f0065500593 StaticDependenciesID=ad5001a68fbef2639e95ff0c4208d9af 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 14
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:11.2281899Z
-  Time since last request: 0.0006688 seconds.
-  importAddress: GUID: 9439930ca88e428ba87a6a25d2e7d94a - Path: Assets/Models/Environment/Endless_Meadow/Decor_WoodCrate.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: 9439930ca88e428ba87a6a25d2e7d94a - Path: Assets/Models/Environment/Endless_Meadow/Decor_WoodCrate.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: 9439930ca88e428ba87a6a25d2e7d94a' -> (Import Result ID: 'e41751ca884f88680c58edc290e4b29d') in 0.027 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=8c66398cd689702b92118ff2f2c8ab27 DependenciesID=d491272442acd129bd6faf33d1de5e8d StaticDependenciesID=d88a8b8cee960b5943c3c83c43b62ed6 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 8
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:11.2680147Z
-  Time since last request: 0.0005135 seconds.
-  importAddress: GUID: 1e2944cfcd5211145879880a21e3ff36 - Path: Assets/Models/Enemies/Enemy_HoverRam.fbx - Importer: PreviewImporter
-Importing 'GUID: 1e2944cfcd5211145879880a21e3ff36 - Path: Assets/Models/Enemies/Enemy_HoverRam.fbx - Importer: PreviewImporter' with importer (PreviewImporter)
-Imported 'GUID: 1e2944cfcd5211145879880a21e3ff36' -> (Import Result ID: '673549ff54988f8acbe5274c1d6322ab') in 0.024 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=bb001ecddbe95891b51534dfd0bce33d DependenciesID=ea971a6479c5672ff063e22a5c10bea6 StaticDependenciesID=e8d2268ddf368ebae526667a61fefb7b 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 11
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:11.3036304Z
-  Time since last request: 0.0011172 seconds.
-  importAddress: GUID: 5951db978a268f24e95a20d2863d8912 - Path: Assets/Models/Tank/Skins - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: 5951db978a268f24e95a20d2863d8912 - Path: Assets/Models/Tank/Skins - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: 5951db978a268f24e95a20d2863d8912' -> (Import Result ID: 'dfb8ed6ccc72509f32df0a35c6327603') in 0.033 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=3017ccbbc3ae9156b3c6d6965cc66cf1 DependenciesID=7042a602b58644c6d0b5b731df014f6d StaticDependenciesID=fbfac2bb29ae80e9b2a7cf6b739ee549 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 1
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:11.3882226Z
-  Time since last request: 0.0403868 seconds.
-  importAddress: GUID: 5cb692b0391c43098714afece543c545 - Path: Assets/Models/Environment/Endless_Meadow/Obstacle_BoulderRidge.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: 5cb692b0391c43098714afece543c545 - Path: Assets/Models/Environment/Endless_Meadow/Obstacle_BoulderRidge.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: 5cb692b0391c43098714afece543c545' -> (Import Result ID: '869f32c7fb1a0d4f883da098c788ff42') in 0.014 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=ece04c91ae3327ce0dbf05432aadfe85 DependenciesID=8680d7dd7090d4101cecc8a792762c00 StaticDependenciesID=6e2b8ae6c25f83ff0774ec0cde73fdda 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 8
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:11.412178Z
-  Time since last request: 0.0005445 seconds.
-  importAddress: GUID: f88d2b079a444f86815253f890be752b - Path: Assets/Models/Tank/Skins/Raider/Skin_Raider_TurretExhaust.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: f88d2b079a444f86815253f890be752b - Path: Assets/Models/Tank/Skins/Raider/Skin_Raider_TurretExhaust.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: f88d2b079a444f86815253f890be752b' -> (Import Result ID: '694ff25d5ab33200a2740efa9dbfa576') in 0.013 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=eef90950e9daa5a4624da226ef382313 DependenciesID=3501828f7397dc5fdfb4f27bdf58f6cd StaticDependenciesID=5e544556362d78ad616ccffa0b45bcbd 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 8
-========================================================================
-Received Import Request.
-  Time of request: 2026-12-18T17:16:11.4363482Z
-  Time since last request: 0.0008222 seconds.
-  importAddress: GUID: b3cec89e4bf14441a14f5c877357e39d - Path: Assets/Models/Enemies/Bosses/Boss_SkyCarrier_Hull.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B
-Importing 'GUID: b3cec89e4bf14441a14f5c877357e39d - Path: Assets/Models/Enemies/Bosses/Boss_SkyCarrier_Hull.fbx - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B' with importer (ScriptedImporter : UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B)
-Imported 'GUID: b3cec89e4bf14441a14f5c877357e39d' -> (Import Result ID: '244870376de251b0cb7a421d07e0d768') in 0.010 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=f801ce7896ac48d673da6582b94300c3 DependenciesID=53a30f38f58544245b7df8a13ae9c6fe StaticDependenciesID=5ae6af99cdec6d9f943cfa6b4dcf4930 
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 8
-========================================================================
-Received Prepare
-AcceleratorClientConnectionCallback - disconnected - :0
-Refreshing native plugins compatible for Editor in 2.68 ms, found 4 plugins.
-Unloading 39 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 7553 unused Assets / (8.9 MB). Loaded Objects now: 8721.
-Memory consumption went from 418.6 MB to 409.8 MB.
-Total: 15.597400 ms (FindLiveObjects: 0.614600 ms CreateObjectMapping: 3.648100 ms MarkObjects: 6.565600 ms  DeleteObjects: 4.767800 ms)
+Unloading 7467 unused Assets / (4.0 MB). Loaded Objects now: 8479.
+Memory consumption went from 394.4 MB to 390.4 MB.
+Total: 17.352800 ms (FindLiveObjects: 0.900100 ms CreateObjectMapping: 3.222400 ms MarkObjects: 8.667900 ms  DeleteObjects: 4.560700 ms)
 
 Prepare: number of updated asset objects reloaded= 1
 EnvironmentDependencyValues requested are different than current active one (requested -> active):
@@ -1126,59 +718,11 @@ EnvironmentDependencyValues requested are different than current active one (req
 ========================================================================
 Received Prepare
 AcceleratorClientConnectionCallback - disconnected - :0
-[Licensing::Client] Successfully resolved entitlement details
-Begin MonoManager ReloadAssembly
-Symbol file LoadedFromMemory is not a mono symbol file
-Refreshing native plugins compatible for Editor in 2.60 ms, found 4 plugins.
-Native extension for WindowsStandalone target not found
-Native extension for WebGL target not found
-[Package Manager] Failed to launch server process. Reason: Unity was launched with the -noUpm command-line argument
-[Package Manager] Unable to send message (not connected to server process).
-[Package Manager] Cannot connect to Unity Package Manager local server
-Assertion failed on expression: '!AssetDatabase::IsAssetImportWorkerProcess()'
-UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
-UnityEngine.StackTraceUtility:ExtractStackTrace ()
-YG.EditorScr.AssetEditScope:Dispose () (at Assets/PluginYourGames/Scripts/EditorScr/FileYG.cs:143)
-YG.EditorScr.DefineSymbols:ConversionPlatformConfigs () (at Assets/PluginYourGames/Scripts/EditorScr/DefineSymbols.cs:362)
-YG.EditorScr.DefineSymbols:UpdateDefineSymbols () (at Assets/PluginYourGames/Scripts/EditorScr/DefineSymbols.cs:128)
-YG.EditorScr.DefineSymbols:.cctor () (at Assets/PluginYourGames/Scripts/EditorScr/DefineSymbols.cs:41)
-System.Runtime.CompilerServices.RuntimeHelpers:RunClassConstructor (System.RuntimeTypeHandle)
-UnityEditor.EditorAssemblies:ProcessInitializeOnLoadAttributes (System.ReadOnlySpan`1<intptr>)
-
-[Assets/PluginYourGames/Scripts/EditorScr/FileYG.cs line 143]
-
-Asset Pipeline Refresh (id=da6dcf6394eced345a8c96fd24473096): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-[Package Manager] Failed to launch server process. Reason: Unity was launched with the -noUpm command-line argument
-[Package Manager] Unable to send message (not connected to server process).
-[Package Manager] Cannot connect to Unity Package Manager local server
-ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
-Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  1.049 seconds
-Domain Reload Profiling: 2467ms
-	BeginReloadAssembly (553ms)
-		DisableScriptedObjects (59ms)
-		CreateAndSetChildDomain (156ms)
-	RebuildCommonClasses (10ms)
-	RebuildNativeTypeToScriptingClass (18ms)
-	initialDomainReloadingComplete (167ms)
-	LoadAllAssembliesAndSetupDomain (668ms)
-		LoadAssemblies (684ms)
-		AnalyzeDomain (24ms)
-			TypeCache.Refresh (11ms)
-			ResolveRequiredComponents (6ms)
-	FinalizeReload (1050ms)
-		SetupLoadedEditorAssemblies (0ms)
-			InitializePlatformSupportModulesInManaged (3ms)
-			BeforeProcessingInitializeOnLoad (98ms)
-			ProcessInitializeOnLoadAttributes (480ms)
-			ProcessInitializeOnLoadMethodAttributes (152ms)
-			AfterProcessingInitializeOnLoad (15ms)
-		AwakeInstancesAfterBackupRestoration (37ms)
-Refreshing native plugins compatible for Editor in 2.83 ms, found 4 plugins.
+Refreshing native plugins compatible for Editor in 2.95 ms, found 4 plugins.
 Unloading 39 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 7578 unused Assets / (8.5 MB). Loaded Objects now: 8634.
-Memory consumption went from 404.0 MB to 395.4 MB.
-Total: 11.649900 ms (FindLiveObjects: 0.601800 ms CreateObjectMapping: 2.653600 ms MarkObjects: 4.181800 ms  DeleteObjects: 4.211200 ms)
+Unloading 7477 unused Assets / (5.1 MB). Loaded Objects now: 8487.
+Memory consumption went from 396.9 MB to 391.8 MB.
+Total: 15.243800 ms (FindLiveObjects: 0.739000 ms CreateObjectMapping: 2.984800 ms MarkObjects: 7.169300 ms  DeleteObjects: 4.349400 ms)
 
 Prepare: number of updated asset objects reloaded= 0
 EnvironmentDependencyValues requested are different than current active one (requested -> active):
@@ -1186,17 +730,108 @@ EnvironmentDependencyValues requested are different than current active one (req
 ========================================================================
 Received Prepare
 AcceleratorClientConnectionCallback - disconnected - :0
-Refreshing native plugins compatible for Editor in 2.58 ms, found 4 plugins.
+Refreshing native plugins compatible for Editor in 3.19 ms, found 4 plugins.
 Unloading 39 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 40 unused Assets / (3.7 MB). Loaded Objects now: 8634.
-Memory consumption went from 400.8 MB to 397.1 MB.
-Total: 10.501200 ms (FindLiveObjects: 0.630300 ms CreateObjectMapping: 1.409000 ms MarkObjects: 6.770200 ms  DeleteObjects: 1.689800 ms)
+Unloading 7485 unused Assets / (5.5 MB). Loaded Objects now: 8496.
+Memory consumption went from 399.4 MB to 393.9 MB.
+Total: 14.482400 ms (FindLiveObjects: 0.766700 ms CreateObjectMapping: 2.848400 ms MarkObjects: 7.036500 ms  DeleteObjects: 3.829200 ms)
 
 Prepare: number of updated asset objects reloaded= 0
 EnvironmentDependencyValues requested are different than current active one (requested -> active):
   graphicsApiMask: 2048 -> 264192
-Editor requested this worker to shutdown with reason: Scaling down because of idle timeout
+========================================================================
+Received Prepare
 AcceleratorClientConnectionCallback - disconnected - :0
-AssetImportWorker is now disconnected from the server
-Process exiting
-Exiting without the bug reporter. Application will terminate with return code 0
+Refreshing native plugins compatible for Editor in 3.33 ms, found 4 plugins.
+Unloading 39 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 7495 unused Assets / (8.3 MB). Loaded Objects now: 8506.
+Memory consumption went from 401.8 MB to 393.5 MB.
+Total: 14.613200 ms (FindLiveObjects: 0.741700 ms CreateObjectMapping: 3.273600 ms MarkObjects: 5.239700 ms  DeleteObjects: 5.356800 ms)
+
+Prepare: number of updated asset objects reloaded= 0
+EnvironmentDependencyValues requested are different than current active one (requested -> active):
+  graphicsApiMask: 2048 -> 264192
+========================================================================
+Received Prepare
+AcceleratorClientConnectionCallback - disconnected - :0
+Refreshing native plugins compatible for Editor in 4.53 ms, found 4 plugins.
+Unloading 39 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 7500 unused Assets / (6.5 MB). Loaded Objects now: 8511.
+Memory consumption went from 404.3 MB to 397.8 MB.
+Total: 14.245500 ms (FindLiveObjects: 0.732000 ms CreateObjectMapping: 3.375000 ms MarkObjects: 5.743200 ms  DeleteObjects: 4.394000 ms)
+
+Prepare: number of updated asset objects reloaded= 0
+EnvironmentDependencyValues requested are different than current active one (requested -> active):
+  graphicsApiMask: 2048 -> 264192
+========================================================================
+Received Prepare
+AcceleratorClientConnectionCallback - disconnected - :0
+Refreshing native plugins compatible for Editor in 4.26 ms, found 4 plugins.
+Unloading 39 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 7513 unused Assets / (5.0 MB). Loaded Objects now: 8524.
+Memory consumption went from 406.8 MB to 401.7 MB.
+Total: 15.212700 ms (FindLiveObjects: 0.977700 ms CreateObjectMapping: 2.908700 ms MarkObjects: 7.379200 ms  DeleteObjects: 3.945700 ms)
+
+Prepare: number of updated asset objects reloaded= 0
+EnvironmentDependencyValues requested are different than current active one (requested -> active):
+  graphicsApiMask: 2048 -> 264192
+========================================================================
+Received Prepare
+AcceleratorClientConnectionCallback - disconnected - :0
+Refreshing native plugins compatible for Editor in 3.91 ms, found 4 plugins.
+Unloading 39 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 7524 unused Assets / (8.5 MB). Loaded Objects now: 8535.
+Memory consumption went from 409.3 MB to 400.8 MB.
+Total: 14.987200 ms (FindLiveObjects: 1.156800 ms CreateObjectMapping: 3.182500 ms MarkObjects: 5.547800 ms  DeleteObjects: 5.098700 ms)
+
+Prepare: number of updated asset objects reloaded= 0
+EnvironmentDependencyValues requested are different than current active one (requested -> active):
+  graphicsApiMask: 2048 -> 264192
+========================================================================
+Received Prepare
+AcceleratorClientConnectionCallback - disconnected - :0
+Refreshing native plugins compatible for Editor in 4.25 ms, found 4 plugins.
+Unloading 39 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 7539 unused Assets / (7.9 MB). Loaded Objects now: 8550.
+Memory consumption went from 411.7 MB to 403.8 MB.
+Total: 14.903000 ms (FindLiveObjects: 0.615700 ms CreateObjectMapping: 3.427200 ms MarkObjects: 5.490900 ms  DeleteObjects: 5.367200 ms)
+
+Prepare: number of updated asset objects reloaded= 0
+EnvironmentDependencyValues requested are different than current active one (requested -> active):
+  graphicsApiMask: 2048 -> 264192
+========================================================================
+Received Prepare
+AcceleratorClientConnectionCallback - disconnected - :0
+Refreshing native plugins compatible for Editor in 3.97 ms, found 4 plugins.
+Unloading 39 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 7550 unused Assets / (8.1 MB). Loaded Objects now: 8561.
+Memory consumption went from 414.2 MB to 406.1 MB.
+Total: 14.285300 ms (FindLiveObjects: 0.755900 ms CreateObjectMapping: 3.129500 ms MarkObjects: 5.816800 ms  DeleteObjects: 4.581700 ms)
+
+Prepare: number of updated asset objects reloaded= 0
+EnvironmentDependencyValues requested are different than current active one (requested -> active):
+  graphicsApiMask: 2048 -> 264192
+========================================================================
+Received Prepare
+AcceleratorClientConnectionCallback - disconnected - :0
+Refreshing native plugins compatible for Editor in 3.88 ms, found 4 plugins.
+Unloading 39 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 7561 unused Assets / (3.9 MB). Loaded Objects now: 8572.
+Memory consumption went from 416.7 MB to 412.8 MB.
+Total: 17.763600 ms (FindLiveObjects: 0.906100 ms CreateObjectMapping: 3.089400 ms MarkObjects: 9.800600 ms  DeleteObjects: 3.965500 ms)
+
+Prepare: number of updated asset objects reloaded= 0
+EnvironmentDependencyValues requested are different than current active one (requested -> active):
+  graphicsApiMask: 2048 -> 264192
+========================================================================
+Received Prepare
+AcceleratorClientConnectionCallback - disconnected - :0
+Refreshing native plugins compatible for Editor in 3.14 ms, found 4 plugins.
+Unloading 39 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 40 unused Assets / (3.7 MB). Loaded Objects now: 8572.
+Memory consumption went from 413.6 MB to 409.9 MB.
+Total: 8.074000 ms (FindLiveObjects: 0.312700 ms CreateObjectMapping: 1.443300 ms MarkObjects: 4.785700 ms  DeleteObjects: 1.530600 ms)
+
+Prepare: number of updated asset objects reloaded= 0
+EnvironmentDependencyValues requested are different than current active one (requested -> active):
+  graphicsApiMask: 2048 -> 264192
