@@ -22,6 +22,7 @@ namespace Game.Data
         public LocalizedText levelTitle;
         public LocalizedText briefingText;
         public BiomeVisualConfigData biome;
+        public bool isEndlessMode;
 
         [Header("Wave & Boss Config")]
         public LevelWaveConfig waveConfig;

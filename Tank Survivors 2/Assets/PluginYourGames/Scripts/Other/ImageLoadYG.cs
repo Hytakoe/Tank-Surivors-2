@@ -112,7 +112,7 @@ namespace YG
                     if (loadAnimObj)
                         loadAnimObj.SetActive(false);
                     if (logError)
-#if UNITY_6_4_OR_NEWER || UNITY_6_5_OR_NEWER || UNITY_6000_6_OR_NEWER
+#if UNITY_6_4_OR_NEWER || UNITY_6_5_OR_NEWER || UNITY_6000_5_OR_NEWER || UNITY_6000_6_OR_NEWER
                         Debug.LogError($"ImageLoadYG [{GetEntityId()}] Error: {url}, {webRequest.error}", this);
 #else
                         Debug.LogError($"ImageLoadYG [{GetInstanceID()}] Error: {url}, {webRequest.error}", this);
@@ -142,7 +142,7 @@ namespace YG
                         }
                     }
                     else if (logError)
-#if UNITY_6_4_OR_NEWER || UNITY_6_5_OR_NEWER || UNITY_6000_6_OR_NEWER
+#if UNITY_6_4_OR_NEWER || UNITY_6_5_OR_NEWER || UNITY_6000_5_OR_NEWER || UNITY_6000_6_OR_NEWER
                         Debug.LogError($"ImageLoadYG [{GetEntityId()}] Request succeeded without a completed texture: {url}", this);
 #else
                         Debug.LogError($"ImageLoadYG [{GetInstanceID()}] Request succeeded without a completed texture: {url}", this);

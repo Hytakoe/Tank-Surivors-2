@@ -300,7 +300,7 @@ namespace Game.Core
                 biomeStreamer.SetBiomeAndReset(lvl.biome, Vector3.zero);
             }
 
-            Waves.BeginLevel(lvl, LevelProgression.SelectedEndlessMode);
+            Waves.BeginLevel(lvl, LevelProgression.SelectedEndlessMode || lvl.isEndlessMode);
 
             if (cameraRig != null)
             {

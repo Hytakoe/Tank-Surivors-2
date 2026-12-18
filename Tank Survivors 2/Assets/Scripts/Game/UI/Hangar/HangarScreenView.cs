@@ -683,7 +683,7 @@ namespace Game.UI.Hangar
                 selBtn.button.onClick.AddListener(() =>
                 {
                     run.LevelProgression.SelectedLevelIndex = idx;
-                    run.LevelProgression.SelectedEndlessMode = false;
+                    run.LevelProgression.SelectedEndlessMode = lvl.isEndlessMode;
                     RebuildActiveTabContent();
                 });
             }

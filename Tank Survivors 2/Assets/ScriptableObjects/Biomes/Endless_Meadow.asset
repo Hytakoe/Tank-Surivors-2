@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3cd66d4ef908c19468f7f9f77ae9e225, type: 3}
+  m_Name: Endless_Meadow
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.BiomeVisualConfigData
+  biomeId: Endless_Meadow
+  biomeName:
+    ru: "\u0411\u0435\u0441\u043A\u043E\u043D\u0435\u0447\u043D\u044B\u0439 \u043B\u0443\u0433"
+    en: Endless Meadow
+    tr: "Sonsuz \xC7ay\u0131r"
+  floorTilePrefab: {fileID: 188584877685234016, guid: e3ed5012b49182540b1a47069b1fdc07, type: 3}
+  obstaclePrefabs:
+  - {fileID: 1223457361114912590, guid: bff7c0a94d15c5c4bbe7fa9a3b05f80f, type: 3}
+  - {fileID: 4347869125763339992, guid: e6dc3688c46454048b88f6e2db54a873, type: 3}
+  - {fileID: 793762122745354848, guid: 5b5ee3beb7d934047b0889f056fa4000, type: 3}
+  explosiveObstaclePrefabs: []
+  decorPrefabs:
+  - {fileID: 8785321410499372057, guid: 005c706619dde3d4698e3b9e99809af6, type: 3}
+  - {fileID: 4099288913664367083, guid: 6e7861294a4d2d248b1e25e8784977ba, type: 3}
+  - {fileID: 7287415324536105457, guid: 0214360344a137441b466a8ba242b458, type: 3}
+  fogColor: {r: 0.58, g: 0.72, b: 0.62, a: 1}
+  fogDensity: 0.0085
+  directionalLightColor: {r: 1, g: 0.98, b: 0.92, a: 1}
+  directionalLightIntensity: 1.2
+  obstacleDensityPerChunk: 0.7
+  decorDensityPerChunk: 1.8
