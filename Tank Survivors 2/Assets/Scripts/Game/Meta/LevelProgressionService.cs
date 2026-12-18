@@ -25,6 +25,14 @@ namespace Game.Meta
         public bool IsLevelUnlocked(int levelIndex)
         {
             if (levelIndex <= 0) return true;
+            if (_catalog != null && _catalog.levels != null && levelIndex < _catalog.levels.Count)
+            {
+                LevelConfigData lvl = _catalog.levels[levelIndex];
+                if (lvl != null && lvl.isEndlessMode)
+                {
+                    return YG2.saves != null && YG2.saves.endlessModeUnlocked;
+                }
+            }
             if (YG2.saves == null) return levelIndex == 0;
             return levelIndex <= YG2.saves.highestUnlockedLevelIndex;
         }

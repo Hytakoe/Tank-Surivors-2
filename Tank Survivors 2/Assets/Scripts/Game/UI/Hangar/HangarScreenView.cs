@@ -5,6 +5,7 @@ using Game.Shop;
 using Game.UI.Common;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using YG;
 
@@ -23,6 +24,7 @@ namespace Game.UI.Hangar
 
         private HangarTab _activeTab = HangarTab.Operations;
         private RectTransform _dockPanel;
+        private RectTransform _scrollAreaRt;
         private RectTransform _contentParent;
         private ScrollRect _scrollRect;
 
@@ -62,6 +64,26 @@ namespace Game.UI.Hangar
         private UnityEngine.UI.Button _settingsAuthBtn;
         private TMP_Text _settingsAuthBtnLabel;
         private TMP_Text _settingsCloseLabel;
+        private TMP_Text _secretCodeTitleLabel;
+        private TMP_InputField _secretCodeInput;
+        private TMP_Text _secretCodePlaceholder;
+        private TMP_Text _secretCodeApplyLabel;
+        private TMP_Text _secretCodeStatusLabel;
+
+        private GameObject _customColorPanel;
+        private TMP_Text _customColorTitleLabel;
+        private TMP_Text _customColorValLabel;
+        private TMP_Text _customColorHexLabel;
+        private TMP_Text _customColorHintLabel;
+        private Image _customColorSwatch;
+        private Slider _customColorValSlider;
+        private HsvColorWheelWidget _colorWheelWidget;
+        private Image _activeCustomSkinRowSwatch;
+        private float _customColorH = 0.54f;
+        private float _customColorS = 1f;
+        private float _customColorV = 1f;
+        private bool _updatingColorWheelUi;
+        private bool _suppressSkinListRebuild;
 
         private readonly List<GameObject> _spawnedRows = new List<GameObject>(24);
 
@@ -85,6 +107,11 @@ namespace Game.UI.Hangar
             }
 
             ApplyResponsiveLayout(Screen.width < Screen.height);
+        }
+
+        private void OnDisable()
+        {
+            RunSessionController.Instance?.Skins?.ClearPreview();
         }
 
         private void OnDestroy()
@@ -202,6 +229,7 @@ namespace Game.UI.Hangar
             setBtn.button.onClick.AddListener(() =>
             {
                 GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                if (_secretCodeStatusLabel != null) _secretCodeStatusLabel.text = string.Empty;
                 RefreshSettingsModal();
                 _settingsModal.SetActive(true);
             });
@@ -255,6 +283,7 @@ namespace Game.UI.Hangar
             sImg.color = new Color(0.059f, 0.090f, 0.165f, 0.55f);
 
             var sRt = scrollGo.GetComponent<RectTransform>();
+            _scrollAreaRt = sRt;
             sRt.anchorMin = new Vector2(0f, 0f);
             sRt.anchorMax = new Vector2(1f, 1f);
             sRt.offsetMin = new Vector2(14f, 108f);
@@ -289,6 +318,9 @@ namespace Game.UI.Hangar
             _scrollRect = sr;
             _contentParent = cRt;
 
+            // Компактная встроенная панель HSV-цветового круга для Skin_Color_Custom (над кнопкой В БОЙ)
+            BuildInlineCustomColorPanel();
+
             // Сочная оранжевая кнопка В БОЙ!
             var deploy = UIThemeConfig.CreateButton(_dockPanel, "DeployBtn", LocalizationService.T("deploy_btn"), UIThemeConfig.ActionAmber, Color.white, 28f);
             var dRt = deploy.button.GetComponent<RectTransform>();
@@ -302,6 +334,7 @@ namespace Game.UI.Hangar
             _deployBtn.onClick.AddListener(() =>
             {
                 GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                RunSessionController.Instance?.Skins?.ClearPreview();
                 RunSessionController.Instance?.StartSelectedOperation();
             });
         }
@@ -317,7 +350,7 @@ namespace Game.UI.Hangar
             var rt = panel.rectTransform;
             rt.anchorMin = new Vector2(0.5f, 0.5f);
             rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(640f, 686f);
+            rt.sizeDelta = new Vector2(640f, 796f);
 
             _settingsTitle = UIThemeConfig.CreateText(rt, "Title", "", 34f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
             _settingsTitle.rectTransform.anchorMin = new Vector2(0f, 1f);
@@ -414,19 +447,65 @@ namespace Game.UI.Hangar
                 });
             }
 
+            // Блок ввода секретных кодов для разблокировки скинов
+            _secretCodeTitleLabel = UIThemeConfig.CreateText(rt, "SecretCodeTitle", "", 17f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            PlaceModalRow(_secretCodeTitleLabel.rectTransform, -420f, 24f);
+
+            var codeRow = UIThemeConfig.CreateRect(rt, "SecretCodeRow");
+            PlaceModalRow(codeRow, -448f, 52f);
+
+            var inputPanel = UIThemeConfig.CreatePanel(codeRow, "CodeInputBg", UIThemeConfig.SurfaceCard, UIThemeConfig.BorderSubtle, true);
+            var ipRt = inputPanel.rectTransform;
+            ipRt.anchorMin = new Vector2(0f, 0f);
+            ipRt.anchorMax = new Vector2(0.68f, 1f);
+            ipRt.offsetMin = Vector2.zero;
+            ipRt.offsetMax = new Vector2(-8f, 0f);
+
+            var textArea = UIThemeConfig.CreateRect(inputPanel.transform, "Text Area");
+            UIThemeConfig.StretchFull(textArea, 14f, 6f, 14f, 6f);
+            textArea.gameObject.AddComponent<RectMask2D>();
+
+            _secretCodePlaceholder = UIThemeConfig.CreateText(textArea, "Placeholder", "", 18f, UIThemeConfig.TextSecondary, TextAlignmentOptions.MidlineLeft, false);
+            UIThemeConfig.StretchFull(_secretCodePlaceholder.rectTransform);
+            _secretCodePlaceholder.fontStyle = FontStyles.Italic;
+
+            var inputText = UIThemeConfig.CreateText(textArea, "Text", "", 19f, UIThemeConfig.TextPrimary, TextAlignmentOptions.MidlineLeft, false);
+            UIThemeConfig.StretchFull(inputText.rectTransform);
+
+            _secretCodeInput = inputPanel.gameObject.AddComponent<TMP_InputField>();
+            _secretCodeInput.textViewport = textArea;
+            _secretCodeInput.textComponent = inputText;
+            _secretCodeInput.placeholder = _secretCodePlaceholder;
+            _secretCodeInput.lineType = TMP_InputField.LineType.SingleLine;
+            _secretCodeInput.characterLimit = 40;
+            _secretCodeInput.targetGraphic = inputPanel;
+            _secretCodeInput.onSubmit.AddListener(_ => OnSubmitSecretCode());
+
+            var applyBtn = UIThemeConfig.CreateButton(codeRow, "ApplySecretCodeBtn", "", UIThemeConfig.TacticalCyan, Color.white, 17f);
+            var abRt = applyBtn.button.GetComponent<RectTransform>();
+            abRt.anchorMin = new Vector2(0.68f, 0f);
+            abRt.anchorMax = new Vector2(1f, 1f);
+            abRt.offsetMin = Vector2.zero;
+            abRt.offsetMax = Vector2.zero;
+            _secretCodeApplyLabel = applyBtn.label;
+            applyBtn.button.onClick.AddListener(OnSubmitSecretCode);
+
+            _secretCodeStatusLabel = UIThemeConfig.CreateText(rt, "SecretCodeStatus", "", 15f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center, false);
+            PlaceModalRow(_secretCodeStatusLabel.rectTransform, -504f, 26f);
+
             // Блок авторизации Яндекс ID с пояснением преимуществ (п. 1.2.1)
             _settingsAuthHint = UIThemeConfig.CreateText(rt, "AuthHint", "", 16f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center);
-            PlaceModalRow(_settingsAuthHint.rectTransform, -424f, 60f);
+            PlaceModalRow(_settingsAuthHint.rectTransform, -534f, 60f);
 
             var auth = UIThemeConfig.CreateButton(rt, "SettingsAuthBtn", "", UIThemeConfig.TacticalCyan, Color.white, 20f);
-            PlaceModalRow(auth.button.GetComponent<RectTransform>(), -492f, 58f);
+            PlaceModalRow(auth.button.GetComponent<RectTransform>(), -600f, 58f);
             _settingsAuthBtn = auth.button;
             _settingsAuthBtnLabel = auth.label;
             _settingsAuthBtn.onClick.AddListener(() => GameBootstrapper.Instance?.Platform?.OpenAuthDialog());
 
             // Почта поддержки разработчика обычным текстом (пп. 6.1, 8.4.4)
             _settingsSupportLabel = UIThemeConfig.CreateText(rt, "SupportEmail", "", 17f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center);
-            PlaceModalRow(_settingsSupportLabel.rectTransform, -560f, 36f);
+            PlaceModalRow(_settingsSupportLabel.rectTransform, -668f, 36f);
 
             var close = UIThemeConfig.CreateButton(rt, "CloseBtn", LocalizationService.T("close_btn"), UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, 21f, UIThemeConfig.BorderSubtle);
             var cRt = close.button.GetComponent<RectTransform>();
@@ -441,6 +520,247 @@ namespace Game.UI.Hangar
             _settingsModal.SetActive(false);
         }
 
+        private void BuildInlineCustomColorPanel()
+        {
+            var panel = UIThemeConfig.CreatePanel(_dockPanel, "CustomColorWheelPanel", UIThemeConfig.SurfaceCard, UIThemeConfig.TacticalCyan, true);
+            _customColorPanel = panel.gameObject;
+            var rt = panel.rectTransform;
+            rt.anchorMin = new Vector2(0f, 0f);
+            rt.anchorMax = new Vector2(1f, 0f);
+            rt.pivot = new Vector2(0.5f, 0f);
+            rt.anchoredPosition = new Vector2(0f, 102f);
+            rt.sizeDelta = new Vector2(-28f, 156f);
+
+            // Слева: процедурный HSV-цветовой круг 128x128 (крупная тач-зона 132x132)
+            var wheelGo = new GameObject("HsvColorWheel", typeof(RectTransform), typeof(RawImage), typeof(HsvColorWheelWidget));
+            wheelGo.transform.SetParent(rt, false);
+            var wRt = wheelGo.GetComponent<RectTransform>();
+            wRt.anchorMin = new Vector2(0f, 0.5f);
+            wRt.anchorMax = new Vector2(0f, 0.5f);
+            wRt.pivot = new Vector2(0f, 0.5f);
+            wRt.anchoredPosition = new Vector2(14f, 0f);
+            wRt.sizeDelta = new Vector2(132f, 132f);
+
+            var wheelRaw = wheelGo.GetComponent<RawImage>();
+            wheelRaw.texture = HsvColorWheelWidget.GetOrCreateWheelTexture();
+            wheelRaw.raycastTarget = true;
+
+            var cursorGo = new GameObject("WheelCursor", typeof(RectTransform), typeof(Image));
+            cursorGo.transform.SetParent(wRt, false);
+            var cursorImg = cursorGo.GetComponent<Image>();
+            cursorImg.raycastTarget = false;
+            cursorImg.color = Color.white;
+            if (UIThemeConfig.Assets.RoundedPanelSprite != null)
+            {
+                cursorImg.sprite = UIThemeConfig.Assets.RoundedPanelSprite;
+                cursorImg.type = Image.Type.Sliced;
+            }
+            var cursorBorder = cursorGo.AddComponent<Outline>();
+            cursorBorder.effectColor = new Color(0.05f, 0.08f, 0.14f, 0.95f);
+            cursorBorder.effectDistance = new Vector2(2f, -2f);
+            var cRt = cursorImg.rectTransform;
+            cRt.anchorMin = new Vector2(0.5f, 0.5f);
+            cRt.anchorMax = new Vector2(0.5f, 0.5f);
+            cRt.sizeDelta = new Vector2(16f, 16f);
+
+            _colorWheelWidget = wheelGo.GetComponent<HsvColorWheelWidget>();
+            _colorWheelWidget.Configure(wRt, cRt, OnColorWheelDragChanged, OnCustomColorPointerReleased);
+
+            // Справа: заголовок + индикатор цвета + HEX + ползунок яркости (Value) + подсказка
+            var rightCol = UIThemeConfig.CreateRect(rt, "ColorControls");
+            rightCol.anchorMin = new Vector2(0f, 0f);
+            rightCol.anchorMax = new Vector2(1f, 1f);
+            rightCol.offsetMin = new Vector2(162f, 10f);
+            rightCol.offsetMax = new Vector2(-14f, -10f);
+
+            _customColorTitleLabel = UIThemeConfig.CreateText(rightCol, "Title", "", 18f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _customColorTitleLabel.rectTransform.anchorMin = new Vector2(0f, 0.72f);
+            _customColorTitleLabel.rectTransform.anchorMax = new Vector2(0.58f, 1f);
+            _customColorTitleLabel.rectTransform.offsetMin = Vector2.zero;
+            _customColorTitleLabel.rectTransform.offsetMax = Vector2.zero;
+
+            _customColorSwatch = UIThemeConfig.CreatePanel(rightCol, "CurrentColorSwatch", Color.cyan, UIThemeConfig.BorderSubtle, false);
+            var swRt = _customColorSwatch.rectTransform;
+            swRt.anchorMin = new Vector2(0.60f, 0.72f);
+            swRt.anchorMax = new Vector2(0.76f, 1f);
+            swRt.offsetMin = new Vector2(0f, 2f);
+            swRt.offsetMax = new Vector2(0f, -2f);
+
+            _customColorHexLabel = UIThemeConfig.CreateDigitsText(rightCol, "HexCode", "#00D8FF", 15f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Right);
+            _customColorHexLabel.rectTransform.anchorMin = new Vector2(0.76f, 0.72f);
+            _customColorHexLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
+            _customColorHexLabel.rectTransform.offsetMin = Vector2.zero;
+            _customColorHexLabel.rectTransform.offsetMax = Vector2.zero;
+
+            _customColorValLabel = UIThemeConfig.CreateText(rightCol, "ValLabel", "", 15f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, false);
+            _customColorValLabel.rectTransform.anchorMin = new Vector2(0f, 0.46f);
+            _customColorValLabel.rectTransform.anchorMax = new Vector2(1f, 0.68f);
+            _customColorValLabel.rectTransform.offsetMin = Vector2.zero;
+            _customColorValLabel.rectTransform.offsetMax = Vector2.zero;
+
+            BuildBrightnessSlider(rightCol);
+
+            _customColorHintLabel = UIThemeConfig.CreateText(rightCol, "PreviewHint", "", 13f, UIThemeConfig.ActionAmber, TextAlignmentOptions.Left, false);
+            _customColorHintLabel.enableAutoSizing = true;
+            _customColorHintLabel.fontSizeMin = 11f;
+            _customColorHintLabel.fontSizeMax = 13f;
+            _customColorHintLabel.rectTransform.anchorMin = new Vector2(0f, 0f);
+            _customColorHintLabel.rectTransform.anchorMax = new Vector2(1f, 0.16f);
+            _customColorHintLabel.rectTransform.offsetMin = Vector2.zero;
+            _customColorHintLabel.rectTransform.offsetMax = Vector2.zero;
+
+            _customColorPanel.SetActive(false);
+        }
+
+        private void BuildBrightnessSlider(RectTransform parent)
+        {
+            var sliderGo = new GameObject("ValueSlider", typeof(RectTransform), typeof(Slider), typeof(PointerUpRelay));
+            sliderGo.transform.SetParent(parent, false);
+            var sRt = sliderGo.GetComponent<RectTransform>();
+            sRt.anchorMin = new Vector2(0f, 0.20f);
+            sRt.anchorMax = new Vector2(1f, 0.44f);
+            sRt.offsetMin = Vector2.zero;
+            sRt.offsetMax = Vector2.zero;
+
+            var bgGo = new GameObject("Background", typeof(RectTransform), typeof(Image));
+            bgGo.transform.SetParent(sliderGo.transform, false);
+            var bgImg = bgGo.GetComponent<Image>();
+            bgImg.color = UIThemeConfig.SliderTrack;
+            if (UIThemeConfig.Assets.RoundedPanelSprite != null)
+            {
+                bgImg.sprite = UIThemeConfig.Assets.RoundedPanelSprite;
+                bgImg.type = Image.Type.Sliced;
+            }
+            UIThemeConfig.StretchFull(bgImg.rectTransform, 0f, 6f, 0f, 6f);
+
+            var fillArea = UIThemeConfig.CreateRect(sliderGo.transform, "Fill Area");
+            UIThemeConfig.StretchFull(fillArea, 0f, 6f, 0f, 6f);
+            var fillGo = new GameObject("Fill", typeof(RectTransform), typeof(Image));
+            fillGo.transform.SetParent(fillArea, false);
+            var fillImg = fillGo.GetComponent<Image>();
+            fillImg.color = UIThemeConfig.TacticalCyan;
+            if (UIThemeConfig.Assets.RoundedPanelSprite != null)
+            {
+                fillImg.sprite = UIThemeConfig.Assets.RoundedPanelSprite;
+                fillImg.type = Image.Type.Sliced;
+            }
+            UIThemeConfig.StretchFull(fillImg.rectTransform);
+
+            var handleArea = UIThemeConfig.CreateRect(sliderGo.transform, "Handle Slide Area");
+            UIThemeConfig.StretchFull(handleArea, 14f, 0f, 14f, 0f);
+            var handleGo = new GameObject("Handle", typeof(RectTransform), typeof(Image));
+            handleGo.transform.SetParent(handleArea, false);
+            var handleImg = handleGo.GetComponent<Image>();
+            handleImg.color = Color.white;
+            if (UIThemeConfig.Assets.RoundedPanelSprite != null)
+            {
+                handleImg.sprite = UIThemeConfig.Assets.RoundedPanelSprite;
+                handleImg.type = Image.Type.Sliced;
+            }
+            var hRt = handleImg.rectTransform;
+            hRt.sizeDelta = new Vector2(26f, 0f);
+
+            _customColorValSlider = sliderGo.GetComponent<Slider>();
+            _customColorValSlider.minValue = 0.08f;
+            _customColorValSlider.maxValue = 1f;
+            _customColorValSlider.fillRect = fillImg.rectTransform;
+            _customColorValSlider.handleRect = hRt;
+            _customColorValSlider.targetGraphic = handleImg;
+            _customColorValSlider.direction = Slider.Direction.LeftToRight;
+            _customColorValSlider.onValueChanged.AddListener(OnBrightnessSliderChanged);
+            sliderGo.GetComponent<PointerUpRelay>().OnReleased = OnCustomColorPointerReleased;
+        }
+
+        private void SyncCustomColorPanelVisibility()
+        {
+            if (_customColorPanel == null || _scrollAreaRt == null) return;
+            var run = RunSessionController.Instance;
+            TankSkinData displayed = run != null && run.Skins != null ? run.Skins.DisplayedSkin : null;
+            bool show = _activeTab == HangarTab.Skins && displayed != null && displayed.isCustomColor;
+
+            _customColorPanel.SetActive(show);
+            _scrollAreaRt.offsetMin = new Vector2(14f, show ? 268f : 108f);
+            if (!show) return;
+
+            bool owned = run.Skins.IsSkinOwned(displayed);
+            UIThemeConfig.SetDualText(_customColorTitleLabel, LocalizationService.T("custom_color_title"));
+            UIThemeConfig.SetDualText(_customColorValLabel, LocalizationService.T("color_brightness"));
+            if (_customColorHintLabel != null)
+            {
+                _customColorHintLabel.gameObject.SetActive(!owned);
+                if (!owned) UIThemeConfig.SetDualText(_customColorHintLabel, LocalizationService.T("custom_color_preview_hint"));
+            }
+
+            Color col = run.Skins.DisplayedCustomColor;
+            Color.RGBToHSV(col, out _customColorH, out _customColorS, out _customColorV);
+            _customColorV = Mathf.Clamp(_customColorV, 0.08f, 1f);
+            RefreshColorWheelVisuals(col);
+        }
+
+        private void RefreshColorWheelVisuals(Color color)
+        {
+            _updatingColorWheelUi = true;
+            if (_customColorValSlider != null) _customColorValSlider.SetValueWithoutNotify(_customColorV);
+            if (_colorWheelWidget != null) _colorWheelWidget.SetCursor(_customColorH, _customColorS);
+            if (_customColorSwatch != null) _customColorSwatch.color = color;
+            if (_activeCustomSkinRowSwatch != null) _activeCustomSkinRowSwatch.color = color;
+            if (_customColorHexLabel != null) _customColorHexLabel.text = "#" + ColorUtility.ToHtmlStringRGB(color);
+            _updatingColorWheelUi = false;
+        }
+
+        private void OnColorWheelDragChanged(float hue, float sat)
+        {
+            _customColorH = hue;
+            _customColorS = sat;
+            ApplyCustomColorLive();
+        }
+
+        private void OnBrightnessSliderChanged(float val)
+        {
+            if (_updatingColorWheelUi) return;
+            _customColorV = Mathf.Clamp(val, 0.08f, 1f);
+            ApplyCustomColorLive();
+        }
+
+        private void ApplyCustomColorLive()
+        {
+            var run = RunSessionController.Instance;
+            if (run == null || run.Skins == null) return;
+            TankSkinData displayed = run.Skins.DisplayedSkin;
+            if (displayed == null || !displayed.isCustomColor) return;
+
+            Color c = Color.HSVToRGB(_customColorH, _customColorS, _customColorV);
+            c.a = 1f;
+            RefreshColorWheelVisuals(c);
+
+            _suppressSkinListRebuild = true;
+            run.Skins.SetPreviewSkin(displayed.skinId, c);
+            _suppressSkinListRebuild = false;
+        }
+
+        private void OnCustomColorPointerReleased()
+        {
+            var run = RunSessionController.Instance;
+            if (run == null || run.Skins == null) return;
+            TankSkinData displayed = run.Skins.DisplayedSkin;
+            if (displayed == null || !displayed.isCustomColor) return;
+
+            Color c = Color.HSVToRGB(_customColorH, _customColorS, _customColorV);
+            c.a = 1f;
+
+            if (run.Skins.IsSkinOwned(displayed))
+            {
+                _suppressSkinListRebuild = true;
+                run.Skins.SetCustomColor(c, true);
+                if (run.Skins.ActiveSkin == displayed)
+                {
+                    run.Skins.ClearPreview();
+                }
+                _suppressSkinListRebuild = false;
+                RefreshColorWheelVisuals(c);
+            }
+        }
+
         private static void PlaceModalRow(RectTransform rt, float topY, float height)
         {
             rt.anchorMin = new Vector2(0.08f, 1f);
@@ -452,6 +772,10 @@ namespace Game.UI.Hangar
 
         public void SetVisible(bool visible)
         {
+            if (!visible)
+            {
+                RunSessionController.Instance?.Skins?.ClearPreview();
+            }
             gameObject.SetActive(visible);
             if (visible)
             {
@@ -486,8 +810,51 @@ namespace Game.UI.Hangar
             if (_settingsModal != null && _settingsModal.activeSelf) RefreshSettingsModal();
         }
 
+        private void OnSubmitSecretCode()
+        {
+            var run = RunSessionController.Instance;
+            if (run == null || run.Skins == null || _secretCodeInput == null) return;
+
+            GameBootstrapper.Instance?.Audio?.PlayUiClick();
+            string rawCode = _secretCodeInput.text;
+            var result = run.Skins.TryRedeemSecretCode(rawCode, out TankSkinData matchedSkin);
+
+            string skinName = matchedSkin != null ? matchedSkin.title.Get() : string.Empty;
+            string message;
+            Color color;
+
+            switch (result)
+            {
+                case Game.Cosmetics.SecretCodeRedeemResult.Unlocked:
+                    message = LocalizationService.Format("secret_code_unlocked", skinName);
+                    color = UIThemeConfig.HpGreen;
+                    _secretCodeInput.SetTextWithoutNotify(string.Empty);
+                    if (_activeTab == HangarTab.Skins) RebuildActiveTabContent();
+                    break;
+                case Game.Cosmetics.SecretCodeRedeemResult.AlreadyUnlocked:
+                    message = LocalizationService.Format("secret_code_already_unlocked", skinName);
+                    color = UIThemeConfig.ActionAmber;
+                    break;
+                default:
+                    message = LocalizationService.T("secret_code_invalid");
+                    color = new Color(1f, 0.42f, 0.42f, 1f);
+                    break;
+            }
+
+            if (_secretCodeStatusLabel != null)
+            {
+                _secretCodeStatusLabel.color = color;
+                UIThemeConfig.SetDualText(_secretCodeStatusLabel, message);
+            }
+            EventBus.Publish(new ToastEvent { Message = message, AccentColor = color });
+        }
+
         private void SelectTab(HangarTab tab)
         {
+            if (_activeTab == HangarTab.Skins && tab != HangarTab.Skins)
+            {
+                RunSessionController.Instance?.Skins?.ClearPreview();
+            }
             _activeTab = tab;
             RefreshHeaderAndTabs();
             RebuildActiveTabContent();
@@ -568,6 +935,12 @@ namespace Game.UI.Hangar
                 _settingsAutoFireBg.color = (twinStick && !isMobile && autoFire) ? UIThemeConfig.TacticalLime : UIThemeConfig.SurfaceCard;
             if (_settingsAutoFireLabel != null)
                 _settingsAutoFireLabel.color = (twinStick && !isMobile) ? (autoFire ? UIThemeConfig.TextOnLight : UIThemeConfig.TextPrimary) : UIThemeConfig.TextSecondary;
+            if (_secretCodeTitleLabel != null)
+                UIThemeConfig.SetDualText(_secretCodeTitleLabel, LocalizationService.T("secret_code_title"));
+            if (_secretCodePlaceholder != null)
+                UIThemeConfig.SetDualText(_secretCodePlaceholder, LocalizationService.T("secret_code_placeholder"));
+            if (_secretCodeApplyLabel != null)
+                UIThemeConfig.SetDualText(_secretCodeApplyLabel, LocalizationService.T("secret_code_apply"));
             UIThemeConfig.SetDualText(_settingsAuthHint, LocalizationService.T("login_benefit"));
             UIThemeConfig.SetDualText(_settingsAuthBtnLabel, LocalizationService.T("login_btn"));
             UIThemeConfig.SetDualText(_settingsSupportLabel, LocalizationService.Format("support_label", "selyutin.ratmir@yandex.ru"));
@@ -589,6 +962,7 @@ namespace Game.UI.Hangar
                 Destroy(row);
             }
             _spawnedRows.Clear();
+            _activeCustomSkinRowSwatch = null;
 
             var run = RunSessionController.Instance;
             if (run == null || run.Catalog == null) return;
@@ -602,8 +976,9 @@ namespace Game.UI.Hangar
                 case HangarTab.Leaderboard: BuildLeaderboardTab(); break;
             }
 
+            SyncCustomColorPanelVisibility();
             if (_contentParent != null) LayoutRebuilder.ForceRebuildLayoutImmediate(_contentParent);
-            if (_scrollRect != null) _scrollRect.verticalNormalizedPosition = 1f;
+            if (_scrollRect != null && _activeTab != HangarTab.Skins) _scrollRect.verticalNormalizedPosition = 1f;
         }
 
         private void BuildOperationsTab(RunSessionController run)
@@ -683,7 +1058,7 @@ namespace Game.UI.Hangar
                 selBtn.button.onClick.AddListener(() =>
                 {
                     run.LevelProgression.SelectedLevelIndex = idx;
-                    run.LevelProgression.SelectedEndlessMode = false;
+                    run.LevelProgression.SelectedEndlessMode = lvl.isEndlessMode;
                     RebuildActiveTabContent();
                 });
             }
@@ -732,7 +1107,7 @@ namespace Game.UI.Hangar
 
         private void BuildSkinsTab(RunSessionController run)
         {
-            var skins = run.Skins.GetAllSkins();
+            var skins = run.Skins.GetVisibleSkins();
             if (skins == null) return;
 
             for (int i = 0; i < skins.Count; i++)
@@ -741,9 +1116,43 @@ namespace Game.UI.Hangar
                 if (sk == null) continue;
                 bool owned = run.Skins.IsSkinOwned(sk);
                 bool equipped = run.Skins.ActiveSkin == sk;
+                bool isPreviewing = run.Skins.IsPreviewActive && run.Skins.PreviewSkin == sk;
 
-                var card = CreateRowCard(104f, equipped ? UIThemeConfig.ActionAmber : UIThemeConfig.BorderSubtle);
-                var swatch = UIThemeConfig.CreatePanel(card.transform, "Swatch", sk.primaryArmorTint, sk.secondaryAccentColor, false);
+                Color borderColor = isPreviewing
+                    ? UIThemeConfig.TacticalCyan
+                    : (equipped ? UIThemeConfig.ActionAmber : UIThemeConfig.BorderSubtle);
+
+                var card = CreateRowCard(104f, borderColor);
+
+                // Клик по любой карточке скина (включая некупленный) сразу включает предпросмотр на 3D-подиуме
+                card.raycastTarget = true;
+                var rowBtn = card.gameObject.AddComponent<UnityEngine.UI.Button>();
+                rowBtn.targetGraphic = card;
+                var rowColors = rowBtn.colors;
+                rowColors.normalColor = Color.white;
+                rowColors.highlightedColor = new Color(1.06f, 1.06f, 1.06f, 1f);
+                rowColors.pressedColor = new Color(0.92f, 0.94f, 0.98f, 1f);
+                rowColors.selectedColor = Color.white;
+                rowBtn.colors = rowColors;
+                rowBtn.onClick.AddListener(() =>
+                {
+                    GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                    if (equipped && !sk.isCustomColor)
+                    {
+                        run.Skins.ClearPreview();
+                    }
+                    else
+                    {
+                        Color? customPreview = sk.isCustomColor ? (Color?)run.Skins.DisplayedCustomColor : null;
+                        run.Skins.SetPreviewSkin(sk.skinId, customPreview);
+                    }
+                });
+
+                Color swatchColor = sk.isCustomColor
+                    ? (isPreviewing ? run.Skins.DisplayedCustomColor : run.Skins.CustomColor)
+                    : sk.GetEffectiveBaseTint(run.Skins.CustomColor, false);
+                var swatch = UIThemeConfig.CreatePanel(card.transform, "Swatch", swatchColor, sk.secondaryAccentColor, false);
+                if (sk.isCustomColor) _activeCustomSkinRowSwatch = swatch;
                 var sRt = swatch.rectTransform;
                 sRt.anchorMin = new Vector2(0f, 0.5f);
                 sRt.anchorMax = new Vector2(0f, 0.5f);
@@ -763,19 +1172,27 @@ namespace Game.UI.Hangar
                 d.rectTransform.offsetMin = new Vector2(86f, 0f);
                 d.rectTransform.offsetMax = Vector2.zero;
 
+                bool canBuyScrap = !owned && sk.unlockType == SkinUnlockType.Currency && run.HangarUpgrades.ScrapBalance >= sk.scrapCost;
+                bool isIap = !owned && sk.unlockType == SkinUnlockType.YanIAP;
+
                 string caption = equipped
                     ? LocalizationService.T("equipped_skin")
-                    : (owned ? LocalizationService.T("equip_skin") : (sk.unlockType == SkinUnlockType.ScrapCurrency ? $"{LocalizationService.T("buy_btn")}\n{sk.scrapCost}" : LocalizationService.T("tab_shop")));
+                    : (owned ? LocalizationService.T("equip_skin") : (sk.unlockType == SkinUnlockType.Currency ? $"{LocalizationService.T("buy_btn")}\n{sk.scrapCost}" : LocalizationService.T("tab_shop")));
 
-                Color btnBg = equipped ? UIThemeConfig.HpGreen : (owned ? UIThemeConfig.TacticalCyan : UIThemeConfig.ActionAmber);
-                var btn = UIThemeConfig.CreateButton(card.transform, "SkinAction", caption, btnBg, Color.white, 16f);
+                Color btnBg = equipped
+                    ? UIThemeConfig.HpGreen
+                    : (owned ? UIThemeConfig.TacticalCyan : (canBuyScrap || isIap ? UIThemeConfig.ActionAmber : UIThemeConfig.SurfaceElevated));
+                Color btnFg = (equipped || owned || canBuyScrap || isIap) ? Color.white : UIThemeConfig.TextDisabled;
+
+                var btn = UIThemeConfig.CreateButton(card.transform, "SkinAction", caption, btnBg, btnFg, 16f);
                 PlaceRowActionButton(btn.button.GetComponent<RectTransform>());
-                btn.button.interactable = !equipped && (owned || sk.unlockType == SkinUnlockType.ScrapCurrency || sk.unlockType == SkinUnlockType.YandexIAP);
+                btn.button.interactable = !equipped && (owned || canBuyScrap || isIap);
                 btn.button.onClick.AddListener(() =>
                 {
+                    GameBootstrapper.Instance?.Audio?.PlayUiClick();
                     if (owned) run.Skins.EquipSkin(sk);
-                    else if (sk.unlockType == SkinUnlockType.ScrapCurrency) run.Skins.TryBuySkinWithScrap(sk);
-                    else if (sk.unlockType == SkinUnlockType.YandexIAP) SelectTab(HangarTab.Shop);
+                    else if (sk.unlockType == SkinUnlockType.Currency) run.Skins.TryBuySkinWithScrap(sk);
+                    else if (sk.unlockType == SkinUnlockType.YanIAP) SelectTab(HangarTab.Shop);
                     RebuildActiveTabContent();
                 });
             }
@@ -903,7 +1320,114 @@ namespace Game.UI.Hangar
 
         private void OnSkinChanged(SkinChangedEvent e)
         {
+            if (_suppressSkinListRebuild) return;
             if (_activeTab == HangarTab.Skins) RebuildActiveTabContent();
         }
+    }
+
+    /// <summary>
+    /// Процедурный HSV-цветовой круг (кэшированная Texture2D 128x128) с поддержкой мыши и тача.
+    /// </summary>
+    internal sealed class HsvColorWheelWidget : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
+    {
+        private const int TexSize = 128;
+        private static Texture2D _cachedWheelTex;
+
+        private RectTransform _wheelRect;
+        private RectTransform _cursorRect;
+        private System.Action<float, float> _onColorChanged;
+        private System.Action _onPointerReleased;
+
+        public static Texture2D GetOrCreateWheelTexture()
+        {
+            if (_cachedWheelTex != null) return _cachedWheelTex;
+
+            var tex = new Texture2D(TexSize, TexSize, TextureFormat.RGBA32, false);
+            tex.name = "HsvColorWheel_128";
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.filterMode = FilterMode.Bilinear;
+
+            var pixels = new Color32[TexSize * TexSize];
+            float invHalf = 2f / TexSize;
+            for (int y = 0; y < TexSize; y++)
+            {
+                float ny = (y + 0.5f) * invHalf - 1f;
+                int row = y * TexSize;
+                for (int x = 0; x < TexSize; x++)
+                {
+                    float nx = (x + 0.5f) * invHalf - 1f;
+                    float r = Mathf.Sqrt(nx * nx + ny * ny);
+                    if (r > 1f)
+                    {
+                        pixels[row + x] = new Color32(0, 0, 0, 0);
+                        continue;
+                    }
+
+                    float angle = Mathf.Atan2(ny, nx);
+                    float hue = angle / (Mathf.PI * 2f);
+                    if (hue < 0f) hue += 1f;
+                    Color c = Color.HSVToRGB(hue, Mathf.Clamp01(r), 1f);
+                    c.a = Mathf.Clamp01((1f - r) * 48f);
+                    pixels[row + x] = c;
+                }
+            }
+
+            tex.SetPixels32(pixels);
+            tex.Apply(false, true);
+            _cachedWheelTex = tex;
+            return _cachedWheelTex;
+        }
+
+        public void Configure(RectTransform wheelRect, RectTransform cursorRect, System.Action<float, float> onChanged, System.Action onReleased)
+        {
+            _wheelRect = wheelRect;
+            _cursorRect = cursorRect;
+            _onColorChanged = onChanged;
+            _onPointerReleased = onReleased;
+        }
+
+        public void SetCursor(float hue, float saturation)
+        {
+            if (_wheelRect == null || _cursorRect == null) return;
+            float radius = Mathf.Min(_wheelRect.rect.width, _wheelRect.rect.height) * 0.5f;
+            if (radius <= 0.1f) radius = _wheelRect.sizeDelta.x * 0.5f;
+            float rad = hue * Mathf.PI * 2f;
+            float dist = Mathf.Clamp01(saturation) * (radius - 4f);
+            _cursorRect.anchoredPosition = new Vector2(Mathf.Cos(rad) * dist, Mathf.Sin(rad) * dist);
+        }
+
+        public void OnPointerDown(PointerEventData eventData) => SamplePointer(eventData);
+        public void OnDrag(PointerEventData eventData) => SamplePointer(eventData);
+        public void OnPointerUp(PointerEventData eventData) => _onPointerReleased?.Invoke();
+
+        private void SamplePointer(PointerEventData eventData)
+        {
+            if (_wheelRect == null) return;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(_wheelRect, eventData.position, eventData.pressEventCamera, out Vector2 local))
+                return;
+
+            float radius = Mathf.Min(_wheelRect.rect.width, _wheelRect.rect.height) * 0.5f;
+            if (radius <= 0.1f) radius = _wheelRect.sizeDelta.x * 0.5f;
+            if (radius <= 0.1f) return;
+
+            Vector2 norm = local / radius;
+            float mag = norm.magnitude;
+            if (mag > 1f)
+            {
+                norm /= mag;
+                mag = 1f;
+            }
+
+            float hue = Mathf.Atan2(norm.y, norm.x) / (Mathf.PI * 2f);
+            if (hue < 0f) hue += 1f;
+            SetCursor(hue, mag);
+            _onColorChanged?.Invoke(hue, mag);
+        }
+    }
+
+    internal sealed class PointerUpRelay : MonoBehaviour, IPointerUpHandler
+    {
+        public System.Action OnReleased;
+        public void OnPointerUp(PointerEventData eventData) => OnReleased?.Invoke();
     }
 }

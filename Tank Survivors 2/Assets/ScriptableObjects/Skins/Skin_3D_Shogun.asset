@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49ab6f07b30f7424585b60036e2f012e, type: 3}
+  m_Name: Skin_3D_Shogun
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.TankSkinData
+  skinId: Skin_3D_Shogun
+  title:
+    ru: "\u0421\u0451\u0433\u0443\u043D"
+    en: Shogun
+    tr: "\u015Eogun"
+  description:
+    ru: "\u0421\u0430\u043C\u0443\u0440\u0430\u0439\u0441\u043A\u0430\u044F \u0431\u0440\u043E\u043D\u044F,
+      \u0448\u043B\u0435\u043C \u043A\u0430\u0431\u0443\u0442\u043E \u0438 \u0431\u043E\u0435\u0432\u044B\u0435
+      \u0437\u043D\u0430\u043C\u0451\u043D\u0430."
+    en: Samurai plating, kabuto crest and war banners.
+    tr: "Samuray z\u0131rh\u0131, kabuto mi\u011Fferi ve sava\u015F sancaklar\u0131."
+  previewIcon: {fileID: 0}
+  unlockType: 1
+  scrapCost: 1000
+  yandexProductId: 
+  secretCode: 
+  hideUntilUnlocked: 0
+  isCustomColor: 0
+  baseTintColor: {r: 0.30980393, g: 0.34509805, b: 0.39215687, a: 1}
+  primaryArmorTint: {r: 0.30980393, g: 0.34509805, b: 0.39215687, a: 1}
+  secondaryAccentColor: {r: 0.9019608, g: 0.60784316, b: 0.22745098, a: 1}
+  optionalPaletteOverride: {fileID: 0}
+  hullSide:
+    prefab: {fileID: 919132149155446097, guid: 9cd059f1fdd0490faa7ff110d294c075, type: 3}
+    baseLength: 2.9
+    lengthFactor: 0.92
+    xInset: 0.03
+    yHeight: 0.34
+    zOffset: 0
+  hullFront:
+    prefab: {fileID: 919132149155446097, guid: 1c41012ebb0e4dd48f76c4eea7ef0e51, type: 3}
+    baseWidth: 1.4
+    widthFactor: 0.62
+    frontInset: 0.06
+    yHeight: 0.3
+  hullRear:
+    prefab: {fileID: 0}
+    baseWidth: 1.68
+    widthFactor: 0.88
+    rearInset: 0.1
+    yHeight: 0.31
+  turretCrown:
+    prefab: {fileID: 919132149155446097, guid: 1928bb6877b7468ba55676948f528aae, type: 3}
+    topOffsetY: -0.05
+    forwardOffsetZ: -0.02
+  turretSideOrRear:
+    mode: 1
+    prefab: {fileID: 919132149155446097, guid: ff4050f3dcef457c934021e8b255613c, type: 3}
+    xWidthFactor: 0.78
+    minAbsX: 0.62
+    rearInsetZ: 0.16
+    topOffsetY: -0.16
+    leanOutDeg: 14
+    yawOutDeg: 18
+    baseWidth: 1.16
+    widthFactor: 0.82
+    minScaleX: 0.75
+    minHeightY: 0.16
+  barrelShroud:
+    prefab: {fileID: 919132149155446097, guid: d97c6603056447578c17be2e8b257f6e, type: 3}
+    innerBaseWidth: 0.5
+    innerBaseHeight: 0.16
+    widthPadding: 0.04
+    heightPadding: 0.025
+    forwardOffsetZ: 0.56
+    minScaleY: 1

@@ -59,6 +59,8 @@ MonoBehaviour:
       weight: 7
     - enemy: {fileID: 11400000, guid: a953519d49535ae4885bc98e3989abeb, type: 2}
       weight: 5
+    - enemy: {fileID: 11400000, guid: 37fd93b1e17249a44bf57853980822a1, type: 2}
+      weight: 4
   - phaseName: "3:00 - \u0423\u0441\u0438\u043B\u0435\u043D\u0438\u0435 \u0444\u0440\u043E\u043D\u0442\u0430"
     startSeconds: 180
     spawnInterval: 0.9
@@ -76,6 +78,8 @@ MonoBehaviour:
       weight: 6
     - enemy: {fileID: 11400000, guid: 4820907a985f643438c81c5139e45237, type: 2}
       weight: 3
+    - enemy: {fileID: 11400000, guid: 37fd93b1e17249a44bf57853980822a1, type: 2}
+      weight: 5
   - phaseName: "4:30 - \u041E\u0433\u043D\u0435\u0432\u043E\u0439 \u043A\u043E\u043D\u0442\u0430\u043A\u0442"
     startSeconds: 270
     spawnInterval: 0.75
@@ -92,6 +96,8 @@ MonoBehaviour:
     - enemy: {fileID: 11400000, guid: 4820907a985f643438c81c5139e45237, type: 2}
       weight: 5
     - enemy: {fileID: 11400000, guid: ca4df56331f826c4d8a98c98438d1620, type: 2}
+      weight: 5
+    - enemy: {fileID: 11400000, guid: 37fd93b1e17249a44bf57853980822a1, type: 2}
       weight: 5
   - phaseName: "6:00 - \u0424\u0438\u043D\u0430\u043B\u044C\u043D\u044B\u0439 \u043D\u0430\u0442\u0438\u0441\u043A"
     startSeconds: 360
@@ -112,3 +118,5 @@ MonoBehaviour:
       weight: 4
     - enemy: {fileID: 11400000, guid: ca4df56331f826c4d8a98c98438d1620, type: 2}
       weight: 5
+    - enemy: {fileID: 11400000, guid: 37fd93b1e17249a44bf57853980822a1, type: 2}
+      weight: 6

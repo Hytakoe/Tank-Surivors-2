@@ -66,6 +66,11 @@ namespace Game.Core
         public MythicAbilityController3D Mythic { get; private set; }
         public WaveDirector Waves { get; } = new WaveDirector();
 
+        public bool HasActiveFinalBoss => Waves.ActiveBoss != null && Waves.ActiveBoss.IsTargetAlive;
+        public float FinalBossRemainingTime => Waves.ActiveBoss != null ? Waves.ActiveBoss.RemainingTime : 0f;
+        public float FinalBossTotalTime => Waves.ActiveBoss != null ? Waves.ActiveBoss.TotalTime : 0f;
+        public bool IsFinalBossEnraged => Waves.ActiveBoss != null && Waves.ActiveBoss.IsEnraged;
+
         public float RunTime { get; private set; }
         public int RunLevel { get; private set; }
         public float CurrentXp { get; private set; }
@@ -156,7 +161,7 @@ namespace Game.Core
                 biomeStreamer.Init(boot.Pools, boot.EnemyGrid, explosionPrefab, obsLayer);
             }
 
-            Waves.Init(boot.Pools, boot.EnemyGrid, PlayerHealth, TankMovement, projectileEnemyPrefab, explosionPrefab, telegraphPrefab, railBeamPrefab, shockwaveRingPrefab, enemyDebrisPrefab, cameraRig, _obstacleMask);
+            Waves.Init(boot.Pools, boot.EnemyGrid, PlayerHealth, TankMovement, projectileEnemyPrefab, explosionPrefab, telegraphPrefab, railBeamPrefab, shockwaveRingPrefab, enemyDebrisPrefab, cameraRig, _obstacleMask, minePrefab);
             Waves.OnEnemyKilled += HandleEnemyKilled;
             Waves.OnEnemyProjectileRequested += HandleEnemyProjectileRequested;
             Waves.OnFinalBossTriggered += HandleFinalBossTriggered;
@@ -222,9 +227,9 @@ namespace Game.Core
             pools.Prewarm(explosionPrefab, 32);
             pools.Prewarm(shockwaveRingPrefab, 24);
             pools.Prewarm(enemyDebrisPrefab, 64);
-            pools.Prewarm(railBeamPrefab, 6);
-            pools.Prewarm(minePrefab, 8);
-            pools.Prewarm(telegraphPrefab, 8);
+            pools.Prewarm(railBeamPrefab, 12);
+            pools.Prewarm(minePrefab, 16);
+            pools.Prewarm(telegraphPrefab, 24);
             pools.Prewarm(lootCratePrefab, 8);
             pools.Prewarm(xpCrystalPrefab, 64);
             pools.Prewarm(medkitPrefab, 8);
@@ -284,7 +289,7 @@ namespace Game.Core
                 if (epicWep != null) startWeapon = epicWep;
             }
 
-            TankAssembler.Assemble(startHull, startTurret, startWeapon, Skins.ActiveSkin);
+            TankAssembler.Assemble(startHull, startTurret, startWeapon, Skins.ActiveSkin, Skins.CustomColor);
             Mythic.Init(TankAssembler);
             Mythic.ResetCooldowns();
             RebuildStats();
@@ -295,7 +300,7 @@ namespace Game.Core
                 biomeStreamer.SetBiomeAndReset(lvl.biome, Vector3.zero);
             }
 
-            Waves.BeginLevel(lvl, LevelProgression.SelectedEndlessMode);
+            Waves.BeginLevel(lvl, LevelProgression.SelectedEndlessMode || lvl.isEndlessMode);
 
             if (cameraRig != null)
             {
@@ -322,7 +327,7 @@ namespace Game.Core
                 if (hangarPodium != null)
                 {
                     hangarPodium.SetHangarVisible(true);
-                    hangarPodium.RefreshSkin(Skins.ActiveSkin);
+                    hangarPodium.RefreshSkin(Skins.DisplayedSkin, Skins.DisplayedCustomColor);
                 }
                 if (cameraRig != null) cameraRig.SetHangarMode(true);
                 boot.SetAppState(AppState.HangarHub);
@@ -403,7 +408,10 @@ namespace Game.Core
                 dt);
 
             // 4. Враги и Босс
-            Waves.TickDirector(RunTime, dt);
+            if (boot.CurrentState == AppState.Playing && PlayerHealth != null && !PlayerHealth.IsDead)
+            {
+                Waves.TickDirector(RunTime, dt);
+            }
         }
 
         public void TriggerActiveMythicButton()
@@ -633,6 +641,39 @@ namespace Game.Core
 
         private void HandleFinalBossDefeated(BossEncounterData bossData, Vector3 deathPos)
         {
+            if (Waves.IsEndlessMode)
+            {
+                Score += 2500;
+                int endlessScrap = Mathf.RoundToInt(bossData.rewardScrap * Stats.Get(StatType.ScrapGain));
+                RunScrapEarned += endlessScrap;
+                HangarUpgrades?.AddScrap(endlessScrap);
+
+                var pools = GameBootstrapper.Instance != null ? GameBootstrapper.Instance.Pools : null;
+                if (pools != null)
+                {
+                    if (lootCratePrefab != null)
+                    {
+                        TankPartData rolled = RollPartForDrop(true);
+                        if (rolled != null)
+                        {
+                            GameObject crateGo = pools.Get(lootCratePrefab, deathPos + Vector3.up * 0.2f, Quaternion.identity);
+                            GetOrAdd<LootPartCrate3D>(crateGo).Init(pools, rolled, PlayerHealth, OpenPartComparison);
+                        }
+                    }
+
+                    if (medkitPrefab != null && SimplePickup3D.ActiveMedkitCount < 10)
+                    {
+                        GameObject medGo = pools.Get(medkitPrefab, deathPos + new Vector3(-0.8f, 0.35f, 0.4f), Quaternion.identity);
+                        GetOrAdd<SimplePickup3D>(medGo).InitMedkit(pools, PlayerHealth);
+                    }
+                }
+
+                PublishKillsScore();
+                float bonusXp = Mathf.Max(35f, 25f + RunLevel * 8f);
+                AddXp(bonusXp);
+                return;
+            }
+
             Waves.ResetAllBossesAndTimers();
             Score += 2500;
             int bonusScrap = Mathf.RoundToInt(bossData.rewardScrap * Stats.Get(StatType.ScrapGain));
@@ -666,6 +707,7 @@ namespace Game.Core
 
         private void HandleFinalBossTimedOut(BossEncounterData bossData)
         {
+            if (Waves.IsEndlessMode) return;
             Waves.ResetAllBossesAndTimers();
             SaveRunRecords();
             LastRunVictory = false;
@@ -792,7 +834,7 @@ namespace Game.Core
             TankTurretData t = _pendingPartChoice as TankTurretData ?? TankAssembler.TurretData;
             TankWeaponData w = _pendingPartChoice as TankWeaponData ?? TankAssembler.WeaponData;
 
-            TankAssembler.Assemble(h, t, w, Skins.ActiveSkin);
+            TankAssembler.Assemble(h, t, w, Skins.ActiveSkin, Skins.CustomColor);
             Mythic.RefreshEquippedMythics();
             RebuildStats();
             _pendingPartChoice = null;
@@ -905,10 +947,11 @@ namespace Game.Core
 
         private void OnSkinChanged(SkinChangedEvent evt)
         {
-            hangarPodium?.RefreshSkin(Skins?.ActiveSkin);
+            if (Skins == null) return;
+            hangarPodium?.RefreshSkin(Skins.DisplayedSkin, Skins.DisplayedCustomColor);
             if (TankAssembler != null && playerTankRoot.gameObject.activeSelf)
             {
-                TankAssembler.ApplySkin(Skins?.ActiveSkin);
+                TankAssembler.ApplySkin(Skins.ActiveSkin, Skins.CustomColor);
             }
         }
 

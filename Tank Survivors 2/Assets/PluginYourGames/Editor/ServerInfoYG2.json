@@ -13,43 +13,43 @@
     "modules": [
         {
             "name": "PluginYG2",
-            "version": "2.0092",
+            "version": "2.01",
             "download": "https://max-games.ru/public/pluginYG2/other/PluginYG2.unitypackage",
             "doc": "https://max-games.ru/plugin-yg/doc/"
         },
         {
             "name": "InterstitialAdv",
-            "version": "1.02",
+            "version": "1.03",
             "download": "https://max-games.ru/public/pluginYG2/modules/InterstitialAdv.unitypackage",
             "doc": "https://max-games.ru/plugin-yg/doc/inter-ad/"
         },
         {
             "name": "RewardedAdv",
-            "version": "1.011",
+            "version": "1.02",
             "download": "https://max-games.ru/public/pluginYG2/modules/RewardedAdv.unitypackage",
             "doc": "https://max-games.ru/plugin-yg/doc/reward-ad/"
         },
         {
             "name": "EnvirData",
-            "version": "1.0031",
+            "version": "1.01",
             "download": "https://max-games.ru/public/pluginYG2/modules/EnvirData.unitypackage",
             "doc": "https://max-games.ru/plugin-yg/doc/envir/"
         },
         {
             "name": "Authorization",
-            "version": "1.023",
+            "version": "1.024",
             "download": "https://max-games.ru/public/pluginYG2/modules/Authorization.unitypackage",
             "doc": "https://max-games.ru/plugin-yg/doc/auth/"
         },
         {
             "name": "Storage",
-            "version": "1.021",
+            "version": "1.04",
             "download": "https://max-games.ru/public/pluginYG2/modules/Storage.unitypackage",
             "doc": "https://max-games.ru/plugin-yg/doc/storage/"
         },
         {
             "name": "PlayerStats",
-            "version": "1.01",
+            "version": "1.02",
             "download": "https://max-games.ru/public/pluginYG2/modules/PlayerStats.unitypackage",
             "doc": "https://max-games.ru/plugin-yg/doc/storage/",
             "dependencies": "Authorization",
@@ -63,39 +63,39 @@
         },
         {
             "name": "Leaderboards",
-            "version": "1.01",
+            "version": "1.02",
             "download": "https://max-games.ru/public/pluginYG2/modules/Leaderboards.unitypackage",
             "doc": "https://max-games.ru/plugin-yg/doc/lb/",
             "dependencies": "Authorization"
         },
         {
             "name": "Localization",
-            "version": "1.02",
+            "version": "1.03",
             "download": "https://max-games.ru/public/pluginYG2/modules/Localization.unitypackage",
             "doc": "https://max-games.ru/plugin-yg/doc/lang/"
         },
         {
             "name": "AutoTranslateLangs",
-            "version": "1.003",
+            "version": "1.01",
             "download": "https://max-games.ru/public/pluginYG2/modules/AutoTranslateLangs.unitypackage",
             "doc": "https://max-games.ru/plugin-yg/doc/lang/",
             "dependencies": "Localization"
         },
         {
             "name": "Payments",
-            "version": "1.02",
+            "version": "1.03",
             "download": "https://max-games.ru/public/pluginYG2/modules/Payments.unitypackage",
             "doc": "https://max-games.ru/plugin-yg/doc/pay/"
         },
         {
             "name": "Metrica",
-            "version": "1.02",
+            "version": "1.03",
             "download": "https://max-games.ru/public/pluginYG2/modules/Metrica.unitypackage",
             "doc": "https://max-games.ru/plugin-yg/doc/metrica/"
         },
         {
             "name": "Review",
-            "version": "1.0",
+            "version": "1.01",
             "download": "https://max-games.ru/public/pluginYG2/modules/Review.unitypackage",
             "doc": "https://max-games.ru/review/"
         },
@@ -107,7 +107,7 @@
         },
         {
             "name": "ServerTime",
-            "version": "1.02",
+            "version": "1.03",
             "download": "https://max-games.ru/public/pluginYG2/modules/ServerTime.unitypackage",
             "doc": "https://max-games.ru/server-time/"
         },
@@ -125,33 +125,33 @@
         },
         {
             "name": "OpenURL",
-            "version": "1.002",
+            "version": "1.01",
             "download": "https://max-games.ru/public/pluginYG2/modules/OpenURL.unitypackage",
             "doc": "https://max-games.ru/open-url/",
             "dependencies": "EnvirData"
         },
         {
             "name": "TV",
-            "version": "1.0",
+            "version": "1.01",
             "download": "https://max-games.ru/public/pluginYG2/modules/TV.unitypackage",
             "doc": "https://max-games.ru/plugin-yg/doc/tv/",
             "dependencies": "EnvirData"
         },
         {
             "name": "GameLabel",
-            "version": "1.0",
+            "version": "1.01",
             "download": "https://max-games.ru/public/pluginYG2/modules/GameLabel.unitypackage",
             "doc": "https://max-games.ru/game-label/"
         },
         {
             "name": "QuitGameEvent",
-            "version": "1.001",
+            "version": "1.01",
             "download": "https://max-games.ru/public/pluginYG2/modules/QuitGameEvent.unitypackage",
             "doc": "https://max-games.ru/quit-game-event/"
         },
         {
             "name": "Clipboard",
-            "version": "1.01",
+            "version": "1.011",
             "download": "https://max-games.ru/public/pluginYG2/modules/Clipboard.unitypackage",
             "doc": "https://max-games.ru/clipboard/"
         },
@@ -169,7 +169,7 @@
         },
         {
             "name": "YandexGames",
-            "version": "1.01",
+            "version": "1.011",
             "download": "https://max-games.ru/public/pluginYG2/platforms/YandexGames.unitypackage",
             "doc": "https://max-games.ru/plugin-yg/yandexgames/",
             "platform": true
@@ -239,7 +239,7 @@
         },
         {
             "name": "EmptyWebGL",
-            "version": "1.0",
+            "version": "1.01",
             "download": "https://max-games.ru/public/pluginYG2/platforms/EmptyWebGL.unitypackage",
             "doc": "https://max-games.ru/plugin-yg/doc/",
             "platform": true

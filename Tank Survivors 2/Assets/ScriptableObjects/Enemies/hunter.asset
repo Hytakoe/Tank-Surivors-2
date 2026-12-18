@@ -25,7 +25,7 @@ MonoBehaviour:
   moveSpeed: 6.64
   contactDamage: 18
   contactCooldown: 0.6
-  isRanged: 0
+  isRanged: 1
   attackRange: 8.1
   preferredRange: 6.0750003
   shotInterval: 2

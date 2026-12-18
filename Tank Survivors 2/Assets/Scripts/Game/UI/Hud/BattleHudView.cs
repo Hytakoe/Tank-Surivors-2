@@ -30,8 +30,13 @@ namespace Game.UI.Hud
 
         private GameObject _bossBarRoot;
         private TMP_Text _bossNameText;
+        private TMP_Text _bossTimerText;
         private UnityEngine.UI.Image _bossHpFill;
         private TMP_Text _bossCoresText;
+        private readonly char[] _bossTimerChars = { '0', '0', ':', '0', '0' };
+        private int _lastBossTimerSeconds = -1;
+        private bool _bossTimerVisible;
+        private bool _bossTimerUrgent;
 
         private GameObject _mythicBtnRoot;
         private UnityEngine.UI.Button _mythicBtn;
@@ -149,13 +154,25 @@ namespace Game.UI.Hud
             bossRt.sizeDelta = new Vector2(540f, 64f);
 
             _bossNameText = UIThemeConfig.CreateText(bossRt, "BossName", "BOSS", 19f, UIThemeConfig.DangerRed, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _bossNameText.textWrappingMode = TextWrappingModes.NoWrap;
+            _bossNameText.enableAutoSizing = true;
+            _bossNameText.fontSizeMin = 13f;
+            _bossNameText.fontSizeMax = 19f;
             _bossNameText.rectTransform.anchorMin = new Vector2(0f, 0.54f);
-            _bossNameText.rectTransform.anchorMax = new Vector2(0.72f, 1f);
+            _bossNameText.rectTransform.anchorMax = new Vector2(0.56f, 1f);
             _bossNameText.rectTransform.offsetMin = new Vector2(14f, 0f);
             _bossNameText.rectTransform.offsetMax = new Vector2(0f, -4f);
 
+            _bossTimerText = UIThemeConfig.CreateDigitsText(bossRt, "BossTimer", "00:00", 19f, UIThemeConfig.ActionAmber, TextAlignmentOptions.Center);
+            _bossTimerText.textWrappingMode = TextWrappingModes.NoWrap;
+            _bossTimerText.rectTransform.anchorMin = new Vector2(0.56f, 0.54f);
+            _bossTimerText.rectTransform.anchorMax = new Vector2(0.78f, 1f);
+            _bossTimerText.rectTransform.offsetMin = Vector2.zero;
+            _bossTimerText.rectTransform.offsetMax = new Vector2(0f, -4f);
+            _bossTimerText.gameObject.SetActive(false);
+
             _bossCoresText = UIThemeConfig.CreateText(bossRt, "BossCores", "", 16f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Right, true, FontStyles.Bold);
-            _bossCoresText.rectTransform.anchorMin = new Vector2(0.72f, 0.54f);
+            _bossCoresText.rectTransform.anchorMin = new Vector2(0.78f, 0.54f);
             _bossCoresText.rectTransform.anchorMax = new Vector2(1f, 1f);
             _bossCoresText.rectTransform.offsetMin = Vector2.zero;
             _bossCoresText.rectTransform.offsetMax = new Vector2(-14f, -4f);
@@ -224,11 +241,14 @@ namespace Game.UI.Hud
         public void SetVisible(bool visible)
         {
             if (_root != null) _root.SetActive(visible);
-            if (visible)
+            if (!visible)
             {
-                ApplyResponsiveLayout(Screen.width < Screen.height);
-                RefreshParts();
+                HideBossTimer();
+                if (_bossBarRoot != null) _bossBarRoot.SetActive(false);
+                return;
             }
+            ApplyResponsiveLayout(Screen.width < Screen.height);
+            RefreshParts();
         }
 
         public void ApplyResponsiveLayout(bool isPortrait)
@@ -293,7 +313,18 @@ namespace Game.UI.Hud
         {
             if (_root == null || !_root.activeSelf) return;
             var run = RunSessionController.Instance;
-            if (run == null || run.Mythic == null) return;
+            if (run == null) return;
+
+            if (_bossBarRoot != null && _bossBarRoot.activeSelf && run.HasActiveFinalBoss)
+            {
+                UpdateBossTimerDisplay(run.FinalBossRemainingTime, run.FinalBossTotalTime);
+            }
+            else if (_bossTimerVisible)
+            {
+                HideBossTimer();
+            }
+
+            if (run.Mythic == null) return;
 
             bool hasMythic = run.Mythic.HasActiveWeaponMythic;
             if (_mythicBtnRoot.activeSelf != hasMythic) _mythicBtnRoot.SetActive(hasMythic);
@@ -363,11 +394,78 @@ namespace Game.UI.Hud
         {
             if (_bossBarRoot == null) return;
             _bossBarRoot.SetActive(e.IsActive);
-            if (!e.IsActive) return;
+            if (!e.IsActive)
+            {
+                HideBossTimer();
+                return;
+            }
             UIThemeConfig.SetDualText(_bossNameText, e.BossName);
             if (_bossHpFill != null && e.MaxHp > 0f)
                 _bossHpFill.rectTransform.localScale = new Vector3(Mathf.Clamp01(e.Hp / e.MaxHp), 1f, 1f);
-            UIThemeConfig.SetDualText(_bossCoresText, LocalizationService.Format("cores_label", e.AliveCores));
+            bool hasCores = e.AliveCores > 0;
+            if (_bossCoresText != null)
+            {
+                _bossCoresText.gameObject.SetActive(hasCores);
+                if (hasCores) UIThemeConfig.SetDualText(_bossCoresText, LocalizationService.Format("cores_label", e.AliveCores));
+            }
+            UpdateBossTimerDisplay(e.RemainingTime, e.TotalTime);
+        }
+
+        private void UpdateBossTimerDisplay(float remainingTime, float totalTime)
+        {
+            if (_bossTimerText == null) return;
+            if (totalTime <= 0f)
+            {
+                HideBossTimer();
+                return;
+            }
+
+            if (!_bossTimerVisible)
+            {
+                _bossTimerVisible = true;
+                _bossTimerText.gameObject.SetActive(true);
+            }
+
+            int sec = Mathf.Max(0, Mathf.CeilToInt(remainingTime));
+            if (sec != _lastBossTimerSeconds)
+            {
+                _lastBossTimerSeconds = sec;
+                int minutes = sec / 60;
+                int seconds = sec % 60;
+                if (minutes > 99) minutes = 99;
+                _bossTimerChars[0] = (char)('0' + (minutes / 10));
+                _bossTimerChars[1] = (char)('0' + (minutes % 10));
+                _bossTimerChars[2] = ':';
+                _bossTimerChars[3] = (char)('0' + (seconds / 10));
+                _bossTimerChars[4] = (char)('0' + (seconds % 10));
+                _bossTimerText.SetCharArray(_bossTimerChars, 0, 5);
+            }
+
+            bool urgent = sec <= 20;
+            if (urgent != _bossTimerUrgent || _lastBossTimerSeconds == sec && _bossTimerText.color != (urgent ? UIThemeConfig.DangerRed : UIThemeConfig.ActionAmber))
+            {
+                _bossTimerUrgent = urgent;
+                _bossTimerText.color = urgent ? UIThemeConfig.DangerRed : UIThemeConfig.ActionAmber;
+                if (!urgent) _bossTimerText.rectTransform.localScale = Vector3.one;
+            }
+
+            if (urgent)
+            {
+                float pulse = 1f + 0.09f * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8.5f));
+                _bossTimerText.rectTransform.localScale = new Vector3(pulse, pulse, 1f);
+            }
+        }
+
+        private void HideBossTimer()
+        {
+            _bossTimerVisible = false;
+            _bossTimerUrgent = false;
+            _lastBossTimerSeconds = -1;
+            if (_bossTimerText != null)
+            {
+                _bossTimerText.rectTransform.localScale = Vector3.one;
+                _bossTimerText.gameObject.SetActive(false);
+            }
         }
 
         private void OnPartsChanged(PartsUpdatedEvent e) => RefreshParts();

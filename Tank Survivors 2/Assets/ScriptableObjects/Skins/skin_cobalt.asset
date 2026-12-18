@@ -27,6 +27,54 @@ MonoBehaviour:
   unlockType: 1
   scrapCost: 350
   yandexProductId: 
+  secretCode: 
+  hideUntilUnlocked: 0
+  isCustomColor: 0
+  baseTintColor: {r: 0.62, g: 0.78, b: 1, a: 1}
   primaryArmorTint: {r: 0.62, g: 0.78, b: 1, a: 1}
   secondaryAccentColor: {r: 0.15, g: 0.75, b: 1, a: 1}
   optionalPaletteOverride: {fileID: 0}
+  hullSide:
+    prefab: {fileID: 0}
+    baseLength: 2.9
+    lengthFactor: 0.92
+    xInset: 0.03
+    yHeight: 0.34
+    zOffset: 0
+  hullFront:
+    prefab: {fileID: 0}
+    baseWidth: 1.45
+    widthFactor: 0.66
+    frontInset: 0.12
+    yHeight: 0.29
+  hullRear:
+    prefab: {fileID: 0}
+    baseWidth: 1.68
+    widthFactor: 0.88
+    rearInset: 0.1
+    yHeight: 0.31
+  turretCrown:
+    prefab: {fileID: 0}
+    topOffsetY: -0.05
+    forwardOffsetZ: 0
+  turretSideOrRear:
+    mode: 1
+    prefab: {fileID: 0}
+    xWidthFactor: 0.76
+    minAbsX: 0.58
+    rearInsetZ: 0.16
+    topOffsetY: -0.18
+    leanOutDeg: 18
+    yawOutDeg: 14
+    baseWidth: 1.16
+    widthFactor: 0.82
+    minScaleX: 0.75
+    minHeightY: 0.16
+  barrelShroud:
+    prefab: {fileID: 0}
+    innerBaseWidth: 0.5
+    innerBaseHeight: 0.16
+    widthPadding: 0.04
+    heightPadding: 0.025
+    forwardOffsetZ: 0.56
+    minScaleY: 1

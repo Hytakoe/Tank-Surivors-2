@@ -61,10 +61,31 @@ namespace Game.Tank
             _mobileJoystickInput = input;
         }
 
+        public void ApplySlow(float multiplier, float duration)
+        {
+            if (duration <= 0f) return;
+            float clamped = Mathf.Clamp(multiplier, 0.1f, 1f);
+            if (_frostSlowTimer <= 0f)
+            {
+                _externalSpeedFactor = clamped;
+                _frostSlowTimer = duration;
+            }
+            else
+            {
+                _externalSpeedFactor = Mathf.Min(_externalSpeedFactor, clamped);
+                _frostSlowTimer = Mathf.Max(_frostSlowTimer, duration);
+            }
+        }
+
+        public void ClearSlow()
+        {
+            _frostSlowTimer = 0f;
+            _externalSpeedFactor = 1f;
+        }
+
         public void ApplyFrostSlow(float duration, float factor = 0.55f)
         {
-            _frostSlowTimer = Mathf.Max(_frostSlowTimer, duration);
-            _externalSpeedFactor = Mathf.Min(_externalSpeedFactor, factor);
+            ApplySlow(factor, duration);
         }
 
         public void ResetMovementState()

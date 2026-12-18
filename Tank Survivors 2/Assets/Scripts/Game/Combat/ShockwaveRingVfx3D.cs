@@ -22,6 +22,8 @@ namespace Game.Combat
         private Color _color = Color.white;
         private bool _isPlaying;
 
+        public int GenerationId { get; private set; }
+
         private void Awake()
         {
             _renderer = GetComponentInChildren<Renderer>();
@@ -30,6 +32,7 @@ namespace Game.Combat
 
         public void Play(PoolService pools, float startDiameter, float endDiameter, Color color, float duration = 0.20f)
         {
+            GenerationId++;
             _pools = pools;
             _startScale = Mathf.Max(0.15f, startDiameter);
             _endScale = Mathf.Max(_startScale + 0.2f, endDiameter);
@@ -40,6 +43,14 @@ namespace Game.Combat
 
             transform.localScale = new Vector3(_startScale, _startScale, 1f);
             ApplyAlpha(0.95f);
+        }
+
+        public void CancelImmediate()
+        {
+            _isPlaying = false;
+            if (!gameObject.activeSelf) return;
+            if (_pools != null) _pools.Release(gameObject);
+            else gameObject.SetActive(false);
         }
 
         private void Update()

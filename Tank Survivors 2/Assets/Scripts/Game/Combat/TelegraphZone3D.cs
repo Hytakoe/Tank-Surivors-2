@@ -1,22 +1,32 @@
 using Game.Core;
+using Game.Tank;
 using UnityEngine;
 
 namespace Game.Combat
 {
-    /// <summary>Телеграф-зона опасности на земле (для Орбитального удара и атак Финального Босса).</summary>
+    /// <summary>Телеграф-зона опасности на земле и пулируемая периодическая зона урона (кислотная лужа).</summary>
     public sealed class TelegraphZone3D : MonoBehaviour
     {
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
 
         private PoolService _pools;
+        private PlayerTankController3D _player;
         private Renderer _renderer;
         private MaterialPropertyBlock _mpb;
         private float _elapsed;
         private float _duration;
+        private float _radius;
         private float _diameter;
         private Color _color;
         private System.Action<Vector3> _onComplete;
+
+        private bool _isHazardPool;
+        private float _tickDamage;
+        private float _tickInterval;
+        private float _tickTimer;
+
+        public int GenerationId { get; private set; }
 
         private void Awake()
         {
@@ -26,10 +36,17 @@ namespace Game.Combat
 
         public void Show(PoolService pools, Vector3 groundPos, float radius, float duration, Color color, System.Action<Vector3> onComplete)
         {
+            GenerationId++;
             _pools = pools;
+            _player = null;
+            _isHazardPool = false;
+            _tickDamage = 0f;
+            _tickInterval = 0.5f;
+            _tickTimer = 0f;
             _duration = Mathf.Max(0.1f, duration);
             _elapsed = 0f;
-            _diameter = Mathf.Max(1f, radius * 2f);
+            _radius = Mathf.Max(0.5f, radius);
+            _diameter = _radius * 2f;
             _color = color;
             _onComplete = onComplete;
 
@@ -39,6 +56,46 @@ namespace Game.Combat
             UpdateVisual(0f);
         }
 
+        public void ShowAcidPool(
+            PoolService pools,
+            PlayerTankController3D player,
+            Vector3 groundPos,
+            float radius,
+            float duration,
+            float tickDamage,
+            float tickInterval,
+            Color color)
+        {
+            GenerationId++;
+            _pools = pools;
+            _player = player;
+            _isHazardPool = true;
+            _onComplete = null;
+            _duration = Mathf.Max(0.2f, duration);
+            _elapsed = 0f;
+            _radius = Mathf.Max(0.5f, radius);
+            _diameter = _radius * 2f;
+            _tickDamage = Mathf.Max(0f, tickDamage);
+            _tickInterval = Mathf.Max(0.1f, tickInterval);
+            _tickTimer = 0.1f;
+            _color = color;
+
+            groundPos.y = 0.04f;
+            transform.position = groundPos;
+            transform.localScale = new Vector3(_diameter, 0.02f, _diameter);
+            UpdateHazardVisual(0f);
+        }
+
+        public void CancelImmediate()
+        {
+            _onComplete = null;
+            _isHazardPool = false;
+            _player = null;
+            if (!gameObject.activeSelf) return;
+            if (_pools != null) _pools.Release(gameObject);
+            else gameObject.SetActive(false);
+        }
+
         private void Update()
         {
             float dt = Time.deltaTime;
@@ -46,9 +103,25 @@ namespace Game.Combat
 
             _elapsed += dt;
             float t = Mathf.Clamp01(_elapsed / _duration);
+
+            if (_isHazardPool)
+            {
+                TickHazardDamage(dt);
+                if (t >= 1f)
+                {
+                    _isHazardPool = false;
+                    _player = null;
+                    if (_pools != null) _pools.Release(gameObject);
+                    else gameObject.SetActive(false);
+                    return;
+                }
+                UpdateHazardVisual(t);
+                return;
+            }
+
             if (t >= 1f)
             {
-                var cb = _onComplete;
+                System.Action<Vector3> cb = _onComplete;
                 _onComplete = null;
                 Vector3 pos = transform.position;
                 if (_pools != null) _pools.Release(gameObject);
@@ -60,6 +133,23 @@ namespace Game.Combat
             UpdateVisual(t);
         }
 
+        private void TickHazardDamage(float dt)
+        {
+            if (_tickTimer > 0f) _tickTimer -= dt;
+            if (_player == null || _player.IsDead || _tickDamage <= 0f) return;
+
+            Vector3 p = _player.transform.position;
+            Vector3 me = transform.position;
+            float dx = p.x - me.x;
+            float dz = p.z - me.z;
+            float hitR = _radius + _player.HullRadius * 0.35f;
+            if (dx * dx + dz * dz <= hitR * hitR && _tickTimer <= 0f)
+            {
+                _tickTimer = _tickInterval;
+                _player.TakeDamage(_tickDamage);
+            }
+        }
+
         private void UpdateVisual(float t)
         {
             if (_renderer == null) return;
@@ -69,6 +159,31 @@ namespace Game.Combat
             _mpb.SetColor(BaseColorId, c);
             _mpb.SetColor(EmissionColorId, _color * (1.2f + t * 1.4f));
             _renderer.SetPropertyBlock(_mpb);
+        }
+
+        private void UpdateHazardVisual(float t)
+        {
+            if (_renderer == null) return;
+            float fadeOut = t > 0.85f ? Mathf.Clamp01((1f - t) / 0.15f) : 1f;
+            float bubblePulse = 0.48f + 0.14f * Mathf.Sin(_elapsed * 7.5f);
+            Color c = _color;
+            c.a = bubblePulse * fadeOut;
+            _mpb.SetColor(BaseColorId, c);
+            _mpb.SetColor(EmissionColorId, _color * ((1.5f + 0.35f * Mathf.Sin(_elapsed * 7.5f)) * fadeOut));
+            _renderer.SetPropertyBlock(_mpb);
+        }
+
+        private void OnDisable()
+        {
+            _onComplete = null;
+            _isHazardPool = false;
+            _player = null;
+            _tickDamage = 0f;
+            _tickTimer = 0f;
+            if (_renderer != null)
+            {
+                _renderer.SetPropertyBlock(null);
+            }
         }
     }
 }

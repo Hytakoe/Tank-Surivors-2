@@ -45,8 +45,19 @@ namespace Game.Data
 
         public TankSkinData FindSkin(string skinId)
         {
-            for (int i = 0; i < skins.Count; i++) if (skins[i] != null && skins[i].skinId == skinId) return skins[i];
+            TankSkinData exact = FindSkinExact(skinId);
+            if (exact != null) return exact;
             return skins.Count > 0 ? skins[0] : null;
+        }
+
+        public TankSkinData FindSkinExact(string skinId)
+        {
+            if (string.IsNullOrEmpty(skinId)) return null;
+            for (int i = 0; i < skins.Count; i++)
+            {
+                if (skins[i] != null && skins[i].skinId == skinId) return skins[i];
+            }
+            return null;
         }
     }
 }

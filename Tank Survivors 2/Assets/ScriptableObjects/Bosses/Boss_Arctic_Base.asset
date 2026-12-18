@@ -22,16 +22,16 @@ MonoBehaviour:
       \u0444\u043B\u0430\u0433\u043C\u0430\u043D"
     en: Polar Command Flagship
     tr: Kutup Komuta Gemisi
-  bossPrefab3D: {fileID: 1842855763049140579, guid: 796310de516d7fd4ab2e53af4a4f3f21, type: 3}
-  scale: 1.89
-  hoverMinY: 0.62
+  bossPrefab3D: {fileID: 7492614792102846654, guid: e92ccca5e8f9e924a87a2e4b439867ce, type: 3}
+  scale: 1
+  hoverMinY: 0
   hitRadius: 2.5
   maxHp: 9625
   moveSpeed: 1.99
   contactDamage: 56
   projectileDamage: 35
   projectileSpeed: 10.5
-  destructibleCoreCount: 3
+  destructibleCoreCount: 6
   coreHpFraction: 0.14
   phases:
   - triggerHpFraction: 1
@@ -52,6 +52,15 @@ MonoBehaviour:
     attackCooldown: 2
     speedMultiplier: 1.45
     phaseAuraColor: {r: 1, g: 0.1, b: 0.45, a: 1}
+  encounterDurationSeconds: 105
+  timeoutBehavior: 0
+  kiteDistanceThreshold: 18
+  kiteGraceSeconds: 5
+  lowTimerEnrageThresholdSeconds: 20
+  maxEnrageSpeedMultiplier: 2.6
+  enrageRampRate: 0.2
+  deadlyEnrageSpeedMultiplier: 3.2
+  deadlyEnrageDamageMultiplier: 3
   rewardScrap: 490
   introDialogue: {fileID: 11400000, guid: 80670f2d2f93b1e4e81d3fbab85b567f, type: 2}
   defeatDialogue: {fileID: 11400000, guid: 766ba08daeacd564196ccecf55e7ecde, type: 2}

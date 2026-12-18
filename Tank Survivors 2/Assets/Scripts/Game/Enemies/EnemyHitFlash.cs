@@ -20,6 +20,9 @@ namespace Game.Enemies
         private float _flashTimer;
         private bool _isFlashing;
         private bool _isOverheating;
+        private bool _hasVulnerabilityTint;
+        private Color _vulnerabilityColor = Color.white;
+        private float _vulnerabilityIntensity;
         private bool _lastWasCrit;
 
         private void Awake()
@@ -35,13 +38,13 @@ namespace Game.Enemies
                 int count = 0;
                 for (int i = 0; i < all.Length; i++)
                 {
-                    if (all[i] != null && !(all[i] is ParticleSystemRenderer)) count++;
+                    if (all[i] != null && !(all[i] is ParticleSystemRenderer) && all[i].GetComponentInParent<Bosses.BossCoreWeakpoint3D>() == null) count++;
                 }
                 _renderers = new Renderer[count];
                 int idx = 0;
                 for (int i = 0; i < all.Length; i++)
                 {
-                    if (all[i] != null && !(all[i] is ParticleSystemRenderer))
+                    if (all[i] != null && !(all[i] is ParticleSystemRenderer) && all[i].GetComponentInParent<Bosses.BossCoreWeakpoint3D>() == null)
                     {
                         _renderers[idx++] = all[i];
                     }
@@ -93,21 +96,44 @@ namespace Game.Enemies
             }
         }
 
-        public void TickFlash(float dt)
+        public void SetVulnerabilityTint(Color color, float intensity)
         {
-            if (!_isFlashing || _isOverheating) return;
-            _flashTimer -= dt;
-            if (_flashTimer <= 0f)
+            EnsureInitialized();
+            _hasVulnerabilityTint = true;
+            _vulnerabilityColor = color;
+            _vulnerabilityIntensity = intensity;
+            if (!_isFlashing && !_isOverheating)
             {
-                ResetFlash();
+                ApplyColorToRenderers(color, intensity);
             }
         }
 
-        public void ResetFlash()
+        public void ClearVulnerabilityTint()
         {
-            _isFlashing = false;
-            _isOverheating = false;
-            _flashTimer = 0f;
+            if (!_hasVulnerabilityTint) return;
+            _hasVulnerabilityTint = false;
+            if (!_isFlashing && !_isOverheating)
+            {
+                ClearPropertyBlocks();
+            }
+        }
+
+        private void ApplyColorToRenderers(Color color, float intensity)
+        {
+            Color emissionColor = color * intensity;
+            for (int i = 0; i < _renderers.Length; i++)
+            {
+                Renderer rend = _renderers[i];
+                if (rend == null) continue;
+                rend.GetPropertyBlock(_mpb);
+                _mpb.SetColor(BaseColorId, color);
+                _mpb.SetColor(EmissionColorId, emissionColor);
+                rend.SetPropertyBlock(_mpb);
+            }
+        }
+
+        private void ClearPropertyBlocks()
+        {
             if (_renderers == null) return;
             for (int i = 0; i < _renderers.Length; i++)
             {
@@ -116,6 +142,34 @@ namespace Game.Enemies
                     _renderers[i].SetPropertyBlock(null);
                 }
             }
+        }
+
+        public void TickFlash(float dt)
+        {
+            if (!_isFlashing || _isOverheating) return;
+            _flashTimer -= dt;
+            if (_flashTimer <= 0f)
+            {
+                _isFlashing = false;
+                _flashTimer = 0f;
+                if (_hasVulnerabilityTint)
+                {
+                    ApplyColorToRenderers(_vulnerabilityColor, _vulnerabilityIntensity);
+                }
+                else
+                {
+                    ClearPropertyBlocks();
+                }
+            }
+        }
+
+        public void ResetFlash()
+        {
+            _isFlashing = false;
+            _isOverheating = false;
+            _hasVulnerabilityTint = false;
+            _flashTimer = 0f;
+            ClearPropertyBlocks();
         }
 
         private void OnDisable()

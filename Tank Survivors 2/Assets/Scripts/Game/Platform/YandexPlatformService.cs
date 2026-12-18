@@ -184,6 +184,7 @@ namespace Game.Platform
             if (YG2.saves.unlockedPartArchetypes == null) YG2.saves.unlockedPartArchetypes = new List<string>();
             if (YG2.saves.ownedSkinIds == null) YG2.saves.ownedSkinIds = new List<string> { "skin_default" };
             if (!YG2.saves.ownedSkinIds.Contains("skin_default")) YG2.saves.ownedSkinIds.Add("skin_default");
+            if (string.IsNullOrEmpty(YG2.saves.customSkinColorHex)) YG2.saves.customSkinColorHex = "#00D8FF";
             if (YG2.saves.ownedPermanentProductIds == null) YG2.saves.ownedPermanentProductIds = new List<string>();
             if (YG2.saves.processedPurchaseTokens == null) YG2.saves.processedPurchaseTokens = new List<string>();
             if (YG2.saves.completedLevelIds == null) YG2.saves.completedLevelIds = new List<string>();
@@ -502,7 +503,17 @@ namespace Game.Platform
         private void ExecuteSaveProgressNow()
         {
             _lastCloudSaveTime = Time.realtimeSinceStartup;
-            YG2.SaveProgress();
+            try
+            {
+                YG2.SaveProgress();
+            }
+            catch (System.IO.IOException ex)
+            {
+                // В Unity Editor на Windows файл SavesEditorYG2.json может быть временно занят/mapped (Win32 1224).
+                // Откладываем запись до следующей попытки в Update.
+                _dirtyPendingCloudSave = true;
+                Debug.LogWarning($"[YandexPlatformService] SaveProgress deferred due to IOException: {ex.Message}");
+            }
         }
 
         public void OpenAuthDialog()

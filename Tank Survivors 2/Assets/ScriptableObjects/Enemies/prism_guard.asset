@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed6a4ad58f95b2a439bc6671d24d72e6, type: 3}
+  m_Name: prism_guard
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.EnemyArchetypeData
+  enemyId: prism_guard
+  displayName:
+    ru: "\u041F\u0440\u0438\u0437\u043C\u0430-\u0441\u0442\u0440\u0430\u0436"
+    en: Prism Guard
+    tr: "Prizma Muhaf\u0131z\u0131"
+  prefab3D: {fileID: 4374185668421850931, guid: 7abdfb1bf2108404bb8bb383d6c633c0, type: 3}
+  scale: 1
+  hoverMinY: 0.52
+  hitRadius: 1.22
+  maxHp: 175
+  moveSpeed: 2.05
+  contactDamage: 20
+  contactCooldown: 0.6
+  isRanged: 1
+  attackRange: 13.5
+  preferredRange: 8.4
+  shotInterval: 3
+  shotDamage: 14
+  shotSpeed: 10.5
+  startTimeSeconds: 90
+  spawnWeight: 5.5
+  xpReward: 11
+  partDropChance: 0.08
+  medkitDropChance: 0.02
+  scrapDropChance: 0.26
+  scrapAmount: 6
+  isMiniBoss: 0
+  deathStyle: 1
+  enableSwarmWeave: 0
+  weaveAmplitude: 0.18
+  weaveFrequency: 0.8
+  specialBehavior: 5
+  specialCooldown: 3.2
+  specialDuration: 4.5
+  specialRadius: 2.4
+  dashSpeedMultiplier: 2.3
+  slowMultiplier: 0.7
+  slowDuration: 2
+  hazardDuration: 3.5
+  hazardTickInterval: 0.5
+  hazardTickDamage: 6
+  shieldDamageMultiplier: 0.5
+  shieldRechargeDuration: 2.5
+  fanSpreadAngleDeg: 15
+  specialMinCount: 1
+  specialMaxCount: 2

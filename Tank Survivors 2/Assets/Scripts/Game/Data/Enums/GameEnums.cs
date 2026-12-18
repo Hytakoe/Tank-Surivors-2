@@ -73,9 +73,22 @@ namespace Game.Data
     public enum SkinUnlockType
     {
         DefaultFree = 0,
-        ScrapCurrency = 1,
+        Currency = 1,
         LevelCompletion = 2,
-        YandexIAP = 3
+        YanIAP = 3,
+        SecretCode = 4,
+        DailyReward = 5,
+
+        // Алиасы совместимости для существующих ассетов/UI до Шага 7
+        ScrapCurrency = Currency,
+        YandexIAP = YanIAP
+    }
+
+    public enum TurretRearAttachmentMode
+    {
+        None = 0,
+        TwinSide = 1,
+        SingleRear = 2
     }
 
     public enum ShopProductCategory

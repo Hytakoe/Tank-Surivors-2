@@ -1,21 +1,59 @@
+using System;
 using System.Collections.Generic;
 using Game.Core;
 using Game.Data;
 using Game.Platform;
+using UnityEngine;
 using YG;
 
 namespace Game.Cosmetics
 {
+    public enum SecretCodeRedeemResult
+    {
+        Invalid = 0,
+        Unlocked = 1,
+        AlreadyUnlocked = 2
+    }
+
     /// <summary>
-    /// Управляет разблокированными и выбранными скинами танка.
-    /// Применяется к сборке танка через MaterialPropertyBlock (0 доп. Draw Calls).
+    /// Управляет разблокированными, выбранными и предпросматриваемыми скинами танка,
+    /// пользовательским цветом окраски и секретными кодами.
+    /// Применяется к сборке танка через MaterialPropertyBlock и 3D-обвесы.
     /// </summary>
     public sealed class SkinLoadoutService
     {
+        public const string DefaultSkinId = "skin_default";
+        public const string DefaultCustomColorHex = "#00D8FF";
+
+        private static readonly Color FallbackCustomColor = new Color(0f, 0.847f, 1f, 1f);
+
         private readonly GameCatalogDatabase _catalog;
         private readonly IPlatformService _platform;
+        private readonly List<TankSkinData> _visibleSkinsCache = new List<TankSkinData>(16);
 
+        /// <summary>Фактически экипированный (сохранённый) скин игрока.</summary>
         public TankSkinData ActiveSkin { get; private set; }
+
+        /// <summary>Сохранённый пользовательский цвет окраски.</summary>
+        public Color CustomColor { get; private set; } = FallbackCustomColor;
+
+        /// <summary>Активен ли режим предпросмотра в ангаре.</summary>
+        public bool IsPreviewActive { get; private set; }
+
+        /// <summary>Временный скин предпросмотра (не влияет на сейв).</summary>
+        public TankSkinData PreviewSkin { get; private set; }
+
+        /// <summary>Временный пользовательский цвет предпросмотра.</summary>
+        public Color? PreviewCustomColor { get; private set; }
+
+        /// <summary>Скин, который должен отображаться на 3D-подиуме ангара.</summary>
+        public TankSkinData DisplayedSkin => IsPreviewActive && PreviewSkin != null ? PreviewSkin : ActiveSkin;
+
+        /// <summary>Пользовательский цвет для 3D-подиума ангара.</summary>
+        public Color DisplayedCustomColor => IsPreviewActive && PreviewCustomColor.HasValue ? PreviewCustomColor.Value : CustomColor;
+
+        /// <summary>Последний скин, найденный при успешном или повторном вводе секретного кода.</summary>
+        public TankSkinData LastRedeemedSkin { get; private set; }
 
         public SkinLoadoutService(GameCatalogDatabase catalog, IPlatformService platform)
         {
@@ -28,8 +66,18 @@ namespace Game.Cosmetics
         {
             string skinId = YG2.saves != null && !string.IsNullOrEmpty(YG2.saves.equippedSkinId)
                 ? YG2.saves.equippedSkinId
-                : "skin_default";
+                : DefaultSkinId;
+
             ActiveSkin = _catalog != null ? _catalog.FindSkin(skinId) : null;
+
+            string hex = YG2.saves != null ? YG2.saves.customSkinColorHex : DefaultCustomColorHex;
+            if (string.IsNullOrEmpty(hex) || !ColorUtility.TryParseHtmlString(hex, out Color parsed))
+            {
+                parsed = FallbackCustomColor;
+                if (YG2.saves != null) YG2.saves.customSkinColorHex = DefaultCustomColorHex;
+            }
+            parsed.a = 1f;
+            CustomColor = parsed;
         }
 
         public bool IsSkinOwned(TankSkinData skin)
@@ -42,29 +90,42 @@ namespace Game.Cosmetics
 
         public bool TryBuySkinWithScrap(TankSkinData skin)
         {
-            if (skin == null || skin.unlockType != SkinUnlockType.ScrapCurrency) return false;
+            if (skin == null || skin.unlockType != SkinUnlockType.Currency) return false;
             if (IsSkinOwned(skin)) return EquipSkin(skin);
             if (YG2.saves == null || YG2.saves.scrapBalance < skin.scrapCost) return false;
 
             YG2.saves.scrapBalance -= skin.scrapCost;
             UnlockSkinInternal(skin.skinId);
-            EquipSkin(skin);
+            ClearPreviewInternal();
+            ActiveSkin = skin;
+            YG2.saves.equippedSkinId = skin.skinId;
             EventBus.Publish(new ScrapChangedEvent { TotalScrap = YG2.saves.scrapBalance });
             _platform?.SaveProgress(true);
+            EventBus.Publish(new SkinChangedEvent { SkinId = skin.skinId });
             return true;
         }
 
         public void UnlockSkinFromRewardOrIap(string skinId)
         {
+            if (string.IsNullOrEmpty(skinId)) return;
             UnlockSkinInternal(skinId);
-            TankSkinData skin = _catalog != null ? _catalog.FindSkin(skinId) : null;
-            if (skin != null) EquipSkin(skin);
+            TankSkinData skin = _catalog != null ? _catalog.FindSkinExact(skinId) : null;
+            if (skin != null)
+            {
+                ClearPreviewInternal();
+                ActiveSkin = skin;
+                if (YG2.saves != null) YG2.saves.equippedSkinId = skin.skinId;
+                _platform?.SaveProgress(true);
+                EventBus.Publish(new SkinChangedEvent { SkinId = skin.skinId });
+                return;
+            }
             _platform?.SaveProgress(true);
         }
 
         public bool EquipSkin(TankSkinData skin)
         {
             if (skin == null || !IsSkinOwned(skin)) return false;
+            ClearPreviewInternal();
             ActiveSkin = skin;
             if (YG2.saves != null) YG2.saves.equippedSkinId = skin.skinId;
             _platform?.SaveProgress(true);
@@ -72,11 +133,139 @@ namespace Game.Cosmetics
             return true;
         }
 
+        public bool EquipSkinById(string skinId)
+        {
+            TankSkinData skin = _catalog != null ? _catalog.FindSkinExact(skinId) : null;
+            return EquipSkin(skin);
+        }
+
+        public void SetCustomColor(Color color, bool saveNow = true)
+        {
+            color.a = 1f;
+            CustomColor = color;
+            if (YG2.saves != null)
+            {
+                YG2.saves.customSkinColorHex = "#" + ColorUtility.ToHtmlStringRGB(color);
+            }
+
+            if (saveNow)
+            {
+                _platform?.SaveProgress(true);
+            }
+
+            TankSkinData displayed = DisplayedSkin;
+            EventBus.Publish(new SkinChangedEvent { SkinId = displayed != null ? displayed.skinId : DefaultSkinId });
+        }
+
+        public bool SetPreviewSkin(string skinId, Color? previewCustomColor = null)
+        {
+            TankSkinData target = _catalog != null ? _catalog.FindSkinExact(skinId) : null;
+            if (target == null) return false;
+
+            IsPreviewActive = true;
+            PreviewSkin = target;
+            if (previewCustomColor.HasValue)
+            {
+                Color c = previewCustomColor.Value;
+                c.a = 1f;
+                PreviewCustomColor = c;
+            }
+            else
+            {
+                PreviewCustomColor = null;
+            }
+
+            EventBus.Publish(new SkinChangedEvent { SkinId = target.skinId });
+            return true;
+        }
+
+        public void ClearPreview()
+        {
+            if (!IsPreviewActive && PreviewSkin == null && !PreviewCustomColor.HasValue) return;
+            ClearPreviewInternal();
+            EventBus.Publish(new SkinChangedEvent { SkinId = ActiveSkin != null ? ActiveSkin.skinId : DefaultSkinId });
+        }
+
+        public SecretCodeRedeemResult TryRedeemSecretCode(string inputCode)
+        {
+            return TryRedeemSecretCode(inputCode, out _);
+        }
+
+        public SecretCodeRedeemResult TryRedeemSecretCode(string inputCode, out TankSkinData matchedSkin)
+        {
+            matchedSkin = null;
+            LastRedeemedSkin = null;
+
+            if (string.IsNullOrWhiteSpace(inputCode) || _catalog == null || _catalog.skins == null)
+                return SecretCodeRedeemResult.Invalid;
+
+            string trimmed = inputCode.Trim();
+            List<TankSkinData> allSkins = _catalog.skins;
+            for (int i = 0; i < allSkins.Count; i++)
+            {
+                TankSkinData skin = allSkins[i];
+                if (skin == null || skin.unlockType != SkinUnlockType.SecretCode) continue;
+                if (string.IsNullOrEmpty(skin.secretCode)) continue;
+
+                if (string.Equals(trimmed, skin.secretCode.Trim(), StringComparison.Ordinal))
+                {
+                    matchedSkin = skin;
+                    LastRedeemedSkin = skin;
+
+                    if (IsSkinOwned(skin))
+                    {
+                        return SecretCodeRedeemResult.AlreadyUnlocked;
+                    }
+
+                    UnlockSkinInternal(skin.skinId);
+                    _platform?.SaveProgress(true);
+                    return SecretCodeRedeemResult.Unlocked;
+                }
+            }
+
+            return SecretCodeRedeemResult.Invalid;
+        }
+
         public IReadOnlyList<TankSkinData> GetAllSkins() => _catalog != null ? _catalog.skins : null;
+
+        /// <summary>
+        /// Возвращает список скинов, видимых в магазине/ангаре (скрывает hideUntilUnlocked, пока не открыты).
+        /// </summary>
+        public IReadOnlyList<TankSkinData> GetVisibleSkins()
+        {
+            GetVisibleSkins(_visibleSkinsCache);
+            return _visibleSkinsCache;
+        }
+
+        /// <summary>
+        /// Заполняет переданный буфер видимыми в магазине скинами без аллокаций.
+        /// </summary>
+        public void GetVisibleSkins(List<TankSkinData> buffer)
+        {
+            if (buffer == null) return;
+            buffer.Clear();
+            if (_catalog == null || _catalog.skins == null) return;
+
+            List<TankSkinData> allSkins = _catalog.skins;
+            for (int i = 0; i < allSkins.Count; i++)
+            {
+                TankSkinData skin = allSkins[i];
+                if (skin == null) continue;
+                if (skin.hideUntilUnlocked && !IsSkinOwned(skin)) continue;
+                buffer.Add(skin);
+            }
+        }
+
+        private void ClearPreviewInternal()
+        {
+            IsPreviewActive = false;
+            PreviewSkin = null;
+            PreviewCustomColor = null;
+        }
 
         private static void UnlockSkinInternal(string skinId)
         {
-            if (YG2.saves == null) return;
+            if (YG2.saves == null || string.IsNullOrEmpty(skinId)) return;
             if (YG2.saves.ownedSkinIds == null) YG2.saves.ownedSkinIds = new List<string>();
             if (!YG2.saves.ownedSkinIds.Contains(skinId))
                 YG2.saves.ownedSkinIds.Add(skinId);
