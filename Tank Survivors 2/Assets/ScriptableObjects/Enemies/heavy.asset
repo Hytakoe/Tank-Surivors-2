@@ -17,7 +17,7 @@ MonoBehaviour:
     ru: "\u0422\u044F\u0436\u0451\u043B\u044B\u0439"
     en: Heavy
     tr: "A\u011F\u0131r"
-  prefab3D: {fileID: 6543994330305041707, guid: 5d99a4f18f0d84a40af0ca6b1865173a, type: 3}
+  prefab3D: {fileID: 6543994330305041707, guid: a4d92b7e1c834f5a90e6b2c1d7f48e32, type: 3}
   scale: 1.05
   hoverMinY: 0.51
   hitRadius: 1.25
