@@ -8,15 +8,59 @@ using UnityEngine;
 
 namespace Game.Enemies.Bosses
 {
+    public enum BossVariant
+    {
+        Dreadnought = 0,
+        SkyCarrier = 1,
+        ObeliskRavager = 2,
+        PolarLeviathan = 3
+    }
+
     /// <summary>
-    /// Финальный босс уровня на базе Enemy_Dreadnought:
-    /// - 3 фазы HP с возрастанием агрессии
-    /// - Разрушаемые энергоядра CorePoint_Front/Left/Right
-    /// - Телеграф-атаки по площади, вращающийся лазерный луч, замораживающее кольцо и призыв роя.
+    /// Финальный босс уровня:
+    /// - Dreadnought: классический босс с 3 энергоядрами
+    /// - SkyCarrier: 2 независимые двуствольные турели, перекрёстный огонь очередями, фаза 2 — авиаудары по кругу + призыв Enemy_Kamikaze
+    /// - ObeliskRavager: 6 орбитальных лепестков, фаза 1 — веер из 3 телеграфируемых лучей, фаза 2 — расширение орбиты, вращающийся лазерный крест + залп снарядами
+    /// - PolarLeviathan: 6 вращающихся разрушаемых сегментов щита (блокируют снаряды игрока), расширяющееся крио-кольцо с замедлением (чаще во 2-й фазе).
+    /// Zero-Allocation в игровом цикле.
     /// </summary>
     public sealed class BossController3D : MonoBehaviour, ICombatTarget
     {
-        private readonly List<BossCoreWeakpoint3D> _cores = new List<BossCoreWeakpoint3D>(3);
+        private const int MaxBeamCount = 4;
+        private const float ObeliskBeamLength = 28f;
+        private const float ObeliskBeamHalfWidth = 0.65f;
+        private const float ObeliskTelegraphDuration = 1.1f;
+        private const float ObeliskCrossActiveDuration = 2.4f;
+        private const float ObeliskBasePetalRadius = 3.05f;
+        private const float ObeliskPhase2PetalRadius = 4.0f;
+        private const float SkyCarrierTurretTurnSpeed = 165f;
+        private const float SkyCarrierBurstShotInterval = 0.22f;
+        private const int SkyCarrierBurstShotsPerTurret = 3;
+        private const float LeviathanCryoRingMaxRadius = 11.5f;
+        private const float LeviathanCryoRingDuration = 1.35f;
+        private const float LeviathanCryoRingThickness = 1.15f;
+        private const float LeviathanCryoSlowMultiplier = 0.55f;
+        private const float LeviathanCryoSlowDuration = 2.6f;
+
+        [Header("Boss Archetype & Modular Rig")]
+        [SerializeField] private BossVariant variant = BossVariant.Dreadnought;
+        [SerializeField] private Transform turretLeftPivot;
+        [SerializeField] private Transform turretRightPivot;
+        [SerializeField] private Transform turretLeftFirePointA;
+        [SerializeField] private Transform turretLeftFirePointB;
+        [SerializeField] private Transform turretRightFirePointA;
+        [SerializeField] private Transform turretRightFirePointB;
+        [SerializeField] private Transform orbitPivot;
+        [SerializeField] private Transform[] orbitPetals;
+        [SerializeField] private Transform shieldOrbitPivot;
+        [SerializeField] private BossCoreWeakpoint3D[] presetShieldSegments;
+        [SerializeField] private float shieldSegmentHpFraction = 0.08f;
+
+        private readonly List<BossCoreWeakpoint3D> _cores = new List<BossCoreWeakpoint3D>(6);
+        private readonly RailBeam3D[] _activeBeams = new RailBeam3D[MaxBeamCount];
+        private readonly int[] _activeBeamGenIds = new int[MaxBeamCount];
+        private readonly Vector3[] _beamBaseDirs = new Vector3[MaxBeamCount];
+        private Vector3[] _petalBaseDirs;
 
         private PoolService _pools;
         private SpatialHashGridXZ _grid;
@@ -28,6 +72,7 @@ namespace Game.Enemies.Bosses
         private GameObject _explosionPrefab;
         private GameObject _telegraphPrefab;
         private GameObject _railBeamPrefab;
+        private GameObject _shockwaveRingPrefab;
 
         private Transform _visualRoot;
         private Transform _turret;
@@ -38,12 +83,19 @@ namespace Game.Enemies.Bosses
         private EnemyDamageStateVfx _damageVfx;
         private Collider[] _colliders;
         private Quaternion _initialTurretLocalRot = Quaternion.identity;
+        private Quaternion _initialTurretLeftLocalRot = Quaternion.identity;
+        private Quaternion _initialTurretRightLocalRot = Quaternion.identity;
+        private Quaternion _initialOrbitPivotLocalRot = Quaternion.identity;
+        private Quaternion _initialShieldPivotLocalRot = Quaternion.identity;
 
         private int _combatTargetId = -1;
+        private int _activationGeneration;
         private float _hp;
         private float _maxHp;
         private int _currentPhaseIndex;
         private float _attackTimer = 2.5f;
+        private float _secondaryTimer = 4.5f;
+        private float _summonTimer = 9.0f;
         private float _contactTimer;
         private float _hoverPhase;
         private float _currentPitchDeg;
@@ -62,10 +114,35 @@ namespace Game.Enemies.Bosses
         private Quaternion _deathStartRot;
         private Quaternion _deathTargetRot;
 
+        // SkyCarrier burst state
+        private int _burstShotsRemaining;
+        private float _burstShotTimer;
+        private bool _burstBarrelToggle;
+
+        // ObeliskRavager beam state
+        private int _beamState; // 0 = idle, 1 = telegraphing, 2 = active
+        private int _beamCount;
+        private float _beamTimer;
+        private float _beamSpinDegPerSec;
+        private float _beamSpinAngleDeg;
+        private float _beamHitCooldown;
+        private bool _beamIsCross;
+        private float _currentPetalRadius = ObeliskBasePetalRadius;
+
+        // PolarLeviathan cryo ring state
+        private bool _cryoRingActive;
+        private float _cryoRingElapsed;
+        private Vector3 _cryoRingOrigin;
+        private bool _cryoRingHitPlayer;
+        private float _cryoShotTimer = 2.6f;
+
         private System.Action<BossEncounterData, Vector3> _onBossDefeated;
         private System.Action<int> _onSpawnMinionsRequested;
+        private System.Action<int> _onSpawnKamikazeRequested;
         private System.Action<Vector3, float, int, bool> _onSpawnDeathBurst;
         private System.Action<BossEncounterData> _onBossTimedOut;
+        private System.Action<BossCoreWeakpoint3D> _cachedOnCoreDestroyed;
+        private System.Action<BossCoreWeakpoint3D> _cachedOnShieldDestroyed;
 
         private float _remainingTime;
         private float _totalTime;
@@ -74,6 +151,7 @@ namespace Game.Enemies.Bosses
         private bool _isDeadlyEnraged;
         private bool _timeoutTriggered;
 
+        public BossVariant Variant => variant;
         public int BossTrackerId { get; set; } = -1;
         public float RemainingTime => _remainingTime;
         public float TotalTime => _totalTime;
@@ -111,15 +189,33 @@ namespace Game.Enemies.Bosses
             if (rb == null) rb = gameObject.AddComponent<Rigidbody>();
             rb.isKinematic = true;
             rb.useGravity = false;
+
             _visualRoot = transform.Find("VisualRoot");
             _turret = FindChildRecursive(transform, "Alien_Turret");
-            if (_turret != null)
-            {
-                _initialTurretLocalRot = _turret.localRotation;
-            }
+            if (_turret != null) _initialTurretLocalRot = _turret.localRotation;
             _firePoint = FindChildRecursive(transform, "FirePoint");
             _firePointL = FindChildRecursive(transform, "FirePoint_L");
             _firePointR = FindChildRecursive(transform, "FirePoint_R");
+
+            if (turretLeftPivot != null) _initialTurretLeftLocalRot = turretLeftPivot.localRotation;
+            if (turretRightPivot != null) _initialTurretRightLocalRot = turretRightPivot.localRotation;
+            if (orbitPivot != null) _initialOrbitPivotLocalRot = orbitPivot.localRotation;
+            if (shieldOrbitPivot != null) _initialShieldPivotLocalRot = shieldOrbitPivot.localRotation;
+
+            if (orbitPetals != null && orbitPetals.Length > 0)
+            {
+                _petalBaseDirs = new Vector3[orbitPetals.Length];
+                for (int i = 0; i < orbitPetals.Length; i++)
+                {
+                    if (orbitPetals[i] == null) continue;
+                    Vector3 lp = orbitPetals[i].localPosition;
+                    Vector3 dir = new Vector3(lp.x, 0f, lp.z);
+                    _petalBaseDirs[i] = dir.sqrMagnitude > 0.0001f ? dir.normalized : Vector3.forward;
+                }
+            }
+
+            _cachedOnCoreDestroyed = OnCoreDestroyed;
+            _cachedOnShieldDestroyed = OnShieldSegmentDestroyed;
         }
 
         public void Activate(
@@ -136,8 +232,13 @@ namespace Game.Enemies.Bosses
             System.Action<int> onSpawnMinions,
             System.Action<Vector3, float, int, bool> onSpawnDeathBurst = null,
             int obstacleMask = 0,
-            System.Action<BossEncounterData> onTimedOut = null)
+            System.Action<BossEncounterData> onTimedOut = null,
+            GameObject shockwaveRingPrefab = null,
+            System.Action<int> onSpawnKamikaze = null)
         {
+            _activationGeneration++;
+            CancelActiveBeams();
+
             _pools = pools;
             _grid = grid;
             _player = player;
@@ -147,8 +248,10 @@ namespace Game.Enemies.Bosses
             _explosionPrefab = explosionPrefab;
             _telegraphPrefab = telegraphPrefab;
             _railBeamPrefab = railBeamPrefab;
+            _shockwaveRingPrefab = shockwaveRingPrefab;
             _onBossDefeated = onDefeated;
             _onSpawnMinionsRequested = onSpawnMinions;
+            _onSpawnKamikazeRequested = onSpawnKamikaze;
             _onSpawnDeathBurst = onSpawnDeathBurst;
             _onBossTimedOut = onTimedOut;
             _obstacleMask = obstacleMask;
@@ -166,9 +269,11 @@ namespace Game.Enemies.Bosses
             _maxHp = Mathf.Max(500f, data.maxHp);
             _hp = _maxHp;
             _currentPhaseIndex = 0;
-            _attackTimer = 2.2f;
+            _attackTimer = variant == BossVariant.Dreadnought ? 2.2f : 1.6f;
+            _secondaryTimer = 5.0f;
+            _summonTimer = 8.5f;
             _coreCooldownBonusMult = 1f;
-            _baseScale = Mathf.Max(0.8f, data.scale);
+            _baseScale = Mathf.Max(0.5f, data.scale);
             _isAlive = true;
             _isDead = false;
             _isDying = false;
@@ -176,6 +281,23 @@ namespace Game.Enemies.Bosses
             _hoverPhase = Random.Range(0f, Mathf.PI * 2f);
             _currentPitchDeg = 0f;
             _currentBankDeg = 0f;
+
+            _burstShotsRemaining = 0;
+            _burstShotTimer = 0f;
+            _burstBarrelToggle = false;
+            _beamState = 0;
+            _beamCount = 0;
+            _beamTimer = 0f;
+            _beamSpinAngleDeg = 0f;
+            _beamHitCooldown = 0f;
+            _beamIsCross = false;
+            _currentPetalRadius = ObeliskBasePetalRadius;
+            ApplyPetalRadius(_currentPetalRadius);
+
+            _cryoRingActive = false;
+            _cryoRingElapsed = 0f;
+            _cryoRingHitPlayer = false;
+            _cryoShotTimer = 2.4f;
 
             SetCollidersEnabled(true);
             transform.localRotation = Quaternion.identity;
@@ -187,10 +309,12 @@ namespace Game.Enemies.Bosses
             Vector3 p = transform.position;
             p.y = data.hoverMinY;
             transform.position = p;
-            if (_turret != null)
-            {
-                _turret.localRotation = _initialTurretLocalRot;
-            }
+            if (_turret != null) _turret.localRotation = _initialTurretLocalRot;
+            if (turretLeftPivot != null) turretLeftPivot.localRotation = _initialTurretLeftLocalRot;
+            if (turretRightPivot != null) turretRightPivot.localRotation = _initialTurretRightLocalRot;
+            if (orbitPivot != null) orbitPivot.localRotation = _initialOrbitPivotLocalRot;
+            if (shieldOrbitPivot != null) shieldOrbitPivot.localRotation = _initialShieldPivotLocalRot;
+
             _hitFlash?.ResetFlash();
             _damageVfx?.ResetState();
 
@@ -199,7 +323,7 @@ namespace Game.Enemies.Bosses
                 _combatTargetId = CombatTargetRegistry.Register(this);
             }
 
-            SetupWeakpointCores();
+            SetupWeakpointsOrShields();
             PublishBossHud();
         }
 
@@ -356,7 +480,7 @@ namespace Game.Enemies.Bosses
                 myPos.y = _data.hoverMinY + bobY;
                 transform.position = myPos;
             }
-            if (_turret != null)
+            if (variant == BossVariant.Dreadnought && _turret != null)
             {
                 _turret.rotation = Quaternion.RotateTowards(_turret.rotation, Quaternion.LookRotation(dir, Vector3.up), 140f * dt);
             }
@@ -368,15 +492,519 @@ namespace Game.Enemies.Bosses
                 _player.TakeDamage(_data.contactDamage * GetDamageMultiplier());
             }
 
+            // Обновление визуальной вспышки щитов/ядер без аллокаций
+            for (int i = 0; i < _cores.Count; i++)
+            {
+                BossCoreWeakpoint3D c = _cores[i];
+                if (c != null && c.IsTargetAlive) c.TickVisual(dt);
+            }
+
+            switch (variant)
+            {
+                case BossVariant.SkyCarrier:
+                    TickSkyCarrier(dt, playerPos, dir);
+                    break;
+                case BossVariant.ObeliskRavager:
+                    TickObeliskRavager(dt, playerPos, dir);
+                    break;
+                case BossVariant.PolarLeviathan:
+                    TickPolarLeviathan(dt, playerPos, dir);
+                    break;
+                default:
+                    _attackTimer -= dt;
+                    if (_attackTimer <= 0f)
+                    {
+                        float baseCd = phase.attackCooldown > 0.5f ? phase.attackCooldown : 3f;
+                        _attackTimer = baseCd * _coreCooldownBonusMult * (_isDeadlyEnraged ? 0.6f : 1f);
+                        ExecuteAttackPattern(phase.primaryPattern, dir);
+                        if (_currentPhaseIndex >= 1)
+                        {
+                            ExecuteAttackPattern(phase.secondaryPattern, dir);
+                        }
+                    }
+                    break;
+            }
+        }
+
+        private bool IsPhase2 => _maxHp > 0f && _hp <= _maxHp * 0.5f;
+
+        private void TickSkyCarrier(float dt, Vector3 playerPos, Vector3 dirToPlayer)
+        {
+            AimTurretYaw(turretLeftPivot, playerPos, SkyCarrierTurretTurnSpeed, dt);
+            AimTurretYaw(turretRightPivot, playerPos, SkyCarrierTurretTurnSpeed, dt);
+
+            float enrageRate = _isDeadlyEnraged ? 0.65f : 1f;
+
+            // Перекрёстные очереди из двух двуствольных турелей
+            if (_burstShotsRemaining > 0)
+            {
+                _burstShotTimer -= dt;
+                if (_burstShotTimer <= 0f)
+                {
+                    _burstShotTimer = SkyCarrierBurstShotInterval;
+                    _burstShotsRemaining--;
+                    _burstBarrelToggle = !_burstBarrelToggle;
+                    FireCarrierTurretShot(turretLeftPivot, _burstBarrelToggle ? turretLeftFirePointA : turretLeftFirePointB, playerPos);
+                    FireCarrierTurretShot(turretRightPivot, _burstBarrelToggle ? turretRightFirePointB : turretRightFirePointA, playerPos);
+                }
+            }
+            else
+            {
+                _attackTimer -= dt;
+                if (_attackTimer <= 0f)
+                {
+                    _attackTimer = (IsPhase2 ? 2.4f : 3.0f) * _coreCooldownBonusMult * enrageRate;
+                    _burstShotsRemaining = SkyCarrierBurstShotsPerTurret;
+                    _burstShotTimer = 0f;
+                }
+            }
+
+            if (!IsPhase2) return;
+
+            // Фаза 2: серия телеграфируемых авиаударов по кругу вокруг игрока
+            _secondaryTimer -= dt;
+            if (_secondaryTimer <= 0f)
+            {
+                _secondaryTimer = 5.4f * enrageRate;
+                LaunchAirstrikeRing(playerPos);
+            }
+
+            // Фаза 2: призыв пары Enemy_Kamikaze через WaveDirector (с учётом лимита WebGL)
+            _summonTimer -= dt;
+            if (_summonTimer <= 0f)
+            {
+                _summonTimer = 10.5f * enrageRate;
+                if (_onSpawnKamikazeRequested != null)
+                {
+                    _onSpawnKamikazeRequested.Invoke(2);
+                }
+                else
+                {
+                    _onSpawnMinionsRequested?.Invoke(2);
+                }
+            }
+        }
+
+        private void AimTurretYaw(Transform turret, Vector3 targetPos, float turnSpeedDeg, float dt)
+        {
+            if (turret == null) return;
+            Vector3 to = targetPos - turret.position;
+            to.y = 0f;
+            if (to.sqrMagnitude < 0.01f) return;
+            Quaternion goal = Quaternion.LookRotation(to.normalized, Vector3.up);
+            turret.rotation = Quaternion.RotateTowards(turret.rotation, goal, turnSpeedDeg * dt);
+        }
+
+        private void FireCarrierTurretShot(Transform turret, Transform firePoint, Vector3 fallbackTargetPos)
+        {
+            if (turret == null) return;
+            Vector3 muzzle = firePoint != null ? firePoint.position : (turret.position + turret.forward * 1.6f);
+            Vector3 dir = turret.forward;
+            dir.y = 0f;
+            if (dir.sqrMagnitude < 0.01f)
+            {
+                dir = fallbackTargetPos - muzzle;
+                dir.y = 0f;
+            }
+            if (dir.sqrMagnitude < 0.01f) dir = Vector3.forward;
+            else dir.Normalize();
+            SpawnEnemyShot(muzzle, dir);
+        }
+
+        private void LaunchAirstrikeRing(Vector3 centerPos)
+        {
+            if (_telegraphPrefab == null || _pools == null) return;
+            const int ringCount = 5;
+            const float ringRadius = 5.2f;
+            float baseAngle = Random.Range(0f, Mathf.PI * 2f);
+            int gen = _activationGeneration;
+
+            for (int i = 0; i <= ringCount; i++)
+            {
+                Vector3 strikePos;
+                if (i == 0)
+                {
+                    strikePos = new Vector3(centerPos.x, 0f, centerPos.z);
+                }
+                else
+                {
+                    float ang = baseAngle + ((i - 1) * (Mathf.PI * 2f / ringCount));
+                    strikePos = new Vector3(centerPos.x + Mathf.Cos(ang) * ringRadius, 0f, centerPos.z + Mathf.Sin(ang) * ringRadius);
+                }
+
+                TelegraphZone3D tz = _pools.Get<TelegraphZone3D>(_telegraphPrefab, strikePos, Quaternion.identity);
+                if (tz != null)
+                {
+                    tz.Show(_pools, strikePos, 2.7f, 1.15f, new Color(1f, 0.28f, 0.14f), pos =>
+                    {
+                        if (gen != _activationGeneration || !_isAlive || _player == null || _player.IsDead) return;
+                        if (_explosionPrefab != null && _pools != null)
+                        {
+                            Explosion3D fx = _pools.Get<Explosion3D>(_explosionPrefab, pos + Vector3.up * 0.45f, Quaternion.identity);
+                            if (fx != null) fx.Play(_pools, 2.7f, new Color(1f, 0.36f, 0.12f));
+                        }
+                        GameBootstrapper.Instance?.Audio?.PlayExplosion();
+                        Vector3 d = _player.transform.position - pos;
+                        d.y = 0f;
+                        if (d.sqrMagnitude <= 2.85f * 2.85f)
+                        {
+                            _player.TakeDamage(_data.projectileDamage * 1.25f * GetDamageMultiplier());
+                        }
+                    });
+                }
+            }
+        }
+
+        private void TickObeliskRavager(float dt, Vector3 playerPos, Vector3 dirToPlayer)
+        {
+            bool phase2 = IsPhase2;
+            float enrageRate = _isDeadlyEnraged ? 0.65f : 1f;
+
+            // Плавное вращение орбитального контейнера с лепестками
+            if (orbitPivot != null)
+            {
+                float spinSpeed = phase2 ? 68f : 38f;
+                orbitPivot.Rotate(0f, spinSpeed * dt, 0f, Space.Self);
+            }
+
+            // Плавное расширение радиуса орбиты лепестков во 2-й фазе (~3.05 -> 4.0 м)
+            float targetRadius = phase2 ? ObeliskPhase2PetalRadius : ObeliskBasePetalRadius;
+            if (Mathf.Abs(_currentPetalRadius - targetRadius) > 0.005f)
+            {
+                _currentPetalRadius = Mathf.MoveTowards(_currentPetalRadius, targetRadius, 1.2f * dt);
+                ApplyPetalRadius(_currentPetalRadius);
+            }
+
+            // Активный/телеграфируемый цикл лучей
+            if (_beamState != 0)
+            {
+                TickObeliskBeams(dt);
+            }
+            else
+            {
+                _attackTimer -= dt;
+                if (_attackTimer <= 0f)
+                {
+                    if (phase2)
+                    {
+                        _attackTimer = 4.6f * _coreCooldownBonusMult * enrageRate;
+                        StartObeliskLaserCross(dirToPlayer);
+                    }
+                    else
+                    {
+                        _attackTimer = 3.6f * _coreCooldownBonusMult * enrageRate;
+                        StartObeliskBeamFan(dirToPlayer);
+                    }
+                }
+            }
+
+            // Фаза 2: дополнительный прицельный залп снарядами в позицию игрока
+            if (phase2)
+            {
+                _secondaryTimer -= dt;
+                if (_secondaryTimer <= 0f)
+                {
+                    _secondaryTimer = 2.8f * enrageRate;
+                    Vector3 muzzle = transform.position + Vector3.up * 2.4f;
+                    for (int i = -1; i <= 1; i++)
+                    {
+                        Vector3 d = Quaternion.AngleAxis(i * 11f, Vector3.up) * dirToPlayer;
+                        SpawnEnemyShot(muzzle, d);
+                    }
+                }
+            }
+        }
+
+        private void ApplyPetalRadius(float radius)
+        {
+            if (orbitPetals == null || _petalBaseDirs == null) return;
+            for (int i = 0; i < orbitPetals.Length; i++)
+            {
+                Transform petal = orbitPetals[i];
+                if (petal == null || i >= _petalBaseDirs.Length) continue;
+                Vector3 d = _petalBaseDirs[i];
+                petal.localPosition = new Vector3(d.x * radius, petal.localPosition.y, d.z * radius);
+            }
+        }
+
+        private void StartObeliskBeamFan(Vector3 dirToPlayer)
+        {
+            if (_railBeamPrefab == null || _pools == null) return;
+            CancelActiveBeams();
+            _beamState = 1;
+            _beamIsCross = false;
+            _beamCount = 3;
+            _beamTimer = ObeliskTelegraphDuration;
+            _beamSpinDegPerSec = 0f;
+            _beamSpinAngleDeg = 0f;
+            _beamHitCooldown = 0f;
+
+            Vector3 origin = transform.position + Vector3.up * 2.2f;
+            for (int i = 0; i < 3; i++)
+            {
+                float offsetDeg = (i - 1) * 20f;
+                Vector3 dir = Quaternion.AngleAxis(offsetDeg, Vector3.up) * dirToPlayer;
+                dir.y = 0f;
+                dir.Normalize();
+                _beamBaseDirs[i] = dir;
+                RailBeam3D beam = _pools.Get<RailBeam3D>(_railBeamPrefab, origin, Quaternion.identity);
+                if (beam != null)
+                {
+                    beam.ShowTelegraph(_pools, origin, origin + dir * ObeliskBeamLength, new Color(1f, 0.32f, 0.45f), 0.22f, ObeliskTelegraphDuration + 0.08f);
+                    _activeBeams[i] = beam;
+                    _activeBeamGenIds[i] = beam.GenerationId;
+                }
+            }
+        }
+
+        private void StartObeliskLaserCross(Vector3 dirToPlayer)
+        {
+            if (_railBeamPrefab == null || _pools == null) return;
+            CancelActiveBeams();
+            _beamState = 1;
+            _beamIsCross = true;
+            _beamCount = 4;
+            _beamTimer = ObeliskTelegraphDuration;
+            _beamSpinDegPerSec = 32f;
+            _beamSpinAngleDeg = 0f;
+            _beamHitCooldown = 0f;
+
+            Vector3 origin = transform.position + Vector3.up * 2.2f;
+            for (int i = 0; i < 4; i++)
+            {
+                Vector3 dir = Quaternion.AngleAxis(i * 90f + 45f, Vector3.up) * dirToPlayer;
+                dir.y = 0f;
+                dir.Normalize();
+                _beamBaseDirs[i] = dir;
+                RailBeam3D beam = _pools.Get<RailBeam3D>(_railBeamPrefab, origin, Quaternion.identity);
+                if (beam != null)
+                {
+                    beam.ShowTelegraph(_pools, origin, origin + dir * ObeliskBeamLength, new Color(1f, 0.22f, 0.65f), 0.22f, ObeliskTelegraphDuration + 0.08f);
+                    _activeBeams[i] = beam;
+                    _activeBeamGenIds[i] = beam.GenerationId;
+                }
+            }
+        }
+
+        private void TickObeliskBeams(float dt)
+        {
+            Vector3 origin = transform.position + Vector3.up * 2.2f;
+            _beamTimer -= dt;
+
+            if (_beamState == 1)
+            {
+                for (int i = 0; i < _beamCount; i++)
+                {
+                    RailBeam3D b = _activeBeams[i];
+                    if (b != null && b.GenerationId == _activeBeamGenIds[i] && b.gameObject.activeInHierarchy)
+                    {
+                        b.UpdateEndpoints(origin, origin + _beamBaseDirs[i] * ObeliskBeamLength);
+                    }
+                }
+
+                if (_beamTimer <= 0f)
+                {
+                    CancelActiveBeams();
+                    _beamState = 2;
+                    _beamTimer = _beamIsCross ? ObeliskCrossActiveDuration : 0.35f;
+                    _beamHitCooldown = 0f;
+                    Color beamColor = _beamIsCross ? new Color(1f, 0.16f, 0.55f) : new Color(1f, 0.26f, 0.2f);
+                    for (int i = 0; i < _beamCount; i++)
+                    {
+                        RailBeam3D beam = _pools.Get<RailBeam3D>(_railBeamPrefab, origin, Quaternion.identity);
+                        if (beam != null)
+                        {
+                            beam.Fire(_pools, origin, origin + _beamBaseDirs[i] * ObeliskBeamLength, beamColor, 0.6f, _beamTimer + 0.05f);
+                            _activeBeams[i] = beam;
+                            _activeBeamGenIds[i] = beam.GenerationId;
+                        }
+                    }
+                    CheckBeamDamageXZ(origin, _beamSpinAngleDeg, _data.projectileDamage * 1.35f * GetDamageMultiplier());
+                    _beamHitCooldown = 0.28f;
+                }
+                return;
+            }
+
+            if (_beamState == 2)
+            {
+                if (_beamIsCross)
+                {
+                    _beamSpinAngleDeg += _beamSpinDegPerSec * dt;
+                }
+                Quaternion spin = _beamIsCross ? Quaternion.AngleAxis(_beamSpinAngleDeg, Vector3.up) : Quaternion.identity;
+                for (int i = 0; i < _beamCount; i++)
+                {
+                    RailBeam3D b = _activeBeams[i];
+                    if (b != null && b.GenerationId == _activeBeamGenIds[i] && b.gameObject.activeInHierarchy)
+                    {
+                        Vector3 d = spin * _beamBaseDirs[i];
+                        b.UpdateEndpoints(origin, origin + d * ObeliskBeamLength);
+                    }
+                }
+
+                if (_beamHitCooldown > 0f) _beamHitCooldown -= dt;
+                if (_beamHitCooldown <= 0f)
+                {
+                    _beamHitCooldown = 0.22f;
+                    CheckBeamDamageXZ(origin, _beamSpinAngleDeg, _data.projectileDamage * (_beamIsCross ? 0.9f : 1.3f) * GetDamageMultiplier());
+                }
+
+                if (_beamTimer <= 0f)
+                {
+                    CancelActiveBeams();
+                    _beamState = 0;
+                    _beamCount = 0;
+                }
+            }
+        }
+
+        private void CheckBeamDamageXZ(Vector3 origin, float spinAngleDeg, float dmg)
+        {
+            if (_player == null || _player.IsDead) return;
+            Vector3 pPos = _player.transform.position;
+            float px = pPos.x - origin.x;
+            float pz = pPos.z - origin.z;
+            float hitRadius = ObeliskBeamHalfWidth + _player.HullRadius * 0.65f;
+            float hitRadiusSq = hitRadius * hitRadius;
+            Quaternion spin = _beamIsCross ? Quaternion.AngleAxis(spinAngleDeg, Vector3.up) : Quaternion.identity;
+
+            for (int i = 0; i < _beamCount; i++)
+            {
+                Vector3 dir = spin * _beamBaseDirs[i];
+                float proj = px * dir.x + pz * dir.z;
+                if (proj < 0f || proj > ObeliskBeamLength) continue;
+                float perpX = px - dir.x * proj;
+                float perpZ = pz - dir.z * proj;
+                if (perpX * perpX + perpZ * perpZ <= hitRadiusSq)
+                {
+                    _player.TakeDamage(dmg);
+                    return;
+                }
+            }
+        }
+
+        private void CancelActiveBeams()
+        {
+            for (int i = 0; i < MaxBeamCount; i++)
+            {
+                RailBeam3D b = _activeBeams[i];
+                if (b != null && b.GenerationId == _activeBeamGenIds[i])
+                {
+                    b.CancelImmediate();
+                }
+                _activeBeams[i] = null;
+                _activeBeamGenIds[i] = 0;
+            }
+            _beamState = 0;
+            _beamCount = 0;
+        }
+
+        private void TickPolarLeviathan(float dt, Vector3 playerPos, Vector3 dirToPlayer)
+        {
+            bool phase2 = IsPhase2;
+            float enrageRate = _isDeadlyEnraged ? 0.65f : 1f;
+
+            // Медленное вращение купольного щита
+            if (shieldOrbitPivot != null)
+            {
+                float spinSpeed = phase2 ? 36f : 22f;
+                shieldOrbitPivot.Rotate(0f, spinSpeed * dt, 0f, Space.Self);
+            }
+
+            // Расширяющееся крио-кольцо (проверка радиуса по XZ без аллокаций)
+            if (_cryoRingActive)
+            {
+                _cryoRingElapsed += dt;
+                float t = Mathf.Clamp01(_cryoRingElapsed / LeviathanCryoRingDuration);
+                float eased = 1f - (1f - t) * (1f - t);
+                float currentRadius = Mathf.Lerp(1.2f, LeviathanCryoRingMaxRadius, eased);
+
+                if (!_cryoRingHitPlayer && _player != null && !_player.IsDead)
+                {
+                    Vector3 pp = _player.transform.position;
+                    float dx = pp.x - _cryoRingOrigin.x;
+                    float dz = pp.z - _cryoRingOrigin.z;
+                    float playerDist = Mathf.Sqrt(dx * dx + dz * dz);
+                    if (Mathf.Abs(playerDist - currentRadius) <= LeviathanCryoRingThickness + _player.HullRadius * 0.4f)
+                    {
+                        _cryoRingHitPlayer = true;
+                        _player.TakeDamage(_data.projectileDamage * 0.9f * GetDamageMultiplier());
+                        _player.ApplySlow(LeviathanCryoSlowMultiplier, LeviathanCryoSlowDuration);
+                    }
+                }
+
+                if (t >= 1f)
+                {
+                    _cryoRingActive = false;
+                }
+            }
+
+            // Периодический запуск крио-волны (чаще во 2-й фазе <50% HP)
             _attackTimer -= dt;
             if (_attackTimer <= 0f)
             {
-                float baseCd = phase.attackCooldown > 0.5f ? phase.attackCooldown : 3f;
-                _attackTimer = baseCd * _coreCooldownBonusMult * (_isDeadlyEnraged ? 0.6f : 1f);
-                ExecuteAttackPattern(phase.primaryPattern, dir);
-                if (_currentPhaseIndex >= 1)
+                _attackTimer = (phase2 ? 3.8f : 6.0f) * _coreCooldownBonusMult * enrageRate;
+                LaunchCryoWave();
+            }
+
+            // Лёгкие крио-залпы между волнами
+            _cryoShotTimer -= dt;
+            if (_cryoShotTimer <= 0f)
+            {
+                _cryoShotTimer = (phase2 ? 2.2f : 3.2f) * enrageRate;
+                Vector3 muzzle = transform.position + Vector3.up * 1.85f + dirToPlayer * 2.2f;
+                int count = phase2 ? 3 : 1;
+                for (int i = 0; i < count; i++)
                 {
-                    ExecuteAttackPattern(phase.secondaryPattern, dir);
+                    float offset = (i - (count - 1) * 0.5f) * 14f;
+                    Vector3 d = Quaternion.AngleAxis(offset, Vector3.up) * dirToPlayer;
+                    if (_enemyShotPrefab != null && _pools != null)
+                    {
+                        EnemyProjectile3D shot = _pools.Get<EnemyProjectile3D>(_enemyShotPrefab, muzzle, Quaternion.identity);
+                        if (shot != null)
+                        {
+                            shot.Launch(_pools, _player, d, _data.projectileSpeed, _data.projectileDamage * 0.85f * GetDamageMultiplier(), _obstacleMask, _explosionPrefab);
+                            shot.ConfigureCryoSlow(0.70f, 1.5f, new Color(0.28f, 0.90f, 1f));
+                        }
+                    }
+                }
+            }
+        }
+
+        private void LaunchCryoWave()
+        {
+            Vector3 origin = transform.position;
+            origin.y = 0.08f;
+            if (_telegraphPrefab != null && _pools != null)
+            {
+                int gen = _activationGeneration;
+                TelegraphZone3D tz = _pools.Get<TelegraphZone3D>(_telegraphPrefab, origin, Quaternion.identity);
+                if (tz != null)
+                {
+                    tz.Show(_pools, origin, 4.2f, 0.70f, new Color(0.22f, 0.88f, 1f), pos =>
+                    {
+                        if (gen != _activationGeneration || !_isAlive) return;
+                        BeginExpandingCryoRing(pos);
+                    });
+                    return;
+                }
+            }
+            BeginExpandingCryoRing(origin);
+        }
+
+        private void BeginExpandingCryoRing(Vector3 origin)
+        {
+            _cryoRingOrigin = new Vector3(origin.x, 0.08f, origin.z);
+            _cryoRingElapsed = 0f;
+            _cryoRingHitPlayer = false;
+            _cryoRingActive = true;
+
+            if (_shockwaveRingPrefab != null && _pools != null)
+            {
+                ShockwaveRingVfx3D ring = _pools.Get<ShockwaveRingVfx3D>(_shockwaveRingPrefab, _cryoRingOrigin, Quaternion.Euler(90f, 0f, 0f));
+                if (ring != null)
+                {
+                    ring.Play(_pools, 2.4f, LeviathanCryoRingMaxRadius * 2f, new Color(0.22f, 0.92f, 1f, 1f), LeviathanCryoRingDuration);
                 }
             }
         }
@@ -533,8 +1161,28 @@ namespace Game.Enemies.Bosses
             if (shot != null) shot.Launch(_pools, _player, dir, _data.projectileSpeed, _data.projectileDamage * GetDamageMultiplier(), _obstacleMask, _explosionPrefab);
         }
 
-        private void SetupWeakpointCores()
+        private void SetupWeakpointsOrShields()
         {
+            if (variant == BossVariant.PolarLeviathan && presetShieldSegments != null && presetShieldSegments.Length > 0)
+            {
+                _cores.Clear();
+                float segHp = _maxHp * Mathf.Max(0.03f, shieldSegmentHpFraction);
+                for (int i = 0; i < presetShieldSegments.Length; i++)
+                {
+                    BossCoreWeakpoint3D seg = presetShieldSegments[i];
+                    if (seg == null) continue;
+                    seg.Activate(_grid, segHp, _cachedOnShieldDestroyed);
+                    _cores.Add(seg);
+                }
+                return;
+            }
+
+            if (variant != BossVariant.Dreadnought)
+            {
+                _cores.Clear();
+                return;
+            }
+
             for (int i = 0; i < _cores.Count; i++)
             {
                 if (_cores[i] != null) Destroy(_cores[i].gameObject);
@@ -558,9 +1206,21 @@ namespace Game.Enemies.Bosses
                 orb.transform.localScale = Vector3.one * 0.55f;
 
                 var weak = orb.AddComponent<BossCoreWeakpoint3D>();
-                weak.Activate(_grid, coreHp, OnCoreDestroyed);
+                weak.Activate(_grid, coreHp, _cachedOnCoreDestroyed);
                 _cores.Add(weak);
             }
+        }
+
+        private void OnShieldSegmentDestroyed(BossCoreWeakpoint3D seg)
+        {
+            if (!_isAlive) return;
+            if (_explosionPrefab != null && _pools != null && seg != null)
+            {
+                var fx = _pools.Get<Explosion3D>(_explosionPrefab, seg.transform.position, Quaternion.identity);
+                if (fx != null) fx.Play(_pools, 2.2f, new Color(0.25f, 0.92f, 1f));
+            }
+            GameBootstrapper.Instance?.Audio?.PlayExplosion();
+            PublishBossHud();
         }
 
         private void OnCoreDestroyed(BossCoreWeakpoint3D core)
@@ -584,6 +1244,10 @@ namespace Game.Enemies.Bosses
         private void DefeatBoss()
         {
             if (!_isAlive || _isDead) return;
+            _activationGeneration++;
+            CancelActiveBeams();
+            _cryoRingActive = false;
+            _burstShotsRemaining = 0;
             _isAlive = false;
             _isDead = true;
             SetCollidersEnabled(false);
@@ -656,6 +1320,10 @@ namespace Game.Enemies.Bosses
 
         public void DeactivateBossOnly()
         {
+            _activationGeneration++;
+            CancelActiveBeams();
+            _cryoRingActive = false;
+            _burstShotsRemaining = 0;
             _isAlive = false;
             _isDead = true;
             _isDying = false;
@@ -666,20 +1334,24 @@ namespace Game.Enemies.Bosses
             _isDeadlyEnraged = false;
             _timeoutTriggered = false;
             _onBossTimedOut = null;
+            _onSpawnKamikazeRequested = null;
             BossTrackerId = -1;
             SetCollidersEnabled(true);
             transform.localRotation = Quaternion.identity;
             transform.localScale = Vector3.one * _baseScale;
             _currentPitchDeg = 0f;
             _currentBankDeg = 0f;
+            _currentPetalRadius = ObeliskBasePetalRadius;
+            ApplyPetalRadius(_currentPetalRadius);
             if (_visualRoot != null)
             {
                 _visualRoot.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             }
-            if (_turret != null)
-            {
-                _turret.localRotation = _initialTurretLocalRot;
-            }
+            if (_turret != null) _turret.localRotation = _initialTurretLocalRot;
+            if (turretLeftPivot != null) turretLeftPivot.localRotation = _initialTurretLeftLocalRot;
+            if (turretRightPivot != null) turretRightPivot.localRotation = _initialTurretRightLocalRot;
+            if (orbitPivot != null) orbitPivot.localRotation = _initialOrbitPivotLocalRot;
+            if (shieldOrbitPivot != null) shieldOrbitPivot.localRotation = _initialShieldPivotLocalRot;
             _hitFlash?.ResetFlash();
             _damageVfx?.ResetState();
             if (_combatTargetId >= 0)

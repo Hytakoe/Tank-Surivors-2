@@ -560,7 +560,9 @@ namespace Game.Enemies
                     }
                     ActiveBoss = null;
                     OnFinalBossTimedOut?.Invoke(data);
-                });
+                },
+                _shockwaveRingPrefab,
+                SpawnKamikazeMinionsForBoss);
 
             ActiveBoss = boss;
             int trackerId = _nextBossTrackerId++;
@@ -588,6 +590,68 @@ namespace Game.Enemies
                 AccentColor = new Color(1f, 0.25f, 0.3f)
             });
             OnFinalBossTriggered?.Invoke(bossData);
+        }
+
+        private const int WebGLMaxBossMinionCap = 42;
+
+        private void SpawnKamikazeMinionsForBoss(int count)
+        {
+            if (_level == null || count <= 0) return;
+            int maxAllowed = WebGLMaxBossMinionCap;
+            if (_level.waveConfig != null && _level.waveConfig.phases != null && _level.waveConfig.phases.Length > 0)
+            {
+                WavePhaseEntry phase = ResolvePhase(_level.waveConfig, _level.waveConfig.GetFinalBossTriggerSeconds());
+                maxAllowed = Mathf.Min(WebGLMaxBossMinionCap, Mathf.Max(8, phase.maxConcurrentEnemies));
+            }
+            int room = maxAllowed - _activeEnemies.Count;
+            if (room <= 0) return;
+            int spawnCount = Mathf.Min(count, room);
+
+            EnemyArchetypeData kamikazeArch = FindKamikazeArchetype(_level);
+            if (kamikazeArch == null) return;
+
+            for (int i = 0; i < spawnCount; i++)
+            {
+                SpawnSingleEnemy(kamikazeArch, 1.35f, 1.15f, 1.12f);
+            }
+        }
+
+        private static EnemyArchetypeData FindKamikazeArchetype(LevelConfigData level)
+        {
+            if (level == null) return null;
+            if (level.waveConfig != null && level.waveConfig.phases != null)
+            {
+                for (int p = 0; p < level.waveConfig.phases.Length; p++)
+                {
+                    WaveEnemyEntry[] arr = level.waveConfig.phases[p].enemies;
+                    if (arr == null) continue;
+                    for (int i = 0; i < arr.Length; i++)
+                    {
+                        EnemyArchetypeData e = arr[i].enemy;
+                        if (e != null && e.prefab3D != null && e.prefab3D.name.IndexOf("Kamikaze", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            return e;
+                        }
+                    }
+                }
+            }
+            if (level.waves != null)
+            {
+                for (int w = 0; w < level.waves.Length; w++)
+                {
+                    EnemyArchetypeData[] arr = level.waves[w].allowedEnemies;
+                    if (arr == null) continue;
+                    for (int i = 0; i < arr.Length; i++)
+                    {
+                        EnemyArchetypeData e = arr[i];
+                        if (e != null && e.prefab3D != null && e.prefab3D.name.IndexOf("Kamikaze", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            return e;
+                        }
+                    }
+                }
+            }
+            return null;
         }
 
         private void HandleEnemyKilledInternal(HoverEnemyController3D enemy, EnemyArchetypeData data, Vector3 pos)

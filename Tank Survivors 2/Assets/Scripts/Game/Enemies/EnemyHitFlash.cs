@@ -35,13 +35,13 @@ namespace Game.Enemies
                 int count = 0;
                 for (int i = 0; i < all.Length; i++)
                 {
-                    if (all[i] != null && !(all[i] is ParticleSystemRenderer)) count++;
+                    if (all[i] != null && !(all[i] is ParticleSystemRenderer) && all[i].GetComponentInParent<Bosses.BossCoreWeakpoint3D>() == null) count++;
                 }
                 _renderers = new Renderer[count];
                 int idx = 0;
                 for (int i = 0; i < all.Length; i++)
                 {
-                    if (all[i] != null && !(all[i] is ParticleSystemRenderer))
+                    if (all[i] != null && !(all[i] is ParticleSystemRenderer) && all[i].GetComponentInParent<Bosses.BossCoreWeakpoint3D>() == null)
                     {
                         _renderers[idx++] = all[i];
                     }

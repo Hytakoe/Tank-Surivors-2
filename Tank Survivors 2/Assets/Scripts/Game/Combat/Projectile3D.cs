@@ -1,4 +1,5 @@
 using Game.Core;
+using Game.Enemies.Bosses;
 using Game.World;
 using UnityEngine;
 
@@ -205,7 +206,21 @@ namespace Game.Combat
                 Vector3 hitPos = new Vector3(start.x + segDx * hitT, end.y, start.z + segDz * hitT);
 
                 MarkHit(targetId);
+                bool blockedByShield = target is BossCoreWeakpoint3D weakpoint && weakpoint.BlocksProjectiles;
                 target.ApplyDamage(_damage, _isCrit);
+
+                if (blockedByShield)
+                {
+                    if (_explosionPrefab != null && _pools != null)
+                    {
+                        Explosion3D fx = _pools.Get<Explosion3D>(_explosionPrefab, hitPos, Quaternion.identity);
+                        if (fx != null) fx.Play(_pools, 0.45f, new Color(0.35f, 0.9f, 1f), 0.14f);
+                    }
+                    transform.position = hitPos;
+                    ReleaseSelf();
+                    released = true;
+                    return true;
+                }
 
                 if (_blastRadius > 0f)
                 {
