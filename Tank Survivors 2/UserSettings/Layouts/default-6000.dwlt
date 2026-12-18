@@ -19,7 +19,7 @@ MonoBehaviour:
     width: 2560
     height: 1349
   m_ShowMode: 4
-  m_Title: Console
+  m_Title: Project
   m_RootView: {fileID: 7}
   m_MinSize: {x: 875, y: 300}
   m_MaxSize: {x: 10000, y: 10000}
@@ -638,7 +638,7 @@ MonoBehaviour:
     m_SkipHidden: 0
     m_SearchArea: 1
     m_Folders:
-    - Assets/Scripts/Game/Enemies
+    - Assets/Scripts/Game/Data/Upgrades
     m_Globs: []
     m_ProductIds: 
     m_AnyWithAssetOrigin: 0
@@ -648,7 +648,7 @@ MonoBehaviour:
   m_ViewMode: 1
   m_StartGridSize: 64
   m_LastFolders:
-  - Assets/Scripts/Game/Enemies
+  - Assets/Scripts/Game/Data/Upgrades
   m_LastFoldersGridSize: -1
   m_LastProjectPath: H:\UnityProjects\Tank Survivors 2\Tank Survivors 2
   m_LockTracker:
@@ -657,17 +657,18 @@ MonoBehaviour:
   m_FolderTreeState:
     scrollPos: {x: 0, y: 0}
     m_SelectedIDs:
-    - m_rawData: 568105584918848704
+    - m_rawData: 568105584918846870
     m_LastClickedID:
-      m_rawData: 568105584918848704
+      m_rawData: 568105584918846870
     m_ExpandedIDs:
     - m_rawData: 0
-    - m_rawData: 568105584918846156
-    - m_rawData: 568105584918846158
-    - m_rawData: 568105584918846160
-    - m_rawData: 568105584918846162
-    - m_rawData: 568105584918846164
-    - m_rawData: 568105584918846166
+    - m_rawData: 568105584918846234
+    - m_rawData: 568105584918846236
+    - m_rawData: 568105584918846238
+    - m_rawData: 568105584918846240
+    - m_rawData: 568105584918846242
+    - m_rawData: 568105584918846244
+    - m_rawData: 568105584918846246
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -701,12 +702,13 @@ MonoBehaviour:
       m_rawData: 0
     m_ExpandedIDs:
     - m_rawData: 0
-    - m_rawData: 568105584918846156
-    - m_rawData: 568105584918846158
-    - m_rawData: 568105584918846160
-    - m_rawData: 568105584918846162
-    - m_rawData: 568105584918846164
-    - m_rawData: 568105584918846166
+    - m_rawData: 568105584918846234
+    - m_rawData: 568105584918846236
+    - m_rawData: 568105584918846238
+    - m_rawData: 568105584918846240
+    - m_rawData: 568105584918846242
+    - m_rawData: 568105584918846244
+    - m_rawData: 568105584918846246
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -734,10 +736,11 @@ MonoBehaviour:
       m_Icon: {fileID: 0}
       m_ResourceFile: 
   m_ListAreaState:
-    m_SelectedInstanceIDs: []
+    m_SelectedInstanceIDs:
+    - m_rawData: 568105584918844912
     m_LastClickedEntityId:
-      m_rawData: 0
-    m_HadKeyboardFocusLastEvent: 1
+      m_rawData: 568105584918844912
+    m_HadKeyboardFocusLastEvent: 0
     m_ExpandedInstanceIDs: []
     m_RenameOverlay:
       m_UserAcceptedRename: 0
@@ -870,16 +873,7 @@ MonoBehaviour:
       m_LastClickedID:
         m_rawData: 0
       m_ExpandedIDs:
-      - m_rawData: 568105589213241008
-      - m_rawData: 568105589213241364
-      - m_rawData: 568105589213241648
-      - m_rawData: 568105589213358092
-      - m_rawData: 568105589213499958
-      - m_rawData: 568105589213499964
-      - m_rawData: 568105589213500146
-      - m_rawData: 568105589213719084
-      - m_rawData: 568105589213733702
-      - m_rawData: 568105589213739376
+      - m_rawData: 568105589213755262
       m_RenameOverlay:
         m_UserAcceptedRename: 0
         m_Name: 

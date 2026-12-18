@@ -13,6 +13,7 @@ namespace Game.Combat
         private const float ProjectileRadius = 0.25f;
         private const float MaxLifetime = 3.2f;
         private const int MaxHitTracking = 16;
+        private const float BlastRadiusMultiplier = 3f;
 
         private readonly int[] _hitQueryBuffer = new int[32];
         private readonly int[] _alreadyHitIds = new int[MaxHitTracking];
@@ -67,7 +68,7 @@ namespace Game.Combat
             _damage = damage;
             _isCrit = isCrit;
             _pierceLeft = pierce;
-            _blastRadius = blastRadius;
+            _blastRadius = blastRadius > 0f ? blastRadius * BlastRadiusMultiplier : 0f;
             _life = MaxLifetime;
             _alreadyHitCount = 0;
             _obstacleMask = obstacleMask;
