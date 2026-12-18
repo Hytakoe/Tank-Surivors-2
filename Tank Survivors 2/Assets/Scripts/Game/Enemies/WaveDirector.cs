@@ -725,9 +725,12 @@ namespace Game.Enemies
             OnBossSpawned?.Invoke(finalInfo);
             EventBus.Publish(new BossSpawnedEvent { Boss = finalInfo });
 
+            string bossToastMsg = boss.TotalTime > 0f
+                ? LocalizationService.T("toast_boss_timer_warning")
+                : LocalizationService.T("toast_boss_incoming");
             EventBus.Publish(new ToastEvent
             {
-                Message = LocalizationService.T("toast_boss_incoming"),
+                Message = bossToastMsg,
                 AccentColor = new Color(1f, 0.25f, 0.3f)
             });
             if (!isEndlessCyclicBoss)

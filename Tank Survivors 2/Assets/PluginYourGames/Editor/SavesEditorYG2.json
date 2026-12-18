@@ -7,9 +7,9 @@
         false,
         false
     ],
-    "idSave": 1305,
+    "idSave": 1313,
     "schemaVersion": 1,
-    "scrapBalance": 4125,
+    "scrapBalance": 4130,
     "metaUpgradeIds": [
         "meta_armor_hull",
         "meta_ordnance",
@@ -37,7 +37,7 @@
         "Skin_3D_Architect",
         "Skin_Color_Custom"
     ],
-    "customSkinColorHex": "#078831",
+    "customSkinColorHex": "#FFFBF1",
     "ownedPermanentProductIds": [],
     "hasDoubleScrapMultiplier": false,
     "processedPurchaseTokens": [],

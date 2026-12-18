@@ -304,6 +304,8 @@ namespace Game.Combat
         private void ExplodeAt(Vector3 center, int directTargetId)
         {
             if (_grid == null) return;
+            GameBootstrapper.Instance?.Audio?.PlayExplosion();
+
             int count = _grid.QueryRadiusNonAlloc(center.x, center.z, _blastRadius, _aoeBuffer);
             for (int i = 0; i < count; i++)
             {
@@ -319,7 +321,6 @@ namespace Game.Combat
                 var fx = _pools.Get<Explosion3D>(_explosionPrefab, center, Quaternion.identity);
                 if (fx != null) fx.Play(_pools, _blastRadius, new Color(1f, 0.58f, 0.15f));
             }
-            GameBootstrapper.Instance?.Audio?.PlayExplosion();
         }
 
         private bool WasAlreadyHit(int targetId)

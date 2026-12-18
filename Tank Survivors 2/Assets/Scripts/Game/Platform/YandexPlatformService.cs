@@ -503,7 +503,17 @@ namespace Game.Platform
         private void ExecuteSaveProgressNow()
         {
             _lastCloudSaveTime = Time.realtimeSinceStartup;
-            YG2.SaveProgress();
+            try
+            {
+                YG2.SaveProgress();
+            }
+            catch (System.IO.IOException ex)
+            {
+                // В Unity Editor на Windows файл SavesEditorYG2.json может быть временно занят/mapped (Win32 1224).
+                // Откладываем запись до следующей попытки в Update.
+                _dirtyPendingCloudSave = true;
+                Debug.LogWarning($"[YandexPlatformService] SaveProgress deferred due to IOException: {ex.Message}");
+            }
         }
 
         public void OpenAuthDialog()

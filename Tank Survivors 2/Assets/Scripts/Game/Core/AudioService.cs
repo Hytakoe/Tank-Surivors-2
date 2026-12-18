@@ -12,7 +12,9 @@ namespace Game.Core
     public sealed class AudioService : MonoBehaviour
     {
         private const float MinShootSfxInterval = 0.065f;
+        private const float MinHitSfxInterval = 0.05f;
         private const float MinHitMarkerSfxInterval = 0.06f;
+        private const float MinExplosionSfxInterval = 0.06f;
         private const float MinEnemyKillSfxInterval = 0.08f;
         private const float MinPropBreakSfxInterval = 0.095f;
 
@@ -38,6 +40,7 @@ namespace Game.Core
         private float _lastShootSoundTime;
         private float _lastHitSoundTime;
         private float _lastHitMarkerSoundTime;
+        private float _lastExplosionSoundTime;
         private float _lastEnemyKillSoundTime;
         private float _lastPropBreakSoundTime;
 
@@ -138,17 +141,19 @@ namespace Game.Core
 
         public void PlayHit()
         {
-            if (Time.unscaledTime - _lastHitSoundTime < 0.05f) return;
-            _lastHitSoundTime = Time.unscaledTime;
-            PlaySfx(_hitClip, 0.24f, Random.Range(0.9f, 1.15f));
+            float now = Time.unscaledTime;
+            if (now - _lastHitSoundTime < MinHitSfxInterval) return;
+            _lastHitSoundTime = now;
+            PlaySfx(_hitClip, 0.24f, Random.Range(0.94f, 1.06f));
         }
 
         public void PlayHitMarker()
         {
-            if (Time.unscaledTime - _lastHitMarkerSoundTime < MinHitMarkerSfxInterval) return;
-            _lastHitMarkerSoundTime = Time.unscaledTime;
+            float now = Time.unscaledTime;
+            if (now - _lastHitMarkerSoundTime < MinHitMarkerSfxInterval) return;
+            _lastHitMarkerSoundTime = now;
             AudioClip clip = hitMarkerClip != null ? hitMarkerClip : _hitClip;
-            PlaySfx(clip, 0.30f, Random.Range(0.95f, 1.15f));
+            PlaySfx(clip, 0.28f, Random.Range(0.96f, 1.04f));
         }
 
         public void PlayEnemyKill()
@@ -156,10 +161,18 @@ namespace Game.Core
             if (Time.unscaledTime - _lastEnemyKillSoundTime < MinEnemyKillSfxInterval) return;
             _lastEnemyKillSoundTime = Time.unscaledTime;
             AudioClip clip = enemyKillClip != null ? enemyKillClip : _explosionClip;
-            PlaySfx(clip, 0.44f, Random.Range(0.90f, 1.10f));
+            PlaySfx(clip, 0.44f, Random.Range(0.92f, 1.06f));
         }
 
-        public void PlayExplosion() => PlaySfx(_explosionClip, 0.45f, Random.Range(0.88f, 1.05f));
+        public void PlayExplosion()
+        {
+            float now = Time.unscaledTime;
+            if (now - _lastExplosionSoundTime < MinExplosionSfxInterval) return;
+            _lastExplosionSoundTime = now;
+            // Подавляем залп тональных хитмаркеров от AoE-урона в этом же кадре
+            if (_lastHitMarkerSoundTime < now) _lastHitMarkerSoundTime = now;
+            PlaySfx(_explosionClip, 0.50f, Random.Range(0.92f, 1.02f));
+        }
         public void PlayPickup() => PlaySfx(_pickupClip, 0.35f, Random.Range(0.98f, 1.12f));
         public void PlayUiClick() => PlaySfx(_uiClickClip, 0.32f, 1f);
 
@@ -188,11 +201,11 @@ namespace Game.Core
         private void GenerateProceduralSfxClips()
         {
             _shootClip = MakeToneClip("sfx_shoot", 0.08f, 420f, 140f, 0.35f);
-            _hitClip = MakeToneClip("sfx_hit", 0.05f, 220f, 95f, 0.4f);
-            _explosionClip = MakeNoiseBurstClip("sfx_boom", 0.24f);
-            _pickupClip = MakeToneClip("sfx_pickup", 0.11f, 520f, 880f, 0.1f);
+            _hitClip = MakeToneClip("sfx_hit", 0.045f, 180f, 70f, 0.55f);
+            _explosionClip = MakeExplosionClip("sfx_boom", 0.30f);
+            _pickupClip = MakeToneClip("sfx_pickup", 0.11f, 520f, 880f, 0.08f);
             _uiClickClip = MakeToneClip("sfx_ui", 0.045f, 640f, 520f, 0.05f);
-            _propBreakClip = MakeToneClip("sfx_prop_break", 0.085f, 150f, 55f, 0.78f);
+            _propBreakClip = MakeToneClip("sfx_prop_break", 0.085f, 140f, 52f, 0.78f);
         }
 
         private static AudioClip MakeToneClip(string name, float duration, float startHz, float endHz, float noiseMix)
@@ -201,6 +214,8 @@ namespace Game.Core
             int count = Mathf.Max(256, Mathf.RoundToInt(sampleRate * duration));
             float[] samples = new float[count];
             float phase = 0f;
+            uint rng = 2463534242u;
+            float lpNoise = 0f;
             for (int i = 0; i < count; i++)
             {
                 float t = i / (float)count;
@@ -208,27 +223,47 @@ namespace Game.Core
                 float freq = Mathf.Lerp(startHz, endHz, t);
                 phase += (2f * Mathf.PI * freq) / sampleRate;
                 float tone = Mathf.Sin(phase);
-                float noise = ((i * 1103515245 + 12345) & 0xFFFF) / 32768f - 1f;
-                samples[i] = Mathf.Clamp((tone * (1f - noiseMix) + noise * noiseMix) * env, -1f, 1f);
+                rng = rng * 1664525u + 1013904223u;
+                float white = ((rng >> 16) & 0xFFFF) / 32768f - 1f;
+                lpNoise = Mathf.Lerp(lpNoise, white, 0.35f);
+                samples[i] = Mathf.Clamp((tone * (1f - noiseMix) + lpNoise * noiseMix) * env, -1f, 1f);
             }
             var clip = AudioClip.Create(name, count, 1, sampleRate, false);
             clip.SetData(samples, 0);
             return clip;
         }
 
-        private static AudioClip MakeNoiseBurstClip(string name, float duration)
+        private static AudioClip MakeExplosionClip(string name, float duration)
         {
             const int sampleRate = 22050;
             int count = Mathf.Max(512, Mathf.RoundToInt(sampleRate * duration));
             float[] samples = new float[count];
-            float lp = 0f;
+            uint rng = 3735928559u;
+            float subPhase = 0f;
+            float lp1 = 0f;
+            float lp2 = 0f;
             for (int i = 0; i < count; i++)
             {
                 float t = i / (float)count;
-                float env = Mathf.Pow(1f - t, 1.5f);
-                float n = ((i * 214013 + 2531011) & 0xFFFF) / 32768f - 1f;
-                lp = Mathf.Lerp(lp, n, 0.18f);
-                samples[i] = Mathf.Clamp(lp * env * 1.4f, -1f, 1f);
+                float attack = Mathf.Clamp01(i / (sampleRate * 0.004f));
+
+                // Плотный низкочастотный суб-удар (105 Гц -> 32 Гц)
+                float subFreq = Mathf.Lerp(105f, 32f, Mathf.Pow(t, 0.45f));
+                subPhase += (2f * Mathf.PI * subFreq) / sampleRate;
+                float subEnv = attack * Mathf.Exp(-t * 6.2f);
+                float subPunch = Mathf.Sin(subPhase) * subEnv * 0.85f;
+
+                // Мягкий широкополосный шум с двухполюсным ФНЧ без тональных "клавиш"
+                rng = rng * 1664525u + 1013904223u;
+                float white = ((rng >> 16) & 0xFFFF) / 32768f - 1f;
+                float cutoff = Mathf.Lerp(0.24f, 0.045f, t);
+                lp1 += (white - lp1) * cutoff;
+                lp2 += (lp1 - lp2) * cutoff;
+                float noiseEnv = attack * Mathf.Pow(1f - t, 1.75f);
+                float rumble = lp2 * noiseEnv * 2.1f;
+
+                float mixed = subPunch + rumble;
+                samples[i] = Mathf.Clamp(mixed / (1f + Mathf.Abs(mixed) * 0.42f), -1f, 1f);
             }
             var clip = AudioClip.Create(name, count, 1, sampleRate, false);
             clip.SetData(samples, 0);

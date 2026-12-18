@@ -254,6 +254,7 @@ namespace Game.Core
             ["toast_purchase_ok"] = new[] { "Покупка получена!", "Purchase received!", "Satın alma tamamlandı!" },
             ["toast_purchase_fail"] = new[] { "Покупка отменена", "Purchase cancelled", "Satın alma iptal edildi" },
             ["toast_boss_incoming"] = new[] { "ВНИМАНИЕ! ОБНАРУЖЕН БОСС СЕКТОРА!", "WARNING! SECTOR BOSS INBOUND!", "DİKKAT! SEKTÖR BOSSU YAKLAŞIYOR!" },
+            ["toast_boss_timer_warning"] = new[] { "Уничтожьте босса до истечения таймера!", "Defeat the boss before time runs out!", "Süre dolmadan bossu yok et!" },
             ["toast_miniboss_incoming"] = new[] { "Мини-босс появился!", "Mini-boss appeared!", "Mini-boss ortaya çıktı!" },
             ["toast_core_destroyed"] = new[] { "Энергоядро босса уничтожено!", "Boss energy core destroyed!", "Boss enerji çekirdeği imha edildi!" },
             ["toast_medkit"] = new[] { "Ремкомплект: +{0} прочности", "Repair kit: +{0} HP", "Tamir kiti: +{0} HP" },
@@ -288,11 +289,14 @@ namespace Game.Core
             ["color_brightness"] = new[] { "Яркость", "Brightness", "Parlaklık" },
             ["save_btn"] = new[] { "СОХРАНИТЬ", "SAVE", "KAYDET" },
             ["cancel_btn"] = new[] { "ОТМЕНА", "CANCEL", "İPTAL" },
+            ["secret_code_title"] = new[] { "Секретный код", "Secret Code", "Gizli Kod" },
             ["secret_code_placeholder"] = new[] { "Секретный код...", "Secret code...", "Gizli kod..." },
             ["secret_code_apply"] = new[] { "ПРИМЕНИТЬ", "APPLY", "UYGULA" },
             ["secret_code_unlocked"] = new[] { "Код принят! Открыт скин: {0}", "Code accepted! Unlocked skin: {0}", "Kod kabul edildi! Açılan kaplama: {0}" },
             ["secret_code_already_unlocked"] = new[] { "Этот скин уже открыт: {0}", "This skin is already unlocked: {0}", "Bu kaplama zaten açık: {0}" },
-            ["secret_code_invalid"] = new[] { "Неверный секретный код", "Invalid secret code", "Geçersiz gizli kod" }
+            ["secret_code_invalid"] = new[] { "Неверный секретный код", "Invalid secret code", "Geçersiz gizli kod" },
+            ["custom_color_title"] = new[] { "Цвет танка", "Tank Color", "Tank Rengi" },
+            ["custom_color_preview_hint"] = new[] { "Купите скин, чтобы сохранить цвет", "Buy skin to save color", "Rengi kaydetmek için kaplamayı al" }
         };
     }
 }

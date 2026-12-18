@@ -29,6 +29,9 @@ namespace Game.UI.Common
             rt.sizeDelta = new Vector2(540f, 52f);
 
             _text = UIThemeConfig.CreateText(_bg.transform, "ToastText", string.Empty, 21f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _text.enableAutoSizing = true;
+            _text.fontSizeMin = 14f;
+            _text.fontSizeMax = 21f;
             UIThemeConfig.StretchFull(_text.rectTransform, 18f, 6f, 18f, 6f);
             _bg.gameObject.SetActive(false);
 
@@ -45,7 +48,7 @@ namespace Game.UI.Common
             if (_bg == null || _text == null) return;
             UIThemeConfig.SetDualText(_text, evt.Message);
             if (_outline != null) _outline.effectColor = evt.AccentColor;
-            _timer = 2.6f;
+            _timer = 3.2f;
             _group.alpha = 1f;
             _bg.gameObject.SetActive(true);
         }

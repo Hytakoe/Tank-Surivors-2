@@ -45,6 +45,12 @@ namespace Game.Meta
             if (previewAssembler != null) previewAssembler.ApplySkin(skin, customColorOverride);
         }
 
+        public void RefreshFromLoadout(SkinLoadoutService skins)
+        {
+            if (previewAssembler == null || skins == null) return;
+            previewAssembler.ApplySkin(skins.DisplayedSkin, skins.DisplayedCustomColor);
+        }
+
         public void SetHangarVisible(bool visible)
         {
             _isVisible = visible;
@@ -56,8 +62,8 @@ namespace Game.Meta
             if (!_isVisible) return;
             Transform pivot = turntablePivot != null ? turntablePivot : (previewAssembler != null ? previewAssembler.transform : transform);
 
-            bool pointerOverUi = UnityEngine.EventSystems.EventSystem.current != null &&
-                                 UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject();
+            var eventSystem = UnityEngine.EventSystems.EventSystem.current;
+            bool pointerOverUi = eventSystem != null && eventSystem.IsPointerOverGameObject();
 
             bool pointerDown = false;
             float pointerX = 0f;
@@ -67,10 +73,15 @@ namespace Game.Meta
                 pointerDown = true;
                 pointerX = Mouse.current.position.ReadValue().x;
             }
-            else if (!pointerOverUi && Touchscreen.current != null && Touchscreen.current.primaryTouch.press.isPressed)
+            else if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.isPressed)
             {
-                pointerDown = true;
-                pointerX = Touchscreen.current.primaryTouch.position.ReadValue().x;
+                int touchId = Touchscreen.current.primaryTouch.touchId.ReadValue();
+                bool touchOverUi = pointerOverUi || (eventSystem != null && eventSystem.IsPointerOverGameObject(touchId));
+                if (!touchOverUi)
+                {
+                    pointerDown = true;
+                    pointerX = Touchscreen.current.primaryTouch.position.ReadValue().x;
+                }
             }
 
             if (pointerDown)
