@@ -156,7 +156,7 @@ namespace Game.Core
                 biomeStreamer.Init(boot.Pools, boot.EnemyGrid, explosionPrefab, obsLayer);
             }
 
-            Waves.Init(boot.Pools, boot.EnemyGrid, PlayerHealth, TankMovement, projectileEnemyPrefab, explosionPrefab, telegraphPrefab, railBeamPrefab, shockwaveRingPrefab, enemyDebrisPrefab, cameraRig, _obstacleMask);
+            Waves.Init(boot.Pools, boot.EnemyGrid, PlayerHealth, TankMovement, projectileEnemyPrefab, explosionPrefab, telegraphPrefab, railBeamPrefab, shockwaveRingPrefab, enemyDebrisPrefab, cameraRig, _obstacleMask, minePrefab);
             Waves.OnEnemyKilled += HandleEnemyKilled;
             Waves.OnEnemyProjectileRequested += HandleEnemyProjectileRequested;
             Waves.OnFinalBossTriggered += HandleFinalBossTriggered;
@@ -222,9 +222,9 @@ namespace Game.Core
             pools.Prewarm(explosionPrefab, 32);
             pools.Prewarm(shockwaveRingPrefab, 24);
             pools.Prewarm(enemyDebrisPrefab, 64);
-            pools.Prewarm(railBeamPrefab, 6);
-            pools.Prewarm(minePrefab, 8);
-            pools.Prewarm(telegraphPrefab, 8);
+            pools.Prewarm(railBeamPrefab, 12);
+            pools.Prewarm(minePrefab, 16);
+            pools.Prewarm(telegraphPrefab, 24);
             pools.Prewarm(lootCratePrefab, 8);
             pools.Prewarm(xpCrystalPrefab, 64);
             pools.Prewarm(medkitPrefab, 8);
@@ -403,7 +403,10 @@ namespace Game.Core
                 dt);
 
             // 4. Враги и Босс
-            Waves.TickDirector(RunTime, dt);
+            if (boot.CurrentState == AppState.Playing && PlayerHealth != null && !PlayerHealth.IsDead)
+            {
+                Waves.TickDirector(RunTime, dt);
+            }
         }
 
         public void TriggerActiveMythicButton()

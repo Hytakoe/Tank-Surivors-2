@@ -34,8 +34,10 @@ namespace Game.Enemies
         private GameObject _explosionPrefab;
         private GameObject _telegraphPrefab;
         private GameObject _railBeamPrefab;
+        private GameObject _minePrefab;
         private GameObject _shockwaveRingPrefab;
         private GameObject _enemyDebrisPrefab;
+        private EnemyCombatPrefabs _combatPrefabs;
 
         private System.Action<HoverEnemyController3D, EnemyArchetypeData, Vector3> _cachedOnEnemyKilled;
         private System.Action<Vector3, Vector3, float, float> _cachedOnEnemyShot;
@@ -49,6 +51,7 @@ namespace Game.Enemies
         private int _lastPublishedSecond = -1;
         private int _obstacleMask;
         private int _nextBossTrackerId = 1;
+        private int _stateVersion;
 
         public BossController3D ActiveBoss { get; private set; }
         public int ActiveEnemyCount => _activeEnemies.Count;
@@ -75,7 +78,8 @@ namespace Game.Enemies
             GameObject shockwaveRingPrefab = null,
             GameObject enemyDebrisPrefab = null,
             TopDownCameraRig3D cameraRig = null,
-            int obstacleMask = 0)
+            int obstacleMask = 0,
+            GameObject minePrefab = null)
         {
             _pools = pools;
             _grid = grid;
@@ -85,10 +89,20 @@ namespace Game.Enemies
             _explosionPrefab = explosionPrefab;
             _telegraphPrefab = telegraphPrefab;
             _railBeamPrefab = railBeamPrefab;
+            _minePrefab = minePrefab;
             _shockwaveRingPrefab = shockwaveRingPrefab;
             _enemyDebrisPrefab = enemyDebrisPrefab;
             _cameraRig = cameraRig;
             _obstacleMask = obstacleMask;
+
+            _combatPrefabs = new EnemyCombatPrefabs
+            {
+                enemyShotPrefab = enemyShotPrefab,
+                explosionPrefab = explosionPrefab,
+                telegraphPrefab = telegraphPrefab,
+                railBeamPrefab = railBeamPrefab,
+                minePrefab = minePrefab
+            };
 
             _cachedOnEnemyKilled = HandleEnemyKilledInternal;
             _cachedOnEnemyShot = HandleEnemyShotInternal;
@@ -125,26 +139,32 @@ namespace Game.Enemies
 
         public void ClearAllEnemies()
         {
+            _stateVersion++;
+
             for (int i = _activeEnemies.Count - 1; i >= 0; i--)
             {
+                if (i >= _activeEnemies.Count) continue;
                 if (_activeEnemies[i] != null) _activeEnemies[i].ForceReleaseToPool();
             }
             _activeEnemies.Clear();
 
             for (int i = _dyingEnemies.Count - 1; i >= 0; i--)
             {
+                if (i >= _dyingEnemies.Count) continue;
                 if (_dyingEnemies[i] != null) _dyingEnemies[i].ForceReleaseToPool();
             }
             _dyingEnemies.Clear();
 
             if (ActiveBoss != null)
             {
-                ActiveBoss.DeactivateBossOnly();
+                BossController3D bossToDeactivate = ActiveBoss;
                 ActiveBoss = null;
+                bossToDeactivate.DeactivateBossOnly();
             }
 
             for (int i = _activeBosses.Count - 1; i >= 0; i--)
             {
+                if (i >= _activeBosses.Count) continue;
                 BossInfo info = _activeBosses[i];
                 OnBossDespawned?.Invoke(info);
                 EventBus.Publish(new BossDespawnedEvent { Boss = info, WasDefeated = false });
@@ -154,11 +174,21 @@ namespace Game.Enemies
 
         public void ResetAllBossesAndTimers()
         {
+            _level = null;
+            _spawnTimer = 0f;
+            _miniBoss1Spawned = false;
+            _miniBoss2Spawned = false;
+            _finalBossSpawned = false;
+            _lastEndlessBossStep = 0;
+            _lastPublishedSecond = -1;
+            _miniBossSpawnedFlags.Clear();
             ClearAllEnemies();
         }
 
         public void PopulateGrid()
         {
+            if (_level == null || _player == null || _player.IsDead) return;
+
             for (int i = 0; i < _activeEnemies.Count; i++)
             {
                 if (_activeEnemies[i] != null && _activeEnemies[i].IsTargetAlive)
@@ -177,6 +207,8 @@ namespace Game.Enemies
         {
             if (_level == null || _player == null || _player.IsDead) return;
 
+            int runVersion = _stateVersion;
+
             int secInt = Mathf.FloorToInt(runTime);
             float opDuration = _level.GetOperationDurationSeconds();
             if (secInt != _lastPublishedSecond)
@@ -194,6 +226,9 @@ namespace Game.Enemies
             // 1. Обновление активных врагов, анимаций смерти и босса
             for (int i = _activeEnemies.Count - 1; i >= 0; i--)
             {
+                if (_stateVersion != runVersion || _level == null || _player == null || _player.IsDead) return;
+                if (i >= _activeEnemies.Count) continue;
+
                 HoverEnemyController3D e = _activeEnemies[i];
                 if (e == null || !e.IsTargetAlive)
                 {
@@ -201,23 +236,39 @@ namespace Game.Enemies
                     continue;
                 }
                 e.TickEnemy(dt);
+                if (_stateVersion != runVersion || _level == null || _player == null || _player.IsDead) return;
             }
 
             for (int i = _dyingEnemies.Count - 1; i >= 0; i--)
             {
+                if (_stateVersion != runVersion || _level == null || _player == null || _player.IsDead) return;
+                if (i >= _dyingEnemies.Count) continue;
+
                 HoverEnemyController3D dying = _dyingEnemies[i];
                 if (dying == null || !dying.TickDeathAnimation(dt))
                 {
-                    _dyingEnemies.RemoveAt(i);
+                    if (_stateVersion != runVersion) return;
+                    if (i < _dyingEnemies.Count && ReferenceEquals(_dyingEnemies[i], dying))
+                    {
+                        _dyingEnemies.RemoveAt(i);
+                    }
+                    else
+                    {
+                        _dyingEnemies.Remove(dying);
+                    }
                 }
             }
+
+            if (_stateVersion != runVersion || _level == null || _player == null || _player.IsDead) return;
 
             if (ActiveBoss != null && (ActiveBoss.IsTargetAlive || ActiveBoss.IsDying))
             {
                 ActiveBoss.TickBoss(dt);
+                if (_stateVersion != runVersion || _level == null || _player == null || _player.IsDead) return;
             }
 
             UpdateActiveBossesTracker();
+            if (_stateVersion != runVersion || _level == null || _player == null || _player.IsDead) return;
 
             LevelWaveConfig cfg = _level.waveConfig;
             float scalingPerMin = cfg != null ? cfg.enemyScalingPerMinute : _level.enemyScalingPerMinute;
@@ -417,7 +468,8 @@ namespace Game.Enemies
                 _cachedOnEnemyShot,
                 _cachedOnSpawnDeathBurst,
                 _obstacleMask,
-                speedMult);
+                speedMult,
+                _combatPrefabs);
 
             _activeEnemies.Add(ctrl);
 
@@ -561,7 +613,7 @@ namespace Game.Enemies
                 HoverEnemyController3D e = _activeEnemies[i];
                 if (e == null || !e.IsTargetAlive || e.BossTrackerId < 0) continue;
                 int idx = FindTrackedBossIndex(e.BossTrackerId);
-                if (idx < 0) continue;
+                if (idx < 0 || idx >= _activeBosses.Count) continue;
 
                 BossInfo info = _activeBosses[idx];
                 info.Hp = Mathf.Max(0f, e.Hp);
@@ -577,7 +629,7 @@ namespace Game.Enemies
             if (ActiveBoss != null && ActiveBoss.IsTargetAlive && ActiveBoss.BossTrackerId >= 0)
             {
                 int idx = FindTrackedBossIndex(ActiveBoss.BossTrackerId);
-                if (idx >= 0)
+                if (idx >= 0 && idx < _activeBosses.Count)
                 {
                     BossInfo info = _activeBosses[idx];
                     info.Hp = Mathf.Max(0f, ActiveBoss.Hp);
@@ -668,6 +720,11 @@ namespace Game.Enemies
 
         private WavePhaseEntry ResolvePhase(LevelWaveConfig cfg, float runTime)
         {
+            if (cfg == null || cfg.phases == null || cfg.phases.Length == 0)
+            {
+                return new WavePhaseEntry { spawnInterval = 1.5f, maxConcurrentEnemies = 16, spawnBatchCount = 1, hpMultiplier = 1f, damageMultiplier = 1f, speedMultiplier = 1f };
+            }
+
             WavePhaseEntry best = cfg.phases[0];
             for (int i = 0; i < cfg.phases.Length; i++)
             {

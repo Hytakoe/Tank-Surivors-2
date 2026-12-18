@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed6a4ad58f95b2a439bc6671d24d72e6, type: 3}
+  m_Name: acid_sprayer
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.EnemyArchetypeData
+  enemyId: acid_sprayer
+  displayName:
+    ru: "\u041A\u0438\u0441\u043B\u043E\u0442\u043D\u044B\u0439 \u0440\u0430\u0441\u043F\u044B\u043B\u0438\u0442\u0435\u043B\u044C"
+    en: Acid Sprayer
+    tr: "Asit P\xFCsk\xFCrt\xFCc\xFC"
+  prefab3D: {fileID: 5220367379594670378, guid: faf153efcb9e73e429ff0596f64f272d, type: 3}
+  scale: 1
+  hoverMinY: 0.5
+  hitRadius: 1.15
+  maxHp: 135
+  moveSpeed: 2.55
+  contactDamage: 18
+  contactCooldown: 0.6
+  isRanged: 1
+  attackRange: 8.4
+  preferredRange: 5.8
+  shotInterval: 3.3
+  shotDamage: 11
+  shotSpeed: 9.2
+  startTimeSeconds: 90
+  spawnWeight: 6
+  xpReward: 9
+  partDropChance: 0.07
+  medkitDropChance: 0.02
+  scrapDropChance: 0.25
+  scrapAmount: 6
+  isMiniBoss: 0
+  deathStyle: 1
+  enableSwarmWeave: 0
+  weaveAmplitude: 0.18
+  weaveFrequency: 0.8
+  specialBehavior: 4
+  specialCooldown: 3.2
+  specialDuration: 1.2
+  specialRadius: 1.85
+  dashSpeedMultiplier: 2.3
+  slowMultiplier: 0.7
+  slowDuration: 2
+  hazardDuration: 3.5
+  hazardTickInterval: 0.5
+  hazardTickDamage: 6
+  shieldDamageMultiplier: 0.5
+  shieldRechargeDuration: 2.5
+  fanSpreadAngleDeg: 18
+  specialMinCount: 1
+  specialMaxCount: 2

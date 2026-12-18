@@ -8,6 +8,16 @@ namespace Game.Data
         HeavyCrashAndExplode = 1
     }
 
+    public enum EnemySpecialBehavior
+    {
+        None = 0,
+        Bombardier = 1,
+        CrystalSniper = 2,
+        CryoInterceptor = 3,
+        AcidSprayer = 4,
+        PrismGuard = 5
+    }
+
     [CreateAssetMenu(menuName = "TS2/Enemies/Enemy Archetype", fileName = "EnemyArchetype")]
     public sealed class EnemyArchetypeData : ScriptableObject
     {
@@ -49,5 +59,22 @@ namespace Game.Data
         public bool enableSwarmWeave;
         public float weaveAmplitude = 0.18f;
         public float weaveFrequency = 0.8f;
+
+        [Header("Biome Special Behavior")]
+        public EnemySpecialBehavior specialBehavior = EnemySpecialBehavior.None;
+        public float specialCooldown = 3.2f;
+        public float specialDuration = 1.2f;
+        public float specialRadius = 2.4f;
+        public float dashSpeedMultiplier = 2.3f;
+        public float slowMultiplier = 0.7f;
+        public float slowDuration = 2.0f;
+        public float hazardDuration = 3.5f;
+        public float hazardTickInterval = 0.5f;
+        public float hazardTickDamage = 6f;
+        public float shieldDamageMultiplier = 0.5f;
+        public float shieldRechargeDuration = 2.5f;
+        public float fanSpreadAngleDeg = 16f;
+        public int specialMinCount = 1;
+        public int specialMaxCount = 2;
     }
 }

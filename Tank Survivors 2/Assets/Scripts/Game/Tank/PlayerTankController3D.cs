@@ -11,6 +11,7 @@ namespace Game.Tank
         [SerializeField] private float pitchReturnSpeed = 14f;
 
         private ModularTankAssembler _assembler;
+        private TankMovement3D _movement;
         private float _hp = 100f;
         private float _maxHp = 100f;
         private float _armor;
@@ -27,15 +28,29 @@ namespace Game.Tank
 
         public event System.Action OnTankDestroyed;
 
+        private void Awake()
+        {
+            _movement = GetComponent<TankMovement3D>();
+        }
+
         public void Init(ModularTankAssembler assembler, float maxHp)
         {
+            if (_movement == null) _movement = GetComponent<TankMovement3D>();
             _assembler = assembler;
             _maxHp = Mathf.Max(1f, maxHp);
             _hp = _maxHp;
             IsDead = false;
             _invulnTimer = 0f;
             _currentHullPitch = 0f;
+            _movement?.ClearSlow();
             PublishHp();
+        }
+
+        public void ApplySlow(float multiplier, float duration)
+        {
+            if (IsDead) return;
+            if (_movement == null) _movement = GetComponent<TankMovement3D>();
+            _movement?.ApplySlow(multiplier, duration);
         }
 
         public void SyncMaxHpAndArmor(float newMaxHp, float armor)
@@ -125,6 +140,7 @@ namespace Game.Tank
             _invulnTimer = 2.5f;
             _isHitFlashing = false;
             _currentHullPitch = 0f;
+            _movement?.ClearSlow();
             _assembler?.SetHitFlash(false);
             PublishHp();
         }

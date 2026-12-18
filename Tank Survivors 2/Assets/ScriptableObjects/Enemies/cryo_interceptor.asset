@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed6a4ad58f95b2a439bc6671d24d72e6, type: 3}
+  m_Name: cryo_interceptor
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.EnemyArchetypeData
+  enemyId: cryo_interceptor
+  displayName:
+    ru: "\u041A\u0440\u0438\u043E-\u043F\u0435\u0440\u0435\u0445\u0432\u0430\u0442\u0447\u0438\u043A"
+    en: Cryo Interceptor
+    tr: "Kriyo \xD6nleyici"
+  prefab3D: {fileID: 2021451266557683228, guid: 13a11e0582d0c9844b0c19e2ea6ea672, type: 3}
+  scale: 1
+  hoverMinY: 0.5
+  hitRadius: 1.05
+  maxHp: 95
+  moveSpeed: 4.65
+  contactDamage: 15
+  contactCooldown: 0.6
+  isRanged: 1
+  attackRange: 11.5
+  preferredRange: 6.8
+  shotInterval: 2.4
+  shotDamage: 13
+  shotSpeed: 11.5
+  startTimeSeconds: 90
+  spawnWeight: 6
+  xpReward: 7
+  partDropChance: 0.06
+  medkitDropChance: 0.02
+  scrapDropChance: 0.24
+  scrapAmount: 5
+  isMiniBoss: 0
+  deathStyle: 1
+  enableSwarmWeave: 0
+  weaveAmplitude: 0.18
+  weaveFrequency: 0.8
+  specialBehavior: 3
+  specialCooldown: 3.2
+  specialDuration: 0.42
+  specialRadius: 2.4
+  dashSpeedMultiplier: 2.25
+  slowMultiplier: 0.7
+  slowDuration: 2
+  hazardDuration: 3.5
+  hazardTickInterval: 0.5
+  hazardTickDamage: 6
+  shieldDamageMultiplier: 0.5
+  shieldRechargeDuration: 2.5
+  fanSpreadAngleDeg: 16
+  specialMinCount: 1
+  specialMaxCount: 2

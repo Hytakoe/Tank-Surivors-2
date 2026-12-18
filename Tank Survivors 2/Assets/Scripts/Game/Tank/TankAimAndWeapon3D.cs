@@ -307,15 +307,43 @@ namespace Game.Tank
             }
 
             bool isDuplex = mode == WeaponFireMode.AlternatingDuplex;
-            TriggerRecoil(recoilDist, isLeft, isDuplex);
-            TriggerMuzzleFlash(isLeft, isDuplex);
+            bool hasDualBarrels = isDuplex && _assembler.FirePointL != null && _assembler.FirePointR != null;
+            bool duplexSimultaneousTwin = hasDualBarrels && count >= 2;
+
+            if (duplexSimultaneousTwin)
+            {
+                TriggerRecoil(recoilDist, true, true);
+                TriggerRecoil(recoilDist, false, true);
+                TriggerMuzzleFlash(true, true);
+                TriggerMuzzleFlash(false, true);
+            }
+            else
+            {
+                TriggerRecoil(recoilDist, isLeft, isDuplex);
+                TriggerMuzzleFlash(isLeft, isDuplex);
+            }
             TriggerShotFeel(weapon, mode, baseDir);
 
-            float spreadStep = mode == WeaponFireMode.BuckshotSpread
-                ? (weapon != null ? weapon.spreadAngleDeg : 24f) / Mathf.Max(1, count)
-                : 7.5f;
-
-            if (mode == WeaponFireMode.BuckshotSpread && count < 3) count = 3;
+            float spreadStep;
+            if (mode == WeaponFireMode.BuckshotSpread)
+            {
+                if (count < 3) count = 3;
+                spreadStep = (weapon != null ? weapon.spreadAngleDeg : 24f) / Mathf.Max(1, count);
+            }
+            else if (hasDualBarrels && count == 2)
+            {
+                // Два ствола Duplex уже разнесены по X (±0.145 м): стреляем строго параллельно,
+                // чтобы оба снаряда стабильно попадали даже в узкий коллайдер врага на любой дистанции.
+                spreadStep = 0f;
+            }
+            else if (count == 2)
+            {
+                spreadStep = 3.5f;
+            }
+            else
+            {
+                spreadStep = isDuplex ? 4.0f : 7.5f;
+            }
 
             for (int i = 0; i < count; i++)
             {
@@ -325,8 +353,14 @@ namespace Game.Tank
                     offsetAngle += Random.Range(-3.5f, 3.5f);
                 }
 
+                Vector3 spawnPos = muzzlePos;
+                if (duplexSimultaneousTwin)
+                {
+                    spawnPos = (i & 1) == 0 ? _assembler.FirePointL.position : _assembler.FirePointR.position;
+                }
+
                 Vector3 shotDir = Quaternion.AngleAxis(offsetAngle, Vector3.up) * baseDir;
-                onSpawnProjectile?.Invoke(muzzlePos, shotDir * projSpeed, finalDmg, isCrit, pierce, blast, scaleMult, turretCenter);
+                onSpawnProjectile?.Invoke(spawnPos, shotDir * projSpeed, finalDmg, isCrit, pierce, blast, scaleMult, turretCenter);
             }
 
             // Мифическая башня «Стандарт»: дублирующий выстрел назад

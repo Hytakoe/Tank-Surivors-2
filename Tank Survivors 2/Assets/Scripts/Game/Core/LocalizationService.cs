@@ -254,6 +254,7 @@ namespace Game.Core
             ["toast_purchase_ok"] = new[] { "Покупка получена!", "Purchase received!", "Satın alma tamamlandı!" },
             ["toast_purchase_fail"] = new[] { "Покупка отменена", "Purchase cancelled", "Satın alma iptal edildi" },
             ["toast_boss_incoming"] = new[] { "ВНИМАНИЕ! ОБНАРУЖЕН БОСС СЕКТОРА!", "WARNING! SECTOR BOSS INBOUND!", "DİKKAT! SEKTÖR BOSSU YAKLAŞIYOR!" },
+            ["toast_miniboss_incoming"] = new[] { "Мини-босс появился!", "Mini-boss appeared!", "Mini-boss ortaya çıktı!" },
             ["toast_core_destroyed"] = new[] { "Энергоядро босса уничтожено!", "Boss energy core destroyed!", "Boss enerji çekirdeği imha edildi!" },
             ["toast_medkit"] = new[] { "Ремкомплект: +{0} прочности", "Repair kit: +{0} HP", "Tamir kiti: +{0} HP" }
         };
