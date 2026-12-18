@@ -1,4 +1,4 @@
-"""Generate Batch 6A pilot 3D skin (Shogun: HullSidePlate, TurretKabuto, BarrelShroud) and fit-test on TS2 tank parts."""
+"""Generate Batch 6A v3 3D skin (Shogun: turret-mounted banners for 360-deg barrel clearance)."""
 
 import math
 import os
@@ -32,7 +32,12 @@ BARREL_NAMES = [
 
 SOCKET_TURRET = Vector((0.0, 0.0, 0.60))
 SOCKET_WEAPON = Vector((0.0, -0.55, 0.25))
-SHROUD_FORWARD_OFFSET = -0.52  # локальный Y вдоль ствола (-Y вперёд)
+
+SIDE_BASE_LENGTH = 2.90
+FRONT_BASE_WIDTH = 1.40
+SHROUD_INNER_WIDTH = 0.50
+SHROUD_INNER_ROOF_Z = 0.16
+SHROUD_FORWARD_OFFSET = -0.56
 
 
 def _signed_area_2d(pts):
@@ -173,14 +178,12 @@ class MeshKit:
             self._merge(sub, uv, top_uv=top_uv)
 
     def add_lofted_blade(self, sections, uv, top_uv=None, mirror_x=False):
-        """Swept low-poly armored horn/blade lofted through a list of (center, width_x, thick_y, height_z, rot_deg)."""
         variants = [False, True] if mirror_x else [False]
         for flip in variants:
             sub = bmesh.new()
             rings = []
             for pos, wx, ty, hz, rot_deg in sections:
                 hx, hy, hhz = wx * 0.5, ty * 0.5, hz * 0.5
-                # 4-угольный ромбовидно-плоский профиль лезвия
                 local_pts = [
                     Vector((0.0, -hy, 0.0)),
                     Vector((hx, 0.0, hhz)),
@@ -237,56 +240,115 @@ class MeshKit:
 
 
 def build_shogun_hull_side_plate(collection):
-    """Universal sode-style layered side armor plate. Pivot (0,0,0) = inner center; extends +X. Symmetric in Y."""
+    """Full-length segmented samurai side skirt (2.90 m base, stays strictly below Z=0.61 m)."""
     k = MeshKit()
 
-    # 1. Две внутренние силовые скобы крепления к борту корпуса (заходят чуть внутрь X=-0.05)
-    for y_pos in (-0.54, 0.54):
-        k.add_box((0.04, y_pos, 0.06), (0.18, 0.24, 0.24), PAL["dark_steel"], bevel=0.008)
-
-    # 2. Три перекрывающихся ступенчатых яруса пластин «содэ» (с лёгким вылетом наружу книзу)
-    # Верхний бронекозырёк (читается сверху под 45°)
+    k.add_box((0.02, 0.0, 0.04), (0.16, 2.52, 0.22), PAL["dark_steel"], bevel=0.008)
     k.add_box(
-        (0.11, 0.0, 0.17), (0.20, 1.66, 0.12), PAL["black"],
-        bevel=0.012, rot_deg=(0.0, 14.0, 0.0), taper_top=(0.82, 0.90), top_uv=PAL["enemy_frame"],
+        (0.11, 0.0, 0.19), (0.20, 2.74, 0.11), PAL["black"],
+        bevel=0.012, rot_deg=(0.0, 14.0, 0.0), taper_top=(0.82, 0.94), top_uv=PAL["enemy_frame"],
     )
-    # Золотая кромка по верхнему краю
-    k.add_box((0.17, 0.0, 0.235), (0.08, 1.46, 0.035), PAL["accent_orange_gold"], bevel=0.0, rot_deg=(0.0, 14.0, 0.0))
+    k.add_box((0.17, 0.0, 0.25), (0.075, 2.56, 0.032), PAL["accent_orange_gold"], bevel=0.0, rot_deg=(0.0, 14.0, 0.0))
 
-    # Средний основной ярус пластины
-    k.add_box(
-        (0.18, 0.0, 0.02), (0.16, 1.88, 0.17), PAL["enemy_frame"],
-        bevel=0.012, rot_deg=(0.0, 18.0, 0.0), taper_top=(0.88, 0.94), top_uv=PAL["black"],
-    )
-    # Нижний защитный ярус (чуть шире и сильнее отклонён наружу)
-    k.add_box(
-        (0.24, 0.0, -0.13), (0.15, 1.72, 0.15), PAL["black"],
-        bevel=0.010, rot_deg=(0.0, 20.0, 0.0), taper_top=(0.90, 0.92), top_uv=PAL["enemy_frame"],
-    )
-    # Нижний золотой кант
-    k.add_box((0.30, 0.0, -0.18), (0.06, 1.54, 0.035), PAL["accent_bronze"], bevel=0.0, rot_deg=(0.0, 20.0, 0.0))
+    seg_specs = [
+        (-1.12, 0.44),
+        (-0.58, 0.50),
+        (0.00, 0.56),
+        (0.58, 0.50),
+        (1.12, 0.44),
+    ]
+    for sy, slen in seg_specs:
+        k.add_box(
+            (0.18, sy, 0.03), (0.15, slen, 0.17), PAL["enemy_frame"],
+            bevel=0.010, rot_deg=(0.0, 18.0, 0.0), taper_top=(0.88, 0.92), top_uv=PAL["black"],
+        )
+        k.add_box(
+            (0.24, sy, -0.12), (0.14, slen * 0.94, 0.15), PAL["black"],
+            bevel=0.009, rot_deg=(0.0, 20.0, 0.0), taper_top=(0.90, 0.92), top_uv=PAL["enemy_frame"],
+        )
+        k.add_box((0.30, sy, -0.17), (0.055, slen * 0.84, 0.032), PAL["accent_bronze"], bevel=0.0, rot_deg=(0.0, 20.0, 0.0))
 
-    # 3. Центральный самурайский щиток-герб (мон) + светящиеся красные шнуры (одоси)
-    k.add_box((0.28, 0.0, 0.04), (0.08, 0.42, 0.28), PAL["accent_orange_gold"], bevel=0.010, rot_deg=(0.0, 16.0, 0.0), taper_top=(0.76, 0.80))
-    k.add_box((0.32, 0.0, 0.04), (0.04, 0.20, 0.14), PAL["glow_red"], bevel=0.0, rot_deg=(0.0, 16.0, 0.0))
+    k.add_box((0.28, 0.0, 0.04), (0.08, 0.44, 0.28), PAL["accent_orange_gold"], bevel=0.010, rot_deg=(0.0, 16.0, 0.0), taper_top=(0.76, 0.80))
+    k.add_box((0.32, 0.0, 0.04), (0.04, 0.22, 0.14), PAL["glow_red"], bevel=0.0, rot_deg=(0.0, 16.0, 0.0))
 
-    # Симметричные красные светящиеся полосы-стяжки на флангах
-    for y_cord in (-0.56, 0.56):
-        k.add_box((0.24, y_cord, 0.07), (0.06, 0.22, 0.05), PAL["glow_red"], bevel=0.0, rot_deg=(0.0, 16.0, 0.0))
-        k.add_box((0.29, y_cord, -0.07), (0.06, 0.20, 0.045), PAL["glow_red"], bevel=0.0, rot_deg=(0.0, 18.0, 0.0))
+    for y_cord in (-1.12, -0.58, 0.58, 1.12):
+        k.add_box((0.24, y_cord, 0.07), (0.055, 0.20, 0.045), PAL["glow_red"], bevel=0.0, rot_deg=(0.0, 16.0, 0.0))
+        k.add_box((0.29, y_cord, -0.07), (0.055, 0.18, 0.042), PAL["glow_red"], bevel=0.0, rot_deg=(0.0, 18.0, 0.0))
 
-    # Торцевые скошенные золотые отбойники спереди и сзади (симметрично)
-    for y_end, sgn in [(-0.88, -1.0), (0.88, 1.0)]:
-        k.add_box((0.18, y_end, 0.01), (0.16, 0.12, 0.28), PAL["accent_bronze"], bevel=0.008, rot_deg=(sgn * 14.0, 16.0, 0.0))
+    for y_end, sgn in [(-1.40, -1.0), (1.40, 1.0)]:
+        k.add_box(
+            (0.15, y_end, 0.04), (0.22, 0.16, 0.34), PAL["black"],
+            bevel=0.010, rot_deg=(sgn * 18.0, 14.0, sgn * -12.0), top_uv=PAL["accent_orange_gold"],
+        )
 
     return k.build_object("Skin_Shogun_HullSidePlate", collection)
 
 
-def build_shogun_turret_kabuto(collection):
-    """Universal mecha-samurai kabuto helmet crest + V-shaped kuwagata horns. Pivot (0,0,0) = base center."""
+def build_shogun_hull_front_plate(collection):
+    """Armored samurai front menpo-glacis shield (1.40 m base width, stays strictly below Z=0.53 m)."""
     k = MeshKit()
 
-    # 1. Гранёный купол кабуто на крыше башни (чёрный лак)
+    k.add_box((0.40, 0.20, 0.02), (0.18, 0.44, 0.20), PAL["dark_steel"], bevel=0.008, mirror_x=True)
+
+    shield_pts = [
+        (-0.42, -0.26), (0.42, -0.26),
+        (0.70, -0.06), (0.64, 0.12),
+        (-0.64, 0.12), (-0.70, -0.06),
+    ]
+    k.add_prism(
+        shield_pts, -0.14, 0.16, PAL["black"],
+        bevel=0.014, bottom_scale=(0.88, 0.90), top_scale=(0.84, 0.88), top_uv=PAL["enemy_frame"],
+    )
+
+    crest_pts = [
+        (-0.34, -0.20), (0.34, -0.20),
+        (0.56, -0.02), (0.46, 0.10),
+        (-0.46, 0.10), (-0.56, -0.02),
+    ]
+    k.add_prism(
+        crest_pts, 0.14, 0.23, PAL["accent_orange_gold"],
+        bevel=0.010, top_scale=(0.80, 0.82), top_uv=PAL["accent_orange_gold"],
+    )
+
+    k.add_box((0.0, -0.25, 0.01), (0.58, 0.08, 0.18), PAL["enemy_frame"], bevel=0.008, rot_deg=(-14.0, 0.0, 0.0))
+    k.add_box((0.0, -0.29, 0.04), (0.46, 0.04, 0.055), PAL["glow_red"], bevel=0.0, rot_deg=(-14.0, 0.0, 0.0))
+    k.add_box((0.0, -0.27, -0.05), (0.34, 0.04, 0.045), PAL["accent_bronze"], bevel=0.0, rot_deg=(-14.0, 0.0, 0.0))
+
+    k.add_box(
+        (0.54, -0.22, -0.04), (0.14, 0.24, 0.18), PAL["accent_orange_gold"],
+        bevel=0.008, rot_deg=(-16.0, 0.0, -24.0), taper_top=(0.65, 0.72), mirror_x=True,
+    )
+
+    return k.build_object("Skin_Shogun_HullFrontPlate", collection)
+
+
+def build_shogun_turret_banner(collection):
+    """Turret-mounted sashimono war-banner (rotates with turret -> zero barrel clipping!). Pivot at base."""
+    k = MeshKit()
+
+    # 1. Гнездо-держатель с передней лапой крепления, уходящей в корму башни (-Y)
+    k.add_box((0.0, -0.06, 0.00), (0.20, 0.28, 0.14), PAL["dark_steel"], bevel=0.009, taper_top=(0.82, 0.85), top_uv=PAL["accent_bronze"])
+
+    # 2. Компактное наклонённое назад (+Y, 26°) древко и золотая перекладина
+    tilt_x = -26.0
+    k.add_box((0.0, 0.16, 0.34), (0.068, 0.068, 0.72), PAL["enemy_frame"], bevel=0.007, rot_deg=(tilt_x, 0.0, 0.0))
+    k.add_box((0.0, 0.32, 0.67), (0.38, 0.072, 0.072), PAL["accent_orange_gold"], bevel=0.007, rot_deg=(tilt_x, 0.0, 0.0))
+    k.add_box((0.0, 0.36, 0.76), (0.08, 0.055, 0.14), PAL["accent_orange_gold"], bevel=0.005, rot_deg=(tilt_x, 0.0, 0.0), taper_top=(0.25, 0.45))
+
+    # 3. Жёсткое полотнище знамени с золотой рамкой и красным клановым символом
+    k.add_box((0.0, 0.22, 0.45), (0.32, 0.050, 0.42), PAL["black"], bevel=0.007, rot_deg=(tilt_x, 0.0, 0.0), top_uv=PAL["enemy_frame"])
+    k.add_box((0.0, 0.13, 0.24), (0.34, 0.060, 0.058), PAL["accent_bronze"], bevel=0.005, rot_deg=(tilt_x, 0.0, 0.0))
+    k.add_box((0.155, 0.22, 0.45), (0.036, 0.060, 0.40), PAL["accent_orange_gold"], bevel=0.0, rot_deg=(tilt_x, 0.0, 0.0), mirror_x=True)
+    k.add_box((0.0, 0.22, 0.46), (0.12, 0.066, 0.26), PAL["glow_red"], bevel=0.0, rot_deg=(tilt_x, 0.0, 0.0))
+    k.add_box((0.0, 0.22, 0.48), (0.095, 0.076, 0.095), PAL["accent_orange_gold"], bevel=0.0, rot_deg=(tilt_x, 45.0, 0.0))
+
+    return k.build_object("Skin_Shogun_TurretBanner", collection)
+
+
+def build_shogun_turret_kabuto(collection):
+    """Universal mecha-samurai kabuto helmet crest + brow visor + V-shaped kuwagata horns."""
+    k = MeshKit()
+
     dome_pts = [
         (-0.34, -0.34), (0.34, -0.34),
         (0.46, -0.06), (0.42, 0.32),
@@ -298,11 +360,18 @@ def build_shogun_turret_kabuto(collection):
         bevel=0.014, top_scale=(0.70, 0.74), top_uv=PAL["enemy_frame"],
     )
 
-    # Центральный золотой гребень и два боковых ребра жёсткости на куполе
+    visor_pts = [
+        (-0.36, -0.46), (0.36, -0.46),
+        (0.46, -0.24), (-0.46, -0.24),
+    ]
+    k.add_prism(
+        visor_pts, 0.00, 0.075, PAL["accent_bronze"],
+        bevel=0.008, top_scale=(0.90, 0.90), top_uv=PAL["accent_orange_gold"],
+    )
+
     k.add_box((0.0, 0.06, 0.19), (0.10, 0.66, 0.07), PAL["accent_orange_gold"], bevel=0.008, taper_top=(0.65, 0.85))
     k.add_box((0.20, 0.08, 0.17), (0.06, 0.56, 0.05), PAL["accent_bronze"], bevel=0.0, rot_deg=(0.0, 16.0, 0.0), mirror_x=True)
 
-    # 2. Задний многослойный назатыльник-сикоро (ступенчатые пластины сзади +Y — отлично читаются сверху)
     shikoro1_pts = [
         (-0.48, 0.26), (0.48, 0.26),
         (0.60, 0.52), (0.36, 0.64),
@@ -321,10 +390,8 @@ def build_shogun_turret_kabuto(collection):
         shikoro2_pts, -0.05, 0.05, PAL["black"],
         bevel=0.010, top_scale=(0.88, 0.90), top_uv=PAL["accent_bronze"],
     )
-    # Светящаяся красная полоса шнуровки на сикоро
     k.add_box((0.0, 0.58, 0.095), (0.74, 0.06, 0.035), PAL["glow_red"], bevel=0.0)
 
-    # 3. Боковые крылышки-отвороты шлема (фукигаэси) по бокам X = ±0.48
     k.add_box(
         (0.49, -0.08, 0.10), (0.12, 0.34, 0.20), PAL["black"],
         bevel=0.010, rot_deg=(0.0, 26.0, -14.0), top_uv=PAL["accent_orange_gold"], mirror_x=True,
@@ -334,21 +401,16 @@ def build_shogun_turret_kabuto(collection):
         bevel=0.0, rot_deg=(0.0, 26.0, -14.0), mirror_x=True,
     )
 
-    # 4. Центральный золотой медальон (маэдатэ) с красным кристаллом на лбу (-Y)
     k.add_box((0.0, -0.35, 0.18), (0.28, 0.16, 0.24), PAL["accent_orange_gold"], bevel=0.012, rot_deg=(-12.0, 0.0, 0.0), taper_top=(0.80, 0.80))
     k.add_box((0.0, -0.43, 0.19), (0.14, 0.06, 0.14), PAL["glow_red"], bevel=0.0, rot_deg=(-12.0, 45.0, 0.0))
 
-    # 5. Массивные V-образные самурайские рога-кувагата (главный силуэт скина сверху!)
     horn_sections = [
-        # (center, width_x, thick_y, height_z, rot_deg)
         ((0.08, -0.38, 0.18), 0.12, 0.08, 0.12, (-12.0, -18.0, 14.0)),
         ((0.36, -0.52, 0.34), 0.14, 0.09, 0.16, (-16.0, -24.0, 24.0)),
         ((0.66, -0.50, 0.52), 0.12, 0.08, 0.15, (-8.0, -14.0, 6.0)),
         ((0.84, -0.30, 0.68), 0.05, 0.05, 0.06, (8.0, 10.0, -18.0)),
     ]
     k.add_lofted_blade(horn_sections, PAL["accent_orange_gold"], top_uv=PAL["accent_orange_gold"], mirror_x=True)
-
-    # Нижние бронзовые усиления у основания рогов
     k.add_box(
         (0.24, -0.42, 0.24), (0.26, 0.09, 0.08), PAL["accent_bronze"],
         bevel=0.008, rot_deg=(-12.0, -28.0, 22.0), mirror_x=True,
@@ -358,53 +420,47 @@ def build_shogun_turret_kabuto(collection):
 
 
 def build_shogun_barrel_shroud(collection):
-    """Universal open U-channel tsuba barrel shroud. Inner clearance: X=±0.38 m (0.76 m), Z>=+0.21 m, open bottom."""
+    """Snug-fitting U-channel tsuba shroud normalized to inner width 0.50 m and inner roof Z=+0.16 m."""
     k = MeshKit()
 
-    # 1. Верхний бронированный мост-кожух (над осью ствола Z = +0.21..+0.30 — свободно пропускает все 7 стволов!)
     bridge_pts = [
-        (-0.36, -0.36), (0.36, -0.36),
-        (0.44, -0.14), (0.44, 0.24),
-        (0.32, 0.34), (-0.32, 0.34),
-        (-0.44, 0.24), (-0.44, -0.14),
+        (-0.24, -0.38), (0.24, -0.38),
+        (0.32, -0.14), (0.32, 0.24),
+        (0.22, 0.34), (-0.22, 0.34),
+        (-0.32, 0.24), (-0.32, -0.14),
     ]
     k.add_prism(
-        bridge_pts, 0.21, 0.30, PAL["black"],
-        bevel=0.012, top_scale=(0.86, 0.90), top_uv=PAL["enemy_frame"],
+        bridge_pts, 0.16, 0.24, PAL["black"],
+        bevel=0.010, top_scale=(0.86, 0.90), top_uv=PAL["enemy_frame"],
     )
 
-    # Центральный золотой самурайский гребень поверх моста + светящиеся красные прорези охлаждения
-    k.add_box((0.0, -0.02, 0.325), (0.14, 0.62, 0.06), PAL["accent_orange_gold"], bevel=0.008, taper_top=(0.68, 0.85))
-    k.add_box((0.20, -0.04, 0.31), (0.08, 0.42, 0.03), PAL["glow_red"], bevel=0.0, mirror_x=True)
+    k.add_box((0.0, -0.02, 0.265), (0.11, 0.62, 0.055), PAL["accent_orange_gold"], bevel=0.007, taper_top=(0.68, 0.85))
+    k.add_box((0.15, -0.04, 0.25), (0.06, 0.42, 0.028), PAL["glow_red"], bevel=0.0, mirror_x=True)
 
-    # 2. Боковые П-образные вертикальные щёки (внутренняя грань строго на X >= 0.38 м -> чистый зазор даже для Barrel_Rail!)
     k.add_box(
-        (0.43, -0.02, 0.10), (0.10, 0.56, 0.30), PAL["enemy_frame"],
-        bevel=0.010, top_uv=PAL["black"], mirror_x=True,
+        (0.295, -0.02, 0.06), (0.09, 0.56, 0.26), PAL["enemy_frame"],
+        bevel=0.009, top_uv=PAL["black"], mirror_x=True,
     )
 
-    # 3. Характерные боковые «гарды-цуба» с золотой окантовкой (читаемый силуэт сверху)
     tsuba_pts = [
-        (0.46, -0.22), (0.62, -0.12),
-        (0.62, 0.14), (0.46, 0.22),
+        (0.33, -0.22), (0.45, -0.11),
+        (0.45, 0.14), (0.33, 0.22),
     ]
     k.add_prism(
-        tsuba_pts, 0.02, 0.22, PAL["black"],
-        bevel=0.010, top_scale=(0.86, 0.86), top_uv=PAL["accent_orange_gold"], mirror_x=True,
+        tsuba_pts, -0.02, 0.17, PAL["black"],
+        bevel=0.009, top_scale=(0.86, 0.86), top_uv=PAL["accent_orange_gold"], mirror_x=True,
     )
-    k.add_box((0.57, 0.0, 0.12), (0.06, 0.20, 0.08), PAL["glow_red"], bevel=0.0, mirror_x=True)
+    k.add_box((0.41, 0.0, 0.08), (0.05, 0.18, 0.075), PAL["glow_red"], bevel=0.0, mirror_x=True)
 
-    # 4. Два выступающих вперёд золотых клинка-направляющих вдоль ствола (до Y = -0.58)
     k.add_box(
-        (0.43, -0.40, 0.16), (0.08, 0.36, 0.13), PAL["accent_orange_gold"],
-        bevel=0.008, rot_deg=(0.0, 0.0, 6.0), taper_top=(0.70, 0.82), mirror_x=True,
+        (0.295, -0.40, 0.11), (0.07, 0.36, 0.11), PAL["accent_orange_gold"],
+        bevel=0.007, rot_deg=(0.0, 0.0, 5.0), taper_top=(0.70, 0.82), mirror_x=True,
     )
 
     return k.build_object("Skin_Shogun_BarrelShroud", collection)
 
 
 def get_part_meshes_and_bounds(root_name):
-    """Collect root object + child meshes and compute local bounding box relative to root."""
     root = bpy.data.objects.get(root_name)
     if root is None:
         return None, None, None
@@ -414,8 +470,7 @@ def get_part_meshes_and_bounds(root_name):
     min_v = Vector((1e9, 1e9, 1e9))
     max_v = Vector((-1e9, -1e9, -1e9))
 
-    candidates = [root] + list(root.children_recursive)
-    for o in candidates:
+    for o in [root] + list(root.children_recursive):
         if o.type != "MESH" or not o.data.vertices:
             continue
         rel_m = inv_root @ o.matrix_world
@@ -434,7 +489,20 @@ def get_part_meshes_and_bounds(root_name):
     return root, items, (min_v, max_v)
 
 
-def _append_mesh(dst_bm, src_mesh, xform):
+def _remap_uv_to_gunmetal(uv):
+    u_val, v_val = uv[0], uv[1]
+    if abs(v_val - 0.9375) < 0.06 and u_val < 0.50:
+        if u_val < 0.125:
+            return PAL["player_steel_base"]
+        if u_val < 0.25:
+            return PAL["player_steel_shadow"]
+        return PAL["dark_steel"]
+    if abs(v_val - 0.8125) < 0.06 and u_val < 0.125:
+        return PAL["player_steel_base"]
+    return uv
+
+
+def _append_mesh(dst_bm, src_mesh, xform, recolor_gunmetal=False):
     uv_dst = dst_bm.loops.layers.uv.verify()
     tmp = bmesh.new()
     tmp.from_mesh(src_mesh)
@@ -449,55 +517,113 @@ def _append_mesh(dst_bm, src_mesh, xform):
             continue
         nf.smooth = False
         for l_dst, l_src in zip(nf.loops, f.loops):
-            l_dst[uv_dst].uv = l_src[uv_src].uv
+            src_uv = l_src[uv_src].uv
+            l_dst[uv_dst].uv = _remap_uv_to_gunmetal(src_uv) if recolor_gunmetal else src_uv
     tmp.free()
 
 
-def build_fitted_tank_preview(name, hull_name, turret_name, barrel_name, side_obj, kabuto_obj, shroud_obj, collection):
-    """Assemble full tank (Hull + Turret + Barrel) + Shogun 3D attachments into one temp mesh for preview."""
+def compute_hull_fit(h_bounds):
+    hull_w = h_bounds[1].x - h_bounds[0].x
+    hull_len = h_bounds[1].y - h_bounds[0].y
+    hull_half_x = max(abs(h_bounds[0].x), abs(h_bounds[1].x))
+    hull_mid_y = 0.5 * (h_bounds[0].y + h_bounds[1].y)
+
+    return {
+        "side_x": hull_half_x - 0.03,
+        "side_y": hull_mid_y,
+        "side_z": 0.34,
+        "side_scale_y": (hull_len * 0.92) / SIDE_BASE_LENGTH,
+        "front_y": h_bounds[0].y + 0.06,
+        "front_z": 0.30,
+        "front_scale_x": (hull_w * 0.62) / FRONT_BASE_WIDTH,
+    }
+
+
+def compute_turret_fit(t_bounds):
+    t_half_x = max(abs(t_bounds[0].x), abs(t_bounds[1].x))
+    return {
+        "kabuto_z": t_bounds[1].z - 0.05,
+        # Задние плечи башни: вынесены чуть наружу от shikoro кабуто, вращаются вместе с башней
+        "banner_x": max(t_half_x * 0.78, 0.62),
+        "banner_y": t_bounds[1].y - 0.16,
+        "banner_z": t_bounds[1].z - 0.16,
+    }
+
+
+def compute_barrel_fit(b_bounds):
+    barrel_w = max(abs(b_bounds[0].x), abs(b_bounds[1].x)) * 2.0
+    barrel_max_z = b_bounds[1].z
+    scale_x = (barrel_w + 0.04) / SHROUD_INNER_WIDTH
+    scale_z = max(1.0, (barrel_max_z + 0.025) / SHROUD_INNER_ROOF_Z)
+    return scale_x, scale_z
+
+
+def build_fitted_tank_preview(
+    name, hull_name, turret_name, barrel_name, parts_dict, collection, turret_yaw_deg=0.0
+):
+    """Assemble gunmetal tank + Shogun attachments (supports rotating turret to prove 360-deg clearance)."""
     u.clear_objects(name)
     _, h_items, h_bounds = get_part_meshes_and_bounds(hull_name)
     _, t_items, t_bounds = get_part_meshes_and_bounds(turret_name)
-    _, b_items, _ = get_part_meshes_and_bounds(barrel_name)
+    _, b_items, b_bounds = get_part_meshes_and_bounds(barrel_name)
 
     if not (h_items and t_items and b_items):
         return None
 
     bm = bmesh.new()
 
-    # 1. Hull at origin
+    # 1. Корпус и низкопрофильные обвесы корпуса (строго Z <= 0.61 м)
     for o, rel_m in h_items:
-        _append_mesh(bm, o.data, rel_m)
+        _append_mesh(bm, o.data, rel_m, recolor_gunmetal=True)
 
-    # 2. Turret at SOCKET_TURRET
-    turret_xform = Matrix.Translation(SOCKET_TURRET)
-    for o, rel_m in t_items:
-        _append_mesh(bm, o.data, turret_xform @ rel_m)
-
-    # 3. Barrel at SOCKET_TURRET + SOCKET_WEAPON
-    weapon_pos = SOCKET_TURRET + SOCKET_WEAPON
-    barrel_xform = Matrix.Translation(weapon_pos)
-    for o, rel_m in b_items:
-        _append_mesh(bm, o.data, barrel_xform @ rel_m)
-
-    # 4. Attach Skin_Shogun_HullSidePlate on both flanks (+X normal, -X rotated 180 deg around Z)
-    hull_half_x = max(abs(h_bounds[0].x), abs(h_bounds[1].x))
-    side_x = hull_half_x - 0.03
-    side_z = 0.34
-    _append_mesh(bm, side_obj.data, Matrix.Translation((side_x, 0.0, side_z)))
+    hf = compute_hull_fit(h_bounds)
+    side_scale_m = Matrix.Diagonal((1.0, hf["side_scale_y"], 1.0, 1.0))
     _append_mesh(
-        bm,
-        side_obj.data,
-        Matrix.Translation((-side_x, 0.0, side_z)) @ Euler((0.0, 0.0, math.pi), "XYZ").to_matrix().to_4x4(),
+        bm, parts_dict["side"].data,
+        Matrix.Translation((hf["side_x"], hf["side_y"], hf["side_z"])) @ side_scale_m,
+    )
+    _append_mesh(
+        bm, parts_dict["side"].data,
+        Matrix.Translation((-hf["side_x"], hf["side_y"], hf["side_z"]))
+        @ Euler((0.0, 0.0, math.pi), "XYZ").to_matrix().to_4x4()
+        @ side_scale_m,
     )
 
-    # 5. Attach Skin_Shogun_TurretKabuto on top of turret roof
-    kabuto_z = SOCKET_TURRET.z + t_bounds[1].z - 0.05
-    _append_mesh(bm, kabuto_obj.data, Matrix.Translation((0.0, 0.02, kabuto_z)))
+    front_scale_m = Matrix.Diagonal((hf["front_scale_x"], 1.0, 1.0, 1.0))
+    _append_mesh(
+        bm, parts_dict["front"].data,
+        Matrix.Translation((0.0, hf["front_y"], hf["front_z"])) @ front_scale_m,
+    )
 
-    # 6. Attach Skin_Shogun_BarrelShroud around barrel
-    shroud_pos = weapon_pos + Vector((0.0, SHROUD_FORWARD_OFFSET, 0.0))
-    _append_mesh(bm, shroud_obj.data, Matrix.Translation(shroud_pos))
+    # 2. Башня (с заданным углом поворота turret_yaw_deg) + Кабуто + Парные знамёна на башне
+    turret_xform = (
+        Matrix.Translation(SOCKET_TURRET)
+        @ Euler((0.0, 0.0, math.radians(turret_yaw_deg)), "XYZ").to_matrix().to_4x4()
+    )
+    for o, rel_m in t_items:
+        _append_mesh(bm, o.data, turret_xform @ rel_m, recolor_gunmetal=True)
+
+    tf = compute_turret_fit(t_bounds)
+    _append_mesh(bm, parts_dict["kabuto"].data, turret_xform @ Matrix.Translation((0.0, 0.02, tf["kabuto_z"])))
+
+    for sgn in (1.0, -1.0):
+        banner_local = (
+            Matrix.Translation((sgn * tf["banner_x"], tf["banner_y"], tf["banner_z"]))
+            @ Euler((0.0, math.radians(sgn * 14.0), math.radians(-sgn * 18.0)), "XYZ").to_matrix().to_4x4()
+        )
+        _append_mesh(bm, parts_dict["banner"].data, turret_xform @ banner_local)
+
+    # 3. Ствол + плотно облегающий кожух (вращаются вместе с башней)
+    barrel_xform = turret_xform @ Matrix.Translation(SOCKET_WEAPON)
+    for o, rel_m in b_items:
+        _append_mesh(bm, o.data, barrel_xform @ rel_m, recolor_gunmetal=True)
+
+    shroud_sx, shroud_sz = compute_barrel_fit(b_bounds)
+    shroud_local = (
+        Matrix.Translation((0.0, SHROUD_FORWARD_OFFSET, 0.0))
+        @ Matrix.Diagonal((shroud_sx, 1.0, shroud_sz, 1.0))
+    )
+    _append_mesh(bm, parts_dict["shroud"].data, barrel_xform @ shroud_local)
 
     mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
@@ -513,7 +639,6 @@ def build_fitted_tank_preview(name, hull_name, turret_name, barrel_name, side_ob
 
 
 def render_pair_preview(objs, out_png_path):
-    """Render two fitted tank variants side by side from 45-deg top and 3/4 views."""
     valid = [o for o in objs if o is not None]
     if not valid:
         return
@@ -551,7 +676,7 @@ def render_pair_preview(objs, out_png_path):
             mn, mx = u._world_bbox(o)
             width = max(mx.x - mn.x, 1.0)
             o.location = (cursor_x + width * 0.5, 0.0, 0.0)
-            cursor_x += width + 1.4
+            cursor_x += width + 1.5
 
         bpy.context.view_layer.update()
         bounds = [u._world_bbox(o) for o in valid]
@@ -565,14 +690,12 @@ def render_pair_preview(objs, out_png_path):
         scene.render.resolution_y = 480
         scene.render.resolution_percentage = 100
 
-        # View 1: 45-deg top-down (facing front -Y)
-        cam_obj.location = center + Vector((0.0, -span * 1.10, span * 1.05))
+        cam_obj.location = center + Vector((0.0, -span * 1.08, span * 1.05))
         u._look_at(cam_obj, center)
         scene.render.filepath = left_png
         bpy.ops.render.render(write_still=True)
 
-        # View 2: 3/4 hero angle
-        cam_obj.location = center + Vector((span * 0.90, -span * 1.05, span * 0.45))
+        cam_obj.location = center + Vector((span * 0.88, -span * 1.02, span * 0.45))
         u._look_at(cam_obj, center)
         scene.render.filepath = right_png
         bpy.ops.render.render(write_still=True)
@@ -602,29 +725,35 @@ def render_pair_preview(objs, out_png_path):
 
 
 def print_fit_audit():
-    """Verify clearance across all 5 hulls, 5 turrets, and 7 barrels and print Unity offsets."""
-    print("\n=== FIT AUDIT & UNITY OFFSETS (Shogun) ===")
-    print("HullSidePlate (mount L at +X rotY=0, R at -X rotY=180; Unity localPosition = (±X, 0.340, 0.0)):")
+    print("\n=== FIT AUDIT & DYNAMIC SCALES (Shogun v3 - 360-deg Clear) ===")
+    print("Base Tank Tint Suggestion (Unity): Gunmetal Dark Steel (#4A5360 / #3C4450)")
+    print("\n[HULLS] Strictly below Z=0.61 m (barrel sweep >= 0.65 m):")
     for h in HULL_NAMES:
         _, _, b = get_part_meshes_and_bounds(h)
         if b:
-            half_x = max(abs(b[0].x), abs(b[1].x))
-            print(f"  {h:14s}: halfX={half_x:.3f} -> mountX=±{half_x - 0.03:.3f}")
+            hf = compute_hull_fit(b)
+            print(
+                f"  {h:14s}: sideX=±{hf['side_x']:.3f} scaleLen={hf['side_scale_y']:.3f} | "
+                f"frontY={hf['front_y']:.3f} scaleW={hf['front_scale_x']:.3f}"
+            )
 
-    print("TurretKabuto (child of Turret root; Unity localPosition = (0.0, roofY, -0.020)):")
+    print("\n[TURRETS] Kabuto + Twin TurretBanners (parented to Turret -> rotate with barrel!):")
     for t in TURRET_NAMES:
         _, _, b = get_part_meshes_and_bounds(t)
         if b:
-            print(f"  {t:15s}: maxZ={b[1].z:.3f} -> mountY={b[1].z - 0.05:.3f}")
+            tf = compute_turret_fit(b)
+            print(
+                f"  {t:15s}: kabutoZ={tf['kabuto_z']:.3f} | "
+                f"banner=(±{tf['banner_x']:.3f}, {tf['banner_y']:.3f}, {tf['banner_z']:.3f}), leanOut=±14 deg, yaw=∓18 deg"
+            )
 
-    print("BarrelShroud (inner X=±0.380 m, inner roof Z=+0.210 m; child of Weapon root at forward=+0.520 m):")
+    print("\n[BARRELS] BarrelShroud dynamic snug fit (inner base 0.50 x 0.16 m):")
     for br in BARREL_NAMES:
         _, _, b = get_part_meshes_and_bounds(br)
         if b:
-            half_x = max(abs(b[0].x), abs(b[1].x))
-            max_z = b[1].z
-            status = "CLEAR" if (half_x <= 0.38 and max_z <= 0.21) else "TIGHT/CLIP!"
-            print(f"  {br:15s}: halfX={half_x:.3f}, maxZ={max_z:.3f} -> {status}")
+            sx, sz = compute_barrel_fit(b)
+            bw = max(abs(b[0].x), abs(b[1].x)) * 2.0
+            print(f"  {br:15s}: width={bw:.3f} maxZ={b[1].z:.3f} -> scaleX={sx:.3f}, scaleZ={sz:.3f}")
 
 
 def count_tris(obj):
@@ -634,36 +763,45 @@ def count_tris(obj):
 def main():
     col = u.get_or_create_collection(COLLECTION_NAME)
 
-    side_plate = build_shogun_hull_side_plate(col)
-    kabuto = build_shogun_turret_kabuto(col)
-    shroud = build_shogun_barrel_shroud(col)
+    parts = {
+        "side": build_shogun_hull_side_plate(col),
+        "front": build_shogun_hull_front_plate(col),
+        "banner": build_shogun_turret_banner(col),
+        "kabuto": build_shogun_turret_kabuto(col),
+        "shroud": build_shogun_barrel_shroud(col),
+    }
 
     os.makedirs(EXPORT_DIR, exist_ok=True)
-    for obj in (side_plate, kabuto, shroud):
+    total_tris = 0
+    for key, obj in parts.items():
         fbx_path = os.path.join(EXPORT_DIR, f"{obj.name}.fbx")
         u.export_clean_fbx(obj, fbx_path)
+        t = count_tris(obj)
+        mult = 2 if key in ("side", "banner") else 1
+        total_tris += t * mult
         dims = obj.dimensions
         print(
-            f"[OK] {obj.name}: {count_tris(obj)} tris | "
+            f"[OK] {obj.name}: {t} tris (x{mult}) | "
             f"{dims.x:.2f} x {dims.y:.2f} x {dims.z:.2f} m | {fbx_path}"
         )
 
+    print(f"[TOTAL SHOGUN ATTACHMENTS ON TANK] {total_tris} tris")
     print_fit_audit()
 
-    # Превью на двух контрастных сборках: базовый + Duplex и тяжёлый Fortress + Command + Rail
+    # Левый танк: башня вперёд (0°); правый танк: башня повёрнута назад на 145° (проверка 360° зазора)
     tank_a = build_fitted_tank_preview(
         "_Preview_Shogun_StdDuplex", "Hull_Standard", "Turret_Standard", "Barrel_Duplex",
-        side_plate, kabuto, shroud, col,
+        parts, col, turret_yaw_deg=0.0,
     )
     tank_b = build_fitted_tank_preview(
-        "_Preview_Shogun_FortressRail", "Hull_Fortress", "Turret_Command", "Barrel_Rail",
-        side_plate, kabuto, shroud, col,
+        "_Preview_Shogun_FortressRail_Turned", "Hull_Fortress", "Turret_Command", "Barrel_Rail",
+        parts, col, turret_yaw_deg=145.0,
     )
     try:
         render_pair_preview([tank_a, tank_b], PREVIEW_PATH)
         print(f"[PREVIEW] {PREVIEW_PATH}")
     finally:
-        u.clear_objects(["_Preview_Shogun_StdDuplex", "_Preview_Shogun_FortressRail"])
+        u.clear_objects(["_Preview_Shogun_StdDuplex", "_Preview_Shogun_FortressRail_Turned"])
 
     if SAVE_BLEND:
         bpy.ops.wm.save_mainfile()
