@@ -19,6 +19,7 @@ namespace YG
         // Скины и покупки за Ян
         public string equippedSkinId = "skin_default";
         public List<string> ownedSkinIds = new List<string> { "skin_default" };
+        public string customSkinColorHex = "#00D8FF";
         public List<string> ownedPermanentProductIds = new List<string>();
         public bool hasDoubleScrapMultiplier = false;
         public List<string> processedPurchaseTokens = new List<string>();

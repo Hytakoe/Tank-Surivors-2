@@ -184,6 +184,7 @@ namespace Game.Platform
             if (YG2.saves.unlockedPartArchetypes == null) YG2.saves.unlockedPartArchetypes = new List<string>();
             if (YG2.saves.ownedSkinIds == null) YG2.saves.ownedSkinIds = new List<string> { "skin_default" };
             if (!YG2.saves.ownedSkinIds.Contains("skin_default")) YG2.saves.ownedSkinIds.Add("skin_default");
+            if (string.IsNullOrEmpty(YG2.saves.customSkinColorHex)) YG2.saves.customSkinColorHex = "#00D8FF";
             if (YG2.saves.ownedPermanentProductIds == null) YG2.saves.ownedPermanentProductIds = new List<string>();
             if (YG2.saves.processedPurchaseTokens == null) YG2.saves.processedPurchaseTokens = new List<string>();
             if (YG2.saves.completedLevelIds == null) YG2.saves.completedLevelIds = new List<string>();

@@ -7,9 +7,9 @@
         false,
         false
     ],
-    "idSave": 1290,
+    "idSave": 1305,
     "schemaVersion": 1,
-    "scrapBalance": 4875,
+    "scrapBalance": 4125,
     "metaUpgradeIds": [
         "meta_armor_hull",
         "meta_ordnance",
@@ -27,12 +27,17 @@
         2
     ],
     "unlockedPartArchetypes": [],
-    "equippedSkinId": "skin_crimson",
+    "equippedSkinId": "Skin_3D_RuslanMartin",
     "ownedSkinIds": [
         "skin_default",
         "skin_cobalt",
-        "skin_crimson"
+        "skin_crimson",
+        "Skin_Color_Black",
+        "Skin_3D_RuslanMartin",
+        "Skin_3D_Architect",
+        "Skin_Color_Custom"
     ],
+    "customSkinColorHex": "#078831",
     "ownedPermanentProductIds": [],
     "hasDoubleScrapMultiplier": false,
     "processedPurchaseTokens": [],

@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49ab6f07b30f7424585b60036e2f012e, type: 3}
+  m_Name: Skin_3D_Royal
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.TankSkinData
+  skinId: Skin_3D_Royal
+  title:
+    ru: "\u041A\u043E\u0440\u043E\u043B\u0435\u0432\u0441\u043A\u0438\u0439 \u0427\u0435\u043C\u043F\u0438\u043E\u043D"
+    en: Royal Champion
+    tr: "Kraliyet \u015Eampiyonu"
+  description:
+    ru: "\u0416\u0435\u043C\u0447\u0443\u0436\u043D\u043E-\u0437\u043E\u043B\u043E\u0442\u0430\u044F
+      \u0431\u0440\u043E\u043D\u044F, \u043A\u043E\u0440\u043E\u043D\u0430 \u0438
+      \u043A\u0440\u044B\u043B\u0430\u0442\u044B\u0435 \u0441\u043E\u043F\u043B\u0430."
+    en: Pearl-gold plating, diadem crown and winged thrusters.
+    tr: "\u0130nci-alt\u0131n z\u0131rh, ta\xE7 ve kanatl\u0131 iticiler."
+  previewIcon: {fileID: 0}
+  unlockType: 1
+  scrapCost: 1500
+  yandexProductId: 
+  secretCode: 
+  hideUntilUnlocked: 0
+  isCustomColor: 0
+  baseTintColor: {r: 0.65882355, g: 0.6901961, b: 0.7294118, a: 1}
+  primaryArmorTint: {r: 0.65882355, g: 0.6901961, b: 0.7294118, a: 1}
+  secondaryAccentColor: {r: 0.72156864, g: 0.29803923, b: 1, a: 1}
+  optionalPaletteOverride: {fileID: 0}
+  hullSide:
+    prefab: {fileID: 919132149155446097, guid: f2b422e7ec404fb7a471d8ed998c938c, type: 3}
+    baseLength: 2.9
+    lengthFactor: 0.92
+    xInset: 0.03
+    yHeight: 0.34
+    zOffset: 0
+  hullFront:
+    prefab: {fileID: 919132149155446097, guid: 8091d8c9854b4854ba56e020693d7274, type: 3}
+    baseWidth: 1.45
+    widthFactor: 0.66
+    frontInset: 0.12
+    yHeight: 0.29
+  hullRear:
+    prefab: {fileID: 0}
+    baseWidth: 1.68
+    widthFactor: 0.88
+    rearInset: 0.1
+    yHeight: 0.31
+  turretCrown:
+    prefab: {fileID: 919132149155446097, guid: 927143b846174192a28924f2bd78b9a0, type: 3}
+    topOffsetY: -0.05
+    forwardOffsetZ: 0
+  turretSideOrRear:
+    mode: 1
+    prefab: {fileID: 919132149155446097, guid: c3c129823fbe462da47552e0f7072358, type: 3}
+    xWidthFactor: 0.76
+    minAbsX: 0.58
+    rearInsetZ: 0.16
+    topOffsetY: -0.18
+    leanOutDeg: 18
+    yawOutDeg: 14
+    baseWidth: 1.16
+    widthFactor: 0.82
+    minScaleX: 0.75
+    minHeightY: 0.16
+  barrelShroud:
+    prefab: {fileID: 919132149155446097, guid: 32f9dd0bbbd24081a2f3386b24521bbf, type: 3}
+    innerBaseWidth: 0.5
+    innerBaseHeight: 0.16
+    widthPadding: 0.04
+    heightPadding: 0.025
+    forwardOffsetZ: 0.56
+    minScaleY: 1

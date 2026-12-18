@@ -289,7 +289,7 @@ namespace Game.Core
                 if (epicWep != null) startWeapon = epicWep;
             }
 
-            TankAssembler.Assemble(startHull, startTurret, startWeapon, Skins.ActiveSkin);
+            TankAssembler.Assemble(startHull, startTurret, startWeapon, Skins.ActiveSkin, Skins.CustomColor);
             Mythic.Init(TankAssembler);
             Mythic.ResetCooldowns();
             RebuildStats();
@@ -327,7 +327,7 @@ namespace Game.Core
                 if (hangarPodium != null)
                 {
                     hangarPodium.SetHangarVisible(true);
-                    hangarPodium.RefreshSkin(Skins.ActiveSkin);
+                    hangarPodium.RefreshSkin(Skins.DisplayedSkin, Skins.DisplayedCustomColor);
                 }
                 if (cameraRig != null) cameraRig.SetHangarMode(true);
                 boot.SetAppState(AppState.HangarHub);
@@ -834,7 +834,7 @@ namespace Game.Core
             TankTurretData t = _pendingPartChoice as TankTurretData ?? TankAssembler.TurretData;
             TankWeaponData w = _pendingPartChoice as TankWeaponData ?? TankAssembler.WeaponData;
 
-            TankAssembler.Assemble(h, t, w, Skins.ActiveSkin);
+            TankAssembler.Assemble(h, t, w, Skins.ActiveSkin, Skins.CustomColor);
             Mythic.RefreshEquippedMythics();
             RebuildStats();
             _pendingPartChoice = null;
@@ -947,10 +947,11 @@ namespace Game.Core
 
         private void OnSkinChanged(SkinChangedEvent evt)
         {
-            hangarPodium?.RefreshSkin(Skins?.ActiveSkin);
+            if (Skins == null) return;
+            hangarPodium?.RefreshSkin(Skins.DisplayedSkin, Skins.DisplayedCustomColor);
             if (TankAssembler != null && playerTankRoot.gameObject.activeSelf)
             {
-                TankAssembler.ApplySkin(Skins?.ActiveSkin);
+                TankAssembler.ApplySkin(Skins.ActiveSkin, Skins.CustomColor);
             }
         }
 

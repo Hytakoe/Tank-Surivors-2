@@ -256,7 +256,43 @@ namespace Game.Core
             ["toast_boss_incoming"] = new[] { "ВНИМАНИЕ! ОБНАРУЖЕН БОСС СЕКТОРА!", "WARNING! SECTOR BOSS INBOUND!", "DİKKAT! SEKTÖR BOSSU YAKLAŞIYOR!" },
             ["toast_miniboss_incoming"] = new[] { "Мини-босс появился!", "Mini-boss appeared!", "Mini-boss ortaya çıktı!" },
             ["toast_core_destroyed"] = new[] { "Энергоядро босса уничтожено!", "Boss energy core destroyed!", "Boss enerji çekirdeği imha edildi!" },
-            ["toast_medkit"] = new[] { "Ремкомплект: +{0} прочности", "Repair kit: +{0} HP", "Tamir kiti: +{0} HP" }
+            ["toast_medkit"] = new[] { "Ремкомплект: +{0} прочности", "Repair kit: +{0} HP", "Tamir kiti: +{0} HP" },
+
+            // Скины танка (3 цветовых + 6 модульных 3D)
+            ["skin_color_black"] = new[] { "Чёрный Обсидиан", "Obsidian Black", "Obsidyen Siyah" },
+            ["skin_color_black_desc"] = new[] { "Матовое тёмно-графитовое покрытие брони.", "Matte dark graphite armor coating.", "Mat koyu grafit zırh kaplaması." },
+            ["skin_color_pink"] = new[] { "Розовый Неон", "Neon Pink", "Neon Pembe" },
+            ["skin_color_pink_desc"] = new[] { "Яркая розовая боевая окраска корпуса.", "Vibrant pink combat armor finish.", "Canlı pembe savaş zırhı kaplaması." },
+            ["skin_color_custom"] = new[] { "Свой Цвет", "Custom Color", "Özel Renk" },
+            ["skin_color_custom_desc"] = new[] { "Свободный выбор цвета перекраса танка.", "Pick any custom tank armor color.", "İstediğin tank zırh rengini seç." },
+            ["skin_3d_shogun"] = new[] { "Сёгун", "Shogun", "Şogun" },
+            ["skin_3d_shogun_desc"] = new[] { "Самурайская броня, шлем кабуто и боевые знамёна.", "Samurai plating, kabuto crest and war banners.", "Samuray zırhı, kabuto miğferi ve savaş sancakları." },
+            ["skin_3d_raider"] = new[] { "Рейдер", "Raider", "Akıncı" },
+            ["skin_3d_raider_desc"] = new[] { "Тяжёлый отвал, силовой каркас и двойной выхлоп.", "Heavy ramming plow, roll cage and twin exhausts.", "Ağır koçbaşı, koruma kafesi ve çift egzoz." },
+            ["skin_3d_valkyrie"] = new[] { "Валькирия", "Valkyrie", "Valkür" },
+            ["skin_3d_valkyrie_desc"] = new[] { "Стелс-крылья, сенсорный гребень и рельсовый кожух.", "Stealth aero-wings, sensor pod and rail shroud.", "Hayalet kanatlar, sensör kubbesi ve ray kılıfı." },
+            ["skin_3d_royal"] = new[] { "Королевский Чемпион", "Royal Champion", "Kraliyet Şampiyonu" },
+            ["skin_3d_royal_desc"] = new[] { "Жемчужно-золотая броня, корона и крылатые сопла.", "Pearl-gold plating, diadem crown and winged thrusters.", "İnci-altın zırh, taç ve kanatlı iticiler." },
+            ["skin_3d_ruslan_martin"] = new[] { "Ruslan Martin", "Ruslan Martin", "Ruslan Martin" },
+            ["skin_3d_ruslan_martin_desc"] = new[] { "Секретный обсидиановый стелс-GT с фиолетовыми LED.", "Secret obsidian stealth GT with purple LEDs.", "Mor LED şeritli gizli obsidyen hayalet GT." },
+            ["skin_3d_architect"] = new[] { "Архитектор", "Architect", "Mimar" },
+            ["skin_3d_architect_desc"] = new[] { "Секретная белая керамическая броня с циановым ядром.", "Secret white ceramic armor with cyan core.", "Camgöbeği çekirdekli gizli beyaz seramik zırh." },
+
+            // Секретные коды скинов и предпросмотр
+            ["preview_skin"] = new[] { "ОСМОТР", "PREVIEW", "İNCELE" },
+            ["previewing_skin"] = new[] { "СБРОС", "CLEAR", "KAPAT" },
+            ["color_picker_btn"] = new[] { "ЦВЕТ", "COLOR", "RENK" },
+            ["color_picker_title"] = new[] { "ВЫБОР ЦВЕТА", "PICK COLOR", "RENK SEÇ" },
+            ["color_hue"] = new[] { "Оттенок", "Hue", "Ton" },
+            ["color_saturation"] = new[] { "Насыщенность", "Saturation", "Doygunluk" },
+            ["color_brightness"] = new[] { "Яркость", "Brightness", "Parlaklık" },
+            ["save_btn"] = new[] { "СОХРАНИТЬ", "SAVE", "KAYDET" },
+            ["cancel_btn"] = new[] { "ОТМЕНА", "CANCEL", "İPTAL" },
+            ["secret_code_placeholder"] = new[] { "Секретный код...", "Secret code...", "Gizli kod..." },
+            ["secret_code_apply"] = new[] { "ПРИМЕНИТЬ", "APPLY", "UYGULA" },
+            ["secret_code_unlocked"] = new[] { "Код принят! Открыт скин: {0}", "Code accepted! Unlocked skin: {0}", "Kod kabul edildi! Açılan kaplama: {0}" },
+            ["secret_code_already_unlocked"] = new[] { "Этот скин уже открыт: {0}", "This skin is already unlocked: {0}", "Bu kaplama zaten açık: {0}" },
+            ["secret_code_invalid"] = new[] { "Неверный секретный код", "Invalid secret code", "Geçersiz gizli kod" }
         };
     }
 }

@@ -203,6 +203,15 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a85289ff875276a4fb94d67568645a47, type: 2}
   - {fileID: 11400000, guid: 6328d9b7a57a3c94c842fa4f7ec48a26, type: 2}
   - {fileID: 11400000, guid: c722e22de67ca6c4e93e362a093babee, type: 2}
+  - {fileID: 11400000, guid: 4fb8cb65b653bb845a7b442db8bbeafc, type: 2}
+  - {fileID: 11400000, guid: 57c65fd972949dd468c6b5f1cf328303, type: 2}
+  - {fileID: 11400000, guid: c63c41b34fb52a4439ed61783de90444, type: 2}
+  - {fileID: 11400000, guid: 7b64d9dc6135000409a0cf892bfdfe70, type: 2}
+  - {fileID: 11400000, guid: 76e45c387f8161f48ac8e2ec7310db3f, type: 2}
+  - {fileID: 11400000, guid: ad31d1cd5a1a5a849b03a9e48d6d869c, type: 2}
+  - {fileID: 11400000, guid: 9129040af1a6393488c7861cf30bd4cc, type: 2}
+  - {fileID: 11400000, guid: 7cfca6a98501d2b4989582b643a0741d, type: 2}
+  - {fileID: 11400000, guid: 6c3da35a39be19242b8a174129c2b3b4, type: 2}
   shopProducts:
   - {fileID: 11400000, guid: ee2f593b2c2817b4a97584a431493a45, type: 2}
   - {fileID: 11400000, guid: 239cd6995e7d35c46a9a19da9bc032d1, type: 2}

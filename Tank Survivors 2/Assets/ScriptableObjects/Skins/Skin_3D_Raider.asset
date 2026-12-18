@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49ab6f07b30f7424585b60036e2f012e, type: 3}
+  m_Name: Skin_3D_Raider
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.TankSkinData
+  skinId: Skin_3D_Raider
+  title:
+    ru: "\u0420\u0435\u0439\u0434\u0435\u0440"
+    en: Raider
+    tr: "Ak\u0131nc\u0131"
+  description:
+    ru: "\u0422\u044F\u0436\u0451\u043B\u044B\u0439 \u043E\u0442\u0432\u0430\u043B,
+      \u0441\u0438\u043B\u043E\u0432\u043E\u0439 \u043A\u0430\u0440\u043A\u0430\u0441
+      \u0438 \u0434\u0432\u043E\u0439\u043D\u043E\u0439 \u0432\u044B\u0445\u043B\u043E\u043F."
+    en: Heavy ramming plow, roll cage and twin exhausts.
+    tr: "A\u011F\u0131r ko\xE7ba\u015F\u0131, koruma kafesi ve \xE7ift egzoz."
+  previewIcon: {fileID: 0}
+  unlockType: 1
+  scrapCost: 1000
+  yandexProductId: 
+  secretCode: 
+  hideUntilUnlocked: 0
+  isCustomColor: 0
+  baseTintColor: {r: 0.49019608, g: 0.3882353, b: 0.2784314, a: 1}
+  primaryArmorTint: {r: 0.49019608, g: 0.3882353, b: 0.2784314, a: 1}
+  secondaryAccentColor: {r: 0.9019608, g: 0.5411765, b: 0.18039216, a: 1}
+  optionalPaletteOverride: {fileID: 0}
+  hullSide:
+    prefab: {fileID: 919132149155446097, guid: eac2899b862a49f9871101e491344a85, type: 3}
+    baseLength: 2.9
+    lengthFactor: 0.92
+    xInset: 0.03
+    yHeight: 0.34
+    zOffset: 0
+  hullFront:
+    prefab: {fileID: 919132149155446097, guid: 02eeeb71c1f04d0c90fc66f61f219978, type: 3}
+    baseWidth: 1.5
+    widthFactor: 0.66
+    frontInset: 0.05
+    yHeight: 0.28
+  hullRear:
+    prefab: {fileID: 0}
+    baseWidth: 1.68
+    widthFactor: 0.88
+    rearInset: 0.1
+    yHeight: 0.31
+  turretCrown:
+    prefab: {fileID: 919132149155446097, guid: 899720ef23ca4af48fa1ae2c0a4b3947, type: 3}
+    topOffsetY: -0.05
+    forwardOffsetZ: 0
+  turretSideOrRear:
+    mode: 1
+    prefab: {fileID: 919132149155446097, guid: f88d2b079a444f86815253f890be752b, type: 3}
+    xWidthFactor: 0.78
+    minAbsX: 0.6
+    rearInsetZ: 0.16
+    topOffsetY: -0.18
+    leanOutDeg: 14
+    yawOutDeg: 16
+    baseWidth: 1.16
+    widthFactor: 0.82
+    minScaleX: 0.75
+    minHeightY: 0.16
+  barrelShroud:
+    prefab: {fileID: 919132149155446097, guid: ef1e85c0fe404568b0d1ca7fb0c2863c, type: 3}
+    innerBaseWidth: 0.5
+    innerBaseHeight: 0.16
+    widthPadding: 0.04
+    heightPadding: 0.025
+    forwardOffsetZ: 0.56
+    minScaleY: 1

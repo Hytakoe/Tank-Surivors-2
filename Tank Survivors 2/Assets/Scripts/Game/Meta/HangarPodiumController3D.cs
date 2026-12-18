@@ -31,13 +31,18 @@ namespace Game.Meta
 
             if (catalog != null)
             {
-                previewAssembler.Assemble(catalog.defaultHull, catalog.defaultTurret, catalog.defaultWeapon, skins?.ActiveSkin);
+                previewAssembler.Assemble(
+                    catalog.defaultHull,
+                    catalog.defaultTurret,
+                    catalog.defaultWeapon,
+                    skins != null ? skins.DisplayedSkin : null,
+                    skins != null ? (Color?)skins.DisplayedCustomColor : null);
             }
         }
 
-        public void RefreshSkin(TankSkinData skin)
+        public void RefreshSkin(TankSkinData skin, Color? customColorOverride = null)
         {
-            if (previewAssembler != null) previewAssembler.ApplySkin(skin);
+            if (previewAssembler != null) previewAssembler.ApplySkin(skin, customColorOverride);
         }
 
         public void SetHangarVisible(bool visible)
