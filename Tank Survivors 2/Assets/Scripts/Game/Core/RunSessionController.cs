@@ -66,6 +66,11 @@ namespace Game.Core
         public MythicAbilityController3D Mythic { get; private set; }
         public WaveDirector Waves { get; } = new WaveDirector();
 
+        public bool HasActiveFinalBoss => Waves.ActiveBoss != null && Waves.ActiveBoss.IsTargetAlive;
+        public float FinalBossRemainingTime => Waves.ActiveBoss != null ? Waves.ActiveBoss.RemainingTime : 0f;
+        public float FinalBossTotalTime => Waves.ActiveBoss != null ? Waves.ActiveBoss.TotalTime : 0f;
+        public bool IsFinalBossEnraged => Waves.ActiveBoss != null && Waves.ActiveBoss.IsEnraged;
+
         public float RunTime { get; private set; }
         public int RunLevel { get; private set; }
         public float CurrentXp { get; private set; }

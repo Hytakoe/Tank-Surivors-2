@@ -562,7 +562,8 @@ namespace Game.Enemies
                     OnFinalBossTimedOut?.Invoke(data);
                 },
                 _shockwaveRingPrefab,
-                SpawnKamikazeMinionsForBoss);
+                SpawnKamikazeMinionsForBoss,
+                SpawnHoverSkiffMinionsForBoss);
 
             ActiveBoss = boss;
             int trackerId = _nextBossTrackerId++;
@@ -596,6 +597,16 @@ namespace Game.Enemies
 
         private void SpawnKamikazeMinionsForBoss(int count)
         {
+            SpawnTypedMinionsForBoss("Kamikaze", count, 1.35f, 1.15f, 1.12f);
+        }
+
+        private void SpawnHoverSkiffMinionsForBoss(int count)
+        {
+            SpawnTypedMinionsForBoss("HoverSkiff", count, 1.30f, 1.10f, 1.08f);
+        }
+
+        private void SpawnTypedMinionsForBoss(string prefabSubstring, int count, float hpMult, float dmgMult, float spdMult)
+        {
             if (_level == null || count <= 0) return;
             int maxAllowed = WebGLMaxBossMinionCap;
             if (_level.waveConfig != null && _level.waveConfig.phases != null && _level.waveConfig.phases.Length > 0)
@@ -607,18 +618,18 @@ namespace Game.Enemies
             if (room <= 0) return;
             int spawnCount = Mathf.Min(count, room);
 
-            EnemyArchetypeData kamikazeArch = FindKamikazeArchetype(_level);
-            if (kamikazeArch == null) return;
+            EnemyArchetypeData arch = FindArchetypeByPrefabSubstring(_level, prefabSubstring);
+            if (arch == null) return;
 
             for (int i = 0; i < spawnCount; i++)
             {
-                SpawnSingleEnemy(kamikazeArch, 1.35f, 1.15f, 1.12f);
+                SpawnSingleEnemy(arch, hpMult, dmgMult, spdMult);
             }
         }
 
-        private static EnemyArchetypeData FindKamikazeArchetype(LevelConfigData level)
+        private static EnemyArchetypeData FindArchetypeByPrefabSubstring(LevelConfigData level, string prefabSubstring)
         {
-            if (level == null) return null;
+            if (level == null || string.IsNullOrEmpty(prefabSubstring)) return null;
             if (level.waveConfig != null && level.waveConfig.phases != null)
             {
                 for (int p = 0; p < level.waveConfig.phases.Length; p++)
@@ -628,7 +639,7 @@ namespace Game.Enemies
                     for (int i = 0; i < arr.Length; i++)
                     {
                         EnemyArchetypeData e = arr[i].enemy;
-                        if (e != null && e.prefab3D != null && e.prefab3D.name.IndexOf("Kamikaze", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                        if (e != null && !e.isMiniBoss && e.prefab3D != null && e.prefab3D.name.IndexOf(prefabSubstring, System.StringComparison.OrdinalIgnoreCase) >= 0)
                         {
                             return e;
                         }
@@ -644,7 +655,7 @@ namespace Game.Enemies
                     for (int i = 0; i < arr.Length; i++)
                     {
                         EnemyArchetypeData e = arr[i];
-                        if (e != null && e.prefab3D != null && e.prefab3D.name.IndexOf("Kamikaze", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                        if (e != null && !e.isMiniBoss && e.prefab3D != null && e.prefab3D.name.IndexOf(prefabSubstring, System.StringComparison.OrdinalIgnoreCase) >= 0)
                         {
                             return e;
                         }

@@ -38,6 +38,9 @@ namespace Game.Combat
         private float _acidDuration;
         private float _acidTickDamage;
         private float _acidTickInterval;
+        private System.Action<TelegraphZone3D> _onAcidPoolSpawned;
+
+        public int GenerationId { get; private set; }
 
         private void Awake()
         {
@@ -47,6 +50,7 @@ namespace Game.Combat
 
         public void Launch(PoolService pools, PlayerTankController3D player, Vector3 dir, float speed, float damage, int obstacleMask = 0, GameObject impactPrefab = null)
         {
+            GenerationId++;
             _pools = pools;
             _player = player;
             dir.y = 0f;
@@ -82,7 +86,8 @@ namespace Game.Combat
             float poolDuration,
             float tickDamage,
             float tickInterval,
-            Color tintColor)
+            Color tintColor,
+            System.Action<TelegraphZone3D> onPoolSpawned = null)
         {
             _spawnAcidOnEnd = telegraphPrefab != null;
             _telegraphPrefab = telegraphPrefab;
@@ -92,12 +97,20 @@ namespace Game.Combat
             _acidDuration = Mathf.Max(0.5f, poolDuration);
             _acidTickDamage = Mathf.Max(0f, tickDamage);
             _acidTickInterval = Mathf.Max(0.1f, tickInterval);
+            _onAcidPoolSpawned = onPoolSpawned;
             SetTint(true, tintColor);
         }
 
         public void ConfigurePlasmaTint(Color tintColor)
         {
             SetTint(true, tintColor);
+        }
+
+        public void CancelImmediate()
+        {
+            ResetModifiers();
+            if (!gameObject.activeSelf) return;
+            ReleaseSelf();
         }
 
         private void Update()
@@ -186,6 +199,9 @@ namespace Game.Combat
                     _acidTickDamage,
                     _acidTickInterval,
                     new Color(0.32f, 0.96f, 0.18f, 1f));
+                System.Action<TelegraphZone3D> cb = _onAcidPoolSpawned;
+                _onAcidPoolSpawned = null;
+                cb?.Invoke(pool);
             }
         }
 
@@ -216,6 +232,7 @@ namespace Game.Combat
             _acidDuration = 0f;
             _acidTickDamage = 0f;
             _acidTickInterval = 0f;
+            _onAcidPoolSpawned = null;
         }
 
         private void ReleaseSelf()

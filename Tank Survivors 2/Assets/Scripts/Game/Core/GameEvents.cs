@@ -45,6 +45,9 @@ namespace Game.Core
         public float MaxHp;
         public int AliveCores;
         public int PhaseIndex;
+        public float RemainingTime;
+        public float TotalTime;
+        public bool IsEnraged;
     }
 
     public struct BossInfo

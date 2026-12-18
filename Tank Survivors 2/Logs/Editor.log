@@ -18152,3 +18152,649 @@ Starting new worker id: 8 with log in H:/UnityProjects/Tank Survivors 2/Tank Sur
 [Worker6] Imported GUID: 3c324b893c37c0241bd056a8c3c88fd0 - Path: Assets/Resources/Configs/GameCatalogDatabase.asset - Importer: ScriptedImporter/UnityEditor.QuickSearchModule:UnityEditor.Search:ASIAI0B -> (ImportResultId: 'd1c5557ae9aa2bacb311cf214d2d4f04') in 1.6318432 seconds
 Worker ready: AssetImportWorkerHW7 7
 Worker ready: AssetImportWorkerHW8 8
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: r (114) to any virtual key
+GetVirtualKey: Could not map char: P (80) to any virtual key
+Asset Pipeline Refresh (id=8b269776376aa9d428653fa56d6e4e01): Total: 0.012 seconds - Initiated by RefreshV2(AllowForceSynchronousImport)
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+[Licensing::Client] Successfully updated the access token
+[Licensing::Module] Successfully updated access token: "WWoDYALo"... (expires: 2026-12-18T20:49:21Z)
+[Licensing::Client] Successfully resolved entitlement details
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+[ScriptCompilation] Requested script compilation because: Requested through public api
+[Licensing::Client] Successfully resolved entitlement details
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping - 200 - application/grpc 0.2447ms
+Starting: C:\Program Files\Unity\Hub\Editor\6000.5.9f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/2000b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: H:/UnityProjects/Tank Survivors 2/Tank Survivors 2
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/ConfigurePostProcessors - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/ConfigurePostProcessors'
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Current configuration matches the requested one, skipping
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/ConfigurePostProcessors'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/ConfigurePostProcessors - 200 - application/grpc 1.3861ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      Processing assembly Library/Bee/artifacts/2000b0aE.dag/Assembly-CSharp.dll, with 133 defines and 348 references
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      processors: Unity.Jobs.CodeGen.JobsILPostProcessor, Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Jobs.CodeGen.JobsILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly - 200 - application/grpc 174.1236ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      Processing assembly Library/Bee/artifacts/2000b0aE.dag/Assembly-CSharp-Editor.dll, with 131 defines and 376 references
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      processors: Unity.Jobs.CodeGen.JobsILPostProcessor, Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Jobs.CodeGen.JobsILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly - 200 - application/grpc 30.7039ms
+ExitCode: 0 Duration: 4s537ms
+[ 804/1026  0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[1018/1026  2s] Csc Library/Bee/artifacts/2000b0aE.dag/Assembly-CSharp.dll (+2 others)
+Assets\PluginYourGames\Example\Scripts\Scenes\DemoScenePartial.cs(39,72): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\PluginYourGames\Example\Scripts\Scenes\DemoScenePartial.cs(39,41): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\PluginYourGames\Example\Scripts\Scenes\AllDemoScenes.cs(89,93): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\PluginYourGames\Example\Scripts\Scenes\AllDemoScenes.cs(89,57): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\PluginYourGames\Modules\Leaderboards\Scripts\LBPlayerDataYG.cs(45,21): warning UAC1001: Field 'data' type 'YG.LBPlayerDataYG.Data' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.5/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+[1019/1026  0s] ILPostProcess Library/Bee/artifacts/2000b0aE.dag/post-processed/Assembly-CSharp.dll (+pdb)
+Processing assembly Library/Bee/artifacts/2000b0aE.dag/Assembly-CSharp.dll, with 133 defines and 348 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[1020/1026  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.pdb
+[1021/1026  0s] Csc Library/Bee/artifacts/2000b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\AutoLocalizationMasseWindow.cs(31,102): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\AutoLocalizationMasseWindow.cs(31,38): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\AutoLocalizationMasseWindow.cs(41,110): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\AutoLocalizationMasseWindow.cs(41,42): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\AutoLocalizationMasseWindow.cs(51,114): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\AutoLocalizationMasseWindow.cs(51,44): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\FontMasseInstallEditorWindow.cs(29,114): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\FontMasseInstallEditorWindow.cs(29,44): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+[1022/1026  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.dll
+[1023/1026  0s] ILPostProcess Library/Bee/artifacts/2000b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/2000b0aE.dag/Assembly-CSharp-Editor.dll, with 131 defines and 376 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[1024/1026  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+[1025/1026  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+*** Tundra build success (4.49 seconds), 9 items updated, 1026 evaluated
+Assets\PluginYourGames\Example\Scripts\Scenes\DemoScenePartial.cs(39,72): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\PluginYourGames\Example\Scripts\Scenes\DemoScenePartial.cs(39,41): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\PluginYourGames\Example\Scripts\Scenes\AllDemoScenes.cs(89,93): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\PluginYourGames\Example\Scripts\Scenes\AllDemoScenes.cs(89,57): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\PluginYourGames\Modules\Leaderboards\Scripts\LBPlayerDataYG.cs(45,21): warning UAC1001: Field 'data' type 'YG.LBPlayerDataYG.Data' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.5/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\AutoLocalizationMasseWindow.cs(31,102): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\AutoLocalizationMasseWindow.cs(31,38): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\AutoLocalizationMasseWindow.cs(41,110): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\AutoLocalizationMasseWindow.cs(41,42): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\AutoLocalizationMasseWindow.cs(51,114): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\AutoLocalizationMasseWindow.cs(51,44): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\FontMasseInstallEditorWindow.cs(29,114): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\FontMasseInstallEditorWindow.cs(29,44): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Total cache size 268127946
+Total cache size after purge 268127946, took 00:00:00.6016250
+Reloading assemblies after finishing script compilation.
+Reloading assemblies after forced synchronous recompile.
+Begin MonoManager ReloadAssembly
+<b><color=#cc7a00>MCP-FOR-UNITY</color></b>: [WebSocket] Unexpected receive error: WebSocket is not initialised
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:LogWarning (object)
+MCPForUnity.Editor.Helpers.McpLog:Warn (string) (at ./Library/PackageCache/com.coplaydev.unity-mcp@4384f8b518e8/Editor/Helpers/McpLog.cs:45)
+MCPForUnity.Editor.Services.Transport.Transports.WebSocketTransportClient/<ReceiveLoopAsync>d__41:MoveNext () (at ./Library/PackageCache/com.coplaydev.unity-mcp@4384f8b518e8/Editor/Services/Transport/Transports/WebSocketTransportClient.cs:404)
+System.Runtime.CompilerServices.AsyncMethodBuilderCore/MoveNextRunner:InvokeMoveNext (object)
+System.Threading.ExecutionContext:RunInternal (System.Threading.ExecutionContext,System.Threading.ContextCallback,object,bool)
+System.Threading.ExecutionContext:Run (System.Threading.ExecutionContext,System.Threading.ContextCallback,object,bool)
+System.Runtime.CompilerServices.AsyncMethodBuilderCore/MoveNextRunner:Run ()
+System.Threading.Tasks.AwaitTaskContinuation:RunOrScheduleAction (System.Action,bool,System.Threading.Tasks.Task&)
+System.Threading.Tasks.Task:FinishContinuations ()
+System.Threading.Tasks.Task:FinishStageThree ()
+System.Threading.Tasks.Task:FinishStageTwo ()
+System.Threading.Tasks.Task:Finish (bool)
+System.Threading.Tasks.Task:TrySetException (object)
+System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1<System.Threading.Tasks.VoidTaskResult>:SetException (System.Exception)
+System.Runtime.CompilerServices.AsyncTaskMethodBuilder:SetException (System.Exception)
+MCPForUnity.Editor.Services.Transport.Transports.WebSocketTransportClient/<HandleMessageAsync>d__43:MoveNext () (at ./Library/PackageCache/com.coplaydev.unity-mcp@4384f8b518e8/Editor/Services/Transport/Transports/WebSocketTransportClient.cs:485)
+System.Runtime.CompilerServices.AsyncMethodBuilderCore/MoveNextRunner:InvokeMoveNext (object)
+System.Threading.ExecutionContext:RunInternal (System.Threading.ExecutionContext,System.Threading.ContextCallback,object,bool)
+System.Threading.ExecutionContext:Run (System.Threading.ExecutionContext,System.Threading.ContextCallback,object,bool)
+System.Runtime.CompilerServices.AsyncMethodBuilderCore/MoveNextRunner:Run ()
+System.Threading.Tasks.AwaitTaskContinuation:RunOrScheduleAction (System.Action,bool,System.Threading.Tasks.Task&)
+System.Threading.Tasks.Task:FinishContinuations ()
+System.Threading.Tasks.Task:FinishStageThree ()
+System.Threading.Tasks.Task:FinishStageTwo ()
+System.Threading.Tasks.Task:Finish (bool)
+System.Threading.Tasks.Task:TrySetException (object)
+System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1<System.Threading.Tasks.VoidTaskResult>:SetException (System.Exception)
+System.Runtime.CompilerServices.AsyncTaskMethodBuilder:SetException (System.Exception)
+MCPForUnity.Editor.Services.Transport.Transports.WebSocketTransportClient/<HandleExecuteAsync>d__48:MoveNext () (at ./Library/PackageCache/com.coplaydev.unity-mcp@4384f8b518e8/Editor/Services/Transport/Transports/WebSocketTransportClient.cs:664)
+System.Runtime.CompilerServices.AsyncMethodBuilderCore/MoveNextRunner:InvokeMoveNext (object)
+System.Threading.ExecutionContext:RunInternal (System.Threading.ExecutionContext,System.Threading.ContextCallback,object,bool)
+System.Threading.ExecutionContext:Run (System.Threading.ExecutionContext,System.Threading.ContextCallback,object,bool)
+System.Runtime.CompilerServices.AsyncMethodBuilderCore/MoveNextRunner:Run ()
+System.Threading.Tasks.AwaitTaskContinuation:System.Threading.IThreadPoolWorkItem.ExecuteWorkItem ()
+System.Threading.ThreadPoolWorkQueue:Dispatch ()
+System.Threading._ThreadPoolWaitCallback:PerformWaitCallback ()
+
+(Filename: ./Library/PackageCache/com.coplaydev.unity-mcp@4384f8b518e8/Editor/Helpers/McpLog.cs Line: 45)
+
+Pipeline Server stopped
+GPU Resident Drawer disposed.
+Symbol file LoadedFromMemory is not a mono symbol file
+Refreshing native plugins compatible for Editor in 6.49 ms, found 4 plugins.
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+GetVirtualKey: Could not map char: z (122) to any virtual key
+GetVirtualKey: Could not map char: y (121) to any virtual key
+GetVirtualKey: Could not map char: x (120) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: v (118) to any virtual key
+GetVirtualKey: Could not map char: V (86) to any virtual key
+GetVirtualKey: Could not map char: d (100) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: d (100) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: r (114) to any virtual key
+GetVirtualKey: Could not map char: i (105) to any virtual key
+GetVirtualKey: Could not map char: l (108) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: k (107) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: r (114) to any virtual key
+GetVirtualKey: Could not map char: P (80) to any virtual key
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: g (103) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: o (111) to any virtual key
+GetVirtualKey: Could not map char: s (115) to any virtual key
+GetVirtualKey: Could not map char: s (115) to any virtual key
+GetVirtualKey: Could not map char: b (98) to any virtual key
+GetVirtualKey: Could not map char: b (98) to any virtual key
+GetVirtualKey: Could not map char: m (109) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: u (117) to any virtual key
+Start HTTP server: port:7801
+Refreshing native plugins compatible for Editor in 5.89 ms, found 4 plugins.
+Pipeline: Descriptor written to H:\UnityProjects\Tank Survivors 2\Tank Survivors 2\Library\Pipeline\.unity-pipeline-port
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  3.156 seconds
+Domain Reload Profiling: 5405ms
+	BeginReloadAssembly (1363ms)
+		DisableScriptedObjects (161ms)
+		CreateAndSetChildDomain (651ms)
+	RebuildCommonClasses (15ms)
+	RebuildNativeTypeToScriptingClass (23ms)
+	initialDomainReloadingComplete (173ms)
+	LoadAllAssembliesAndSetupDomain (673ms)
+		LoadAssemblies (274ms)
+		AnalyzeDomain (429ms)
+			TypeCache.Refresh (19ms)
+				TypeCache.ScanAssembly (5ms)
+			BuildScriptInfoCaches (393ms)
+			ResolveRequiredComponents (14ms)
+	FinalizeReload (3157ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (4ms)
+			BeforeProcessingInitializeOnLoad (285ms)
+			ProcessInitializeOnLoadAttributes (1178ms)
+			ProcessInitializeOnLoadMethodAttributes (207ms)
+			AfterProcessingInitializeOnLoad (32ms)
+		AwakeInstancesAfterBackupRestoration (569ms)
+Importing 'GUID: 0c379f96b03165142bd2496a5781c217 - Path: Assets/Settings/Build Profiles/Web - Desktop - Release.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 0c379f96b03165142bd2496a5781c217' -> (Import Result ID: '39c2000b81042fc4c8af5b9f74f4973d') in 0.005 seconds [static dependencies only]. Details - ImportResultOutputID=992637608b86b84628758a9ae7461378 DependenciesID=fe383c5981ce318782876a3ac9bb8a55 StaticDependenciesID=62386cfa8573657cbda7ac90994d6da1 
+Importing 'GUID: e92ccca5e8f9e924a87a2e4b439867ce - Path: Assets/Prefabs/Enemies/Boss_PolarLeviathan.prefab' with importer (PrefabImporter)
+Imported 'GUID: e92ccca5e8f9e924a87a2e4b439867ce' -> (Import Result ID: '06ff6cff01e3a9032b6c13f3bc16dd08') in 0.010 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=85f2fa23144430ef014d6540d92b48a5 DependenciesID=95dff72a9651ae529ca24f3c41a9d169 StaticDependenciesID=dfc58706cde5020ebb91252923c2aeca 
+Importing 'GUID: ada0dc85ffc745a409a498a21a8757aa - Path: Assets/Prefabs/Enemies/Boss_SkyCarrier.prefab' with importer (PrefabImporter)
+Imported 'GUID: ada0dc85ffc745a409a498a21a8757aa' -> (Import Result ID: '2f5bd111f0611d7dd870213e5f6ec85a') in 0.005 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=71c488589fe2627c47949a7bd9b56777 DependenciesID=2ff86a9d02f9025e67076591aabb076d StaticDependenciesID=1a5733a4f8032a6ce728bf85e7c16248 
+Importing 'GUID: 4eb8a946133a83746b6ea66bb0512acf - Path: Assets/Prefabs/Enemies/Boss_ObeliskRavager.prefab' with importer (PrefabImporter)
+Imported 'GUID: 4eb8a946133a83746b6ea66bb0512acf' -> (Import Result ID: '8a381475add08413551aaa4a3683595f') in 0.008 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5cd12655d7d85abc518c6c3bec42c418 DependenciesID=be82469edabe59293738d95bd31be271 StaticDependenciesID=28ade8ac928d28d5dbe4e40ced7f36b6 
+Refreshing native plugins compatible for Editor in 6.57 ms, found 4 plugins.
+
+Asset Pipeline Refresh (id=6ca7c6b391f2d994b85fa9d12118de2a): Total: 5.999 seconds - Initiated by StopAssetImportingV2(ForceSynchronousImport | ForceDomainReload)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=4 (actual=4, local cache=0, cache server=0)
+		Asset DB Process Time: managed=2 ms, native=3512 ms
+		Asset DB Callback time: managed=89 ms, native=9 ms
+		Scripting: domain reloads=1, domain reload time=2382 ms, compile time=2 ms, other=0 ms
+		Project Asset Count: scripts=1743, non-scripts=2960
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 3.716ms
+	ApplyChangesToAssetFolders: 0.423ms
+	Scan: 15.510ms
+	Collect global state as custom dependencies: 6.498ms
+	ProcessAssetsWithTransientArtifactChanges: 8.446ms
+	CategorizeAssets: 72.208ms
+	CompileScripts: 2.268ms
+	ImportOutOfDateAssets: 3361.088ms (3189.343ms without children)
+		ImportManagerImport: 53.802ms (3.256ms without children)
+			UpdateCategorizedAssets: 0.087ms
+		CollectScriptTypesHashes: 1.668ms
+		ReloadNativeAssets: 74.897ms
+		UnloadImportedAssets: 0.883ms
+		ReloadImportedAssets: 18.044ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.932ms
+		ImportSchedulerStart: 40.969ms
+	PostProcessAllAssets: 90.805ms
+		XRBuildSystem.XRAssetImported 0.793ms
+		MonoPostProcessAllAssets: 89.395ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 18.025ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 8.443ms
+			AssetChangedListener.OnPostprocessAllAssets 8.388ms
+			AssetPostprocessor.OnPostprocessAllAssets 6.972ms
+			SyncVS.PostprocessSyncProject 5.015ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 2.913ms
+			ShaderGraphAssetPostProcessor.OnPostprocessAllAssets 2.751ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 2.562ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 1.665ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 1.593ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 1.557ms
+			MaterialPostprocessor.OnPostprocessAllAssets 1.360ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 1.315ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 1.167ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 1.125ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.758ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.647ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.573ms
+			UVCSAssetPostprocessor.OnPostprocessAllAssets 0.535ms
+			ShaderReflectionAssetPostProcessor.OnPostprocessAllAssets 0.509ms
+			InputActionJsonNameModifierAssetProcessor.OnPostprocessAllAssets 0.473ms
+			SampleDependencyImporterPostProcessor.OnPostprocessAllAssets 0.432ms
+			PostProcessor.OnPostprocessAllAssets 0.410ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.407ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 0.391ms
+			AssetEvents.OnPostprocessAllAssets 0.367ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.358ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.297ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.296ms
+			SamplePostprocessor.OnPostprocessAllAssets 0.285ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.243ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.219ms
+			AssetReloadNotifier.OnPostprocessAllAssets 0.171ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.137ms
+	PostAssetChangesProfiler: 7.532ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.252ms
+	UnloadStreamsBegin: 0.090ms
+	PersistCurrentRevisions: 0.221ms
+	GenerateScriptTypeHashes: 5.196ms
+	GenerateScriptTypeSerializationHashes: 8.399ms
+	Untracked: 2425.012ms
+
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+GPU Resident Drawer created.
+[Worker7] Imported GUID: e92ccca5e8f9e924a87a2e4b439867ce - Path: Assets/Prefabs/Enemies/Boss_PolarLeviathan.prefab - Importer: PreviewImporter -> (ImportResultId: '904eb06fdb49c3ac94181a6efdc59974') in 0.5962014 seconds
+[Worker8] Imported GUID: ada0dc85ffc745a409a498a21a8757aa - Path: Assets/Prefabs/Enemies/Boss_SkyCarrier.prefab - Importer: PreviewImporter -> (ImportResultId: '7fb1f57a2675504163754397092d6c51') in 0.5927546 seconds
+[Worker7] Imported GUID: 4eb8a946133a83746b6ea66bb0512acf - Path: Assets/Prefabs/Enemies/Boss_ObeliskRavager.prefab - Importer: PreviewImporter -> (ImportResultId: '27fa61898999f71453450b6fec6bd9cf') in 0.0316645 seconds
+Importing 'GUID: 163213b569c075945ad1e98945cbae13 - Path: Assets/Prefabs/Enemies/Boss_SwarmMother.prefab' with importer (PrefabImporter)
+Imported 'GUID: 163213b569c075945ad1e98945cbae13' -> (Import Result ID: '6cec7032051773a3e3c81079789f57e4') in 0.014 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=46df23064a888beaebe1a913aaf0fdd7 DependenciesID=0fa050279cddb98ca3fcaa31e4b6259c StaticDependenciesID=e440b00333926f130a46cad1c2f626e5 
+Refreshing native plugins compatible for Editor in 4.14 ms, found 4 plugins.
+Asset Pipeline Refresh (id=0e22e992f12e3b94997931b6d52d5391): Total: 0.125 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: e7cd68cb25b6d2c48accefd44182e422 - Path: Assets/Prefabs/Enemies/Boss_ArchitectCore.prefab' with importer (PrefabImporter)
+Imported 'GUID: e7cd68cb25b6d2c48accefd44182e422' -> (Import Result ID: '90cbc41882d68bd670dc3fda659cc605') in 0.013 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=0e6c5744f38280623bd437d5ded1a918 DependenciesID=7e10bf869dd87b5950a40be160300f4d StaticDependenciesID=c01b19e631dfb433088c24767cf33801 
+Refreshing native plugins compatible for Editor in 5.84 ms, found 4 plugins.
+Asset Pipeline Refresh (id=29b36827531af5e4badb8d3377c10c4e): Total: 0.122 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: e1ed0dd96d368bb489a46693d43e408b - Path: Assets/ScriptableObjects/Bosses/Boss_Alien_HiveCore.asset' with importer (NativeFormatImporter)
+Imported 'GUID: e1ed0dd96d368bb489a46693d43e408b' -> (Import Result ID: 'f426911cc42d131671a7ed84997c0b0d') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=bba13fafc547b27c52e17a54c5009e0f DependenciesID=c727d2aa0dd90a9712a279c002a7b203 StaticDependenciesID=e077eb29c60721f6e74a2196f2899e76 
+Importing 'GUID: 863f1556298cbad40b91fd5ec4febffe - Path: Assets/ScriptableObjects/Bosses/Boss_Toxic_Swamp.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 863f1556298cbad40b91fd5ec4febffe' -> (Import Result ID: '7edd112856c1c914dda6b57f91af4593') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=90b51da7ece0fb7e2df313e6659fd7ce DependenciesID=75c4b9eb4ec718908ef7277beba87556 StaticDependenciesID=ddee7a83d6954a88542cbb975dc2f1af 
+Refreshing native plugins compatible for Editor in 5.08 ms, found 4 plugins.
+Asset Pipeline Refresh (id=605861b3bbd2ec44395a13d649bb4de3): Total: 0.096 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[ScriptCompilation] Requested script compilation because: AssetDatabase observed changes in script compilation related files
+Refreshing native plugins compatible for Editor in 5.89 ms, found 4 plugins.
+Asset Pipeline Refresh (id=67ca29c2b2d5fb74cb40bbd7c89d9cc4): Total: 0.100 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Importing 'GUID: 0c379f96b03165142bd2496a5781c217 - Path: Assets/Settings/Build Profiles/Web - Desktop - Release.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 0c379f96b03165142bd2496a5781c217' -> (Import Result ID: '39c2000b81042fc4c8af5b9f74f4973d') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=992637608b86b84628758a9ae7461378 DependenciesID=fe383c5981ce318782876a3ac9bb8a55 StaticDependenciesID=62386cfa8573657cbda7ac90994d6da1 
+Refreshing native plugins compatible for Editor in 4.33 ms, found 4 plugins.
+Asset Pipeline Refresh (id=554857a207e59be40b65461738180462): Total: 0.103 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 0c379f96b03165142bd2496a5781c217 - Path: Assets/Settings/Build Profiles/Web - Desktop - Release.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 0c379f96b03165142bd2496a5781c217' -> (Import Result ID: '39c2000b81042fc4c8af5b9f74f4973d') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=992637608b86b84628758a9ae7461378 DependenciesID=fe383c5981ce318782876a3ac9bb8a55 StaticDependenciesID=62386cfa8573657cbda7ac90994d6da1 
+Refreshing native plugins compatible for Editor in 4.55 ms, found 4 plugins.
+Asset Pipeline Refresh (id=be603b966afa7354fb25d12af57fad98): Total: 0.085 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 0c379f96b03165142bd2496a5781c217 - Path: Assets/Settings/Build Profiles/Web - Desktop - Release.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 0c379f96b03165142bd2496a5781c217' -> (Import Result ID: '39c2000b81042fc4c8af5b9f74f4973d') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=992637608b86b84628758a9ae7461378 DependenciesID=fe383c5981ce318782876a3ac9bb8a55 StaticDependenciesID=62386cfa8573657cbda7ac90994d6da1 
+Refreshing native plugins compatible for Editor in 6.45 ms, found 4 plugins.
+Asset Pipeline Refresh (id=8640945d64ec7f24ebf4c280f908dbc3): Total: 0.092 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 0c379f96b03165142bd2496a5781c217 - Path: Assets/Settings/Build Profiles/Web - Desktop - Release.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 0c379f96b03165142bd2496a5781c217' -> (Import Result ID: '39c2000b81042fc4c8af5b9f74f4973d') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=992637608b86b84628758a9ae7461378 DependenciesID=fe383c5981ce318782876a3ac9bb8a55 StaticDependenciesID=62386cfa8573657cbda7ac90994d6da1 
+Refreshing native plugins compatible for Editor in 5.19 ms, found 4 plugins.
+Asset Pipeline Refresh (id=9a58b13ae92554146a9104f770628d6d): Total: 0.086 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 0c379f96b03165142bd2496a5781c217 - Path: Assets/Settings/Build Profiles/Web - Desktop - Release.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 0c379f96b03165142bd2496a5781c217' -> (Import Result ID: '39c2000b81042fc4c8af5b9f74f4973d') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=992637608b86b84628758a9ae7461378 DependenciesID=fe383c5981ce318782876a3ac9bb8a55 StaticDependenciesID=62386cfa8573657cbda7ac90994d6da1 
+Refreshing native plugins compatible for Editor in 4.73 ms, found 4 plugins.
+Asset Pipeline Refresh (id=783a9770458312c4fba79bd5f5c60c3f): Total: 0.087 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 0c379f96b03165142bd2496a5781c217 - Path: Assets/Settings/Build Profiles/Web - Desktop - Release.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 0c379f96b03165142bd2496a5781c217' -> (Import Result ID: '39c2000b81042fc4c8af5b9f74f4973d') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=992637608b86b84628758a9ae7461378 DependenciesID=fe383c5981ce318782876a3ac9bb8a55 StaticDependenciesID=62386cfa8573657cbda7ac90994d6da1 
+Refreshing native plugins compatible for Editor in 5.08 ms, found 4 plugins.
+Asset Pipeline Refresh (id=7644921205d57614685eca5c71c49591): Total: 0.087 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 0c379f96b03165142bd2496a5781c217 - Path: Assets/Settings/Build Profiles/Web - Desktop - Release.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 0c379f96b03165142bd2496a5781c217' -> (Import Result ID: '39c2000b81042fc4c8af5b9f74f4973d') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=992637608b86b84628758a9ae7461378 DependenciesID=fe383c5981ce318782876a3ac9bb8a55 StaticDependenciesID=62386cfa8573657cbda7ac90994d6da1 
+Refreshing native plugins compatible for Editor in 3.69 ms, found 4 plugins.
+Asset Pipeline Refresh (id=7967c39cde0d80f4eb999c1eebf16804): Total: 0.087 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 0c379f96b03165142bd2496a5781c217 - Path: Assets/Settings/Build Profiles/Web - Desktop - Release.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 0c379f96b03165142bd2496a5781c217' -> (Import Result ID: '39c2000b81042fc4c8af5b9f74f4973d') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=992637608b86b84628758a9ae7461378 DependenciesID=fe383c5981ce318782876a3ac9bb8a55 StaticDependenciesID=62386cfa8573657cbda7ac90994d6da1 
+Refreshing native plugins compatible for Editor in 4.98 ms, found 4 plugins.
+Asset Pipeline Refresh (id=ffd329e9ec86ca641a0ae3745f9a020d): Total: 0.085 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 0c379f96b03165142bd2496a5781c217 - Path: Assets/Settings/Build Profiles/Web - Desktop - Release.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 0c379f96b03165142bd2496a5781c217' -> (Import Result ID: '39c2000b81042fc4c8af5b9f74f4973d') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=992637608b86b84628758a9ae7461378 DependenciesID=fe383c5981ce318782876a3ac9bb8a55 StaticDependenciesID=62386cfa8573657cbda7ac90994d6da1 
+Refreshing native plugins compatible for Editor in 6.55 ms, found 4 plugins.
+Asset Pipeline Refresh (id=71b8240e2f50e7d479f4480580fc30ff): Total: 0.090 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 0c379f96b03165142bd2496a5781c217 - Path: Assets/Settings/Build Profiles/Web - Desktop - Release.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 0c379f96b03165142bd2496a5781c217' -> (Import Result ID: '39c2000b81042fc4c8af5b9f74f4973d') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=992637608b86b84628758a9ae7461378 DependenciesID=fe383c5981ce318782876a3ac9bb8a55 StaticDependenciesID=62386cfa8573657cbda7ac90994d6da1 
+Refreshing native plugins compatible for Editor in 6.72 ms, found 4 plugins.
+Asset Pipeline Refresh (id=b7dec6fcf7061d24b8e25cab8bff61ca): Total: 0.083 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 0c379f96b03165142bd2496a5781c217 - Path: Assets/Settings/Build Profiles/Web - Desktop - Release.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 0c379f96b03165142bd2496a5781c217' -> (Import Result ID: '39c2000b81042fc4c8af5b9f74f4973d') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=992637608b86b84628758a9ae7461378 DependenciesID=fe383c5981ce318782876a3ac9bb8a55 StaticDependenciesID=62386cfa8573657cbda7ac90994d6da1 
+Refreshing native plugins compatible for Editor in 6.31 ms, found 4 plugins.
+Asset Pipeline Refresh (id=7fe3507ffa179104e9ea1593c7f24761): Total: 0.096 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=9e124d18c166d85489160d4b0ecdcb84): Total: 0.002 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Starting new worker id: 9 with log in H:/UnityProjects/Tank Survivors 2/Tank Survivors 2/Logs/AssetImportWorkerHW9.log
+Starting new worker id: 10 with log in H:/UnityProjects/Tank Survivors 2/Tank Survivors 2/Logs/AssetImportWorkerHW10.log
+[Worker7] Imported GUID: 4eb8a946133a83746b6ea66bb0512acf - Path: Assets/Prefabs/Enemies/Boss_ObeliskRavager.prefab - Importer: PreviewImporter -> (ImportResultId: 'd9008544a09fe7c48749422d75cca0d6') in 0.0630969 seconds
+[Worker8] Imported GUID: e7cd68cb25b6d2c48accefd44182e422 - Path: Assets/Prefabs/Enemies/Boss_ArchitectCore.prefab - Importer: PreviewImporter -> (ImportResultId: 'ac630d8d5476c8570f08080d268bb0eb') in 0.0676457 seconds
+[Worker7] Imported GUID: f9e543bd34ac9a34781c68fdaa073b05 - Path: Assets/Prefabs/Enemies/Enemy_Kamikaze.prefab - Importer: PreviewImporter -> (ImportResultId: 'b2b620c3a5f3dea09d07ed713452faf7') in 0.0304847 seconds
+[Worker8] Imported GUID: a4d92b7e1c834f5a90e6b2c1d7f48e32 - Path: Assets/Prefabs/Enemies/Enemy_HoverRam.prefab - Importer: PreviewImporter -> (ImportResultId: '5e05400cd385b7f7fa0305360fa83028') in 0.0289367 seconds
+[Worker7] Imported GUID: e92ccca5e8f9e924a87a2e4b439867ce - Path: Assets/Prefabs/Enemies/Boss_PolarLeviathan.prefab - Importer: PreviewImporter -> (ImportResultId: '5868a6655d331faa29745b5ee205a47e') in 0.0420157 seconds
+[Worker8] Imported GUID: 7abdfb1bf2108404bb8bb383d6c633c0 - Path: Assets/Prefabs/Enemies/Enemy_PrismGuard.prefab - Importer: PreviewImporter -> (ImportResultId: '097eda10eab17549bc606a0754581992') in 0.0412657 seconds
+[Worker8] Imported GUID: 5d99a4f18f0d84a40af0ca6b1865173a - Path: Assets/Prefabs/Enemies/Enemy_HoverTank.prefab - Importer: PreviewImporter -> (ImportResultId: 'fec121b35e53bffea42ab109d42e2369') in 0.0349033 seconds
+[Worker7] Imported GUID: 163213b569c075945ad1e98945cbae13 - Path: Assets/Prefabs/Enemies/Boss_SwarmMother.prefab - Importer: PreviewImporter -> (ImportResultId: '29322a4e8c31da7d5e77e4e20c691b63') in 0.0371995 seconds
+[Worker8] Imported GUID: 13a11e0582d0c9844b0c19e2ea6ea672 - Path: Assets/Prefabs/Enemies/Enemy_CryoInterceptor.prefab - Importer: PreviewImporter -> (ImportResultId: '21189d415781d0db8f4cca6ba9e12563') in 0.0311919 seconds
+[Worker7] Imported GUID: de8654f2b533d4f45a04748947add28d - Path: Assets/Prefabs/Enemies/Enemy_Bombardier.prefab - Importer: PreviewImporter -> (ImportResultId: '6eb3bd4f1c382476bd0f0c7b152b414e') in 0.0318832 seconds
+[Worker8] Imported GUID: 796310de516d7fd4ab2e53af4a4f3f21 - Path: Assets/Prefabs/Enemies/Enemy_Dreadnought.prefab - Importer: PreviewImporter -> (ImportResultId: 'a78baad8ca6bd4db09f10d3928e58b89') in 0.049478 seconds
+[Worker7] Imported GUID: ada0dc85ffc745a409a498a21a8757aa - Path: Assets/Prefabs/Enemies/Boss_SkyCarrier.prefab - Importer: PreviewImporter -> (ImportResultId: '7dde1986830cbfd5c77e0714d4183b7b') in 0.0468118 seconds
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping - 200 - application/grpc 0.2445ms
+[Worker7] Imported GUID: faf153efcb9e73e429ff0596f64f272d - Path: Assets/Prefabs/Enemies/Enemy_AcidSprayer.prefab - Importer: PreviewImporter -> (ImportResultId: '0cd0154610a93a59a5c3b6a3f55cd303') in 0.0388741 seconds
+[Worker8] Imported GUID: 1f7c9d3aca77e394d9228c6db0bf0225 - Path: Assets/Prefabs/Enemies/Enemy_HoverSkiff.prefab - Importer: PreviewImporter -> (ImportResultId: '69c7594ba6f1bebf9b00c675387819e1') in 0.0407504 seconds
+Starting: C:\Program Files\Unity\Hub\Editor\6000.5.9f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/2000b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: H:/UnityProjects/Tank Survivors 2/Tank Survivors 2
+[Worker7] Imported GUID: f362e280a8983794197a42bc8474cf67 - Path: Assets/Prefabs/Enemies/Enemy_CrystalSniper.prefab - Importer: PreviewImporter -> (ImportResultId: '3872715a3b5c47f19b3d942af08418f2') in 0.0336529 seconds
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/ConfigurePostProcessors - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/ConfigurePostProcessors'
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Current configuration matches the requested one, skipping
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/ConfigurePostProcessors'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/ConfigurePostProcessors - 200 - application/grpc 1.3791ms
+ExitCode: 0 Duration: 0s386ms
+[ 806/1026  0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra build success (0.34 seconds), 1 items updated, 1026 evaluated
+Reloading assemblies after finishing script compilation.
+Reloading assemblies after forced synchronous recompile.
+Begin MonoManager ReloadAssembly
+GetVirtualKey: Could not map char: z (122) to any virtual key
+GetVirtualKey: Could not map char: y (121) to any virtual key
+GetVirtualKey: Could not map char: x (120) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: v (118) to any virtual key
+GetVirtualKey: Could not map char: V (86) to any virtual key
+GetVirtualKey: Could not map char: d (100) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: d (100) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: r (114) to any virtual key
+GetVirtualKey: Could not map char: i (105) to any virtual key
+GetVirtualKey: Could not map char: l (108) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: k (107) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: r (114) to any virtual key
+GetVirtualKey: Could not map char: P (80) to any virtual key
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: g (103) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: m (109) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: u (117) to any virtual key
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: o (111) to any virtual key
+GetVirtualKey: Could not map char: s (115) to any virtual key
+GetVirtualKey: Could not map char: s (115) to any virtual key
+GetVirtualKey: Could not map char: b (98) to any virtual key
+GetVirtualKey: Could not map char: b (98) to any virtual key
+Pipeline Server stopped
+GPU Resident Drawer disposed.
+Symbol file LoadedFromMemory is not a mono symbol file
+Refreshing native plugins compatible for Editor in 5.83 ms, found 4 plugins.
+Worker ready: AssetImportWorkerHW10 10
+Worker ready: AssetImportWorkerHW9 9
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+GetVirtualKey: Could not map char: z (122) to any virtual key
+GetVirtualKey: Could not map char: y (121) to any virtual key
+GetVirtualKey: Could not map char: x (120) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: v (118) to any virtual key
+GetVirtualKey: Could not map char: V (86) to any virtual key
+GetVirtualKey: Could not map char: d (100) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: d (100) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: r (114) to any virtual key
+GetVirtualKey: Could not map char: i (105) to any virtual key
+GetVirtualKey: Could not map char: l (108) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: k (107) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: r (114) to any virtual key
+GetVirtualKey: Could not map char: P (80) to any virtual key
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: g (103) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: o (111) to any virtual key
+GetVirtualKey: Could not map char: s (115) to any virtual key
+GetVirtualKey: Could not map char: s (115) to any virtual key
+GetVirtualKey: Could not map char: b (98) to any virtual key
+GetVirtualKey: Could not map char: b (98) to any virtual key
+GetVirtualKey: Could not map char: m (109) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: u (117) to any virtual key
+Start HTTP server: port:7801
+Pipeline: Descriptor written to H:\UnityProjects\Tank Survivors 2\Tank Survivors 2\Library\Pipeline\.unity-pipeline-port
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  3.724 seconds
+Domain Reload Profiling: 5804ms
+	BeginReloadAssembly (1528ms)
+		DisableScriptedObjects (215ms)
+		CreateAndSetChildDomain (732ms)
+	RebuildCommonClasses (19ms)
+	RebuildNativeTypeToScriptingClass (28ms)
+	initialDomainReloadingComplete (178ms)
+	LoadAllAssembliesAndSetupDomain (325ms)
+		LoadAssemblies (327ms)
+		AnalyzeDomain (34ms)
+			TypeCache.Refresh (12ms)
+			ResolveRequiredComponents (16ms)
+	FinalizeReload (3725ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (5ms)
+			BeforeProcessingInitializeOnLoad (314ms)
+			ProcessInitializeOnLoadAttributes (1354ms)
+			ProcessInitializeOnLoadMethodAttributes (244ms)
+			AfterProcessingInitializeOnLoad (24ms)
+		AwakeInstancesAfterBackupRestoration (644ms)
+Importing 'GUID: 0c379f96b03165142bd2496a5781c217 - Path: Assets/Settings/Build Profiles/Web - Desktop - Release.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 0c379f96b03165142bd2496a5781c217' -> (Import Result ID: '39c2000b81042fc4c8af5b9f74f4973d') in 0.007 seconds [static dependencies only]. Details - ImportResultOutputID=992637608b86b84628758a9ae7461378 DependenciesID=fe383c5981ce318782876a3ac9bb8a55 StaticDependenciesID=62386cfa8573657cbda7ac90994d6da1 
+Refreshing native plugins compatible for Editor in 5.27 ms, found 4 plugins.
+
+Asset Pipeline Refresh (id=5316412883cab70478f0a411ee1f6ee7): Total: 6.328 seconds - Initiated by StopAssetImportingV2(ForceSynchronousImport | ForceDomainReload)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=2 ms, native=3981 ms
+		Asset DB Callback time: managed=86 ms, native=8 ms
+		Scripting: domain reloads=1, domain reload time=2247 ms, compile time=2 ms, other=0 ms
+		Project Asset Count: scripts=1743, non-scripts=2962
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 4.011ms
+	ApplyChangesToAssetFolders: 0.513ms
+	Scan: 19.543ms
+	Collect global state as custom dependencies: 6.363ms
+	ProcessAssetsWithTransientArtifactChanges: 0.337ms
+	CategorizeAssets: 82.605ms
+	CompileScripts: 2.487ms
+	ImportOutOfDateAssets: 3811.206ms (3749.009ms without children)
+		ImportManagerImport: 9.127ms (1.479ms without children)
+		CollectScriptTypesHashes: 3.049ms
+		ReloadNativeAssets: 7.671ms
+		UnloadImportedAssets: 0.622ms
+		ReloadImportedAssets: 0.235ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.144ms
+		ImportSchedulerStart: 43.355ms
+	PostProcessAllAssets: 87.306ms
+		XRBuildSystem.XRAssetImported 0.578ms
+		MonoPostProcessAllAssets: 86.284ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 17.023ms
+			AssetChangedListener.OnPostprocessAllAssets 8.580ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 7.949ms
+			AssetPostprocessor.OnPostprocessAllAssets 5.563ms
+			SyncVS.PostprocessSyncProject 4.817ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 2.775ms
+			ShaderGraphAssetPostProcessor.OnPostprocessAllAssets 2.638ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 2.258ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 1.983ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 1.773ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 1.467ms
+			SampleDependencyImporterPostProcessor.OnPostprocessAllAssets 1.319ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 1.227ms
+			MaterialPostprocessor.OnPostprocessAllAssets 1.114ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 1.040ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.992ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.963ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 0.858ms
+			UVCSAssetPostprocessor.OnPostprocessAllAssets 0.698ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.534ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 0.420ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.410ms
+			InputActionJsonNameModifierAssetProcessor.OnPostprocessAllAssets 0.371ms
+			AssetEvents.OnPostprocessAllAssets 0.341ms
+			ShaderReflectionAssetPostProcessor.OnPostprocessAllAssets 0.330ms
+			PostProcessor.OnPostprocessAllAssets 0.303ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.258ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.244ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.231ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.226ms
+			SamplePostprocessor.OnPostprocessAllAssets 0.218ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.218ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.204ms
+			AssetReloadNotifier.OnPostprocessAllAssets 0.180ms
+	PostAssetChangesProfiler: 6.231ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.318ms
+	UnloadStreamsBegin: 0.132ms
+	PersistCurrentRevisions: 0.159ms
+	GenerateScriptTypeHashes: 6.205ms
+	GenerateScriptTypeSerializationHashes: 10.300ms
+	Untracked: 2300.024ms
+
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+GPU Resident Drawer created.
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7

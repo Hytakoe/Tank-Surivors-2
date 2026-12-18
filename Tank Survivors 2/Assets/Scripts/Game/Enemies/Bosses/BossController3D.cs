@@ -13,7 +13,9 @@ namespace Game.Enemies.Bosses
         Dreadnought = 0,
         SkyCarrier = 1,
         ObeliskRavager = 2,
-        PolarLeviathan = 3
+        PolarLeviathan = 3,
+        SwarmMother = 4,
+        ArchitectCore = 5
     }
 
     /// <summary>
@@ -22,6 +24,8 @@ namespace Game.Enemies.Bosses
     /// - SkyCarrier: 2 независимые двуствольные турели, перекрёстный огонь очередями, фаза 2 — авиаудары по кругу + призыв Enemy_Kamikaze
     /// - ObeliskRavager: 6 орбитальных лепестков, фаза 1 — веер из 3 телеграфируемых лучей, фаза 2 — расширение орбиты, вращающийся лазерный крест + залп снарядами
     /// - PolarLeviathan: 6 вращающихся разрушаемых сегментов щита (блокируют снаряды игрока), расширяющееся крио-кольцо с замедлением (чаще во 2-й фазе).
+    /// - SwarmMother: 4 асимметричных щупальца с кислотными снарядами на упреждение (оставляют лужи), призыв роя Enemy_HoverSkiff, фаза 2 — круговая кислотная волна.
+    /// - ArchitectCore: цикл из 3 паттернов (спиральный буллит-хелл, синхронный перекрёстный залп 4 RailBeam3D с телеграфом 1.1с, перегрузка кольца с окном уязвимости ×1.5).
     /// Zero-Allocation в игровом цикле.
     /// </summary>
     public sealed class BossController3D : MonoBehaviour, ICombatTarget
@@ -42,6 +46,23 @@ namespace Game.Enemies.Bosses
         private const float LeviathanCryoSlowMultiplier = 0.55f;
         private const float LeviathanCryoSlowDuration = 2.6f;
 
+        private const int MaxTrackedZones = 24;
+        private const int MaxTrackedAcidShots = 16;
+        private const float SwarmAcidWaveMaxRadius = 11.5f;
+        private const float SwarmAcidWaveDuration = 1.25f;
+        private const float SwarmAcidWaveThickness = 1.15f;
+        private const float SwarmAcidPoolRadius = 2.5f;
+        private const float SwarmAcidPoolDuration = 5.5f;
+        private const float SwarmAcidTickInterval = 0.45f;
+
+        private const float ArchitectTelegraphDuration = 1.1f;
+        private const float ArchitectBeamActiveDuration = 0.45f;
+        private const float ArchitectBeamLength = 28f;
+        private const float ArchitectBeamHalfWidth = 0.65f;
+        private const float ArchitectSpiralDuration = 5.2f;
+        private const float ArchitectSpiralDurationPhase2 = 4.6f;
+        private const float ArchitectOverloadVulnerabilityMult = 1.5f;
+
         [Header("Boss Archetype & Modular Rig")]
         [SerializeField] private BossVariant variant = BossVariant.Dreadnought;
         [SerializeField] private Transform turretLeftPivot;
@@ -56,11 +77,33 @@ namespace Game.Enemies.Bosses
         [SerializeField] private BossCoreWeakpoint3D[] presetShieldSegments;
         [SerializeField] private float shieldSegmentHpFraction = 0.08f;
 
+        [Header("SwarmMother Modular Rig")]
+        [SerializeField] private Transform[] tentaclePivots;
+        [SerializeField] private Transform[] tentacleFirePoints;
+
+        [Header("ArchitectCore Modular Rig")]
+        [SerializeField] private Transform architectRingPivot;
+        [SerializeField] private Transform cannonOrbitPivot;
+        [SerializeField] private Transform[] orbitalCannonPivots;
+        [SerializeField] private Transform[] orbitalCannonFirePoints;
+
         private readonly List<BossCoreWeakpoint3D> _cores = new List<BossCoreWeakpoint3D>(6);
         private readonly RailBeam3D[] _activeBeams = new RailBeam3D[MaxBeamCount];
         private readonly int[] _activeBeamGenIds = new int[MaxBeamCount];
         private readonly Vector3[] _beamBaseDirs = new Vector3[MaxBeamCount];
+        private readonly Vector3[] _architectBeamOrigins = new Vector3[MaxBeamCount];
+        private readonly TelegraphZone3D[] _trackedZones = new TelegraphZone3D[MaxTrackedZones];
+        private readonly int[] _trackedZoneGenIds = new int[MaxTrackedZones];
+        private int _trackedZoneWriteIdx;
+        private readonly EnemyProjectile3D[] _trackedAcidShots = new EnemyProjectile3D[MaxTrackedAcidShots];
+        private readonly int[] _trackedAcidShotGenIds = new int[MaxTrackedAcidShots];
+        private int _trackedAcidShotWriteIdx;
+        private ShockwaveRingVfx3D _activeShockwaveRing;
+        private int _activeShockwaveRingGenId;
         private Vector3[] _petalBaseDirs;
+        private Quaternion[] _initialTentacleLocalRots;
+        private Quaternion _initialArchitectRingLocalRot = Quaternion.identity;
+        private Quaternion _initialCannonOrbitLocalRot = Quaternion.identity;
 
         private PoolService _pools;
         private SpatialHashGridXZ _grid;
@@ -136,13 +179,36 @@ namespace Game.Enemies.Bosses
         private bool _cryoRingHitPlayer;
         private float _cryoShotTimer = 2.6f;
 
+        // SwarmMother state
+        private int _nextTentacleIndex;
+        private float _swarmSwayTime;
+        private bool _acidWaveActive;
+        private float _acidWaveElapsed;
+        private Vector3 _acidWaveOrigin;
+        private bool _acidWaveHitPlayer;
+        private Vector3 _prevPlayerPos;
+        private Vector3 _playerVelocity;
+        private bool _hasPrevPlayerPos;
+
+        // ArchitectCore state
+        private int _architectPattern; // 0 = spiral, 1 = cross beam volley, 2 = ring overload vulnerability
+        private float _architectPatternTimer;
+        private float _architectPauseTimer;
+        private float _architectShotTimer;
+        private float _architectCurrentRingSpeed;
+        private float _architectCurrentOrbitSpeed;
+        private bool _isVulnerableOverload;
+        private float _overloadPulseTime;
+
         private System.Action<BossEncounterData, Vector3> _onBossDefeated;
         private System.Action<int> _onSpawnMinionsRequested;
         private System.Action<int> _onSpawnKamikazeRequested;
+        private System.Action<int> _onSpawnHoverSkiffsRequested;
         private System.Action<Vector3, float, int, bool> _onSpawnDeathBurst;
         private System.Action<BossEncounterData> _onBossTimedOut;
         private System.Action<BossCoreWeakpoint3D> _cachedOnCoreDestroyed;
         private System.Action<BossCoreWeakpoint3D> _cachedOnShieldDestroyed;
+        private System.Action<TelegraphZone3D> _cachedOnAcidPoolSpawned;
 
         private float _remainingTime;
         private float _totalTime;
@@ -201,6 +267,17 @@ namespace Game.Enemies.Bosses
             if (turretRightPivot != null) _initialTurretRightLocalRot = turretRightPivot.localRotation;
             if (orbitPivot != null) _initialOrbitPivotLocalRot = orbitPivot.localRotation;
             if (shieldOrbitPivot != null) _initialShieldPivotLocalRot = shieldOrbitPivot.localRotation;
+            if (architectRingPivot != null) _initialArchitectRingLocalRot = architectRingPivot.localRotation;
+            if (cannonOrbitPivot != null) _initialCannonOrbitLocalRot = cannonOrbitPivot.localRotation;
+
+            if (tentaclePivots != null && tentaclePivots.Length > 0)
+            {
+                _initialTentacleLocalRots = new Quaternion[tentaclePivots.Length];
+                for (int i = 0; i < tentaclePivots.Length; i++)
+                {
+                    _initialTentacleLocalRots[i] = tentaclePivots[i] != null ? tentaclePivots[i].localRotation : Quaternion.identity;
+                }
+            }
 
             if (orbitPetals != null && orbitPetals.Length > 0)
             {
@@ -216,6 +293,7 @@ namespace Game.Enemies.Bosses
 
             _cachedOnCoreDestroyed = OnCoreDestroyed;
             _cachedOnShieldDestroyed = OnShieldSegmentDestroyed;
+            _cachedOnAcidPoolSpawned = TrackTelegraphZone;
         }
 
         public void Activate(
@@ -234,10 +312,11 @@ namespace Game.Enemies.Bosses
             int obstacleMask = 0,
             System.Action<BossEncounterData> onTimedOut = null,
             GameObject shockwaveRingPrefab = null,
-            System.Action<int> onSpawnKamikaze = null)
+            System.Action<int> onSpawnKamikaze = null,
+            System.Action<int> onSpawnHoverSkiffs = null)
         {
             _activationGeneration++;
-            CancelActiveBeams();
+            CancelAllActiveHazards();
 
             _pools = pools;
             _grid = grid;
@@ -252,6 +331,7 @@ namespace Game.Enemies.Bosses
             _onBossDefeated = onDefeated;
             _onSpawnMinionsRequested = onSpawnMinions;
             _onSpawnKamikazeRequested = onSpawnKamikaze;
+            _onSpawnHoverSkiffsRequested = onSpawnHoverSkiffs;
             _onSpawnDeathBurst = onSpawnDeathBurst;
             _onBossTimedOut = onTimedOut;
             _obstacleMask = obstacleMask;
@@ -299,6 +379,24 @@ namespace Game.Enemies.Bosses
             _cryoRingHitPlayer = false;
             _cryoShotTimer = 2.4f;
 
+            _nextTentacleIndex = 0;
+            _swarmSwayTime = 0f;
+            _acidWaveActive = false;
+            _acidWaveElapsed = 0f;
+            _acidWaveHitPlayer = false;
+            _hasPrevPlayerPos = false;
+            _prevPlayerPos = player != null ? player.transform.position : Vector3.zero;
+            _playerVelocity = Vector3.zero;
+
+            _architectPattern = 0;
+            _architectPatternTimer = ArchitectSpiralDuration;
+            _architectPauseTimer = 0f;
+            _architectShotTimer = 0.25f;
+            _architectCurrentRingSpeed = -46f;
+            _architectCurrentOrbitSpeed = 68f;
+            _isVulnerableOverload = false;
+            _overloadPulseTime = 0f;
+
             SetCollidersEnabled(true);
             transform.localRotation = Quaternion.identity;
             transform.localScale = Vector3.one * _baseScale;
@@ -314,6 +412,9 @@ namespace Game.Enemies.Bosses
             if (turretRightPivot != null) turretRightPivot.localRotation = _initialTurretRightLocalRot;
             if (orbitPivot != null) orbitPivot.localRotation = _initialOrbitPivotLocalRot;
             if (shieldOrbitPivot != null) shieldOrbitPivot.localRotation = _initialShieldPivotLocalRot;
+            if (architectRingPivot != null) architectRingPivot.localRotation = _initialArchitectRingLocalRot;
+            if (cannonOrbitPivot != null) cannonOrbitPivot.localRotation = _initialCannonOrbitLocalRot;
+            ResetTentacleRotations();
 
             _hitFlash?.ResetFlash();
             _damageVfx?.ResetState();
@@ -452,7 +553,10 @@ namespace Game.Enemies.Bosses
             transform.position = myPos;
 
             Vector3 prevForward = transform.forward;
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(dir, Vector3.up), 75f * dt);
+            if (variant != BossVariant.ArchitectCore || _beamState == 0)
+            {
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(dir, Vector3.up), 75f * dt);
+            }
             float yawDelta = Vector3.SignedAngle(prevForward, transform.forward, Vector3.up);
             float yawRateDeg = dt > 0.0001f ? yawDelta / dt : 0f;
 
@@ -509,6 +613,12 @@ namespace Game.Enemies.Bosses
                     break;
                 case BossVariant.PolarLeviathan:
                     TickPolarLeviathan(dt, playerPos, dir);
+                    break;
+                case BossVariant.SwarmMother:
+                    TickSwarmMother(dt, playerPos, dir);
+                    break;
+                case BossVariant.ArchitectCore:
+                    TickArchitectCore(dt, playerPos, dir);
                     break;
                 default:
                     _attackTimer -= dt;
@@ -651,6 +761,7 @@ namespace Game.Enemies.Bosses
                             _player.TakeDamage(_data.projectileDamage * 1.25f * GetDamageMultiplier());
                         }
                     });
+                    TrackTelegraphZone(tz);
                 }
             }
         }
@@ -986,6 +1097,7 @@ namespace Game.Enemies.Bosses
                         if (gen != _activationGeneration || !_isAlive) return;
                         BeginExpandingCryoRing(pos);
                     });
+                    TrackTelegraphZone(tz);
                     return;
                 }
             }
@@ -1005,13 +1117,531 @@ namespace Game.Enemies.Bosses
                 if (ring != null)
                 {
                     ring.Play(_pools, 2.4f, LeviathanCryoRingMaxRadius * 2f, new Color(0.22f, 0.92f, 1f, 1f), LeviathanCryoRingDuration);
+                    TrackShockwaveRing(ring);
                 }
             }
+        }
+
+        private void TickSwarmMother(float dt, Vector3 playerPos, Vector3 dirToPlayer)
+        {
+            bool phase2 = IsPhase2;
+            float enrageRate = _isDeadlyEnraged ? 0.65f : 1f;
+
+            // Оценка скорости игрока по XZ для упреждения (0 аллокаций)
+            if (_hasPrevPlayerPos && dt > 0.0001f)
+            {
+                Vector3 instVel = (playerPos - _prevPlayerPos) / dt;
+                instVel.y = 0f;
+                float speedSq = instVel.sqrMagnitude;
+                if (speedSq > 625f) instVel = instVel.normalized * 25f;
+                _playerVelocity = Vector3.Lerp(_playerVelocity, instVel, 1f - Mathf.Exp(-8f * dt));
+            }
+            else
+            {
+                _hasPrevPlayerPos = true;
+                _playerVelocity = Vector3.zero;
+            }
+            _prevPlayerPos = playerPos;
+
+            // Плавное покачивание 4 асимметричных щупалец (ускоряется во 2-й фазе <50% HP)
+            float swayFreq = phase2 ? 2.8f : 1.55f;
+            float swayAmpYaw = phase2 ? 21f : 13f;
+            float swayAmpPitch = phase2 ? 7.5f : 4.5f;
+            _swarmSwayTime += dt * swayFreq;
+            if (_swarmSwayTime > 62.83185f) _swarmSwayTime -= 62.83185f;
+
+            if (tentaclePivots != null && _initialTentacleLocalRots != null)
+            {
+                int count = tentaclePivots.Length;
+                for (int i = 0; i < count; i++)
+                {
+                    Transform t = tentaclePivots[i];
+                    if (t == null || i >= _initialTentacleLocalRots.Length) continue;
+                    float ph = _swarmSwayTime + i * 1.570796f;
+                    float yawOffset = Mathf.Sin(ph) * swayAmpYaw;
+                    float pitchOffset = Mathf.Cos(ph * 0.85f) * swayAmpPitch;
+                    t.localRotation = _initialTentacleLocalRots[i] * Quaternion.Euler(pitchOffset, yawOffset, 0f);
+                }
+            }
+
+            // Поочерёдные кислотные плевки с упреждением и лужами (AcidSprayer / TelegraphZone3D)
+            _attackTimer -= dt;
+            if (_attackTimer <= 0f)
+            {
+                _attackTimer = (phase2 ? 0.62f : 1.08f) * _coreCooldownBonusMult * enrageRate;
+                FireSwarmTentacleAcidShot(playerPos, phase2);
+            }
+
+            // Периодический призыв мелкого роя Enemy_HoverSkiff (с учётом WebGL-лимита врагов)
+            _summonTimer -= dt;
+            if (_summonTimer <= 0f)
+            {
+                _summonTimer = (phase2 ? 7.8f : 10.5f) * enrageRate;
+                int spawnCount = phase2 ? 3 : 2;
+                if (_onSpawnHoverSkiffsRequested != null)
+                {
+                    _onSpawnHoverSkiffsRequested.Invoke(spawnCount);
+                }
+                else
+                {
+                    _onSpawnMinionsRequested?.Invoke(spawnCount);
+                }
+            }
+
+            // Расширяющаяся кислотная волна во 2-й фазе
+            if (_acidWaveActive)
+            {
+                _acidWaveElapsed += dt;
+                float t = Mathf.Clamp01(_acidWaveElapsed / SwarmAcidWaveDuration);
+                float eased = 1f - (1f - t) * (1f - t);
+                float currentRadius = Mathf.Lerp(1.2f, SwarmAcidWaveMaxRadius, eased);
+
+                if (!_acidWaveHitPlayer && _player != null && !_player.IsDead)
+                {
+                    Vector3 pp = _player.transform.position;
+                    float dx = pp.x - _acidWaveOrigin.x;
+                    float dz = pp.z - _acidWaveOrigin.z;
+                    float playerDist = Mathf.Sqrt(dx * dx + dz * dz);
+                    if (Mathf.Abs(playerDist - currentRadius) <= SwarmAcidWaveThickness + _player.HullRadius * 0.4f)
+                    {
+                        _acidWaveHitPlayer = true;
+                        _player.TakeDamage(_data.projectileDamage * 1.15f * GetDamageMultiplier());
+                    }
+                }
+
+                if (t >= 1f)
+                {
+                    _acidWaveActive = false;
+                }
+            }
+
+            if (!phase2) return;
+
+            _secondaryTimer -= dt;
+            if (_secondaryTimer <= 0f)
+            {
+                _secondaryTimer = 4.4f * enrageRate;
+                LaunchAcidWave();
+            }
+        }
+
+        private void FireSwarmTentacleAcidShot(Vector3 playerPos, bool phase2)
+        {
+            if (_enemyShotPrefab == null || _pools == null) return;
+
+            Transform muzzleTr = null;
+            Transform pivotTr = null;
+            if (tentaclePivots != null && tentaclePivots.Length > 0)
+            {
+                int idx = _nextTentacleIndex % tentaclePivots.Length;
+                _nextTentacleIndex = (idx + 1) % tentaclePivots.Length;
+                pivotTr = tentaclePivots[idx];
+                if (tentacleFirePoints != null && idx < tentacleFirePoints.Length)
+                {
+                    muzzleTr = tentacleFirePoints[idx];
+                }
+            }
+
+            Vector3 muzzle = muzzleTr != null
+                ? muzzleTr.position
+                : (pivotTr != null ? pivotTr.position + pivotTr.forward * 2.7f : transform.position + Vector3.up * 1.6f + transform.forward * 2.5f);
+
+            float projSpeed = _data.projectileSpeed * (phase2 ? 1.15f : 1.0f);
+            Vector3 toNow = playerPos - muzzle;
+            toNow.y = 0f;
+            float distNow = toNow.magnitude;
+            float leadTime = Mathf.Clamp(distNow / Mathf.Max(2f, projSpeed), 0.12f, 1.35f);
+            Vector3 predictedPos = playerPos + _playerVelocity * leadTime;
+
+            Vector3 aim = predictedPos - muzzle;
+            aim.y = 0f;
+            float flightDist = aim.magnitude;
+            Vector3 dir = flightDist > 0.01f ? aim / flightDist : transform.forward;
+            flightDist = Mathf.Clamp(flightDist + 0.5f, 4.5f, 24f);
+
+            EnemyProjectile3D shot = _pools.Get<EnemyProjectile3D>(_enemyShotPrefab, muzzle, Quaternion.identity);
+            if (shot != null)
+            {
+                Color acidTint = new Color(0.36f, 1f, 0.20f, 1f);
+                float dmgMult = GetDamageMultiplier();
+                shot.Launch(_pools, _player, dir, projSpeed, _data.projectileDamage * 0.9f * dmgMult, _obstacleMask, _explosionPrefab);
+                shot.ConfigureAcidPayload(
+                    _telegraphPrefab,
+                    flightDist,
+                    SwarmAcidPoolRadius,
+                    SwarmAcidPoolDuration,
+                    _data.projectileDamage * 0.28f * dmgMult,
+                    SwarmAcidTickInterval,
+                    acidTint,
+                    _cachedOnAcidPoolSpawned);
+                TrackAcidShot(shot);
+            }
+        }
+
+        private void LaunchAcidWave()
+        {
+            Vector3 origin = transform.position;
+            origin.y = 0.08f;
+            if (_telegraphPrefab != null && _pools != null)
+            {
+                int gen = _activationGeneration;
+                TelegraphZone3D tz = _pools.Get<TelegraphZone3D>(_telegraphPrefab, origin, Quaternion.identity);
+                if (tz != null)
+                {
+                    tz.Show(_pools, origin, 4.2f, 0.65f, new Color(0.34f, 0.98f, 0.18f), pos =>
+                    {
+                        if (gen != _activationGeneration || !_isAlive) return;
+                        BeginExpandingAcidRing(pos);
+                    });
+                    TrackTelegraphZone(tz);
+                    return;
+                }
+            }
+            BeginExpandingAcidRing(origin);
+        }
+
+        private void BeginExpandingAcidRing(Vector3 origin)
+        {
+            _acidWaveOrigin = new Vector3(origin.x, 0.08f, origin.z);
+            _acidWaveElapsed = 0f;
+            _acidWaveHitPlayer = false;
+            _acidWaveActive = true;
+
+            if (_shockwaveRingPrefab != null && _pools != null)
+            {
+                ShockwaveRingVfx3D ring = _pools.Get<ShockwaveRingVfx3D>(_shockwaveRingPrefab, _acidWaveOrigin, Quaternion.Euler(90f, 0f, 0f));
+                if (ring != null)
+                {
+                    ring.Play(_pools, 2.4f, SwarmAcidWaveMaxRadius * 2f, new Color(0.32f, 0.98f, 0.18f, 1f), SwarmAcidWaveDuration);
+                    TrackShockwaveRing(ring);
+                }
+            }
+        }
+
+        private void TickArchitectCore(float dt, Vector3 playerPos, Vector3 dirToPlayer)
+        {
+            bool phase2 = IsPhase2;
+            float enrageRate = _isDeadlyEnraged ? 0.65f : 1f;
+
+            // Целевые скорости вращения кольца и орбиты пушек
+            float targetRingSpeed;
+            float targetOrbitSpeed;
+            if (_architectPattern == 0)
+            {
+                targetRingSpeed = phase2 ? -78f : -46f;
+                targetOrbitSpeed = _architectPauseTimer > 0f ? (phase2 ? 32f : 18f) : (phase2 ? 108f : 68f);
+            }
+            else if (_architectPattern == 1)
+            {
+                targetRingSpeed = phase2 ? 52f : 32f;
+                targetOrbitSpeed = 0f; // Фиксируем направление пушек на время телеграфа и залпа
+            }
+            else
+            {
+                targetRingSpeed = 0f; // Перегрузка: кольцо замедляется и останавливается
+                targetOrbitSpeed = 0f;
+            }
+
+            float ringAccel = _architectPattern == 2 ? 42f : 90f;
+            _architectCurrentRingSpeed = Mathf.MoveTowards(_architectCurrentRingSpeed, targetRingSpeed, ringAccel * dt);
+            _architectCurrentOrbitSpeed = Mathf.MoveTowards(_architectCurrentOrbitSpeed, targetOrbitSpeed, 140f * dt);
+
+            if (architectRingPivot != null)
+            {
+                architectRingPivot.Rotate(0f, _architectCurrentRingSpeed * dt, 0f, Space.Self);
+            }
+            if (cannonOrbitPivot != null && Mathf.Abs(_architectCurrentOrbitSpeed) > 0.01f)
+            {
+                cannonOrbitPivot.Rotate(0f, _architectCurrentOrbitSpeed * dt, 0f, Space.Self);
+            }
+
+            // Короткая пауза между паттернами (короче во 2-й фазе)
+            if (_architectPauseTimer > 0f)
+            {
+                _architectPauseTimer -= dt;
+                return;
+            }
+
+            switch (_architectPattern)
+            {
+                case 0: // Паттерн 1: Спиральный буллит-хелл
+                    _architectPatternTimer -= dt;
+                    _architectShotTimer -= dt;
+                    if (_architectShotTimer <= 0f)
+                    {
+                        _architectShotTimer = (phase2 ? 0.21f : 0.30f) * _coreCooldownBonusMult * enrageRate;
+                        FireArchitectSpiralVolley();
+                    }
+                    if (_architectPatternTimer <= 0f)
+                    {
+                        _architectPattern = 1;
+                        _architectPauseTimer = (phase2 ? 0.40f : 0.75f) * enrageRate;
+                        _architectCurrentOrbitSpeed = 0f;
+                    }
+                    break;
+
+                case 1: // Паттерн 2: Перекрёстный залп 4 RailBeam3D (телеграф 1.1с -> синхронный выстрел)
+                    if (_beamState == 0)
+                    {
+                        _architectCurrentOrbitSpeed = 0f;
+                        StartArchitectCrossBeams();
+                    }
+                    else
+                    {
+                        TickArchitectBeams(dt);
+                        if (_beamState == 0)
+                        {
+                            _architectPattern = 2;
+                            _architectPatternTimer = phase2 ? 3.0f : 3.4f;
+                            _architectPauseTimer = (phase2 ? 0.25f : 0.45f) * enrageRate;
+                            _isVulnerableOverload = true;
+                            _overloadPulseTime = 0f;
+                            _hitFlash?.SetVulnerabilityTint(new Color(0.35f, 0.95f, 1f, 1f), 1.35f);
+                        }
+                    }
+                    break;
+
+                case 2: // Паттерн 3: Перегрузка кольца — окно уязвимости ×1.5
+                    _overloadPulseTime += dt * 7.5f;
+                    if (_overloadPulseTime > 62.83185f) _overloadPulseTime -= 62.83185f;
+                    float pulseIntensity = 1.15f + 0.55f * Mathf.Abs(Mathf.Sin(_overloadPulseTime));
+                    _hitFlash?.SetVulnerabilityTint(new Color(0.35f, 0.95f, 1f, 1f), pulseIntensity);
+
+                    _architectPatternTimer -= dt;
+                    if (_architectPatternTimer <= 0f)
+                    {
+                        _isVulnerableOverload = false;
+                        _hitFlash?.ClearVulnerabilityTint();
+                        _architectPattern = 0;
+                        _architectPatternTimer = phase2 ? ArchitectSpiralDurationPhase2 : ArchitectSpiralDuration;
+                        _architectPauseTimer = (phase2 ? 0.20f : 0.40f) * enrageRate;
+                        _architectShotTimer = 0.20f;
+                    }
+                    break;
+            }
+        }
+
+        private void FireArchitectSpiralVolley()
+        {
+            if (_enemyShotPrefab == null || _pools == null || orbitalCannonPivots == null) return;
+            Color plasmaTint = new Color(0.95f, 0.28f, 1f, 1f);
+            float dmg = _data.projectileDamage * 0.85f * GetDamageMultiplier();
+            float speed = _data.projectileSpeed * (IsPhase2 ? 1.08f : 0.92f);
+
+            for (int i = 0; i < orbitalCannonPivots.Length; i++)
+            {
+                Transform cannon = orbitalCannonPivots[i];
+                if (cannon == null) continue;
+                Transform fp = (orbitalCannonFirePoints != null && i < orbitalCannonFirePoints.Length) ? orbitalCannonFirePoints[i] : null;
+                Vector3 muzzle = fp != null ? fp.position : (cannon.position + cannon.forward * 1.25f);
+                Vector3 dir = cannon.forward;
+                dir.y = 0f;
+                if (dir.sqrMagnitude < 0.001f) continue;
+                dir.Normalize();
+
+                EnemyProjectile3D shot = _pools.Get<EnemyProjectile3D>(_enemyShotPrefab, muzzle, Quaternion.identity);
+                if (shot != null)
+                {
+                    shot.Launch(_pools, _player, dir, speed, dmg, _obstacleMask, _explosionPrefab);
+                    shot.ConfigurePlasmaTint(plasmaTint);
+                }
+            }
+        }
+
+        private void StartArchitectCrossBeams()
+        {
+            if (_railBeamPrefab == null || _pools == null || orbitalCannonPivots == null)
+            {
+                _architectPattern = 2;
+                _architectPatternTimer = 3.2f;
+                _isVulnerableOverload = true;
+                return;
+            }
+
+            CancelActiveBeams();
+            int count = Mathf.Min(MaxBeamCount, orbitalCannonPivots.Length);
+            _beamState = 1;
+            _beamIsCross = false;
+            _beamCount = count;
+            _beamTimer = ArchitectTelegraphDuration;
+            _beamSpinDegPerSec = 0f;
+            _beamSpinAngleDeg = 0f;
+            _beamHitCooldown = 0f;
+
+            for (int i = 0; i < count; i++)
+            {
+                Transform cannon = orbitalCannonPivots[i];
+                if (cannon == null) continue;
+                Transform fp = (orbitalCannonFirePoints != null && i < orbitalCannonFirePoints.Length) ? orbitalCannonFirePoints[i] : null;
+                Vector3 origin = fp != null ? fp.position : (cannon.position + cannon.forward * 1.25f);
+                Vector3 dir = cannon.forward;
+                dir.y = 0f;
+                dir = dir.sqrMagnitude > 0.001f ? dir.normalized : Vector3.forward;
+
+                _architectBeamOrigins[i] = origin;
+                _beamBaseDirs[i] = dir;
+
+                RailBeam3D beam = _pools.Get<RailBeam3D>(_railBeamPrefab, origin, Quaternion.identity);
+                if (beam != null)
+                {
+                    beam.ShowTelegraph(_pools, origin, origin + dir * ArchitectBeamLength, new Color(1f, 0.25f, 0.72f), 0.24f, ArchitectTelegraphDuration + 0.08f);
+                    _activeBeams[i] = beam;
+                    _activeBeamGenIds[i] = beam.GenerationId;
+                }
+            }
+        }
+
+        private void TickArchitectBeams(float dt)
+        {
+            _beamTimer -= dt;
+
+            if (_beamState == 1)
+            {
+                if (_beamTimer <= 0f)
+                {
+                    CancelActiveBeams();
+                    _beamState = 2;
+                    _beamTimer = ArchitectBeamActiveDuration;
+                    _beamHitCooldown = 0f;
+                    Color beamColor = new Color(1f, 0.16f, 0.78f);
+                    for (int i = 0; i < _beamCount; i++)
+                    {
+                        Vector3 origin = _architectBeamOrigins[i];
+                        Vector3 dir = _beamBaseDirs[i];
+                        RailBeam3D beam = _pools.Get<RailBeam3D>(_railBeamPrefab, origin, Quaternion.identity);
+                        if (beam != null)
+                        {
+                            beam.Fire(_pools, origin, origin + dir * ArchitectBeamLength, beamColor, 0.65f, ArchitectBeamActiveDuration + 0.05f);
+                            _activeBeams[i] = beam;
+                            _activeBeamGenIds[i] = beam.GenerationId;
+                        }
+                    }
+                    CheckMultiOriginBeamDamageXZ(_data.projectileDamage * 1.35f * GetDamageMultiplier());
+                    _beamHitCooldown = 0.25f;
+                }
+                return;
+            }
+
+            if (_beamState == 2)
+            {
+                if (_beamHitCooldown > 0f) _beamHitCooldown -= dt;
+                if (_beamHitCooldown <= 0f)
+                {
+                    _beamHitCooldown = 0.22f;
+                    CheckMultiOriginBeamDamageXZ(_data.projectileDamage * 0.95f * GetDamageMultiplier());
+                }
+
+                if (_beamTimer <= 0f)
+                {
+                    CancelActiveBeams();
+                }
+            }
+        }
+
+        private void CheckMultiOriginBeamDamageXZ(float dmg)
+        {
+            if (_player == null || _player.IsDead) return;
+            Vector3 pPos = _player.transform.position;
+            float hitRadius = ArchitectBeamHalfWidth + _player.HullRadius * 0.65f;
+            float hitRadiusSq = hitRadius * hitRadius;
+
+            for (int i = 0; i < _beamCount; i++)
+            {
+                Vector3 origin = _architectBeamOrigins[i];
+                Vector3 dir = _beamBaseDirs[i];
+                float px = pPos.x - origin.x;
+                float pz = pPos.z - origin.z;
+                float proj = px * dir.x + pz * dir.z;
+                if (proj < 0f || proj > ArchitectBeamLength) continue;
+                float perpX = px - dir.x * proj;
+                float perpZ = pz - dir.z * proj;
+                if (perpX * perpX + perpZ * perpZ <= hitRadiusSq)
+                {
+                    _player.TakeDamage(dmg);
+                    return;
+                }
+            }
+        }
+
+        private void ResetTentacleRotations()
+        {
+            if (tentaclePivots == null || _initialTentacleLocalRots == null) return;
+            for (int i = 0; i < tentaclePivots.Length; i++)
+            {
+                if (tentaclePivots[i] != null && i < _initialTentacleLocalRots.Length)
+                {
+                    tentaclePivots[i].localRotation = _initialTentacleLocalRots[i];
+                }
+            }
+        }
+
+        private void TrackTelegraphZone(TelegraphZone3D tz)
+        {
+            if (tz == null) return;
+            int idx = _trackedZoneWriteIdx;
+            _trackedZoneWriteIdx = (idx + 1) % MaxTrackedZones;
+            _trackedZones[idx] = tz;
+            _trackedZoneGenIds[idx] = tz.GenerationId;
+        }
+
+        private void TrackAcidShot(EnemyProjectile3D shot)
+        {
+            if (shot == null) return;
+            int idx = _trackedAcidShotWriteIdx;
+            _trackedAcidShotWriteIdx = (idx + 1) % MaxTrackedAcidShots;
+            _trackedAcidShots[idx] = shot;
+            _trackedAcidShotGenIds[idx] = shot.GenerationId;
+        }
+
+        private void TrackShockwaveRing(ShockwaveRingVfx3D ring)
+        {
+            _activeShockwaveRing = ring;
+            _activeShockwaveRingGenId = ring != null ? ring.GenerationId : 0;
+        }
+
+        private void CancelAllActiveHazards()
+        {
+            CancelActiveBeams();
+
+            for (int i = 0; i < MaxTrackedZones; i++)
+            {
+                TelegraphZone3D tz = _trackedZones[i];
+                if (tz != null && tz.GenerationId == _trackedZoneGenIds[i] && tz.gameObject.activeInHierarchy)
+                {
+                    tz.CancelImmediate();
+                }
+                _trackedZones[i] = null;
+                _trackedZoneGenIds[i] = 0;
+            }
+            _trackedZoneWriteIdx = 0;
+
+            for (int i = 0; i < MaxTrackedAcidShots; i++)
+            {
+                EnemyProjectile3D shot = _trackedAcidShots[i];
+                if (shot != null && shot.GenerationId == _trackedAcidShotGenIds[i] && shot.gameObject.activeInHierarchy)
+                {
+                    shot.CancelImmediate();
+                }
+                _trackedAcidShots[i] = null;
+                _trackedAcidShotGenIds[i] = 0;
+            }
+            _trackedAcidShotWriteIdx = 0;
+
+            if (_activeShockwaveRing != null && _activeShockwaveRing.GenerationId == _activeShockwaveRingGenId && _activeShockwaveRing.gameObject.activeInHierarchy)
+            {
+                _activeShockwaveRing.CancelImmediate();
+            }
+            _activeShockwaveRing = null;
+            _activeShockwaveRingGenId = 0;
         }
 
         public void ApplyDamage(float amount, bool isCrit)
         {
             if (!_isAlive) return;
+            if (_isVulnerableOverload)
+            {
+                amount *= ArchitectOverloadVulnerabilityMult;
+            }
             _hp -= amount;
             _hitFlash?.TriggerFlash(isCrit);
             GameBootstrapper.Instance?.Audio?.PlayHitMarker();
@@ -1089,6 +1719,7 @@ namespace Game.Enemies.Bosses
                                 d.y = 0f;
                                 if (d.sqrMagnitude <= 3.2f * 3.2f) _player.TakeDamage(_data.projectileDamage * 1.35f * GetDamageMultiplier());
                             });
+                            TrackTelegraphZone(tz);
                         }
                     }
                     break;
@@ -1116,6 +1747,7 @@ namespace Game.Enemies.Bosses
                                 if (d.sqrMagnitude <= 2.5f * 2.5f) _player.TakeDamage(_data.projectileDamage * 1.4f * GetDamageMultiplier());
                             }
                         });
+                        TrackTelegraphZone(tz);
                     }
                     break;
                 }
@@ -1137,6 +1769,7 @@ namespace Game.Enemies.Bosses
                                 _playerMovement?.ApplyFrostSlow(2.5f, 0.55f);
                             }
                         });
+                        TrackTelegraphZone(tz);
                     }
                     break;
                 }
@@ -1245,8 +1878,11 @@ namespace Game.Enemies.Bosses
         {
             if (!_isAlive || _isDead) return;
             _activationGeneration++;
-            CancelActiveBeams();
+            CancelAllActiveHazards();
             _cryoRingActive = false;
+            _acidWaveActive = false;
+            _isVulnerableOverload = false;
+            _hitFlash?.ClearVulnerabilityTint();
             _burstShotsRemaining = 0;
             _isAlive = false;
             _isDead = true;
@@ -1321,8 +1957,10 @@ namespace Game.Enemies.Bosses
         public void DeactivateBossOnly()
         {
             _activationGeneration++;
-            CancelActiveBeams();
+            CancelAllActiveHazards();
             _cryoRingActive = false;
+            _acidWaveActive = false;
+            _isVulnerableOverload = false;
             _burstShotsRemaining = 0;
             _isAlive = false;
             _isDead = true;
@@ -1335,6 +1973,9 @@ namespace Game.Enemies.Bosses
             _timeoutTriggered = false;
             _onBossTimedOut = null;
             _onSpawnKamikazeRequested = null;
+            _onSpawnHoverSkiffsRequested = null;
+            _hasPrevPlayerPos = false;
+            _playerVelocity = Vector3.zero;
             BossTrackerId = -1;
             SetCollidersEnabled(true);
             transform.localRotation = Quaternion.identity;
@@ -1352,6 +1993,9 @@ namespace Game.Enemies.Bosses
             if (turretRightPivot != null) turretRightPivot.localRotation = _initialTurretRightLocalRot;
             if (orbitPivot != null) orbitPivot.localRotation = _initialOrbitPivotLocalRot;
             if (shieldOrbitPivot != null) shieldOrbitPivot.localRotation = _initialShieldPivotLocalRot;
+            if (architectRingPivot != null) architectRingPivot.localRotation = _initialArchitectRingLocalRot;
+            if (cannonOrbitPivot != null) cannonOrbitPivot.localRotation = _initialCannonOrbitLocalRot;
+            ResetTentacleRotations();
             _hitFlash?.ResetFlash();
             _damageVfx?.ResetState();
             if (_combatTargetId >= 0)
@@ -1390,7 +2034,10 @@ namespace Game.Enemies.Bosses
                 Hp = Mathf.Max(0f, _hp),
                 MaxHp = _maxHp,
                 AliveCores = AliveCoreCount,
-                PhaseIndex = _currentPhaseIndex
+                PhaseIndex = _currentPhaseIndex,
+                RemainingTime = _remainingTime,
+                TotalTime = _totalTime,
+                IsEnraged = IsEnraged
             });
         }
 
