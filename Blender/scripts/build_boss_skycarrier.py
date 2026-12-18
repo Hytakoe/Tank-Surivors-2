@@ -1,4 +1,4 @@
-"""Generate Batch 3 enemies (Enemy_AcidSprayer, Enemy_PrismGuard_Core, Enemy_PrismGuard_Ring)."""
+"""Generate Boss 4A (Boss_SkyCarrier_Hull + Boss_SkyCarrier_Turret) for Industrial_Outpost."""
 
 import math
 import os
@@ -17,9 +17,9 @@ if SCRIPT_DIR not in sys.path:
 import ts2_utils as u
 
 PAL = u.PALETTE_UV["Mat_MasterPalette"]
-COLLECTION_NAME = "Stage3_Enemies"
-EXPORT_DIR = os.path.join(ROOT_DIR, "Tank Survivors 2", "Assets", "Models", "Enemies")
-PREVIEW_PATH = os.path.join(BLENDER_DIR, "Previews", "batch3_preview.png")
+COLLECTION_NAME = "Stage3_Bosses"
+EXPORT_DIR = os.path.join(ROOT_DIR, "Tank Survivors 2", "Assets", "Models", "Enemies", "Bosses")
+PREVIEW_PATH = os.path.join(BLENDER_DIR, "Previews", "boss_skycarrier_preview.png")
 SAVE_BLEND = False
 
 
@@ -34,7 +34,7 @@ def _signed_area_2d(pts):
 
 
 class MeshKit:
-    """Hard-surface / alien low-poly mesh builder with baked bevels and Mat_MasterPalette UVs."""
+    """Hard-surface low-poly mesh builder with baked bevels and Mat_MasterPalette UVs."""
 
     def __init__(self):
         self.bm = bmesh.new()
@@ -81,7 +81,7 @@ class MeshKit:
         z0,
         z1,
         uv,
-        bevel=0.02,
+        bevel=0.025,
         top_scale=(1.0, 1.0),
         bottom_scale=(1.0, 1.0),
         top_offset=(0.0, 0.0),
@@ -124,7 +124,7 @@ class MeshKit:
         center,
         size,
         uv,
-        bevel=0.018,
+        bevel=0.02,
         rot_deg=(0.0, 0.0, 0.0),
         taper_top=(1.0, 1.0),
         top_uv=None,
@@ -198,94 +198,6 @@ class MeshKit:
             bmesh.ops.transform(sub, matrix=Matrix.Translation(loc) @ rot_m, verts=sub.verts)
             self._merge(sub, uv)
 
-    def add_capsule(
-        self,
-        center,
-        radius,
-        length,
-        segments,
-        uv,
-        axis="Y",
-        rot_deg=(0.0, 0.0, 0.0),
-        mirror_x=False,
-    ):
-        """Chunky 4-ring faceted pressurized vat / bio-pod."""
-        axis_rot = {"Z": (0.0, 0.0, 0.0), "Y": (90.0, 0.0, 0.0), "X": (0.0, 90.0, 0.0)}[axis]
-        half_l = length * 0.5
-        rings_spec = [
-            (-half_l, radius * 0.52),
-            (-half_l * 0.55, radius),
-            (half_l * 0.55, radius),
-            (half_l, radius * 0.52),
-        ]
-        variants = [False, True] if mirror_x else [False]
-        for flip in variants:
-            sub = bmesh.new()
-            rings = []
-            for z_val, r_val in rings_spec:
-                ring = []
-                for i in range(segments):
-                    ang = 2.0 * math.pi * i / segments
-                    ring.append(sub.verts.new((math.cos(ang) * r_val, math.sin(ang) * r_val, z_val)))
-                rings.append(ring)
-
-            sub.faces.new(list(reversed(rings[0])))
-            sub.faces.new(rings[-1])
-            for r_idx in range(len(rings) - 1):
-                r0, r1 = rings[r_idx], rings[r_idx + 1]
-                for i in range(segments):
-                    j = (i + 1) % segments
-                    sub.faces.new([r0[i], r0[j], r1[j], r1[i]])
-
-            rx = axis_rot[0] + rot_deg[0]
-            ry = axis_rot[1] + (-rot_deg[1] if flip else rot_deg[1])
-            rz = axis_rot[2] + (-rot_deg[2] if flip else rot_deg[2])
-            rot_m = Euler((math.radians(rx), math.radians(ry), math.radians(rz)), "XYZ").to_matrix().to_4x4()
-            loc = Vector((-center[0] if flip else center[0], center[1], center[2]))
-            bmesh.ops.transform(sub, matrix=Matrix.Translation(loc) @ rot_m, verts=sub.verts)
-            self._merge(sub, uv)
-
-    def add_bipyramid(
-        self,
-        center,
-        radius,
-        half_height,
-        segments,
-        uv,
-        cap_ratio=0.18,
-        bevel=0.014,
-        rot_z_deg=0.0,
-    ):
-        """Truncated faceted octahedron/prism core that bevels cleanly."""
-        sub = bmesh.new()
-        r_cap = radius * cap_ratio
-        rings_spec = [
-            (-half_height, r_cap),
-            (0.0, radius),
-            (half_height, r_cap),
-        ]
-        rings = []
-        rot_rad = math.radians(rot_z_deg)
-        for z_val, r_val in rings_spec:
-            ring = []
-            for i in range(segments):
-                ang = rot_rad + 2.0 * math.pi * i / segments
-                ring.append(sub.verts.new((math.cos(ang) * r_val, math.sin(ang) * r_val, z_val)))
-            rings.append(ring)
-
-        sub.faces.new(list(reversed(rings[0])))
-        sub.faces.new(rings[-1])
-        for r_idx in range(2):
-            r0, r1 = rings[r_idx], rings[r_idx + 1]
-            for i in range(segments):
-                j = (i + 1) % segments
-                sub.faces.new([r0[i], r0[j], r1[j], r1[i]])
-
-        bmesh.ops.recalc_face_normals(sub, faces=sub.faces)
-        self._bevel_all(sub, bevel)
-        bmesh.ops.transform(sub, matrix=Matrix.Translation(Vector(center)), verts=sub.verts)
-        self._merge(sub, uv)
-
     def add_hollow_ring(
         self,
         center,
@@ -295,38 +207,45 @@ class MeshKit:
         segments,
         uv,
         top_uv=None,
-        bevel=0.014,
-        rot_z_deg=0.0,
+        bevel=0.018,
+        rot_deg=(0.0, 0.0, 0.0),
+        mirror_x=False,
     ):
-        """Clean manifold hollow faceted ring (gyroscope halo)."""
-        sub = bmesh.new()
-        rot_rad = math.radians(rot_z_deg)
-        bi, bo, to, ti = [], [], [], []
-        for i in range(segments):
-            ang = rot_rad + 2.0 * math.pi * i / segments
-            ca, sa = math.cos(ang), math.sin(ang)
-            bi.append(sub.verts.new((ca * r_in, sa * r_in, -half_h)))
-            bo.append(sub.verts.new((ca * r_out, sa * r_out, -half_h)))
-            to.append(sub.verts.new((ca * r_out, sa * r_out, half_h)))
-            ti.append(sub.verts.new((ca * r_in, sa * r_in, half_h)))
+        variants = [False, True] if mirror_x else [False]
+        for flip in variants:
+            sub = bmesh.new()
+            bi, bo, to, ti = [], [], [], []
+            for i in range(segments):
+                ang = 2.0 * math.pi * i / segments + math.pi / segments
+                ca, sa = math.cos(ang), math.sin(ang)
+                bi.append(sub.verts.new((ca * r_in, sa * r_in, -half_h)))
+                bo.append(sub.verts.new((ca * r_out, sa * r_out, -half_h)))
+                to.append(sub.verts.new((ca * r_out, sa * r_out, half_h)))
+                ti.append(sub.verts.new((ca * r_in, sa * r_in, half_h)))
 
-        for i in range(segments):
-            j = (i + 1) % segments
-            sub.faces.new([bo[i], bi[i], bi[j], bo[j]])  # bottom
-            sub.faces.new([ti[i], to[i], to[j], ti[j]])  # top
-            sub.faces.new([bo[i], bo[j], to[j], to[i]])  # outer
-            sub.faces.new([bi[j], bi[i], ti[i], ti[j]])  # inner
+            for i in range(segments):
+                j = (i + 1) % segments
+                sub.faces.new([bo[i], bi[i], bi[j], bo[j]])
+                sub.faces.new([ti[i], to[i], to[j], ti[j]])
+                sub.faces.new([bo[i], bo[j], to[j], to[i]])
+                sub.faces.new([bi[j], bi[i], ti[i], ti[j]])
 
-        bmesh.ops.recalc_face_normals(sub, faces=sub.faces)
-        self._bevel_all(sub, bevel)
-        bmesh.ops.transform(sub, matrix=Matrix.Translation(Vector(center)), verts=sub.verts)
-        self._merge(sub, uv, top_uv=top_uv)
+            bmesh.ops.recalc_face_normals(sub, faces=sub.faces)
+            self._bevel_all(sub, bevel)
 
-    def add_repulsor(self, x, y, z_bottom, radius, glow_uv, segments=10, mirror_x=False):
-        self.add_cylinder((x, y, z_bottom + 0.028), radius, 0.056, segments, PAL["enemy_frame"], mirror_x=mirror_x)
-        self.add_cylinder((x, y, z_bottom + 0.014), radius * 0.68, 0.030, segments, glow_uv, mirror_x=mirror_x)
+            rx, ry, rz = rot_deg
+            if flip:
+                ry, rz = -ry, -rz
+            rot_m = Euler((math.radians(rx), math.radians(ry), math.radians(rz)), "XYZ").to_matrix().to_4x4()
+            loc = Vector((-center[0] if flip else center[0], center[1], center[2]))
+            bmesh.ops.transform(sub, matrix=Matrix.Translation(loc) @ rot_m, verts=sub.verts)
+            self._merge(sub, uv, top_uv=top_uv)
 
-    def build_object(self, name, collection, pivot_mode="hover", hover_height=0.50):
+    def add_repulsor(self, x, y, z_bottom, radius, glow_uv, segments=12, mirror_x=False):
+        self.add_cylinder((x, y, z_bottom + 0.045), radius, 0.09, segments, PAL["enemy_frame"], mirror_x=mirror_x)
+        self.add_cylinder((x, y, z_bottom + 0.020), radius * 0.68, 0.045, segments, glow_uv, mirror_x=mirror_x)
+
+    def build_object(self, name, collection, pivot_mode="hover", hover_height=0.70, keep_origin=False):
         u.clear_objects(name)
         mesh = bpy.data.meshes.new(name)
         self.bm.to_mesh(mesh)
@@ -340,270 +259,290 @@ class MeshKit:
 
         obj = bpy.data.objects.new(name, mesh)
         collection.objects.link(obj)
-        u.finalize_mesh(obj, pivot_mode=pivot_mode, hover_height=hover_height)
-        return obj
+
+        shift = Vector((0.0, 0.0, 0.0))
+        if keep_origin:
+            # Для турели сохраняем пивот ровно на оси вращения (0, 0, 0) без центрирования bbox
+            bm = bmesh.new()
+            bm.from_mesh(mesh)
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            for f in bm.faces:
+                f.smooth = False
+            bm.to_mesh(mesh)
+            bm.free()
+            mesh.update()
+            obj.location = (0.0, 0.0, 0.0)
+        else:
+            xs = [v.co.x for v in mesh.vertices]
+            ys = [v.co.y for v in mesh.vertices]
+            zs = [v.co.z for v in mesh.vertices]
+            cx = 0.5 * (min(xs) + max(xs))
+            cy = 0.5 * (min(ys) + max(ys))
+            cz = (min(zs) - hover_height) if pivot_mode == "hover" else (0.5 * (min(zs) + max(zs)))
+            shift = Vector((-cx, -cy, -cz))
+            u.finalize_mesh(obj, pivot_mode=pivot_mode, hover_height=hover_height)
+
+        return obj, shift
 
 
-def build_acid_sprayer(collection):
-    """Biome 5 (Toxic_Swamp): bulky techno-organic hover carapace with 3 glowing toxin vats."""
+def build_skycarrier_hull(collection):
+    """Biome 1 (Industrial_Outpost): hovering armored barge carrier hull with 2 turret sockets."""
     k = MeshKit()
 
-    # 1. Нижние репульсоры
-    k.add_repulsor(0.0, -0.52, 0.50, 0.24, PAL["glow_lime"], segments=10)
-    k.add_repulsor(0.0, 0.42, 0.50, 0.28, PAL["glow_lime"], segments=10)
+    # 1. Нижние репульсоры корпуса (4 основных под килем + 4 под угловыми турбинами)
+    k.add_repulsor(0.95, -2.00, 0.70, 0.44, PAL["glow_cyan"], segments=10, mirror_x=True)
+    k.add_repulsor(0.95, 1.95, 0.70, 0.48, PAL["glow_cyan"], segments=10, mirror_x=True)
 
-    # 2. Тёмная нижняя несущая рама
-    frame_pts = [
-        (-0.34, -0.92), (0.34, -0.92),
-        (0.76, -0.25), (0.72, 0.55),
-        (0.42, 0.96), (-0.42, 0.96),
-        (-0.72, 0.55), (-0.76, -0.25),
+    # 2. Тёмный силовой нижний корпус-киль
+    keel_pts = [
+        (-1.15, -3.25), (1.15, -3.25),
+        (1.75, -2.25), (1.80, 2.35),
+        (1.30, 3.15), (-1.30, 3.15),
+        (-1.80, 2.35), (-1.75, -2.25),
     ]
     k.add_prism(
-        frame_pts, 0.54, 0.72, PAL["enemy_frame"],
-        bevel=0.018, bottom_scale=(0.86, 0.90),
+        keel_pts, 0.78, 1.18, PAL["enemy_frame"],
+        bevel=0.030, bottom_scale=(0.86, 0.92), top_scale=(0.98, 0.98),
     )
 
-    # 3. Округлённо-гранёный бронепанцирь (2 яруса со скосами)
-    shell_low_pts = [
-        (-0.42, -0.94), (0.42, -0.94),
-        (0.82, -0.32), (0.78, 0.56),
-        (0.46, 0.92), (-0.46, 0.92),
-        (-0.78, 0.56), (-0.82, -0.32),
+    # 3. Основная бронированная палуба-баржа (многослойная со скосами)
+    hull_pts = [
+        (-1.28, -3.45), (1.28, -3.45),
+        (1.94, -2.35), (1.98, 2.40),
+        (1.42, 3.22), (-1.42, 3.22),
+        (-1.98, 2.40), (-1.94, -2.35),
     ]
     k.add_prism(
-        shell_low_pts, 0.70, 0.96, PAL["enemy_slate"],
-        bevel=0.022, top_scale=(0.82, 0.86), top_uv=PAL["ground_olive"],
+        hull_pts, 1.14, 1.66, PAL["enemy_base"],
+        bevel=0.032, top_scale=(0.90, 0.94), top_uv=PAL["enemy_slate"],
     )
 
-    shell_top_pts = [
-        (-0.32, -0.68), (0.32, -0.68),
-        (0.58, -0.14), (0.52, 0.52),
-        (0.28, 0.76), (-0.28, 0.76),
-        (-0.52, 0.52), (-0.58, -0.14),
+    # 4. Лобовой индустриальный бронеотвал / носовой бампер
+    prow_pts = [
+        (-1.05, -3.72), (1.05, -3.72),
+        (1.38, -3.20), (-1.38, -3.20),
     ]
     k.add_prism(
-        shell_top_pts, 0.94, 1.15, PAL["enemy_shadow"],
-        bevel=0.020, top_scale=(0.74, 0.78), top_uv=PAL["enemy_slate"],
+        prow_pts, 1.06, 1.54, PAL["enemy_shadow"],
+        bevel=0.025, top_scale=(0.88, 0.88), top_uv=PAL["enemy_highlight"],
     )
+    # Оранжевые индустриальные полосы предупреждения + носовые ходовые огни
+    k.add_box((0.92, -3.32, 1.60), (0.48, 0.24, 0.06), PAL["accent_orange_gold"], bevel=0.01, mirror_x=True)
+    k.add_box((1.38, -3.02, 1.38), (0.14, 0.36, 0.14), PAL["glow_orange"], bevel=0.0, rot_deg=(0.0, 0.0, -28.0), mirror_x=True)
 
-    # Центральный бронехребет + 3 поперечных ребра жёсткости + светящиеся жабры-вентиляторы
-    k.add_box((0.0, 0.04, 1.17), (0.18, 1.02, 0.08), PAL["enemy_frame"], bevel=0.014, taper_top=(0.7, 0.9))
-    for y_rib, w_rib in [(-0.34, 0.86), (0.04, 0.98), (0.40, 0.82)]:
-        k.add_box((0.0, y_rib, 1.07), (w_rib, 0.11, 0.10), PAL["enemy_frame"], bevel=0.012, top_uv=PAL["black"])
-    for y_vent in (-0.15, 0.22):
-        k.add_box((0.36, y_vent, 1.03), (0.16, 0.14, 0.05), PAL["glow_lime"], bevel=0.0, rot_deg=(0.0, 22.0, 0.0), mirror_x=True)
+    # 5. Центральная утопленная взлётная палуба для выпуска дронов
+    # Тёмная посадочная полоса
+    k.add_box((0.0, -1.15, 1.68), (1.24, 4.10, 0.05), PAL["black"], bevel=0.01)
+    # Светящиеся направляющие катапульты + поперечные шевроны
+    k.add_box((0.46, -1.20, 1.715), (0.09, 3.85, 0.03), PAL["glow_orange"], bevel=0.0, mirror_x=True)
+    for y_mark in (-2.75, -1.95, -1.15, -0.35, 0.40):
+        k.add_box((0.0, y_mark, 1.712), (0.64, 0.14, 0.025), PAL["accent_orange_gold"], bevel=0.0)
 
-    # 4. Переднее сопло-распылитель + боковые бронещитки «жвал»
-    k.add_cylinder((0.0, -1.08, 0.82), 0.24, 0.42, 8, PAL["enemy_frame"], axis="Y", r_top=0.18, bevel=0.015)
-    k.add_cylinder((0.0, -1.27, 0.82), 0.16, 0.08, 8, PAL["black"], axis="Y")
-    k.add_cylinder((0.0, -1.29, 0.82), 0.11, 0.05, 8, PAL["glow_lime"], axis="Y")
-
-    # Защитные скулы вокруг распылителя
-    snout_guard = [
-        (0.24, -1.24), (0.44, -1.04),
-        (0.54, -0.72), (0.28, -0.78),
+    # Приподнятые бортовые фальшборты вдоль палубы (защищают дорожку дронов)
+    coaming_pts = [
+        (0.68, -3.05), (1.68, -2.20),
+        (1.72, 1.15), (0.68, 1.15),
     ]
     k.add_prism(
-        snout_guard, 0.68, 0.92, PAL["ground_olive"],
-        bevel=0.016, top_scale=(0.82, 0.88), top_uv=PAL["enemy_highlight"], mirror_x=True,
+        coaming_pts, 1.62, 1.84, PAL["enemy_base"],
+        bevel=0.024, top_scale=(0.90, 0.94), top_uv=PAL["enemy_highlight"], mirror_x=True,
+    )
+    # Декоративные люки и радиаторы в передней части бортов
+    k.add_box((1.16, -1.85, 1.86), (0.44, 0.72, 0.05), PAL["enemy_frame"], bevel=0.012, mirror_x=True)
+    k.add_box((1.16, -1.85, 1.89), (0.28, 0.48, 0.03), PAL["accent_orange_gold"], bevel=0.0, mirror_x=True)
+
+    # Ангарный портал выпуска дронов в центре (переход палубы в кормовую надстройку)
+    k.add_box((0.0, 1.15, 1.98), (1.42, 0.56, 0.56), PAL["enemy_frame"], bevel=0.024, taper_top=(0.90, 0.92), top_uv=PAL["enemy_shadow"])
+    k.add_box((0.0, 0.86, 1.90), (0.96, 0.10, 0.36), PAL["black"], bevel=0.0)
+    k.add_box((0.0, 0.84, 1.88), (0.76, 0.06, 0.24), PAL["glow_orange"], bevel=0.0)
+
+    # 6. Два утопленных круглых посадочных гнезда под турели (левый/правый борт)
+    raw_socket_x = 1.24
+    raw_socket_y = -0.25
+    raw_socket_z = 1.90  # плоскость посадки нижней грани кольца турели
+
+    # Опорный спонсон-пьедестал под гнездо
+    k.add_cylinder((raw_socket_x, raw_socket_y, 1.86), 0.60, 0.10, 10, PAL["enemy_frame"], bevel=0.015, mirror_x=True)
+    # Внешний бортик гнезда
+    k.add_hollow_ring(
+        (raw_socket_x, raw_socket_y, 1.93), r_in=0.47, r_out=0.58, half_h=0.05, segments=10,
+        uv=PAL["enemy_shadow"], top_uv=PAL["enemy_highlight"], bevel=0.012, mirror_x=True,
+    )
+    # Внутренняя тёмная шахта и светящийся контур стыковки
+    k.add_cylinder((raw_socket_x, raw_socket_y, 1.895), 0.46, 0.03, 10, PAL["black"], mirror_x=True)
+    k.add_hollow_ring(
+        (raw_socket_x, raw_socket_y, 1.91), r_in=0.34, r_out=0.41, half_h=0.018, segments=10,
+        uv=PAL["glow_cyan"], bevel=0.0, mirror_x=True,
     )
 
-    # 5. Три крупных светящихся токсичных резервуара-капсулы (сзади по центру и по задним бортам)
-    # Задний центральный резервуар
-    k.add_capsule((0.0, 0.98, 0.84), 0.24, 0.72, 8, PAL["glow_lime"], axis="Y", rot_deg=(12.0, 0.0, 0.0))
-    for y_clamp, z_clamp in [(0.82, 0.87), (1.10, 0.81)]:
-        k.add_cylinder((0.0, y_clamp, z_clamp), 0.26, 0.07, 8, PAL["black"], axis="Y", rot_deg=(12.0, 0.0, 0.0))
-    k.add_box((0.0, 1.32, 0.77), (0.22, 0.10, 0.22), PAL["enemy_frame"], bevel=0.014)
+    # 7. Кормовая командная рубка-башня
+    bridge_base_pts = [
+        (-1.12, 1.28), (1.12, 1.28),
+        (1.38, 1.95), (1.18, 2.98),
+        (-1.18, 2.98), (-1.38, 1.95),
+    ]
+    k.add_prism(
+        bridge_base_pts, 1.64, 2.26, PAL["enemy_base"],
+        bevel=0.028, top_scale=(0.82, 0.84), top_uv=PAL["enemy_highlight"],
+    )
+    bridge_top_pts = [
+        (-0.76, 1.52), (0.76, 1.52),
+        (0.92, 2.02), (0.78, 2.74),
+        (-0.78, 2.74), (-0.92, 2.02),
+    ]
+    k.add_prism(
+        bridge_top_pts, 2.22, 2.62, PAL["enemy_slate"],
+        bevel=0.022, top_scale=(0.80, 0.82), top_uv=PAL["enemy_highlight"],
+    )
+    # Светящийся панорамный визор мостика
+    k.add_box((0.0, 1.52, 2.40), (1.14, 0.14, 0.14), PAL["glow_cyan"], bevel=0.0, rot_deg=(-18.0, 0.0, 0.0))
+    # Оранжевый промышленный акцент и радарная мачта на крыше рубки
+    k.add_box((0.0, 2.15, 2.64), (0.72, 0.56, 0.06), PAL["enemy_frame"], bevel=0.012)
+    k.add_box((0.0, 2.45, 2.84), (0.14, 0.34, 0.42), PAL["enemy_shadow"], bevel=0.014, taper_top=(0.6, 0.65))
+    k.add_box((0.0, 2.45, 3.06), (0.76, 0.12, 0.14), PAL["enemy_frame"], bevel=0.012, top_uv=PAL["accent_orange_gold"])
+    k.add_box((0.36, 2.45, 3.14), (0.09, 0.09, 0.08), PAL["glow_red"], bevel=0.0, mirror_x=True)
 
-    # Два боковых задних резервуара под углом (отлично читаются сверху)
-    k.add_capsule((0.76, 0.62, 0.80), 0.22, 0.76, 8, PAL["glow_lime"], axis="Y", rot_deg=(8.0, 0.0, -24.0), mirror_x=True)
-    for off_y, off_x in [(-0.14, -0.06), (0.14, 0.06)]:
+    # 8. Четыре гигантские угловые наклонные турбинные гондолы (ключевой силуэт авианосца)
+    nacelle_specs = [
+        (2.42, -2.05, -14.0),  # передние углы
+        (2.50, 2.05, 14.0),    # задние углы
+    ]
+    for nx, ny, yaw_deg in nacelle_specs:
+        # Мощный силовой пилон от корпуса к гондоле
+        k.add_box(
+            (nx - 0.52, ny, 1.38), (0.95, 0.72, 0.34), PAL["enemy_frame"],
+            bevel=0.022, rot_deg=(0.0, 0.0, yaw_deg), top_uv=PAL["enemy_shadow"], mirror_x=True,
+        )
+        # Оранжевая маркировка на пилоне
+        k.add_box(
+            (nx - 0.50, ny, 1.57), (0.46, 0.24, 0.04), PAL["accent_orange_gold"],
+            bevel=0.0, rot_deg=(0.0, 0.0, yaw_deg), mirror_x=True,
+        )
+        # Внешнее 8-гранное бронированное кольцо-кожух турбины (наклонено слегка наружу)
+        k.add_hollow_ring(
+            (nx, ny, 1.36), r_in=0.46, r_out=0.72, half_h=0.26, segments=8,
+            uv=PAL["enemy_base"], top_uv=PAL["enemy_highlight"], bevel=0.024,
+            rot_deg=(0.0, 10.0, yaw_deg), mirror_x=True,
+        )
+        # Внутреннее светящееся ядро турбины (антиграв-поток)
         k.add_cylinder(
-            (0.76 + off_x, 0.62 + off_y, 0.80), 0.242, 0.07, 8, PAL["black"],
-            axis="Y", rot_deg=(8.0, 0.0, -24.0), mirror_x=True,
+            (nx, ny, 1.32), 0.45, 0.16, 8, PAL["glow_cyan"],
+            rot_deg=(0.0, 10.0, yaw_deg), mirror_x=True,
         )
-    # Бронескоба крепления боковых капсул к корпусу
-    k.add_box((0.56, 0.56, 0.82), (0.30, 0.36, 0.18), PAL["enemy_frame"], bevel=0.014, rot_deg=(0.0, 0.0, -22.0), mirror_x=True)
-
-    # 6. Два направленных вниз боковых ховер-колокола с бронекожухами
-    k.add_cylinder((0.92, -0.22, 0.66), 0.25, 0.24, 8, PAL["enemy_frame"], axis="Z", r_top=0.17, rot_deg=(0.0, -14.0, 0.0), bevel=0.014, mirror_x=True)
-    k.add_cylinder((0.94, -0.22, 0.55), 0.17, 0.05, 8, PAL["glow_lime"], axis="Z", rot_deg=(0.0, -14.0, 0.0), mirror_x=True)
-    # Верхний бронекожух над ховер-колоколом
-    hood_pts = [
-        (0.68, -0.52), (1.06, -0.38),
-        (1.06, 0.04), (0.68, 0.08),
-    ]
-    k.add_prism(
-        hood_pts, 0.76, 0.94, PAL["enemy_base"],
-        bevel=0.018, top_scale=(0.82, 0.84), top_uv=PAL["ground_olive"], mirror_x=True,
-    )
-
-    return k.build_object("Enemy_AcidSprayer", collection, pivot_mode="hover", hover_height=0.50)
-
-
-def build_prism_guard_core(collection):
-    """Biome 4 (Alien_HiveCore): floating faceted octahedron core in layered alien armor ribs."""
-    k = MeshKit()
-    cz = 0.0  # строим симметрично вокруг 0, затем finalize_mesh(hover) поднимет на hover_height
-
-    # 1. Центральный светящийся октаэдр-ядро + экваториальный энергетический пояс
-    k.add_bipyramid((0.0, 0.0, cz), radius=0.44, half_height=0.54, segments=8, uv=PAL["glow_cyan"], cap_ratio=0.16, bevel=0.012, rot_z_deg=22.5)
-    k.add_cylinder((0.0, 0.0, cz), 0.47, 0.12, 8, PAL["glow_purple"], axis="Z", bevel=0.008)
-
-    # 2. Четыре диагональных многослойных броневых ребра, охватывающих ядро (с прорезями для свечения)
-    for ang_deg in (45.0, 135.0, 225.0, 315.0):
-        ang = math.radians(ang_deg)
-        ca, sa = math.cos(ang), math.sin(ang)
-        # Основная внешняя бронеплита ребра
-        k.add_box(
-            (ca * 0.42, sa * 0.42, cz),
-            (0.24, 0.24, 0.76),
-            PAL["enemy_dreadnought"],
-            bevel=0.018,
-            rot_deg=(0.0, 0.0, ang_deg),
-            taper_top=(0.76, 0.76),
-            top_uv=PAL["enemy_highlight"],
-        )
-        # Наклонный верхний и нижний «коготь» брони, сходящийся к полюсам
-        k.add_box(
-            (ca * 0.26, sa * 0.26, cz + 0.34),
-            (0.22, 0.18, 0.26),
-            PAL["enemy_frame"],
-            bevel=0.014,
-            rot_deg=(0.0, 34.0, ang_deg),
-            top_uv=PAL["enemy_base"],
+        # Центральный ступичный обтекатель + 2 перекрёстных бронеребра (выглядит как турбина, не колесо)
+        k.add_cylinder(
+            (nx, ny, 1.38), 0.18, 0.24, 8, PAL["enemy_frame"],
+            r_top=0.11, rot_deg=(0.0, 10.0, yaw_deg), bevel=0.012, mirror_x=True,
         )
         k.add_box(
-            (ca * 0.26, sa * 0.26, cz - 0.34),
-            (0.22, 0.18, 0.26),
-            PAL["enemy_frame"],
-            bevel=0.014,
-            rot_deg=(0.0, -34.0, ang_deg),
+            (nx, ny, 1.44), (0.94, 0.12, 0.08), PAL["enemy_frame"],
+            bevel=0.01, rot_deg=(0.0, 10.0, yaw_deg), mirror_x=True,
+        )
+        k.add_box(
+            (nx, ny, 1.44), (0.12, 0.94, 0.08), PAL["enemy_frame"],
+            bevel=0.01, rot_deg=(0.0, 10.0, yaw_deg), mirror_x=True,
+        )
+        # Внешний бронеотбойник гондолы с оранжевым акцентом
+        k.add_box(
+            (nx + 0.68, ny, 1.38), (0.20, 0.62, 0.38), PAL["enemy_shadow"],
+            bevel=0.018, rot_deg=(0.0, 10.0, yaw_deg), top_uv=PAL["accent_orange_gold"], mirror_x=True,
         )
 
-    # 3. Верхняя бронированная корона и нижний репульсорный якорь
-    k.add_cylinder((0.0, 0.0, cz + 0.50), 0.24, 0.11, 8, PAL["enemy_frame"], axis="Z", r_top=0.14, bevel=0.014)
-    k.add_cylinder((0.0, 0.0, cz + 0.57), 0.11, 0.06, 8, PAL["glow_cyan"], axis="Z")
+    # 9. Кормовая батарея маршевых двигателей (3 сопла)
+    for tx, tw in [(0.0, 0.84), (0.96, 0.64), (-0.96, 0.64)]:
+        k.add_box((tx, 3.30, 1.36), (tw, 0.56, 0.46), PAL["enemy_frame"], bevel=0.022, taper_top=(0.88, 0.92), top_uv=PAL["enemy_shadow"])
+        k.add_box((tx, 3.58, 1.36), (tw * 0.76, 0.06, 0.30), PAL["black"], bevel=0.0)
+        k.add_box((tx, 3.60, 1.36), (tw * 0.60, 0.04, 0.20), PAL["glow_orange"], bevel=0.0)
 
-    k.add_cylinder((0.0, 0.0, cz - 0.50), 0.26, 0.10, 8, PAL["enemy_frame"], axis="Z", r_top=0.20, bevel=0.012)
-    k.add_cylinder((0.0, 0.0, cz - 0.55), 0.14, 0.04, 8, PAL["glow_cyan"], axis="Z")
+    obj, shift = k.build_object("Boss_SkyCarrier_Hull", collection, pivot_mode="hover", hover_height=0.70)
 
-    # 4. Выраженный носовой сенсор-клюв вдоль -Y (чтобы в бою чётко читалось направление взгляда)
-    beak_pts = [
-        (-0.14, -0.74), (0.14, -0.74),
-        (0.24, -0.38), (-0.24, -0.38),
-    ]
-    k.add_prism(
-        beak_pts, cz - 0.14, cz + 0.18, PAL["enemy_dreadnought"],
-        bevel=0.016, top_scale=(0.78, 0.85), top_uv=PAL["enemy_highlight"],
-    )
-    k.add_box((0.0, -0.66, cz + 0.14), (0.14, 0.20, 0.05), PAL["glow_purple"], bevel=0.0)
-
-    obj = k.build_object("Enemy_PrismGuard_Core", collection, pivot_mode="hover", hover_height=0.52)
-
-    # Вычисляем точную высоту геометрического центра ядра для стыковки кольца в Unity
-    zs = [v.co.z for v in obj.data.vertices]
-    core_center_z = 0.5 * (min(zs) + max(zs))
-    return obj, core_center_z
+    socket_l = Vector((-raw_socket_x, raw_socket_y, raw_socket_z)) + shift
+    socket_r = Vector((raw_socket_x, raw_socket_y, raw_socket_z)) + shift
+    return obj, (socket_l, socket_r)
 
 
-def build_prism_guard_ring(collection):
-    """Biome 4 (Alien_HiveCore): separate hollow gyroscope ring with 4 cardinal node fins."""
+def build_skycarrier_turret(collection):
+    """Standalone heavy twin-cannon turret for Boss_SkyCarrier (pivot at rotation center Z=0)."""
     k = MeshKit()
 
-    # 1. Основное полое 8-гранное бронекольцо (внутренний радиус 0.78 м — запас вокруг ядра)
-    k.add_hollow_ring(
-        (0.0, 0.0, 0.0), r_in=0.78, r_out=0.98, half_h=0.11, segments=8,
-        uv=PAL["enemy_dreadnought"], top_uv=PAL["enemy_highlight"], bevel=0.018, rot_z_deg=22.5,
+    # 1. Нижнее посадочное кольцо (входит в гнездо корпуса, центр вращения X=0, Y=0)
+    k.add_cylinder((0.0, 0.0, 0.05), 0.44, 0.12, 10, PAL["enemy_frame"], bevel=0.012)
+
+    # 2. Массивный угловатый 6-гранный корпус башни
+    turret_pts = [
+        (-0.42, -0.52), (0.42, -0.52),
+        (0.56, -0.05), (0.46, 0.64),
+        (-0.46, 0.64), (-0.56, -0.05),
+    ]
+    k.add_prism(
+        turret_pts, 0.10, 0.56, PAL["enemy_base"],
+        bevel=0.024, top_scale=(0.76, 0.80), top_uv=PAL["enemy_highlight"],
     )
 
-    # Внутренний светящийся энергетический обод
-    k.add_hollow_ring(
-        (0.0, 0.0, 0.0), r_in=0.73, r_out=0.80, half_h=0.055, segments=8,
-        uv=PAL["glow_cyan"], bevel=0.0, rot_z_deg=22.5,
-    )
+    # Верхний бронированный люк и оптический сенсор-целеуказатель
+    k.add_box((0.0, 0.10, 0.58), (0.50, 0.54, 0.08), PAL["enemy_slate"], bevel=0.016, taper_top=(0.82, 0.84))
+    k.add_box((0.0, -0.18, 0.64), (0.28, 0.14, 0.09), PAL["enemy_frame"], bevel=0.012)
+    k.add_box((0.0, -0.25, 0.64), (0.20, 0.04, 0.05), PAL["glow_orange"], bevel=0.0)
 
-    # 2. Четыре массивных кардинальных силовых узла-плавника (0°, 90°, 180°, 270°)
-    for ang_deg in (0.0, 90.0, 180.0, 270.0):
-        ang = math.radians(ang_deg)
-        ca, sa = math.cos(ang), math.sin(ang)
+    # Кормовой боеукладочный короб с оранжевой индустриальной полосой
+    k.add_box((0.0, 0.68, 0.34), (0.68, 0.28, 0.32), PAL["enemy_shadow"], bevel=0.018, top_uv=PAL["accent_orange_gold"])
 
-        # Тёмный корпус узла, охватывающий кольцо
-        k.add_box(
-            (ca * 0.95, sa * 0.95, 0.0),
-            (0.32, 0.28, 0.28),
-            PAL["enemy_frame"],
-            bevel=0.018,
-            rot_deg=(0.0, 0.0, ang_deg),
-            taper_top=(0.82, 0.82),
-            top_uv=PAL["enemy_base"],
-        )
-        # Выступающий наружу острый силовой плавник
-        k.add_box(
-            (ca * 1.14, sa * 1.14, 0.0),
-            (0.24, 0.14, 0.16),
-            PAL["enemy_dreadnought"],
-            bevel=0.014,
-            rot_deg=(0.0, 0.0, ang_deg),
-            taper_top=(0.75, 0.75),
-            top_uv=PAL["enemy_highlight"],
-        )
-        # Светящийся эмиттер на вершине узла
-        k.add_box(
-            (ca * 1.04, sa * 1.04, 0.145),
-            (0.18, 0.10, 0.04),
-            PAL["glow_purple"],
-            bevel=0.0,
-            rot_deg=(0.0, 0.0, ang_deg),
-        )
+    # Боковые бронещёки башни
+    k.add_box((0.52, 0.02, 0.32), (0.14, 0.68, 0.24), PAL["enemy_shadow"], bevel=0.016, rot_deg=(0.0, 14.0, 0.0), mirror_x=True)
 
-    # 3. Промежуточные броневые накладки между узлами
-    for ang_deg in (45.0, 135.0, 225.0, 315.0):
-        ang = math.radians(ang_deg)
-        ca, sa = math.cos(ang), math.sin(ang)
-        k.add_box(
-            (ca * 0.89, sa * 0.89, 0.115),
-            (0.14, 0.30, 0.05),
-            PAL["enemy_frame"],
-            bevel=0.010,
-            rot_deg=(0.0, 0.0, ang_deg),
-        )
+    # 3. Орудийная маска и два мощных параллельных ствола (смотрят вдоль -Y)
+    k.add_box((0.0, -0.56, 0.33), (0.72, 0.22, 0.26), PAL["enemy_frame"], bevel=0.018)
 
-    # Пивот строго в центре кольца (0, 0, 0) для вращения/наклона в Unity
-    return k.build_object("Enemy_PrismGuard_Ring", collection, pivot_mode="center")
+    barrel_x = 0.22
+    # Кожухи отката у основания стволов
+    k.add_box((barrel_x, -0.82, 0.33), (0.22, 0.44, 0.22), PAL["enemy_slate"], bevel=0.016, mirror_x=True)
+    # Основные гранёные стволы (8-гранные)
+    k.add_cylinder((barrel_x, -1.24, 0.33), 0.095, 0.68, 8, PAL["enemy_frame"], axis="Y", r_top=0.082, mirror_x=True)
+    # Светящаяся энергетическая полоса поверх стволов
+    k.add_box((barrel_x, -1.16, 0.43), (0.06, 0.48, 0.03), PAL["glow_orange"], bevel=0.0, mirror_x=True)
+    # Дульные тормозы
+    k.add_box((barrel_x, -1.60, 0.33), (0.21, 0.20, 0.20), PAL["enemy_shadow"], bevel=0.015, top_uv=PAL["accent_orange_gold"], mirror_x=True)
+    k.add_cylinder((barrel_x, -1.70, 0.33), 0.065, 0.04, 8, PAL["black"], axis="Y", mirror_x=True)
+
+    # keep_origin=True — не смещаем пивот от оси вращения (0, 0, 0)!
+    obj, _ = k.build_object("Boss_SkyCarrier_Turret", collection, keep_origin=True)
+    fire_l = Vector((-barrel_x, -1.72, 0.33))
+    fire_r = Vector((barrel_x, -1.72, 0.33))
+    return obj, (fire_l, fire_r)
 
 
-def make_assembled_preview_copy(core_obj, ring_obj, core_center_z, collection):
-    """Create temporary combined copy of Core + Ring so preview shows the assembled enemy."""
-    u.clear_objects("_Preview_PrismGuard_Assembled")
+def make_assembled_preview_copy(hull_obj, turret_obj, sockets, collection):
+    """Combine hull + 2 rotated turret copies into one temp mesh for preview."""
+    tmp_name = "_Preview_SkyCarrier_Assembled"
+    u.clear_objects(tmp_name)
 
     bm = bmesh.new()
-    bm.from_mesh(core_obj.data)
-
-    bm_ring = bmesh.new()
-    bm_ring.from_mesh(ring_obj.data)
-    bmesh.ops.transform(bm_ring, matrix=Matrix.Translation((0.0, 0.0, core_center_z)), verts=bm_ring.verts)
-
-    # Переносим кольцо в общий bmesh с сохранением UV
+    bm.from_mesh(hull_obj.data)
     uv_dst = bm.loops.layers.uv.verify()
-    uv_src = bm_ring.loops.layers.uv.verify()
-    bm_ring.verts.index_update()
-    vmap = {v.index: bm.verts.new(v.co) for v in bm_ring.verts}
-    for f in bm_ring.faces:
-        nf = bm.faces.new([vmap[v.index] for v in f.verts])
-        nf.smooth = False
-        for l_dst, l_src in zip(nf.loops, f.loops):
-            l_dst[uv_dst].uv = l_src[uv_src].uv
-    bm_ring.free()
 
-    mesh = bpy.data.meshes.new("_Preview_PrismGuard_Assembled")
+    for idx, (sock_pos, yaw_deg) in enumerate([(sockets[0], 14.0), (sockets[1], -14.0)]):
+        bm_t = bmesh.new()
+        bm_t.from_mesh(turret_obj.data)
+        xform = Matrix.Translation(sock_pos) @ Euler((0.0, 0.0, math.radians(yaw_deg)), "XYZ").to_matrix().to_4x4()
+        bmesh.ops.transform(bm_t, matrix=xform, verts=bm_t.verts)
+
+        uv_src = bm_t.loops.layers.uv.verify()
+        bm_t.verts.index_update()
+        vmap = {v.index: bm.verts.new(v.co) for v in bm_t.verts}
+        for f in bm_t.faces:
+            nf = bm.faces.new([vmap[v.index] for v in f.verts])
+            nf.smooth = False
+            for l_dst, l_src in zip(nf.loops, f.loops):
+                l_dst[uv_dst].uv = l_src[uv_src].uv
+        bm_t.free()
+
+    mesh = bpy.data.meshes.new(tmp_name)
     bm.to_mesh(mesh)
     bm.free()
-    mesh.materials.append(core_obj.data.materials[0])
+    mesh.materials.append(hull_obj.data.materials[0])
     mesh.update()
 
-    obj = bpy.data.objects.new("_Preview_PrismGuard_Assembled", mesh)
+    obj = bpy.data.objects.new(tmp_name, mesh)
     collection.objects.link(obj)
     return obj
 
@@ -614,12 +553,11 @@ def count_tris(obj):
 
 def main():
     col = u.get_or_create_collection(COLLECTION_NAME)
-    sprayer = build_acid_sprayer(col)
-    prism_core, core_center_z = build_prism_guard_core(col)
-    prism_ring = build_prism_guard_ring(col)
+    hull, sockets = build_skycarrier_hull(col)
+    turret, fire_pts = build_skycarrier_turret(col)
 
     os.makedirs(EXPORT_DIR, exist_ok=True)
-    for obj in (sprayer, prism_core, prism_ring):
+    for obj in (hull, turret):
         fbx_path = os.path.join(EXPORT_DIR, f"{obj.name}.fbx")
         u.export_clean_fbx(obj, fbx_path)
         dims = obj.dimensions
@@ -628,20 +566,19 @@ def main():
             f"{dims.x:.2f} x {dims.y:.2f} x {dims.z:.2f} m | {fbx_path}"
         )
 
-    print(
-        f"[UNITY TIP] Parent Enemy_PrismGuard_Ring under Enemy_PrismGuard_Core "
-        f"at localPosition = (0.0, {core_center_z:.3f}, 0.0)"
-    )
+    s_l, s_r = sockets
+    f_l, f_r = fire_pts
+    print(f"[SOCKETS BLENDER] Turret_L=({s_l.x:.3f}, {s_l.y:.3f}, {s_l.z:.3f}) | Turret_R=({s_r.x:.3f}, {s_r.y:.3f}, {s_r.z:.3f})")
+    print(f"[UNITY TIP] Turret localPosition ~= (±{abs(s_r.x):.3f}, {s_r.z:.3f}, {s_r.y:.3f}) (sign of Z matches hull forward)")
+    print(f"[UNITY TIP] Turret FirePoints local ~= (±{abs(f_r.x):.3f}, {f_r.z:.3f}, {abs(f_r.y):.3f} along turret forward)")
 
-    if bpy.data.objects.get("Enemy_HoverTank") is not None:
-        assembled = make_assembled_preview_copy(prism_core, prism_ring, core_center_z, col)
-        try:
-            u.render_comparison_preview([sprayer, assembled], "Enemy_HoverTank", PREVIEW_PATH)
-            print(f"[PREVIEW] {PREVIEW_PATH}")
-        finally:
-            u.clear_objects("_Preview_PrismGuard_Assembled")
-    else:
-        print("[WARN] Reference 'Enemy_HoverTank' not found — preview skipped.")
+    ref_name = "Enemy_Dreadnought" if bpy.data.objects.get("Enemy_Dreadnought") else "Enemy_HoverTank"
+    assembled = make_assembled_preview_copy(hull, turret, sockets, col)
+    try:
+        u.render_comparison_preview([assembled], ref_name, PREVIEW_PATH)
+        print(f"[PREVIEW] {PREVIEW_PATH}")
+    finally:
+        u.clear_objects("_Preview_SkyCarrier_Assembled")
 
     if SAVE_BLEND:
         bpy.ops.wm.save_mainfile()
