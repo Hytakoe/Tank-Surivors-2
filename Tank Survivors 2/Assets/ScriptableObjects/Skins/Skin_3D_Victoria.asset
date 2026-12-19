@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49ab6f07b30f7424585b60036e2f012e, type: 3}
+  m_Name: Skin_3D_Victoria
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.TankSkinData
+  skinId: Skin_3D_Victoria
+  title:
+    ru: "\u0412\u0438\u043A\u0442\u043E\u0440\u0438\u044F"
+    en: Victoria
+    tr: Victoria
+  description:
+    ru: "\u0421\u0435\u043A\u0440\u0435\u0442\u043D\u044B\u0439 \u043A\u0438\u0431\u0435\u0440-\u0433\u043B\u0430\u043C
+      \u0441\u043A\u0438\u043D \u0441 \u043D\u0435\u043E\u043D\u043E\u0432\u044B\u043C\u0438
+      \u0443\u0448\u043A\u0430\u043C\u0438 \u0438 \u0441\u043F\u043E\u0439\u043B\u0435\u0440\u043E\u043C."
+    en: Secret cyber-glam skin with neon cat ears and spoiler.
+    tr: "Neon kedi kulakl\u0131 ve spoylerli gizli siber-glam kaplama."
+  previewIcon: {fileID: 0}
+  unlockType: 4
+  scrapCost: 0
+  yandexProductId: 
+  secretCode: Victoria
+  hideUntilUnlocked: 1
+  isCustomColor: 0
+  baseTintColor: {r: 0.93333334, g: 0.9490196, b: 0.972549, a: 1}
+  primaryArmorTint: {r: 0.93333334, g: 0.9490196, b: 0.972549, a: 1}
+  secondaryAccentColor: {r: 1, g: 0.18039216, b: 0.5921569, a: 1}
+  optionalPaletteOverride: {fileID: 0}
+  hullSide:
+    prefab: {fileID: 919132149155446097, guid: 0df74bbf8df0b3d4ebfe3c90afd44b4b, type: 3}
+    baseLength: 2.9
+    lengthFactor: 0.92
+    xInset: 0.03
+    yHeight: 0.34
+    zOffset: 0
+  hullFront:
+    prefab: {fileID: 919132149155446097, guid: 725f59c66f372a84695f62be936ebb4d, type: 3}
+    baseWidth: 1.45
+    widthFactor: 0.66
+    frontInset: 0.12
+    yHeight: 0.29
+  hullRear:
+    prefab: {fileID: 919132149155446097, guid: ea41dc1eec2cc044ba60a53c04f294a3, type: 3}
+    baseWidth: 1.68
+    widthFactor: 0.88
+    rearInset: 0.1
+    yHeight: 0.31
+  turretCrown:
+    prefab: {fileID: 919132149155446097, guid: bee474b1b8aaf9d4d823ea39b85f97ac, type: 3}
+    topOffsetY: -0.05
+    forwardOffsetZ: 0
+  turretSideOrRear:
+    mode: 2
+    prefab: {fileID: 919132149155446097, guid: 0842b5695bf8a2748bb73878537b2834, type: 3}
+    xWidthFactor: 0
+    minAbsX: 0
+    rearInsetZ: 0.1
+    topOffsetY: -0.21
+    leanOutDeg: 0
+    yawOutDeg: 0
+    baseWidth: 1.16
+    widthFactor: 0.82
+    minScaleX: 0.75
+    minHeightY: 0.16
+  barrelShroud:
+    prefab: {fileID: 919132149155446097, guid: 250d66d6e5a85f840bcf3e814dcb0868, type: 3}
+    innerBaseWidth: 0.5
+    innerBaseHeight: 0.16
+    widthPadding: 0.04
+    heightPadding: 0.025
+    forwardOffsetZ: 0.56
+    minScaleY: 1

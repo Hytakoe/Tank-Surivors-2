@@ -212,6 +212,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9129040af1a6393488c7861cf30bd4cc, type: 2}
   - {fileID: 11400000, guid: 7cfca6a98501d2b4989582b643a0741d, type: 2}
   - {fileID: 11400000, guid: 6c3da35a39be19242b8a174129c2b3b4, type: 2}
+  - {fileID: 11400000, guid: 6e9d868d97f543e4bc5dcfd10012012f, type: 2}
   shopProducts:
   - {fileID: 11400000, guid: ee2f593b2c2817b4a97584a431493a45, type: 2}
   - {fileID: 11400000, guid: 239cd6995e7d35c46a9a19da9bc032d1, type: 2}

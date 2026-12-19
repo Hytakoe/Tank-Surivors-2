@@ -278,6 +278,8 @@ namespace Game.Core
             ["skin_3d_ruslan_martin_desc"] = new[] { "Секретный обсидиановый стелс-GT с фиолетовыми LED.", "Secret obsidian stealth GT with purple LEDs.", "Mor LED şeritli gizli obsidyen hayalet GT." },
             ["skin_3d_architect"] = new[] { "Архитектор", "Architect", "Mimar" },
             ["skin_3d_architect_desc"] = new[] { "Секретная белая керамическая броня с циановым ядром.", "Secret white ceramic armor with cyan core.", "Camgöbeği çekirdekli gizli beyaz seramik zırh." },
+            ["skin_3d_victoria"] = new[] { "Виктория", "Victoria", "Victoria" },
+            ["skin_3d_victoria_desc"] = new[] { "Секретный кибер-глам скин с неоновыми ушками и спойлером.", "Secret cyber-glam skin with neon cat ears and spoiler.", "Neon kedi kulaklı ve spoylerli gizli siber-glam kaplama." },
 
             // Секретные коды скинов и предпросмотр
             ["preview_skin"] = new[] { "ОСМОТР", "PREVIEW", "İNCELE" },
