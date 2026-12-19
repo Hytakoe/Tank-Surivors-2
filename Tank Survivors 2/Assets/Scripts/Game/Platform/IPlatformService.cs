@@ -22,6 +22,10 @@ namespace Game.Platform
         public int Rank;
         public string PlayerName;
         public int Score;
+        public string ExtraData;
+        public string TitleId;
+        public string UniqueId;
+        public bool IsCurrentPlayer;
     }
 
     public struct LeaderboardSnapshot
@@ -70,6 +74,7 @@ namespace Game.Platform
         /// <summary>Авторизация и Лидерборд (пп. 1.2.1, 1.2.2).</summary>
         void OpenAuthDialog();
         void SubmitLeaderboardScore(string leaderboardName, int score);
+        void SubmitLeaderboardScore(string leaderboardName, int score, string extraData);
         void FetchLeaderboard(string leaderboardName, Action<LeaderboardSnapshot> onLoaded, int topCount = 10);
 
         /// <summary>Язык из SDK (п. 2.14).</summary>

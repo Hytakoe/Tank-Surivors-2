@@ -45,6 +45,19 @@ namespace YG
         public List<string> claimedChallengeRewardIds = new List<string>();
         public bool hasVisitedChallengesScreen = false;
 
+        // Система достижений и званий (AchievementService)
+        public int totalEnemiesKilled = 0;
+        public int totalBossesKilled = 0;
+        public int totalDecorDestroyed = 0;
+        public long totalScrapCollected = 0;
+        public int bestEndlessSeconds = 0;
+        public int totalMissionVictories = 0;
+        public List<string> achievementIds = new List<string>();
+        public List<int> achievementUnlockedTiers = new List<int>();
+        public List<int> achievementClaimedTiers = new List<int>();
+        public List<string> unlockedTitleIds = new List<string>();
+        public string equippedTitleId = "";
+
         // Задел под Этап 5: цепочка открытия дронов и обучения
         public bool hasDefeatedFirstBossOrMiniBoss = false;
         public bool dronesUnlocked = false;

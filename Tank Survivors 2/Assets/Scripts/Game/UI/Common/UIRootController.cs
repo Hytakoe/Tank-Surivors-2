@@ -58,6 +58,7 @@ namespace Game.UI.Common
         private TutorialOverlayView _tutorialOverlay;
         private DialogueOverlayView _dialogueOverlay;
         private ToastNotificationView _toastView;
+        private AchievementToastView _achievementToastView;
         private FloatingJoystick3D _leftJoystick;
         private FloatingJoystick3D _rightJoystick;
 
@@ -167,6 +168,9 @@ namespace Game.UI.Common
 
             _toastView = gameObject.AddComponent<ToastNotificationView>();
             _toastView.Build(container);
+
+            _achievementToastView = gameObject.AddComponent<AchievementToastView>();
+            _achievementToastView.Build(container);
         }
 
         private void SubscribeEvents()
@@ -230,6 +234,7 @@ namespace Game.UI.Common
 
             _hangarView?.SetVisible(inHangar);
             _hudView?.SetVisible(showHud);
+            _achievementToastView?.ApplyLayout(Screen.width < Screen.height, showHud && !inHangar);
 
             bool isMobile = GameBootstrapper.Instance != null && GameBootstrapper.Instance.Platform != null && GameBootstrapper.Instance.Platform.IsMobile;
             bool isTwinStick = YG2.saves != null && YG2.saves.twinStickMode;
@@ -292,6 +297,9 @@ namespace Game.UI.Common
             _hudView?.ApplyResponsiveLayout(isPortrait);
             _cardsModal?.ApplyResponsiveLayout(isPortrait);
             _dialogueOverlay?.ApplyResponsiveLayout(isPortrait);
+            var appState = GameBootstrapper.Instance != null ? GameBootstrapper.Instance.CurrentState : AppState.HangarHub;
+            bool inBattle = appState != AppState.HangarHub && appState != AppState.Boot;
+            _achievementToastView?.ApplyLayout(isPortrait, inBattle);
         }
 
         private static T CreateModule<T>(Transform parent, string name) where T : MonoBehaviour

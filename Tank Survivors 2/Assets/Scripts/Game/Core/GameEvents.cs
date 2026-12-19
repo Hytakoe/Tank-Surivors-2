@@ -135,4 +135,33 @@ namespace Game.Core
         public int Progress;
         public int Target;
     }
+
+    public struct SecretCodeRedeemedEvent
+    {
+        public string Code;
+        public string SkinId;
+    }
+
+    public struct AchievementUnlockedEvent
+    {
+        public string AchievementId;
+        public int Tier;
+        public int MaxTier;
+        public bool IsSecret;
+        public string TitleId;
+    }
+
+    public struct MasterTitleUnlockedEvent
+    {
+        public string TitleId;
+    }
+
+    public struct AchievementStateChangedEvent
+    {
+    }
+
+    public struct EquippedTitleChangedEvent
+    {
+        public string TitleId;
+    }
 }

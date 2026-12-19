@@ -57,6 +57,7 @@ namespace Game.Core
         public LevelProgressionService LevelProgression { get; private set; }
         public FeatureUnlockService FeatureUnlocks { get; private set; }
         public SpecialChallengeService SpecialChallenges { get; private set; }
+        public AchievementService Achievements { get; private set; }
         public SkinLoadoutService Skins { get; private set; }
         public DailyRewardService DailyRewards { get; private set; }
         public YandexShopService YandexShop { get; private set; }
@@ -159,6 +160,7 @@ namespace Game.Core
                 FeatureUnlocks = new FeatureUnlockService(catalog, boot.Platform);
                 LevelProgression.SetFeatureUnlockService(FeatureUnlocks);
                 SpecialChallenges = new SpecialChallengeService(catalog, boot.Platform, HangarUpgrades);
+                Achievements = new AchievementService(catalog, boot.Platform, HangarUpgrades, FeatureUnlocks, SpecialChallenges);
                 Skins = new SkinLoadoutService(catalog, boot.Platform);
                 DailyRewards = new DailyRewardService(catalog, boot.Platform, HangarUpgrades, Skins);
                 YandexShop = new YandexShopService(catalog, boot.Platform, HangarUpgrades, Skins);
@@ -191,6 +193,9 @@ namespace Game.Core
             FeatureUnlocks.RefreshFromSaves();
             SpecialChallenges ??= new SpecialChallengeService(catalog, boot.Platform, HangarUpgrades);
             SpecialChallenges.RefreshFromSaves();
+            Achievements ??= new AchievementService(catalog, boot.Platform, HangarUpgrades, FeatureUnlocks, SpecialChallenges);
+            Achievements.RefreshFromSaves();
+            Achievements.PerformRetroSync(saveIfChanged: true, emitToasts: false);
             Skins ??= new SkinLoadoutService(catalog, boot.Platform);
             DailyRewards ??= new DailyRewardService(catalog, boot.Platform, HangarUpgrades, Skins);
             YandexShop ??= new YandexShopService(catalog, boot.Platform, HangarUpgrades, Skins);
@@ -600,6 +605,7 @@ namespace Game.Core
 
             void GoHangar()
             {
+                Achievements?.FlushCombatCounters(saveIfDirty: true);
                 CleanupRunEntities();
                 if (hangarPodium != null)
                 {
@@ -887,10 +893,12 @@ namespace Game.Core
         {
             Kills++;
             Score += Mathf.RoundToInt(10 + data.xpReward * 5f + (data.isMiniBoss ? 250f : 0f));
+            Achievements?.NotifyEnemyKilled();
 
             if (data != null && data.isMiniBoss)
             {
                 FeatureUnlocks?.NotifyFirstBossOrMiniBossDefeated();
+                Achievements?.NotifyBossKilled();
                 if (_hasActiveChallenge && _activeChallengeDef.TargetBossKills > 0 && !HasEndlessBossCycle(_currentRunLevel))
                 {
                     ActiveChallengeBossKills++;
@@ -921,6 +929,7 @@ namespace Game.Core
                 {
                     RunScrapEarned += amt;
                     HangarUpgrades?.AddScrap(amt);
+                    Achievements?.NotifyScrapCollected(amt);
                     PublishKillsScore();
                 });
             }
@@ -1032,6 +1041,7 @@ namespace Game.Core
         private void HandleFinalBossDefeated(BossEncounterData bossData, Vector3 deathPos)
         {
             FeatureUnlocks?.NotifyFirstBossOrMiniBossDefeated();
+            Achievements?.NotifyBossKilled();
 
             if (Waves.IsEndlessMode)
             {
@@ -1039,6 +1049,7 @@ namespace Game.Core
                 int endlessScrap = Mathf.RoundToInt(bossData.rewardScrap * Stats.Get(StatType.ScrapGain));
                 RunScrapEarned += endlessScrap;
                 HangarUpgrades?.AddScrap(endlessScrap);
+                Achievements?.NotifyScrapCollected(endlessScrap);
 
                 if (_hasActiveChallenge && _activeChallengeDef.TargetBossKills > 0)
                 {
@@ -1106,6 +1117,8 @@ namespace Game.Core
 
             RunScrapEarned += bonusScrap;
             HangarUpgrades.AddScrap(bonusScrap);
+            Achievements?.NotifyScrapCollected(bonusScrap);
+            Achievements?.NotifyMissionVictory();
             SaveRunRecords();
 
             LastRunVictory = true;
@@ -1218,6 +1231,7 @@ namespace Game.Core
                 int bonus = RunScrapEarned;
                 RunScrapEarned += bonus;
                 HangarUpgrades.AddScrap(bonus);
+                Achievements?.NotifyScrapCollected(bonus);
                 onDoubled?.Invoke();
             });
         }
@@ -1273,6 +1287,7 @@ namespace Game.Core
 
         private void OpenPartComparison(TankPartData part)
         {
+            if (part != null) Achievements?.NotifyPartPickedUp(part.rarity);
             _pendingPartChoice = part;
             _partChoiceScrapXp = 10 + RunLevel * 2 + (int)part.rarity * 5;
             _partChoiceScrapCoins = (4 + (int)part.rarity * 4);
@@ -1299,6 +1314,10 @@ namespace Game.Core
             TankWeaponData w = _pendingPartChoice as TankWeaponData ?? TankAssembler.WeaponData;
 
             TankAssembler.Assemble(h, t, w, Skins.ActiveSkin, Skins.CustomColor);
+            if (h != null && t != null && w != null)
+            {
+                Achievements?.NotifyLoadoutUpdated(h.rarity, t.rarity, w.rarity);
+            }
             Mythic.RefreshEquippedMythics();
             RebuildStats();
             _pendingPartChoice = null;
@@ -1313,6 +1332,7 @@ namespace Game.Core
             int coins = Mathf.RoundToInt(_partChoiceScrapCoins * Stats.Get(StatType.ScrapGain));
             RunScrapEarned += coins;
             HangarUpgrades.AddScrap(coins);
+            Achievements?.NotifyScrapCollected(coins);
             GameBootstrapper.Instance.SetAppState(AppState.Playing);
             AddXp(_partChoiceScrapXp);
         }
@@ -1401,11 +1421,13 @@ namespace Game.Core
         private void SaveRunRecords()
         {
             if (YG2.saves == null) return;
+            Achievements?.FlushCombatCounters(saveIfDirty: false);
             if (Score > YG2.saves.bestScore)
             {
                 IsNewRecord = true;
                 YG2.saves.bestScore = Score;
-                GameBootstrapper.Instance?.Platform?.SubmitLeaderboardScore("score", Score);
+                string extraData = Game.Platform.LeaderboardExtraDataHelper.Encode(YG2.saves.equippedTitleId);
+                GameBootstrapper.Instance?.Platform?.SubmitLeaderboardScore("score", Score, extraData);
             }
             if (RunTime > YG2.saves.bestSurvivalTime) YG2.saves.bestSurvivalTime = RunTime;
             if (Kills > YG2.saves.bestKills) YG2.saves.bestKills = Kills;
@@ -1458,11 +1480,21 @@ namespace Game.Core
         {
             FeatureUnlocks?.RefreshFromSaves();
             SpecialChallenges?.RefreshFromSaves();
+            Achievements?.RefreshFromSaves();
+            Achievements?.PerformRetroSync(saveIfChanged: false, emitToasts: false);
             EventBus.Publish(new ChallengeStateChangedEvent());
+            EventBus.Publish(new AchievementStateChangedEvent());
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) Achievements?.FlushCombatCounters(saveIfDirty: true);
         }
 
         private void OnDestroy()
         {
+            Achievements?.FlushCombatCounters(saveIfDirty: false);
+            Achievements?.Dispose();
             var boot = GameBootstrapper.Instance;
             if (boot != null && boot.YandexPlatform != null)
             {
@@ -1569,6 +1601,50 @@ namespace Game.Core
         {
             SpecialChallenges?.DebugResetAllChallenges();
             Debug.Log("[SpecialChallenges] All challenge progress, claimed rewards and visit flag reset.");
+        }
+
+        [ContextMenu("Achievements/Simulate +100 Kills (Test)")]
+        private void ContextAchSimulate100Kills()
+        {
+            Achievements?.DebugSimulateKills(100);
+            Debug.Log("[Achievements] Simulated +100 kills.");
+        }
+
+        [ContextMenu("Achievements/Simulate +1 Boss Kill (Test)")]
+        private void ContextAchSimulateBossKill()
+        {
+            Achievements?.DebugSimulateBossKill();
+            Debug.Log("[Achievements] Simulated +1 boss kill.");
+        }
+
+        [ContextMenu("Achievements/Unlock Next Achievement Tier (Test)")]
+        private void ContextAchUnlockNext()
+        {
+            string id = Achievements?.DebugUnlockNextAchievement();
+            Debug.Log(string.IsNullOrEmpty(id)
+                ? "[Achievements] All main achievements are already at max tier."
+                : $"[Achievements] Unlocked next tier for: {id}");
+        }
+
+        [ContextMenu("Achievements/Unlock Secret RuslanMartin (Test)")]
+        private void ContextAchUnlockSecretRuslan()
+        {
+            Achievements?.DebugUnlockSecretByCode(AchievementCatalog.CodeRuslan);
+            Debug.Log("[Achievements] Unlocked secret achievement: RuslanMartin.");
+        }
+
+        [ContextMenu("Achievements/Unlock All 14 Main (Test 100% Legend)")]
+        private void ContextAchUnlockAllMain()
+        {
+            Achievements?.DebugUnlockAllMainAchievements();
+            Debug.Log("[Achievements] Unlocked all 14 main achievements. Master title Arena Legend should be unlocked.");
+        }
+
+        [ContextMenu("Achievements/Reset All Achievements & Titles (Test)")]
+        private void ContextAchResetAll()
+        {
+            Achievements?.DebugResetAllAchievements();
+            Debug.Log("[Achievements] Reset all achievement progress, counters and titles.");
         }
 
         public void ResetTutorialForTest()

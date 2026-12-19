@@ -123,11 +123,11 @@ namespace Game.Meta
                 GameFeatureId.Achievements,
                 FeatureUnlockRuleType.AlwaysUnlocked, // Легко сменить на CompletedStoryMission (1)
                 requiredStoryMissionNumber: 0,
-                isImplementedInUi: false, // Включить после добавления экрана Достижений
+                isImplementedInUi: true,
                 showUnlockNotification: false,
                 nameKey: "feature_achievements_name",
                 descriptionKey: "feature_achievements_desc",
-                lockReasonKey: "feature_lock_complete_mission_1"),
+                lockReasonKey: "feature_lock_default"),
 
             new FeatureDefinition(
                 GameFeatureId.Drones,

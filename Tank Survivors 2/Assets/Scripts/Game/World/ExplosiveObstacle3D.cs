@@ -100,6 +100,7 @@ namespace Game.World
                 if (fx != null) fx.Play(_pools, _blastRadius, new Color(1f, 0.42f, 0.12f), 0.35f);
             }
 
+            RunSessionController.Instance?.Achievements?.NotifyDecorDestroyed();
             GameBootstrapper.Instance?.Audio?.PlayExplosion();
             if (_pools != null) _pools.Release(gameObject);
             else gameObject.SetActive(false);

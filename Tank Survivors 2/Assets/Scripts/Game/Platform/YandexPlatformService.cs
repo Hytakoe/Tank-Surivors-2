@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
 using UnityEngine;
 using UnityEngine.Networking;
 using YG;
@@ -20,9 +21,32 @@ namespace Game.Platform
     public sealed class YandexPlatformService : MonoBehaviour, IPlatformService
     {
         private const float CloudSaveThrottleSeconds = 5f;
+        private const float LeaderboardCacheTtlSeconds = 30f;
+
+        private struct CachedLeaderboard
+        {
+            public LeaderboardSnapshot Snapshot;
+            public float FetchedAtRealtime;
+            public bool HasValue;
+        }
+
+        private static readonly FieldInfo LbPlayerExtraDataField = typeof(LBPlayerData).GetField("extraData", BindingFlags.Public | BindingFlags.Instance);
+        private static readonly PropertyInfo LbPlayerExtraDataProp = typeof(LBPlayerData).GetProperty("extraData", BindingFlags.Public | BindingFlags.Instance);
+        private static readonly FieldInfo LbPlayerUniqueIdField = typeof(LBPlayerData).GetField("uniqueID", BindingFlags.Public | BindingFlags.Instance);
+        private static readonly PropertyInfo LbPlayerUniqueIdProp = typeof(LBPlayerData).GetProperty("uniqueID", BindingFlags.Public | BindingFlags.Instance);
+        private static readonly FieldInfo LbDataTechnoNameField = typeof(LBData).GetField("technoName", BindingFlags.Public | BindingFlags.Instance);
+        private static readonly PropertyInfo LbDataTechnoNameProp = typeof(LBData).GetProperty("technoName", BindingFlags.Public | BindingFlags.Instance);
+        private static bool _lbCurrentExtraResolved;
+        private static FieldInfo _lbCurrentExtraField;
+        private static PropertyInfo _lbCurrentExtraProp;
+        private static bool _playerIdResolved;
+        private static FieldInfo _playerIdField;
+        private static PropertyInfo _playerIdProp;
 
         private readonly List<CatalogProductInfo> _activeCatalog = new List<CatalogProductInfo>(12);
         private readonly Dictionary<string, Sprite> _currencySpriteCache = new Dictionary<string, Sprite>(4);
+        private readonly Dictionary<string, CachedLeaderboard> _lbCache = new Dictionary<string, CachedLeaderboard>(2);
+        private readonly Dictionary<string, List<Action<LeaderboardSnapshot>>> _lbInFlightCallbacks = new Dictionary<string, List<Action<LeaderboardSnapshot>>>(2);
 
         private Action _onReadyCallback;
         private Action<string> _onGrantPurchaseReward;
@@ -209,6 +233,17 @@ namespace Game.Platform
             if (YG2.saves.droneShards < 0) YG2.saves.droneShards = 0;
             if (YG2.saves.dailyRewardTotalClaims < 0) YG2.saves.dailyRewardTotalClaims = 0;
             if (YG2.saves.lastDailyRewardUtcDate == null) YG2.saves.lastDailyRewardUtcDate = string.Empty;
+            if (YG2.saves.totalEnemiesKilled < 0) YG2.saves.totalEnemiesKilled = 0;
+            if (YG2.saves.totalBossesKilled < 0) YG2.saves.totalBossesKilled = 0;
+            if (YG2.saves.totalDecorDestroyed < 0) YG2.saves.totalDecorDestroyed = 0;
+            if (YG2.saves.totalScrapCollected < 0) YG2.saves.totalScrapCollected = 0;
+            if (YG2.saves.bestEndlessSeconds < 0) YG2.saves.bestEndlessSeconds = 0;
+            if (YG2.saves.totalMissionVictories < 0) YG2.saves.totalMissionVictories = 0;
+            if (YG2.saves.achievementIds == null) YG2.saves.achievementIds = new List<string>();
+            if (YG2.saves.achievementUnlockedTiers == null) YG2.saves.achievementUnlockedTiers = new List<int>();
+            if (YG2.saves.achievementClaimedTiers == null) YG2.saves.achievementClaimedTiers = new List<int>();
+            if (YG2.saves.unlockedTitleIds == null) YG2.saves.unlockedTitleIds = new List<string>();
+            if (YG2.saves.equippedTitleId == null) YG2.saves.equippedTitleId = string.Empty;
         }
 
         public void NotifyGameReady()
@@ -543,51 +578,193 @@ namespace Game.Platform
 
         public void SubmitLeaderboardScore(string leaderboardName, int score)
         {
+            string extraData = LeaderboardExtraDataHelper.Encode(YG2.saves != null ? YG2.saves.equippedTitleId : string.Empty);
+            SubmitLeaderboardScore(leaderboardName, score, extraData);
+        }
+
+        public void SubmitLeaderboardScore(string leaderboardName, int score, string extraData)
+        {
             if (score <= 0) return;
-            YG2.SetLeaderboard(leaderboardName, score);
+            if (!string.IsNullOrEmpty(extraData))
+            {
+                YG2.SetLeaderboard(leaderboardName, score, extraData);
+            }
+            else
+            {
+                YG2.SetLeaderboard(leaderboardName, score);
+            }
         }
 
         public void FetchLeaderboard(string leaderboardName, Action<LeaderboardSnapshot> onLoaded, int topCount = 10)
         {
+            if (string.IsNullOrEmpty(leaderboardName))
+            {
+                onLoaded?.Invoke(new LeaderboardSnapshot { TopPlayers = Array.Empty<LeaderboardEntryInfo>() });
+                return;
+            }
+
+            // Строго уважаем лимит getEntries() YG2 (20 запросов / 5 мин): отдаём кэш на 30 сек
+            if (_lbCache.TryGetValue(leaderboardName, out CachedLeaderboard cached) &&
+                cached.HasValue &&
+                Time.realtimeSinceStartup - cached.FetchedAtRealtime < LeaderboardCacheTtlSeconds)
+            {
+                onLoaded?.Invoke(cached.Snapshot);
+                return;
+            }
+
+            if (_lbInFlightCallbacks.TryGetValue(leaderboardName, out List<Action<LeaderboardSnapshot>> pending))
+            {
+                if (onLoaded != null) pending.Add(onLoaded);
+                return;
+            }
+
+            var callbacks = new List<Action<LeaderboardSnapshot>>(4);
+            if (onLoaded != null) callbacks.Add(onLoaded);
+            _lbInFlightCallbacks[leaderboardName] = callbacks;
+
             void OnLoaded(LBData data)
             {
-                YG2.onGetLeaderboard -= OnLoaded;
-                LeaderboardSnapshot snap = new LeaderboardSnapshot();
-                if (data != null && data.players != null)
+                string loadedName = ReadTechnoName(data);
+                if (!string.IsNullOrEmpty(loadedName) &&
+                    !string.Equals(loadedName, leaderboardName, StringComparison.Ordinal))
                 {
-                    int len = Mathf.Min(topCount, data.players.Length);
-                    snap.TopPlayers = new LeaderboardEntryInfo[len];
-                    for (int i = 0; i < len; i++)
-                    {
-                        LBPlayerData p = data.players[i];
-                        snap.TopPlayers[i] = new LeaderboardEntryInfo
-                        {
-                            Rank = p.rank,
-                            PlayerName = string.IsNullOrEmpty(p.name) || p.name == "no data" ? "—" : p.name,
-                            Score = p.score
-                        };
-                    }
+                    return;
+                }
 
-                    if (data.currentPlayer != null && data.currentPlayer.rank > 0)
+                YG2.onGetLeaderboard -= OnLoaded;
+                LeaderboardSnapshot snap = BuildLeaderboardSnapshot(data, topCount);
+
+                _lbCache[leaderboardName] = new CachedLeaderboard
+                {
+                    Snapshot = snap,
+                    FetchedAtRealtime = Time.realtimeSinceStartup,
+                    HasValue = true
+                };
+
+                if (_lbInFlightCallbacks.TryGetValue(leaderboardName, out List<Action<LeaderboardSnapshot>> listeners))
+                {
+                    _lbInFlightCallbacks.Remove(leaderboardName);
+                    for (int i = 0; i < listeners.Count; i++)
                     {
-                        snap.HasCurrentPlayer = true;
-                        snap.CurrentPlayer = new LeaderboardEntryInfo
-                        {
-                            Rank = data.currentPlayer.rank,
-                            PlayerName = PlayerName,
-                            Score = data.currentPlayer.score
-                        };
+                        listeners[i]?.Invoke(snap);
                     }
                 }
-                else
-                {
-                    snap.TopPlayers = Array.Empty<LeaderboardEntryInfo>();
-                }
-                onLoaded?.Invoke(snap);
             }
 
             YG2.onGetLeaderboard += OnLoaded;
             YG2.GetLeaderboard(leaderboardName, topCount, 3);
+        }
+
+        private LeaderboardSnapshot BuildLeaderboardSnapshot(LBData data, int topCount)
+        {
+            LeaderboardSnapshot snap = new LeaderboardSnapshot();
+            string localPlayerId = ReadPlayerIdSafe();
+            string localEquippedTitle = YG2.saves != null ? YG2.saves.equippedTitleId : string.Empty;
+
+            if (data != null && data.players != null)
+            {
+                int currentRank = data.currentPlayer != null ? data.currentPlayer.rank : 0;
+                int currentScore = data.currentPlayer != null ? data.currentPlayer.score : 0;
+                int len = Mathf.Min(topCount, data.players.Length);
+                snap.TopPlayers = new LeaderboardEntryInfo[len];
+                for (int i = 0; i < len; i++)
+                {
+                    LBPlayerData p = data.players[i];
+                    string extra = ReadExtraData(p);
+                    string uid = ReadUniqueId(p);
+                    LeaderboardExtraDataHelper.TryParseTitleId(extra, out string parsedTitle);
+                    bool isLocal =
+                        (!string.IsNullOrEmpty(localPlayerId) && !string.IsNullOrEmpty(uid) && string.Equals(uid, localPlayerId, StringComparison.Ordinal)) ||
+                        (currentRank > 0 && p.rank == currentRank && p.score == currentScore);
+
+                    snap.TopPlayers[i] = new LeaderboardEntryInfo
+                    {
+                        Rank = p.rank,
+                        PlayerName = string.IsNullOrEmpty(p.name) || p.name == "no data" ? "-" : p.name,
+                        Score = p.score,
+                        ExtraData = extra,
+                        TitleId = isLocal ? localEquippedTitle : parsedTitle,
+                        UniqueId = uid,
+                        IsCurrentPlayer = isLocal
+                    };
+                }
+
+                if (data.currentPlayer != null && data.currentPlayer.rank > 0)
+                {
+                    string curExtra = ReadCurrentPlayerExtraData(data.currentPlayer);
+                    snap.HasCurrentPlayer = true;
+                    snap.CurrentPlayer = new LeaderboardEntryInfo
+                    {
+                        Rank = data.currentPlayer.rank,
+                        PlayerName = PlayerName,
+                        Score = data.currentPlayer.score,
+                        ExtraData = curExtra,
+                        TitleId = localEquippedTitle,
+                        UniqueId = localPlayerId,
+                        IsCurrentPlayer = true
+                    };
+                }
+            }
+            else
+            {
+                snap.TopPlayers = Array.Empty<LeaderboardEntryInfo>();
+            }
+
+            return snap;
+        }
+
+        private static string ReadExtraData(LBPlayerData p)
+        {
+            if (p == null) return string.Empty;
+            if (LbPlayerExtraDataField != null) return LbPlayerExtraDataField.GetValue(p) as string ?? string.Empty;
+            if (LbPlayerExtraDataProp != null) return LbPlayerExtraDataProp.GetValue(p) as string ?? string.Empty;
+            return string.Empty;
+        }
+
+        private static string ReadUniqueId(LBPlayerData p)
+        {
+            if (p == null) return string.Empty;
+            if (LbPlayerUniqueIdField != null) return LbPlayerUniqueIdField.GetValue(p) as string ?? string.Empty;
+            if (LbPlayerUniqueIdProp != null) return LbPlayerUniqueIdProp.GetValue(p) as string ?? string.Empty;
+            return string.Empty;
+        }
+
+        private static string ReadTechnoName(LBData data)
+        {
+            if (data == null) return string.Empty;
+            if (LbDataTechnoNameField != null) return LbDataTechnoNameField.GetValue(data) as string ?? string.Empty;
+            if (LbDataTechnoNameProp != null) return LbDataTechnoNameProp.GetValue(data) as string ?? string.Empty;
+            return string.Empty;
+        }
+
+        private static string ReadCurrentPlayerExtraData(object p)
+        {
+            if (p == null) return string.Empty;
+            if (!_lbCurrentExtraResolved)
+            {
+                _lbCurrentExtraResolved = true;
+                Type t = p.GetType();
+                _lbCurrentExtraField = t.GetField("extraData", BindingFlags.Public | BindingFlags.Instance);
+                _lbCurrentExtraProp = t.GetProperty("extraData", BindingFlags.Public | BindingFlags.Instance);
+            }
+            if (_lbCurrentExtraField != null) return _lbCurrentExtraField.GetValue(p) as string ?? string.Empty;
+            if (_lbCurrentExtraProp != null) return _lbCurrentExtraProp.GetValue(p) as string ?? string.Empty;
+            return string.Empty;
+        }
+
+        private static string ReadPlayerIdSafe()
+        {
+            if (YG2.player == null) return string.Empty;
+            if (!_playerIdResolved)
+            {
+                _playerIdResolved = true;
+                Type t = YG2.player.GetType();
+                _playerIdField = t.GetField("id", BindingFlags.Public | BindingFlags.Instance);
+                _playerIdProp = t.GetProperty("id", BindingFlags.Public | BindingFlags.Instance);
+            }
+            if (_playerIdField != null) return _playerIdField.GetValue(YG2.player) as string ?? string.Empty;
+            if (_playerIdProp != null) return _playerIdProp.GetValue(YG2.player) as string ?? string.Empty;
+            return string.Empty;
         }
 
         public string GetSdkLanguageCode()

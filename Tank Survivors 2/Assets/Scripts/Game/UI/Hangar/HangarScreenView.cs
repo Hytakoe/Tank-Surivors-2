@@ -38,6 +38,7 @@ namespace Game.UI.Hangar
         private GameObject _dailyRewardsBadgeDot;
         private DailyRewardsModalView _dailyRewardsModal;
         private ChallengesModalView _challengesModal;
+        private AchievementsModalView _achievementsModal;
         private FeatureUnlockBannerView _featureUnlockBanner;
         private TMP_Text _freeSupplyBtnLabel;
         private UnityEngine.UI.Button _authTopBtn;
@@ -56,6 +57,20 @@ namespace Game.UI.Hangar
         private TMP_Text _challengesBtnLabel;
         private GameObject _challengesBadgeDot;
         private TMP_Text _challengesBadgeCountText;
+        private UnityEngine.UI.Button _achievementsBtn;
+        private UnityEngine.UI.Image _achievementsBtnBg;
+        private TMP_Text _achievementsBtnLabel;
+        private GameObject _achievementsBadgeDot;
+        private TMP_Text _achievementsBadgeCountText;
+
+        private struct LocalLbTitleTagRef
+        {
+            public GameObject PillObj;
+            public Image PillBg;
+            public BeveledBorder PillBorder;
+            public TMP_Text PillLabel;
+        }
+        private readonly List<LocalLbTitleTagRef> _localLbTitleRefs = new List<LocalLbTitleTagRef>(2);
 
         private GameObject _settingsModal;
         private TMP_Text _settingsTitle;
@@ -119,6 +134,7 @@ namespace Game.UI.Hangar
             BuildSettingsModal();
             BuildDailyRewardsModal();
             BuildChallengesModal();
+            BuildAchievementsModal();
             BuildFeatureUnlockBanner();
 
             _isBuilt = true;
@@ -126,6 +142,8 @@ namespace Game.UI.Hangar
             EventBus.Subscribe<DroneShardsChangedEvent>(OnDroneShardsChanged);
             EventBus.Subscribe<DailyRewardStateChangedEvent>(OnDailyRewardStateChanged);
             EventBus.Subscribe<ChallengeStateChangedEvent>(OnChallengeStateChanged);
+            EventBus.Subscribe<AchievementStateChangedEvent>(OnAchievementStateChanged);
+            EventBus.Subscribe<EquippedTitleChangedEvent>(OnEquippedTitleChanged);
             EventBus.Subscribe<FeatureUnlockedEvent>(OnFeatureUnlocked);
             EventBus.Subscribe<SkinChangedEvent>(OnSkinChanged);
 
@@ -160,6 +178,8 @@ namespace Game.UI.Hangar
             EventBus.Unsubscribe<DroneShardsChangedEvent>(OnDroneShardsChanged);
             EventBus.Unsubscribe<DailyRewardStateChangedEvent>(OnDailyRewardStateChanged);
             EventBus.Unsubscribe<ChallengeStateChangedEvent>(OnChallengeStateChanged);
+            EventBus.Unsubscribe<AchievementStateChangedEvent>(OnAchievementStateChanged);
+            EventBus.Unsubscribe<EquippedTitleChangedEvent>(OnEquippedTitleChanged);
             EventBus.Unsubscribe<FeatureUnlockedEvent>(OnFeatureUnlocked);
             EventBus.Unsubscribe<SkinChangedEvent>(OnSkinChanged);
             UnsubscribeDialogueAutoDaily();
@@ -484,18 +504,18 @@ namespace Game.UI.Hangar
             // Компактная встроенная панель HSV-цветового круга для Skin_Color_Custom (над кнопкой В БОЙ)
             BuildInlineCustomColorPanel();
 
-            // Нижняя панель кнопок: В БОЙ! (слева) и ИСПЫТАНИЯ (справа, с замком до 1-й миссии и бейджем наград)
-            var deploy = UIThemeConfig.CreateButton(_dockPanel, "DeployBtn", LocalizationService.T("deploy_btn"), UIThemeConfig.ActionAmber, Color.white, 28f);
+            // Нижняя панель кнопок: В БОЙ! (слева), ИСПЫТАНИЯ (центр), ДОСТИЖЕНИЯ (справа с бейджем наград)
+            var deploy = UIThemeConfig.CreateButton(_dockPanel, "DeployBtn", LocalizationService.T("deploy_btn"), UIThemeConfig.ActionAmber, Color.white, 26f);
             var dRt = deploy.button.GetComponent<RectTransform>();
             dRt.anchorMin = new Vector2(0f, 0f);
-            dRt.anchorMax = new Vector2(0.60f, 0f);
+            dRt.anchorMax = new Vector2(0.46f, 0f);
             dRt.pivot = new Vector2(0.5f, 0f);
             dRt.offsetMin = new Vector2(14f, 16f);
-            dRt.offsetMax = new Vector2(-5f, 94f);
+            dRt.offsetMax = new Vector2(-4f, 94f);
             _deployBtn = deploy.button;
             _deployBtnLabel = deploy.label;
             _deployBtnLabel.enableAutoSizing = true;
-            _deployBtnLabel.fontSizeMin = 18f;
+            _deployBtnLabel.fontSizeMin = 16f;
             _deployBtnLabel.fontSizeMax = 28f;
             _deployBtn.onClick.AddListener(() =>
             {
@@ -504,42 +524,66 @@ namespace Game.UI.Hangar
                 RunSessionController.Instance?.StartSelectedOperation();
             });
 
-            var challenges = UIThemeConfig.CreateButton(_dockPanel, "ChallengesBtn", LocalizationService.T("challenges_btn"), new Color(0.45f, 0.25f, 0.85f, 1f), Color.white, 20f, new Color(0.68f, 0.52f, 1f, 1f));
+            var challenges = UIThemeConfig.CreateButton(_dockPanel, "ChallengesBtn", LocalizationService.T("challenges_btn"), new Color(0.45f, 0.25f, 0.85f, 1f), Color.white, 17f, new Color(0.68f, 0.52f, 1f, 1f));
             var chRt = challenges.button.GetComponent<RectTransform>();
-            chRt.anchorMin = new Vector2(0.60f, 0f);
-            chRt.anchorMax = new Vector2(1f, 0f);
+            chRt.anchorMin = new Vector2(0.46f, 0f);
+            chRt.anchorMax = new Vector2(0.73f, 0f);
             chRt.pivot = new Vector2(0.5f, 0f);
-            chRt.offsetMin = new Vector2(5f, 16f);
-            chRt.offsetMax = new Vector2(-14f, 94f);
+            chRt.offsetMin = new Vector2(4f, 16f);
+            chRt.offsetMax = new Vector2(-4f, 94f);
             _challengesBtn = challenges.button;
             _challengesBtnBg = challenges.bg;
             _challengesBtnLabel = challenges.label;
             _challengesBtnLabel.enableAutoSizing = true;
-            _challengesBtnLabel.fontSizeMin = 11f;
-            _challengesBtnLabel.fontSizeMax = 21f;
+            _challengesBtnLabel.fontSizeMin = 10f;
+            _challengesBtnLabel.fontSizeMax = 18f;
 
-            var chBadgeGo = new GameObject("ChallengesBadgeDot", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
-            chBadgeGo.transform.SetParent(challenges.button.transform, false);
-            chBadgeGo.GetComponent<LayoutElement>().ignoreLayout = true;
-            var chBadgeImg = chBadgeGo.GetComponent<Image>();
-            chBadgeImg.color = UIThemeConfig.DangerRed;
-            chBadgeImg.raycastTarget = false;
-            if (UIThemeConfig.Assets.CircleSprite != null) chBadgeImg.sprite = UIThemeConfig.Assets.CircleSprite;
-            var chBadgeOutline = chBadgeGo.AddComponent<Outline>();
-            chBadgeOutline.effectColor = Color.white;
-            chBadgeOutline.effectDistance = new Vector2(1.5f, -1.5f);
-            var chBadgeRt = chBadgeImg.rectTransform;
-            chBadgeRt.anchorMin = new Vector2(1f, 1f);
-            chBadgeRt.anchorMax = new Vector2(1f, 1f);
-            chBadgeRt.pivot = new Vector2(0.5f, 0.5f);
-            chBadgeRt.anchoredPosition = new Vector2(-8f, -8f);
-            chBadgeRt.sizeDelta = new Vector2(26f, 26f);
-            _challengesBadgeCountText = UIThemeConfig.CreateDigitsText(chBadgeGo.transform, "Count", "1", 15f, Color.white, TextAlignmentOptions.Center);
-            UIThemeConfig.StretchFull(_challengesBadgeCountText.rectTransform);
+            var chBadgeGo = CreateCounterBadge(challenges.button.transform, "ChallengesBadgeDot", out _challengesBadgeCountText);
             _challengesBadgeDot = chBadgeGo;
             _challengesBadgeDot.SetActive(false);
-
             _challengesBtn.onClick.AddListener(OpenChallengesModal);
+
+            var ach = UIThemeConfig.CreateButton(_dockPanel, "AchievementsBtn", LocalizationService.T("achievements_btn"), new Color(0.11f, 0.42f, 0.56f, 1f), Color.white, 17f, UIThemeConfig.ScrapGold);
+            var achRt = ach.button.GetComponent<RectTransform>();
+            achRt.anchorMin = new Vector2(0.73f, 0f);
+            achRt.anchorMax = new Vector2(1f, 0f);
+            achRt.pivot = new Vector2(0.5f, 0f);
+            achRt.offsetMin = new Vector2(4f, 16f);
+            achRt.offsetMax = new Vector2(-14f, 94f);
+            _achievementsBtn = ach.button;
+            _achievementsBtnBg = ach.bg;
+            _achievementsBtnLabel = ach.label;
+            _achievementsBtnLabel.enableAutoSizing = true;
+            _achievementsBtnLabel.fontSizeMin = 10f;
+            _achievementsBtnLabel.fontSizeMax = 18f;
+
+            var achBadgeGo = CreateCounterBadge(ach.button.transform, "AchievementsBadgeDot", out _achievementsBadgeCountText);
+            _achievementsBadgeDot = achBadgeGo;
+            _achievementsBadgeDot.SetActive(false);
+            _achievementsBtn.onClick.AddListener(OpenAchievementsModal);
+        }
+
+        private static GameObject CreateCounterBadge(Transform parent, string name, out TMP_Text countText)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            go.transform.SetParent(parent, false);
+            go.GetComponent<LayoutElement>().ignoreLayout = true;
+            var img = go.GetComponent<Image>();
+            img.color = UIThemeConfig.DangerRed;
+            img.raycastTarget = false;
+            if (UIThemeConfig.Assets.CircleSprite != null) img.sprite = UIThemeConfig.Assets.CircleSprite;
+            var outline = go.AddComponent<Outline>();
+            outline.effectColor = Color.white;
+            outline.effectDistance = new Vector2(1.5f, -1.5f);
+            var rt = img.rectTransform;
+            rt.anchorMin = new Vector2(1f, 1f);
+            rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2(-8f, -8f);
+            rt.sizeDelta = new Vector2(26f, 26f);
+            countText = UIThemeConfig.CreateDigitsText(go.transform, "Count", "1", 15f, Color.white, TextAlignmentOptions.Center);
+            UIThemeConfig.StretchFull(countText.rectTransform);
+            return go;
         }
 
         private void BuildSettingsModal()
@@ -1005,6 +1049,20 @@ namespace Game.UI.Hangar
             _challengesModal.Build(transform);
         }
 
+        private void BuildAchievementsModal()
+        {
+            var go = new GameObject("AchievementsModal", typeof(RectTransform));
+            go.transform.SetParent(transform, false);
+            _achievementsModal = go.AddComponent<AchievementsModalView>();
+            _achievementsModal.Build(transform);
+        }
+
+        public void OpenAchievementsModal()
+        {
+            GameBootstrapper.Instance?.Audio?.PlayUiClick();
+            _achievementsModal?.Show();
+        }
+
         public void OpenChallengesModal()
         {
             var unlocks = RunSessionController.Instance?.FeatureUnlocks;
@@ -1177,6 +1235,7 @@ namespace Game.UI.Hangar
             }
             _dailyRewardsModal?.ApplyResponsiveLayout(isPortrait);
             _challengesModal?.ApplyResponsiveLayout(isPortrait);
+            _achievementsModal?.ApplyResponsiveLayout(isPortrait);
             _featureUnlockBanner?.ApplyResponsiveLayout(isPortrait);
         }
 
@@ -1187,6 +1246,7 @@ namespace Game.UI.Hangar
             if (_settingsModal != null && _settingsModal.activeSelf) RefreshSettingsModal();
             if (_dailyRewardsModal != null && _dailyRewardsModal.gameObject.activeSelf) _dailyRewardsModal.RefreshLocalization();
             if (_challengesModal != null && _challengesModal.gameObject.activeSelf) _challengesModal.RefreshLocalization();
+            if (_achievementsModal != null && _achievementsModal.gameObject.activeSelf) _achievementsModal.RefreshLocalization();
             if (_featureUnlockBanner != null && _featureUnlockBanner.IsShowing) _featureUnlockBanner.RefreshLocalization();
         }
 
@@ -1280,6 +1340,7 @@ namespace Game.UI.Hangar
             UIThemeConfig.SetDualText(_langTopLabel, LocalizationService.GetNativeName());
             UIThemeConfig.SetDualText(_deployBtnLabel, LocalizationService.T("deploy_btn"));
             RefreshChallengesButtonState();
+            RefreshAchievementsButtonState();
 
             bool auth = GameBootstrapper.Instance != null && GameBootstrapper.Instance.Platform != null && GameBootstrapper.Instance.Platform.IsAuthorized;
             if (_authTopBtn != null)
@@ -1390,6 +1451,7 @@ namespace Game.UI.Hangar
             }
             _spawnedRows.Clear();
             _activeCustomSkinRowSwatch = null;
+            _localLbTitleRefs.Clear();
 
             var run = RunSessionController.Instance;
             if (run == null || run.Catalog == null) return;
@@ -1740,9 +1802,26 @@ namespace Game.UI.Hangar
 
         private void BuildLeaderboardTab()
         {
-            var loadingCard = CreateRowCard(72f, UIThemeConfig.TacticalCyan);
-            var status = UIThemeConfig.CreateText(loadingCard.transform, "Status", LocalizationService.T("lb_loading"), 19f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
-            UIThemeConfig.StretchFull(status.rectTransform, 12f, 6f, 12f, 6f);
+            _localLbTitleRefs.Clear();
+            var loadingCard = CreateRowCard(78f, UIThemeConfig.TacticalCyan);
+            var status = UIThemeConfig.CreateText(loadingCard.transform, "Status", LocalizationService.T("lb_loading"), 18f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            status.enableAutoSizing = true;
+            status.fontSizeMin = 12f;
+            status.fontSizeMax = 19f;
+            status.rectTransform.anchorMin = new Vector2(0f, 0f);
+            status.rectTransform.anchorMax = new Vector2(0.64f, 1f);
+            status.rectTransform.offsetMin = new Vector2(16f, 6f);
+            status.rectTransform.offsetMax = new Vector2(-4f, -6f);
+
+            string localTitleId = YG2.saves != null ? YG2.saves.equippedTitleId : string.Empty;
+            var statusTitleRef = CreateLeaderboardTitleTag(loadingCard.transform, localTitleId, 160f, 30f);
+            var stRt = statusTitleRef.PillObj.GetComponent<RectTransform>();
+            stRt.anchorMin = new Vector2(0.65f, 0.5f);
+            stRt.anchorMax = new Vector2(0.98f, 0.5f);
+            stRt.pivot = new Vector2(1f, 0.5f);
+            stRt.anchoredPosition = Vector2.zero;
+            stRt.sizeDelta = new Vector2(0f, 30f);
+            _localLbTitleRefs.Add(statusTitleRef);
 
             GameBootstrapper.Instance?.Platform?.FetchLeaderboard("score", snap =>
             {
@@ -1758,25 +1837,81 @@ namespace Game.UI.Hangar
                     UIThemeConfig.SetDualText(status, best > 0 ? LocalizationService.Format("lb_your_best", best) : LocalizationService.T("lb_empty"));
                 }
 
+                string liveLocalTitle = YG2.saves != null ? YG2.saves.equippedTitleId : string.Empty;
+                if (_localLbTitleRefs.Count > 0) ApplyLeaderboardTitleTag(_localLbTitleRefs[0], liveLocalTitle);
+
                 if (snap.TopPlayers == null) return;
                 for (int i = 0; i < snap.TopPlayers.Length; i++)
                 {
                     var entry = snap.TopPlayers[i];
-                    var row = CreateRowCard(56f, i == 0 ? UIThemeConfig.ActionAmber : UIThemeConfig.BorderSubtle);
-                    var nameT = UIThemeConfig.CreateText(row.transform, "Name", $"#{entry.Rank}   {entry.PlayerName}", 19f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
-                    nameT.rectTransform.anchorMin = new Vector2(0f, 0f);
-                    nameT.rectTransform.anchorMax = new Vector2(0.70f, 1f);
-                    nameT.rectTransform.offsetMin = new Vector2(16f, 4f);
-                    nameT.rectTransform.offsetMax = Vector2.zero;
+                    string shownTitleId = entry.IsCurrentPlayer ? liveLocalTitle : entry.TitleId;
+                    Color rowOutline = i == 0
+                        ? UIThemeConfig.ActionAmber
+                        : (entry.IsCurrentPlayer ? UIThemeConfig.TacticalCyan : UIThemeConfig.BorderSubtle);
+                    var row = CreateRowCard(60f, rowOutline);
+
+                    var nameT = UIThemeConfig.CreateText(row.transform, "Name", $"#{entry.Rank}   {entry.PlayerName}", 18f, entry.IsCurrentPlayer ? UIThemeConfig.TacticalCyan : UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+                    nameT.textWrappingMode = TextWrappingModes.NoWrap;
+                    nameT.enableAutoSizing = true;
+                    nameT.fontSizeMin = 12f;
+                    nameT.fontSizeMax = 18f;
+                    nameT.rectTransform.anchorMin = new Vector2(0f, 0.44f);
+                    nameT.rectTransform.anchorMax = new Vector2(0.72f, 0.96f);
+                    nameT.rectTransform.offsetMin = new Vector2(16f, 0f);
+                    nameT.rectTransform.offsetMax = new Vector2(-4f, 0f);
+
+                    var titleTag = CreateLeaderboardTitleTag(row.transform, shownTitleId, 160f, 22f);
+                    var ttRt = titleTag.PillObj.GetComponent<RectTransform>();
+                    ttRt.anchorMin = new Vector2(0f, 0.06f);
+                    ttRt.anchorMax = new Vector2(0.48f, 0.44f);
+                    ttRt.pivot = new Vector2(0f, 0.5f);
+                    ttRt.offsetMin = new Vector2(16f, 1f);
+                    ttRt.offsetMax = new Vector2(-6f, -1f);
+                    if (entry.IsCurrentPlayer) _localLbTitleRefs.Add(titleTag);
 
                     var scoreT = UIThemeConfig.CreateDigitsText(row.transform, "Score", entry.Score.ToString(), 20f, UIThemeConfig.ScrapGold, TextAlignmentOptions.Right);
-                    scoreT.rectTransform.anchorMin = new Vector2(0.70f, 0f);
+                    scoreT.rectTransform.anchorMin = new Vector2(0.72f, 0f);
                     scoreT.rectTransform.anchorMax = new Vector2(1f, 1f);
                     scoreT.rectTransform.offsetMin = Vector2.zero;
                     scoreT.rectTransform.offsetMax = new Vector2(-16f, 0f);
                 }
                 if (_contentParent != null) LayoutRebuilder.ForceRebuildLayoutImmediate(_contentParent);
             }, 10);
+        }
+
+        private static LocalLbTitleTagRef CreateLeaderboardTitleTag(Transform parent, string titleId, float width, float height)
+        {
+            var pill = UIThemeConfig.CreatePanel(parent, "TitleTag", UIThemeConfig.SurfaceElevated, UIThemeConfig.BorderSubtle, false, true);
+            pill.rectTransform.sizeDelta = new Vector2(width, height);
+            var lbl = UIThemeConfig.CreateText(pill.transform, "Label", string.Empty, 12f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            lbl.textWrappingMode = TextWrappingModes.NoWrap;
+            lbl.enableAutoSizing = true;
+            lbl.fontSizeMin = 9f;
+            lbl.fontSizeMax = 13f;
+            UIThemeConfig.StretchFull(lbl.rectTransform, 6f, 1f, 6f, 1f);
+            var r = new LocalLbTitleTagRef
+            {
+                PillObj = pill.gameObject,
+                PillBg = pill,
+                PillBorder = pill.GetComponent<BeveledBorder>(),
+                PillLabel = lbl
+            };
+            ApplyLeaderboardTitleTag(r, titleId);
+            return r;
+        }
+
+        private static void ApplyLeaderboardTitleTag(LocalLbTitleTagRef tag, string titleId)
+        {
+            if (tag.PillObj == null) return;
+            TitleDefinition resolved = default;
+            bool hasTitle = !string.IsNullOrEmpty(titleId) && AchievementCatalog.TryGetTitle(titleId, out resolved);
+            tag.PillObj.SetActive(hasTitle);
+            if (!hasTitle) return;
+            Color accent = resolved.AccentColor;
+            tag.PillBg.color = new Color(accent.r * 0.22f, accent.g * 0.22f, accent.b * 0.22f, 0.94f);
+            if (tag.PillBorder != null) tag.PillBorder.effectColor = accent;
+            tag.PillLabel.color = accent;
+            UIThemeConfig.SetDualText(tag.PillLabel, LocalizationService.T(resolved.NameKey));
         }
 
         private UnityEngine.UI.Image CreateRowCard(float height, Color outline)
@@ -1911,6 +2046,36 @@ namespace Game.UI.Hangar
         private void OnChallengeStateChanged(ChallengeStateChangedEvent e)
         {
             RefreshChallengesButtonState();
+        }
+
+        private void OnAchievementStateChanged(AchievementStateChangedEvent e)
+        {
+            RefreshAchievementsButtonState();
+        }
+
+        private void OnEquippedTitleChanged(EquippedTitleChangedEvent e)
+        {
+            // Обновляем локальный тег звания в уже загруженном лидерборде без запросов getEntries()
+            if (_activeTab != HangarTab.Leaderboard) return;
+            for (int i = 0; i < _localLbTitleRefs.Count; i++)
+            {
+                ApplyLeaderboardTitleTag(_localLbTitleRefs[i], e.TitleId);
+            }
+        }
+
+        private void RefreshAchievementsButtonState()
+        {
+            if (_achievementsBtn == null) return;
+            UIThemeConfig.SetDualText(_achievementsBtnLabel, LocalizationService.T("achievements_btn"));
+            int unclaimed = RunSessionController.Instance?.Achievements?.UnclaimedTierCount ?? 0;
+            if (_achievementsBadgeDot != null)
+            {
+                _achievementsBadgeDot.SetActive(unclaimed > 0);
+                if (unclaimed > 0 && _achievementsBadgeCountText != null)
+                {
+                    _achievementsBadgeCountText.text = unclaimed > 9 ? "9+" : unclaimed.ToString();
+                }
+            }
         }
 
         private void OnFeatureUnlocked(FeatureUnlockedEvent e)

@@ -242,6 +242,7 @@ namespace Game.Cosmetics
 
                     UnlockSkinInternal(skin.skinId);
                     _platform?.SaveProgress(true);
+                    EventBus.Publish(new SecretCodeRedeemedEvent { Code = trimmed, SkinId = skin.skinId });
                     return SecretCodeRedeemResult.Unlocked;
                 }
             }

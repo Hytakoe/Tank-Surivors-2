@@ -7,10 +7,10 @@
         false,
         false
     ],
-    "idSave": 1675,
+    "idSave": 1685,
     "schemaVersion": 1,
-    "scrapBalance": 6631,
-    "droneShards": 0,
+    "scrapBalance": 7181,
+    "droneShards": 75,
     "metaUpgradeIds": [
         "meta_armor_hull",
         "meta_ordnance",
@@ -65,6 +65,41 @@
     "completedChallengeIds": [],
     "claimedChallengeRewardIds": [],
     "hasVisitedChallengesScreen": true,
+    "totalEnemiesKilled": 0,
+    "totalBossesKilled": 0,
+    "totalDecorDestroyed": 0,
+    "totalScrapCollected": 0,
+    "bestEndlessSeconds": 0,
+    "totalMissionVictories": 1,
+    "achievementIds": [
+        "ach_mission1",
+        "ach_skins_3",
+        "ach_secret_ruslan",
+        "ach_secret_architect",
+        "ach_secret_victoria"
+    ],
+    "achievementUnlockedTiers": [
+        1,
+        1,
+        1,
+        1,
+        1
+    ],
+    "achievementClaimedTiers": [
+        1,
+        1,
+        1,
+        1,
+        1
+    ],
+    "unlockedTitleIds": [
+        "title_recruit",
+        "title_collector",
+        "title_midnight_rider",
+        "title_architect",
+        "title_victoria"
+    ],
+    "equippedTitleId": "title_architect",
     "hasDefeatedFirstBossOrMiniBoss": false,
     "dronesUnlocked": false,
     "hasPickedUpFirstDroneShard": false,

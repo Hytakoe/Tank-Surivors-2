@@ -55,19 +55,19 @@ namespace Game.World
         private void OnTriggerEnter(Collider other)
         {
             if (_isDestroyed || other == null) return;
-            if (!IsCrushActor(other)) return;
+            bool isPlayer = IsPlayerActor(other);
+            if (!isPlayer && other.GetComponentInParent<BossController3D>() == null) return;
 
-            BreakProp(other.transform.position);
+            BreakProp(other.transform.position, isPlayer);
         }
 
-        private static bool IsCrushActor(Collider other)
+        private static bool IsPlayerActor(Collider other)
         {
             if (other.CompareTag("Player")) return true;
-            if (other.GetComponentInParent<PlayerTankController3D>() != null) return true;
-            return other.GetComponentInParent<BossController3D>() != null;
+            return other.GetComponentInParent<PlayerTankController3D>() != null;
         }
 
-        private void BreakProp(Vector3 impactSourcePos)
+        private void BreakProp(Vector3 impactSourcePos, bool byPlayer)
         {
             _isDestroyed = true;
 
@@ -125,6 +125,11 @@ namespace Game.World
                         debrisColor,
                         0.32f);
                 }
+            }
+
+            if (byPlayer && session != null && session.Achievements != null)
+            {
+                session.Achievements.NotifyDecorDestroyed();
             }
 
             boot?.Audio?.PlayPropBreak();
