@@ -7,7 +7,7 @@
         false,
         false
     ],
-    "idSave": 1710,
+    "idSave": 1712,
     "schemaVersion": 1,
     "scrapBalance": 8231,
     "droneShards": 75,
@@ -112,7 +112,7 @@
     "bestSurvivalTime": 1203.3499755859375,
     "bestKills": 1444,
     "bestRunLevel": 52,
-    "manualLanguageCode": "ru",
+    "manualLanguageCode": "tr",
     "masterVolume": 1.0,
     "musicVolume": 0.018236955627799035,
     "sfxVolume": 0.15000000596046449,
