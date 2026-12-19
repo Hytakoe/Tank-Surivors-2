@@ -7,10 +7,10 @@
         false,
         false
     ],
-    "idSave": 1744,
+    "idSave": 2070,
     "schemaVersion": 1,
-    "scrapBalance": 8341,
-    "droneShards": 76,
+    "scrapBalance": 11747,
+    "droneShards": 153,
     "metaUpgradeIds": [
         "meta_armor_hull",
         "meta_ordnance",
@@ -30,7 +30,7 @@
     "unlockedPartArchetypes": [],
     "dailyRewardTotalClaims": 1,
     "lastDailyRewardUtcDate": "2026-12-19",
-    "hasDailyUniqueDroneReward": false,
+    "hasDailyUniqueDroneReward": true,
     "equippedSkinId": "Skin_3D_Architect",
     "ownedSkinIds": [
         "skin_default",
@@ -49,9 +49,10 @@
     ],
     "hasDoubleScrapMultiplier": false,
     "processedPurchaseTokens": [],
-    "highestUnlockedLevelIndex": 1,
+    "highestUnlockedLevelIndex": 2,
     "completedLevelIds": [
-        "level_1_industrial_outpost"
+        "level_1_industrial_outpost",
+        "level_2_crimson_wasteland"
     ],
     "seenDialogueIds": [
         "diag_hangar_welcome",
@@ -64,24 +65,34 @@
     ],
     "endlessModeUnlocked": true,
     "tutorialCompleted": true,
-    "shownFeatureUnlockMask": 12,
+    "shownFeatureUnlockMask": 44,
     "completedChallengeIds": [],
     "claimedChallengeRewardIds": [],
     "hasVisitedChallengesScreen": true,
-    "totalEnemiesKilled": 139,
-    "totalBossesKilled": 1,
-    "totalDecorDestroyed": 23,
-    "totalScrapCollected": 110,
+    "totalEnemiesKilled": 1419,
+    "totalBossesKilled": 6,
+    "totalDecorDestroyed": 203,
+    "totalScrapCollected": 2036,
     "bestEndlessSeconds": 0,
-    "totalMissionVictories": 1,
+    "totalMissionVictories": 2,
     "achievementIds": [
+        "ach_kills",
+        "ach_bosses",
+        "ach_decor",
         "ach_mission1",
+        "ach_mythic_one",
+        "ach_mythic_full",
         "ach_skins_3",
         "ach_secret_ruslan",
         "ach_secret_architect",
         "ach_secret_victoria"
     ],
     "achievementUnlockedTiers": [
+        1,
+        1,
+        1,
+        1,
+        1,
         1,
         1,
         1,
@@ -93,6 +104,11 @@
         1,
         1,
         1,
+        1,
+        1,
+        1,
+        1,
+        1,
         1
     ],
     "unlockedTitleIds": [
@@ -100,7 +116,9 @@
         "title_collector",
         "title_midnight_rider",
         "title_architect",
-        "title_victoria"
+        "title_victoria",
+        "title_mythic_ace",
+        "title_absolute"
     ],
     "equippedTitleId": "title_architect",
     "hasDefeatedFirstBossOrMiniBoss": true,
@@ -108,13 +126,37 @@
     "hasPickedUpFirstDroneShard": true,
     "hasSeenDroneShardDialogue": true,
     "hasCompletedDroneHangarTutorial": true,
-    "equippedDroneId": "drone_mira",
+    "equippedDroneId": "drone_volta",
     "droneProgress": [
         {
             "id": "drone_mira",
             "unlocked": true,
-            "level": 1,
+            "level": 5,
             "masteryLevel": 0
+        },
+        {
+            "id": "drone_kira",
+            "unlocked": true,
+            "level": 5,
+            "masteryLevel": 5
+        },
+        {
+            "id": "drone_iris",
+            "unlocked": true,
+            "level": 5,
+            "masteryLevel": 0
+        },
+        {
+            "id": "drone_nova",
+            "unlocked": true,
+            "level": 5,
+            "masteryLevel": 5
+        },
+        {
+            "id": "drone_volta",
+            "unlocked": true,
+            "level": 5,
+            "masteryLevel": 5
         }
     ],
     "bestScore": 39870,

@@ -54,7 +54,7 @@ namespace Game.Tank
             public bool Active;
         }
 
-        private readonly MaterialPropertyBlock _mpb = new MaterialPropertyBlock();
+        private MaterialPropertyBlock _mpb;
         private readonly CryoShotSlot[] _cryoShots = new CryoShotSlot[MaxCryoShots];
         private readonly LightningArcSlot[] _lightningArcs = new LightningArcSlot[MaxLightningArcs];
         private readonly int[] _cryoHitBuffer = new int[24];
@@ -104,6 +104,7 @@ namespace Game.Tank
             if (_initialized) return;
             _initialized = true;
 
+            if (_mpb == null) _mpb = new MaterialPropertyBlock();
             _vfxRoot = vfxParent;
             _additiveLineMaterial = additiveLineMat;
             _transparentFxMaterial = transparentFxMat;
@@ -195,6 +196,10 @@ namespace Game.Tank
 
         public void SpawnLightningArc(Vector3 start, Vector3 end, float width = 0.16f, float duration = 0.18f)
         {
+            Vector3 delta = end - start;
+            float dist = delta.magnitude;
+            if (dist < 0.15f || dist > 25f || float.IsNaN(dist) || float.IsInfinity(dist)) return;
+
             int idx = _nextArcCursor;
             _nextArcCursor = (_nextArcCursor + 1) % MaxLightningArcs;
             ref LightningArcSlot a = ref _lightningArcs[idx];
@@ -203,17 +208,16 @@ namespace Game.Tank
             a.Active = true;
             a.Elapsed = 0f;
             a.Duration = Mathf.Max(0.08f, duration);
-            a.BaseWidth = width;
+            float safeWidth = Mathf.Clamp(width, 0.05f, 0.14f);
+            a.BaseWidth = safeWidth;
 
-            Vector3 delta = end - start;
-            float dist = delta.magnitude;
-            Vector3 fwd = dist > 0.001f ? delta / dist : Vector3.forward;
+            Vector3 fwd = delta / dist;
             Vector3 side = Vector3.Cross(fwd, Vector3.up);
             if (side.sqrMagnitude < 0.001f) side = Vector3.right;
             else side.Normalize();
 
             a.Lr.positionCount = PointsPerLightningArc;
-            float jitterAmp = Mathf.Clamp(dist * 0.11f, 0.18f, 0.55f);
+            float jitterAmp = Mathf.Min(dist * 0.10f, 0.30f);
             for (int i = 0; i < PointsPerLightningArc; i++)
             {
                 float t = (float)i / (PointsPerLightningArc - 1);
@@ -221,14 +225,12 @@ namespace Game.Tank
                 if (i > 0 && i < PointsPerLightningArc - 1)
                 {
                     pt += side * Random.Range(-jitterAmp, jitterAmp);
-                    pt.y += Random.Range(-jitterAmp * 0.45f, jitterAmp * 0.45f);
+                    pt.y += Random.Range(-jitterAmp * 0.30f, jitterAmp * 0.30f);
                 }
                 a.Lr.SetPosition(i, pt);
             }
 
-            a.Lr.startWidth = width;
-            a.Lr.endWidth = width * 0.72f;
-            a.Lr.widthMultiplier = 1f;
+            a.Lr.widthMultiplier = safeWidth;
             a.Lr.startColor = new Color(0.76f, 0.36f, 1.0f, 1.0f);
             a.Lr.endColor = new Color(0.26f, 0.96f, 1.0f, 1.0f);
             if (!a.Go.activeSelf) a.Go.SetActive(true);
@@ -309,6 +311,7 @@ namespace Game.Tank
             for (int i = 0; i < MaxLightningArcs; i++)
             {
                 _lightningArcs[i].Active = false;
+                if (_lightningArcs[i].Lr != null) _lightningArcs[i].Lr.widthMultiplier = 0f;
                 if (_lightningArcs[i].Go != null && _lightningArcs[i].Go.activeSelf) _lightningArcs[i].Go.SetActive(false);
             }
 
@@ -443,12 +446,13 @@ namespace Game.Tank
                 if (t >= 1f)
                 {
                     a.Active = false;
+                    a.Lr.widthMultiplier = 0f;
                     a.Go.SetActive(false);
                     continue;
                 }
 
                 float k = 1f - t;
-                a.Lr.widthMultiplier = k;
+                a.Lr.widthMultiplier = a.BaseWidth * k;
                 a.Lr.startColor = new Color(0.76f, 0.36f, 1.0f, k);
                 a.Lr.endColor = new Color(0.26f, 0.96f, 1.0f, k);
             }
@@ -619,8 +623,13 @@ namespace Game.Tank
                 lr.shadowCastingMode = ShadowCastingMode.Off;
                 lr.receiveShadows = false;
                 lr.alignment = LineAlignment.View;
-                lr.numCornerVertices = 2;
-                lr.numCapVertices = 2;
+                lr.numCornerVertices = 0;
+                lr.numCapVertices = 0;
+                lr.textureMode = LineTextureMode.Stretch;
+                lr.widthMultiplier = 1f;
+                lr.startWidth = 1f;
+                lr.endWidth = 0.72f;
+                lr.widthMultiplier = 0f;
                 go.SetActive(false);
                 _lightningArcs[i] = new LightningArcSlot { Go = go, Lr = lr };
             }

@@ -32,7 +32,7 @@ namespace Game.Tank
         private static readonly float[] MiraVampPct = { 0.03f, 0.045f, 0.06f, 0.08f, 0.10f, 0.12f };
         private static readonly float[] MiraVampCapPerSec = { 8f, 12f, 16f, 22f, 28f, 36f };
 
-        private static readonly float[] KiraDetectRange = { 9.5f, 10.2f, 11.0f, 11.8f, 12.8f };
+        private static readonly float[] KiraDetectRange = { 6.3f, 6.8f, 7.3f, 7.9f, 8.5f };
         private static readonly float[] KiraCooldown = { 1.35f, 1.22f, 1.10f, 0.98f, 0.85f };
         private static readonly float[] KiraSplashRadius = { 2.4f, 2.75f, 3.1f, 3.5f, 4.0f };
         private static readonly float[] KiraBurnDps = { 5f, 8f, 12f, 17f, 24f };
@@ -41,13 +41,13 @@ namespace Game.Tank
         private static readonly float[] KiraTankBurnDur = { 2.5f, 2.9f, 3.3f, 3.7f, 4.2f, 4.8f };
 
         private static readonly float[] IrisDetectRange = { 12.5f, 13.5f, 14.5f, 15.8f, 17.0f };
-        private static readonly float[] IrisCooldown = { 2.4f, 2.1f, 1.8f, 1.55f, 1.3f };
+        private static readonly float[] IrisCooldown = { 1.2f, 1.05f, 0.9f, 0.775f, 0.65f };
         private static readonly float[] IrisDamage = { 10f, 16f, 24f, 34f, 48f };
         private static readonly float[] IrisFreezeDur = { 1.3f, 1.65f, 2.0f, 2.4f, 2.9f };
         private static readonly float[] IrisTankSlowMult = { 0.78f, 0.73f, 0.68f, 0.63f, 0.58f, 0.52f };
         private static readonly float[] IrisTankSlowDur = { 1.8f, 2.2f, 2.6f, 3.0f, 3.5f, 4.0f };
 
-        private static readonly float[] NovaRechargeSec = { 14.0f, 11.5f, 9.2f, 7.2f, 5.5f };
+        private static readonly float[] NovaRechargeSec = { 5.6f, 4.6f, 3.68f, 2.88f, 2.2f };
         private static readonly float[] NovaFrontalArcDeg = { 60f, 71f, 82f, 93f, 104f, 115f };
 
         private static readonly float[] VoltaDetectRange = { 10.5f, 11.3f, 12.2f, 13.0f, 14.0f };
@@ -226,13 +226,13 @@ namespace Game.Tank
         private void OnDisable()
         {
             if (ActiveInstance == this) ActiveInstance = null;
-            _vfx.HideAll();
+            _vfx?.HideAll();
         }
 
         private void OnDestroy()
         {
             if (ActiveInstance == this) ActiveInstance = null;
-            _vfx.Dispose();
+            _vfx?.Dispose();
             if (_worldContainer != null)
             {
                 Destroy(_worldContainer.gameObject);
@@ -397,7 +397,7 @@ namespace Game.Tank
             }
 
             Vector3 targetPos = target.TargetPosition;
-            float attackDist = 2.9f + target.TargetHitRadius;
+            float attackDist = 1.93f + target.TargetHitRadius;
             MoveDroneTowardTarget(targetPos, attackDist, dt);
 
             Vector3 toTarget = targetPos - _dronePivot.position;

@@ -59,6 +59,7 @@ namespace Game.Core
         public TrackDustPool3D TrackDustPool => _trackDustPool;
         public HitSparkPool3D HitSparkPool => _hitSparkPool;
         public TopDownCameraRig3D CameraRig => cameraRig;
+        public HangarPodiumController3D HangarPodium => hangarPodium;
         public HangarUpgradeService HangarUpgrades { get; private set; }
         public LevelProgressionService LevelProgression { get; private set; }
         public FeatureUnlockService FeatureUnlocks { get; private set; }
@@ -1972,6 +1973,84 @@ namespace Game.Core
                 Dialogues?.TryPlayRuntimeSequence(null, _dialogueLinesBuffer, false);
             }
             Debug.Log($"[BossDialogue] Previewing {targetBoss.bossId} -> portrait {DialoguePortraitProvider.ResolveBossPortraitKey(targetBoss)}.");
+        }
+        [ContextMenu("Debug/Add +1000 Scrap & Shards")]
+        private void ContextAddScrapAndShards1000()
+        {
+            if (HangarUpgrades != null)
+            {
+                HangarUpgrades.AddScrap(1000);
+                HangarUpgrades.AddDroneShards(1000);
+            }
+            else if (YG2.saves != null)
+            {
+                YG2.saves.scrapBalance += 1000;
+                YG2.saves.droneShards += 1000;
+                EventBus.Publish(new ScrapChangedEvent { TotalScrap = YG2.saves.scrapBalance });
+                EventBus.Publish(new DroneShardsChangedEvent { TotalShards = YG2.saves.droneShards });
+                GameBootstrapper.Instance?.Platform?.SaveProgress(true);
+            }
+            Debug.Log($"[Debug] Added +1000 Scrap & +1000 Shards. Balance: scrap={(YG2.saves != null ? YG2.saves.scrapBalance : 0)}, shards={(YG2.saves != null ? YG2.saves.droneShards : 0)}.");
+        }
+
+        [ContextMenu("Debug/Unlock All Drones (incl. Daily)")]
+        private void ContextUnlockAllDrones()
+        {
+            if (YG2.saves == null) return;
+            YG2.saves.hasDefeatedFirstBossOrMiniBoss = true;
+            YG2.saves.hasPickedUpFirstDroneShard = true;
+            YG2.saves.dronesUnlocked = true;
+            YG2.saves.hasDailyUniqueDroneReward = true;
+
+            FeatureUnlocks?.EvaluateUnlocks(saveIfPersistedFlagsChanged: false, emitEventsOnNewUnlocks: true);
+
+            if (YG2.saves.droneProgress == null)
+            {
+                YG2.saves.droneProgress = new List<DroneProgressEntry>(5);
+            }
+
+            if (catalog != null && catalog.drones != null)
+            {
+                for (int i = 0; i < catalog.drones.Count; i++)
+                {
+                    DroneData d = catalog.drones[i];
+                    if (d == null || string.IsNullOrEmpty(d.id)) continue;
+
+                    DroneProgressEntry entry = null;
+                    for (int j = 0; j < YG2.saves.droneProgress.Count; j++)
+                    {
+                        var e = YG2.saves.droneProgress[j];
+                        if (e != null && e.id == d.id)
+                        {
+                            entry = e;
+                            break;
+                        }
+                    }
+
+                    if (entry == null)
+                    {
+                        entry = new DroneProgressEntry { id = d.id, unlocked = true, level = 1, masteryLevel = 0 };
+                        YG2.saves.droneProgress.Add(entry);
+                    }
+                    else
+                    {
+                        entry.unlocked = true;
+                        if (entry.level < 1) entry.level = 1;
+                    }
+                    EventBus.Publish(new DroneUnlockedEvent { DroneId = d.id });
+                }
+            }
+
+            if (string.IsNullOrEmpty(YG2.saves.equippedDroneId))
+            {
+                YG2.saves.equippedDroneId = DroneService.StarterDroneId;
+                EventBus.Publish(new DroneEquippedChangedEvent { DroneId = YG2.saves.equippedDroneId });
+            }
+
+            Drones?.SyncFromSaves(saveIfChanged: false);
+            GameBootstrapper.Instance?.Platform?.SaveProgress(true);
+            EventBus.Publish(new DroneStateChangedEvent { DroneId = YG2.saves.equippedDroneId });
+            Debug.Log("[Debug] Unlocked all drones (including Daily Reward drone Volta).");
         }
 #endif
     }

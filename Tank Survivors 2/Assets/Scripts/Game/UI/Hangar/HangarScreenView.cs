@@ -31,6 +31,7 @@ namespace Game.UI.Hangar
 
         private TMP_Text _titleText;
         private TMP_Text _scrapText;
+        private GameObject _shardsBox;
         private TMP_Text _shardsText;
         private UnityEngine.UI.Button _dailyRewardsBtn;
         private UnityEngine.UI.Image _dailyRewardsBtnBg;
@@ -39,6 +40,7 @@ namespace Game.UI.Hangar
         private DailyRewardsModalView _dailyRewardsModal;
         private ChallengesModalView _challengesModal;
         private AchievementsModalView _achievementsModal;
+        private DronesModalView _dronesModal;
         private FeatureUnlockBannerView _featureUnlockBanner;
         private TMP_Text _freeSupplyBtnLabel;
         private UnityEngine.UI.Button _authTopBtn;
@@ -62,6 +64,10 @@ namespace Game.UI.Hangar
         private TMP_Text _achievementsBtnLabel;
         private GameObject _achievementsBadgeDot;
         private TMP_Text _achievementsBadgeCountText;
+        private UnityEngine.UI.Button _dronesBtn;
+        private UnityEngine.UI.Image _dronesBtnBg;
+        private TMP_Text _dronesBtnLabel;
+        private GameObject _dronesBadgeDot;
 
         private struct LocalLbTitleTagRef
         {
@@ -135,11 +141,13 @@ namespace Game.UI.Hangar
             BuildDailyRewardsModal();
             BuildChallengesModal();
             BuildAchievementsModal();
+            BuildDronesModal();
             BuildFeatureUnlockBanner();
 
             _isBuilt = true;
             EventBus.Subscribe<ScrapChangedEvent>(OnScrapChanged);
             EventBus.Subscribe<DroneShardsChangedEvent>(OnDroneShardsChanged);
+            EventBus.Subscribe<DroneStateChangedEvent>(OnDroneStateChanged);
             EventBus.Subscribe<DailyRewardStateChangedEvent>(OnDailyRewardStateChanged);
             EventBus.Subscribe<ChallengeStateChangedEvent>(OnChallengeStateChanged);
             EventBus.Subscribe<AchievementStateChangedEvent>(OnAchievementStateChanged);
@@ -176,6 +184,7 @@ namespace Game.UI.Hangar
         {
             EventBus.Unsubscribe<ScrapChangedEvent>(OnScrapChanged);
             EventBus.Unsubscribe<DroneShardsChangedEvent>(OnDroneShardsChanged);
+            EventBus.Unsubscribe<DroneStateChangedEvent>(OnDroneStateChanged);
             EventBus.Unsubscribe<DailyRewardStateChangedEvent>(OnDailyRewardStateChanged);
             EventBus.Unsubscribe<ChallengeStateChangedEvent>(OnChallengeStateChanged);
             EventBus.Unsubscribe<AchievementStateChangedEvent>(OnAchievementStateChanged);
@@ -301,6 +310,7 @@ namespace Game.UI.Hangar
 
             // Капсула валюты «Осколки» (для дронов)
             var shardsBox = UIThemeConfig.CreatePanel(rightRow, "ShardsBox", new Color(0.14f, 0.11f, 0.24f, 0.95f), new Color(0.56f, 0.42f, 1f, 1f), false, true);
+            _shardsBox = shardsBox.gameObject;
             shardsBox.gameObject.AddComponent<LayoutElement>().preferredWidth = 148f;
             _shardsText = UIThemeConfig.CreateText(shardsBox.transform, "ShardsVal", "0", 17f, new Color(0.80f, 0.72f, 1f, 1f), TextAlignmentOptions.Center, true, FontStyles.Bold);
             _shardsText.enableAutoSizing = true;
@@ -505,19 +515,19 @@ namespace Game.UI.Hangar
             // Компактная встроенная панель HSV-цветового круга для Skin_Color_Custom (над кнопкой В БОЙ)
             BuildInlineCustomColorPanel();
 
-            // Нижняя панель кнопок: В БОЙ! (слева), ИСПЫТАНИЯ (центр), ДОСТИЖЕНИЯ (справа с бейджем наград)
+            // Нижняя панель кнопок: В БОЙ! (слева), ДРОНЫ, ИСПЫТАНИЯ, ДОСТИЖЕНИЯ (справа)
             var deploy = UIThemeConfig.CreateButton(_dockPanel, "DeployBtn", LocalizationService.T("deploy_btn"), UIThemeConfig.ActionAmber, Color.white, 26f);
             var dRt = deploy.button.GetComponent<RectTransform>();
             dRt.anchorMin = new Vector2(0f, 0f);
-            dRt.anchorMax = new Vector2(0.46f, 0f);
+            dRt.anchorMax = new Vector2(0.36f, 0f);
             dRt.pivot = new Vector2(0.5f, 0f);
             dRt.offsetMin = new Vector2(14f, 16f);
             dRt.offsetMax = new Vector2(-4f, 94f);
             _deployBtn = deploy.button;
             _deployBtnLabel = deploy.label;
             _deployBtnLabel.enableAutoSizing = true;
-            _deployBtnLabel.fontSizeMin = 16f;
-            _deployBtnLabel.fontSizeMax = 28f;
+            _deployBtnLabel.fontSizeMin = 15f;
+            _deployBtnLabel.fontSizeMax = 26f;
             _deployBtn.onClick.AddListener(() =>
             {
                 GameBootstrapper.Instance?.Audio?.PlayUiClick();
@@ -525,10 +535,44 @@ namespace Game.UI.Hangar
                 RunSessionController.Instance?.StartSelectedOperation();
             });
 
+            var dronesBtn = UIThemeConfig.CreateButton(_dockPanel, "DronesBtn", LocalizationService.T("drones_btn"), new Color(0.24f, 0.20f, 0.62f, 1f), Color.white, 17f, new Color(0.56f, 0.42f, 1f, 1f));
+            var drRt = dronesBtn.button.GetComponent<RectTransform>();
+            drRt.anchorMin = new Vector2(0.36f, 0f);
+            drRt.anchorMax = new Vector2(0.57f, 0f);
+            drRt.pivot = new Vector2(0.5f, 0f);
+            drRt.offsetMin = new Vector2(4f, 16f);
+            drRt.offsetMax = new Vector2(-4f, 94f);
+            _dronesBtn = dronesBtn.button;
+            _dronesBtnBg = dronesBtn.bg;
+            _dronesBtnLabel = dronesBtn.label;
+            _dronesBtnLabel.enableAutoSizing = true;
+            _dronesBtnLabel.fontSizeMin = 10f;
+            _dronesBtnLabel.fontSizeMax = 18f;
+
+            var drBadgeGo = new GameObject("DronesBadgeDot", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            drBadgeGo.transform.SetParent(dronesBtn.button.transform, false);
+            drBadgeGo.GetComponent<LayoutElement>().ignoreLayout = true;
+            var drBadgeImg = drBadgeGo.GetComponent<Image>();
+            drBadgeImg.color = UIThemeConfig.HpGreen;
+            drBadgeImg.raycastTarget = false;
+            if (UIThemeConfig.Assets.CircleSprite != null) drBadgeImg.sprite = UIThemeConfig.Assets.CircleSprite;
+            var drBadgeOutline = drBadgeGo.AddComponent<Outline>();
+            drBadgeOutline.effectColor = Color.white;
+            drBadgeOutline.effectDistance = new Vector2(1.5f, -1.5f);
+            var drBadgeRt = drBadgeImg.rectTransform;
+            drBadgeRt.anchorMin = new Vector2(1f, 1f);
+            drBadgeRt.anchorMax = new Vector2(1f, 1f);
+            drBadgeRt.pivot = new Vector2(0.5f, 0.5f);
+            drBadgeRt.anchoredPosition = new Vector2(-8f, -8f);
+            drBadgeRt.sizeDelta = new Vector2(18f, 18f);
+            _dronesBadgeDot = drBadgeGo;
+            _dronesBadgeDot.SetActive(false);
+            _dronesBtn.onClick.AddListener(OpenDronesModal);
+
             var challenges = UIThemeConfig.CreateButton(_dockPanel, "ChallengesBtn", LocalizationService.T("challenges_btn"), new Color(0.45f, 0.25f, 0.85f, 1f), Color.white, 17f, new Color(0.68f, 0.52f, 1f, 1f));
             var chRt = challenges.button.GetComponent<RectTransform>();
-            chRt.anchorMin = new Vector2(0.46f, 0f);
-            chRt.anchorMax = new Vector2(0.73f, 0f);
+            chRt.anchorMin = new Vector2(0.57f, 0f);
+            chRt.anchorMax = new Vector2(0.785f, 0f);
             chRt.pivot = new Vector2(0.5f, 0f);
             chRt.offsetMin = new Vector2(4f, 16f);
             chRt.offsetMax = new Vector2(-4f, 94f);
@@ -546,7 +590,7 @@ namespace Game.UI.Hangar
 
             var ach = UIThemeConfig.CreateButton(_dockPanel, "AchievementsBtn", LocalizationService.T("achievements_btn"), new Color(0.11f, 0.42f, 0.56f, 1f), Color.white, 17f, UIThemeConfig.ScrapGold);
             var achRt = ach.button.GetComponent<RectTransform>();
-            achRt.anchorMin = new Vector2(0.73f, 0f);
+            achRt.anchorMin = new Vector2(0.785f, 0f);
             achRt.anchorMax = new Vector2(1f, 0f);
             achRt.pivot = new Vector2(0.5f, 0f);
             achRt.offsetMin = new Vector2(4f, 16f);
@@ -1058,6 +1102,30 @@ namespace Game.UI.Hangar
             _achievementsModal.Build(transform);
         }
 
+        private void BuildDronesModal()
+        {
+            var go = new GameObject("DronesModal", typeof(RectTransform));
+            go.transform.SetParent(transform, false);
+            _dronesModal = go.AddComponent<DronesModalView>();
+            _dronesModal.Build(transform, OpenDailyRewardsModal);
+        }
+
+        public void OpenDronesModal()
+        {
+            var unlocks = RunSessionController.Instance?.FeatureUnlocks;
+            if (unlocks != null && !unlocks.IsUnlocked(GameFeatureId.Drones))
+            {
+                EventBus.Publish(new ToastEvent
+                {
+                    Message = unlocks.GetLockReasonLocalized(GameFeatureId.Drones),
+                    AccentColor = UIThemeConfig.DangerRed
+                });
+                return;
+            }
+            GameBootstrapper.Instance?.Audio?.PlayUiClick();
+            _dronesModal?.Show();
+        }
+
         public void OpenAchievementsModal()
         {
             GameBootstrapper.Instance?.Audio?.PlayUiClick();
@@ -1237,6 +1305,7 @@ namespace Game.UI.Hangar
             _dailyRewardsModal?.ApplyResponsiveLayout(isPortrait);
             _challengesModal?.ApplyResponsiveLayout(isPortrait);
             _achievementsModal?.ApplyResponsiveLayout(isPortrait);
+            _dronesModal?.ApplyResponsiveLayout(isPortrait);
             _featureUnlockBanner?.ApplyResponsiveLayout(isPortrait);
         }
 
@@ -1248,6 +1317,7 @@ namespace Game.UI.Hangar
             if (_dailyRewardsModal != null && _dailyRewardsModal.gameObject.activeSelf) _dailyRewardsModal.RefreshLocalization();
             if (_challengesModal != null && _challengesModal.gameObject.activeSelf) _challengesModal.RefreshLocalization();
             if (_achievementsModal != null && _achievementsModal.gameObject.activeSelf) _achievementsModal.RefreshLocalization();
+            if (_dronesModal != null && _dronesModal.gameObject.activeSelf) _dronesModal.RefreshLocalization();
             if (_featureUnlockBanner != null && _featureUnlockBanner.IsShowing) _featureUnlockBanner.RefreshLocalization();
         }
 
@@ -1323,8 +1393,10 @@ namespace Game.UI.Hangar
             long scrap = RunSessionController.Instance?.HangarUpgrades?.ScrapBalance ?? 0;
             UIThemeConfig.SetDualText(_scrapText, LocalizationService.Format("scrap_currency", scrap));
             int shards = RunSessionController.Instance?.HangarUpgrades?.DroneShardsBalance ?? 0;
-            UIThemeConfig.SetDualText(_shardsText, LocalizationService.Format("shards_currency", shards));
             var unlocks = RunSessionController.Instance?.FeatureUnlocks;
+            bool dronesUnlocked = unlocks != null && unlocks.IsUnlocked(GameFeatureId.Drones);
+            if (_shardsBox != null) _shardsBox.SetActive(dronesUnlocked || shards > 0);
+            UIThemeConfig.SetDualText(_shardsText, LocalizationService.Format("shards_currency", shards));
             bool dailyUnlocked = unlocks == null || unlocks.IsUnlocked(GameFeatureId.DailyRewards);
             ApplyFeatureButtonLockState(
                 _dailyRewardsBtn,
@@ -1341,6 +1413,7 @@ namespace Game.UI.Hangar
             UIThemeConfig.SetDualText(_freeSupplyBtnLabel, LocalizationService.T("daily_supply_ad"));
             UIThemeConfig.SetDualText(_langTopLabel, LocalizationService.GetNativeName());
             UIThemeConfig.SetDualText(_deployBtnLabel, LocalizationService.T("deploy_btn"));
+            RefreshDronesButtonState();
             RefreshChallengesButtonState();
             RefreshAchievementsButtonState();
 
@@ -2298,10 +2371,63 @@ namespace Game.UI.Hangar
 
         private void OnDroneShardsChanged(DroneShardsChangedEvent e)
         {
+            bool dronesUnlocked = RunSessionController.Instance?.FeatureUnlocks?.IsUnlocked(GameFeatureId.Drones) ?? false;
+            if (_shardsBox != null) _shardsBox.SetActive(dronesUnlocked || e.TotalShards > 0);
             if (_shardsText != null)
             {
                 UIThemeConfig.SetDualText(_shardsText, LocalizationService.Format("shards_currency", e.TotalShards));
             }
+            RefreshDronesButtonState();
+        }
+
+        private void OnDroneStateChanged(DroneStateChangedEvent e)
+        {
+            RefreshDronesButtonState();
+        }
+
+        private void RefreshDronesButtonState()
+        {
+            if (_dronesBtn == null) return;
+            var run = RunSessionController.Instance;
+            var unlocks = run?.FeatureUnlocks;
+            bool dronesUnlocked = unlocks != null && unlocks.IsUnlocked(GameFeatureId.Drones);
+            ApplyFeatureButtonLockState(
+                _dronesBtn,
+                _dronesBtnLabel,
+                _dronesBtnBg,
+                dronesUnlocked,
+                GameFeatureId.Drones,
+                new Color(0.24f, 0.20f, 0.62f, 1f),
+                Color.white,
+                LocalizationService.T("drones_btn"),
+                showReasonOnButton: true);
+
+            var border = _dronesBtn.GetComponent<BeveledBorder>();
+            if (border != null && border.BorderImage != null)
+            {
+                border.BorderImage.color = dronesUnlocked
+                    ? new Color(0.56f, 0.42f, 1f, 1f)
+                    : UIThemeConfig.DangerRed;
+            }
+
+            bool showBadge = false;
+            if (dronesUnlocked && run?.Drones != null)
+            {
+                var all = run.Drones.GetAllDrones();
+                for (int i = 0; i < all.Count; i++)
+                {
+                    DroneData d = all[i];
+                    if (d == null) continue;
+                    if (run.Drones.CanUnlockDrone(d.id) ||
+                        run.Drones.CanUpgradeDroneLevel(d.id) ||
+                        run.Drones.CanUpgradeDroneMastery(d.id))
+                    {
+                        showBadge = true;
+                        break;
+                    }
+                }
+            }
+            if (_dronesBadgeDot != null) _dronesBadgeDot.SetActive(showBadge);
         }
 
         private void OnDailyRewardStateChanged(DailyRewardStateChangedEvent e)

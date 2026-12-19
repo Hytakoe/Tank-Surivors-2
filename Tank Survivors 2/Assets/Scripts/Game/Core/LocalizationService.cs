@@ -651,7 +651,56 @@ namespace Game.Core
                 "На 5-м уровне каждый дрон открывает уникальное усиление для танка, которое можно прокачивать дальше за Осколки!",
                 "At level 5, every drone unlocks a unique tank ability bonus that you can upgrade even further with Shards!",
                 "5. seviyede her dron, Parçalarla daha da geliştirebileceğin özel bir tank yeteneği açar!"
-            }
+            },
+
+            // UI экрана дронов в Ангаре и итогов боя
+            ["drones_btn"] = new[] { "ДРОНЫ", "DRONES", "DRONLAR" },
+            ["drones_modal_title"] = new[] { "ОТСЕК ДРОНОВ", "DRONE BAY", "DRON BÖLMESİ" },
+            ["drones_status_equipped"] = new[] { "ВЫБРАН", "EQUIPPED", "SEÇİLİ" },
+            ["drones_status_unlocked_lvl"] = new[] { "Ур. {0}", "Lvl {0}", "Sev. {0}" },
+            ["drones_status_locked"] = new[] { "ЗАКРЫТ", "LOCKED", "KİLİTLİ" },
+            ["drones_equip_btn"] = new[] { "ВЫБРАТЬ", "EQUIP", "SEÇ" },
+            ["drones_equipped_btn"] = new[] { "ЭКИПИРОВАН", "EQUIPPED", "SEÇİLİ" },
+            ["drones_unlock_btn"] = new[] { "ОТКРЫТЬ ({0})", "UNLOCK ({0})", "AÇ ({0})" },
+            ["drones_upgrade_btn"] = new[] { "УЛУЧШИТЬ (Ур. {0} → {1})  [{2}]", "UPGRADE (Lvl {0} → {1})  [{2}]", "GELİŞTİR (Sev. {0} → {1})  [{2}]" },
+            ["drones_mastery_btn"] = new[] { "УСИЛИТЬ СПОСОБНОСТЬ (М. {0} → {1})  [{2}]", "BOOST ABILITY (M. {0} → {1})  [{2}]", "YETENEK ARTIR (U. {0} → {1})  [{2}]" },
+            ["drones_daily_reward_lock"] = new[] { "Награда за 7-й день ежедневного входа", "Day 7 Daily Login Reward", "7. Gün Giriş Ödülü" },
+            ["drones_daily_reward_btn"] = new[] { "ЕЖЕДНЕВНЫЕ НАГРАДЫ", "DAILY REWARDS", "GÜNLÜK ÖDÜLLER" },
+            ["drones_max_badge"] = new[] { "МАКСИМУМ", "MAX", "MAKS." },
+            ["drones_level_header"] = new[] { "Уровень дрона: {0} / {1}", "Drone Level: {0} / {1}", "Dron Seviyesi: {0} / {1}" },
+            ["drones_stats_header"] = new[] { "ХАРАКТЕРИСТИКИ", "STATS", "ÖZELLİKLER" },
+            ["drones_ability_header"] = new[] { "УСИЛЕНИЕ ТАНКА (Ур. 5)", "TANK BONUS (Lvl 5)", "TANK BONUSU (Sev. 5)" },
+            ["drones_mastery_label"] = new[] { "Мастерство: {0} / {1}", "Mastery: {0} / {1}", "Ustalık: {0} / {1}" },
+            ["drones_ability_locked_hint"] = new[] { "Откроется на 5-м уровне дрона", "Unlocks at Drone Level 5", "Dron 5. seviyede açılır" },
+            ["drones_shards_short"] = new[] { "Осколки: {0}", "Shards: {0}", "Parça: {0}" },
+            ["drones_not_enough_shards"] = new[] { "Недостаточно Осколков", "Not enough Shards", "Yetersiz Parça" },
+            ["drones_result_shards"] = new[] { "Осколки: +{0}", "Shards: +{0}", "Parça: +{0}" },
+
+            // Численные характеристики дронов
+            ["drone_stat_mira_heal"] = new[] { "Лечение: {0:0.#} HP/с", "Repair: {0:0.#} HP/s", "Onarım: {0:0.#} HP/sn" },
+            ["drone_stat_mira_heal_next"] = new[] { "Лечение: {0:0.#} → {1:0.#} HP/с", "Repair: {0:0.#} → {1:0.#} HP/s", "Onarım: {0:0.#} → {1:0.#} HP/sn" },
+            ["drone_stat_mira_mastery"] = new[] { "Вампиризм: {0:0.#}% (лимит {1:0} HP/с)", "Lifesteal: {0:0.#}% (cap {1:0} HP/s)", "Can Çalma: %{0:0.#} (limit {1:0} HP/sn)" },
+            ["drone_stat_mira_mastery_next"] = new[] { "Вампиризм: {0:0.#}% → {1:0.#}% (лимит {2:0} → {3:0} HP/с)", "Lifesteal: {0:0.#}% → {1:0.#}% (cap {2:0} → {3:0} HP/s)", "Can Çalma: %{0:0.#} → %{1:0.#} (limit {2:0} → {3:0} HP/sn)" },
+
+            ["drone_stat_kira_dmg"] = new[] { "Урон: {0:0.#} | Ожог: {1:0} DPS | КД: {2:0.00}с", "Damage: {0:0.#} | Burn: {1:0} DPS | CD: {2:0.00}s", "Hasar: {0:0.#} | Yanma: {1:0} DPS | BS: {2:0.00}sn" },
+            ["drone_stat_kira_dmg_next"] = new[] { "Урон: {0:0.#} → {1:0.#} | Ожог: {2:0} → {3:0} DPS | КД: {4:0.00} → {5:0.00}с", "Damage: {0:0.#} → {1:0.#} | Burn: {2:0} → {3:0} DPS | CD: {4:0.00} → {5:0.00}s", "Hasar: {0:0.#} → {1:0.#} | Yanma: {2:0} → {3:0} DPS | BS: {4:0.00} → {5:0.00}sn" },
+            ["drone_stat_kira_mastery"] = new[] { "Поджог снарядов: {0:0} DPS ({1:0.#}с)", "Ignite Shots: {0:0} DPS ({1:0.#}s)", "Ateşli Mermi: {0:0} DPS ({1:0.#}sn)" },
+            ["drone_stat_kira_mastery_next"] = new[] { "Поджог снарядов: {0:0} → {1:0} DPS ({2:0.#} → {3:0.#}с)", "Ignite Shots: {0:0} → {1:0} DPS ({2:0.#} → {3:0.#}s)", "Ateşli Mermi: {0:0} → {1:0} DPS ({2:0.#} → {3:0.#}sn)" },
+
+            ["drone_stat_iris_dmg"] = new[] { "Урон: {0:0.#} | Заморозка: {1:0.#}с | КД: {2:0.0}с", "Damage: {0:0.#} | Freeze: {1:0.#}s | CD: {2:0.0}s", "Hasar: {0:0.#} | Donma: {1:0.#}sn | BS: {2:0.0}sn" },
+            ["drone_stat_iris_dmg_next"] = new[] { "Урон: {0:0.#} → {1:0.#} | Заморозка: {2:0.#} → {3:0.#}с | КД: {4:0.0} → {5:0.0}с", "Damage: {0:0.#} → {1:0.#} | Freeze: {2:0.#} → {3:0.#}s | CD: {4:0.0} → {5:0.0}s", "Hasar: {0:0.#} → {1:0.#} | Donma: {2:0.#} → {3:0.#}sn | BS: {4:0.0} → {5:0.0}sn" },
+            ["drone_stat_iris_mastery"] = new[] { "Замедление снарядов: -{0:0}% ({1:0.#}с)", "Slowing Shots: -{0:0}% ({1:0.#}s)", "Yavaşlatma: -%{0:0} ({1:0.#}sn)" },
+            ["drone_stat_iris_mastery_next"] = new[] { "Замедление снарядов: -{0:0}% → -{1:0}% ({2:0.#} → {3:0.#}с)", "Slowing Shots: -{0:0}% → -{1:0}% ({2:0.#} → {3:0.#}s)", "Yavaşlatma: -%{0:0} → -%{1:0} ({2:0.#} → {3:0.#}sn)" },
+
+            ["drone_stat_nova_shield"] = new[] { "Перезарядка сферы: {0:0.#}с", "Shield Recharge: {0:0.#}s", "Kalkan Yenileme: {0:0.#}sn" },
+            ["drone_stat_nova_shield_next"] = new[] { "Перезарядка сферы: {0:0.#} → {1:0.#}с", "Shield Recharge: {0:0.#} → {1:0.#}s", "Kalkan Yenileme: {0:0.#} → {1:0.#}sn" },
+            ["drone_stat_nova_mastery"] = new[] { "Фронтальный щит дула: {0:0} град.", "Frontal Muzzle Shield: {0:0} deg", "Ön Namlu Kalkanı: {0:0} derece" },
+            ["drone_stat_nova_mastery_next"] = new[] { "Фронтальный щит дула: {0:0} → {1:0} град.", "Frontal Muzzle Shield: {0:0} → {1:0} deg", "Ön Namlu Kalkanı: {0:0} → {1:0} derece" },
+
+            ["drone_stat_volta_chain"] = new[] { "Урон: {0:0.#} | Цепи: {1} цели | КД: {2:0.00}с", "Damage: {0:0.#} | Chain: {1} targets | CD: {2:0.00}s", "Hasar: {0:0.#} | Zincir: {1} hedef | BS: {2:0.00}sn" },
+            ["drone_stat_volta_chain_next"] = new[] { "Урон: {0:0.#} → {1:0.#} | Цепи: {2} → {3} цели | КД: {4:0.00} → {5:0.00}с", "Damage: {0:0.#} → {1:0.#} | Chain: {2} → {3} targets | CD: {4:0.00} → {5:0.00}s", "Hasar: {0:0.#} → {1:0.#} | Zincir: {2} → {3} hedef | BS: {4:0.00} → {5:0.00}sn" },
+            ["drone_stat_volta_mastery"] = new[] { "Цепная молния от крита: {0} цели", "Crit Chain Lightning: {0} targets", "Kritik Zincir Yıldırım: {0} hedef" },
+            ["drone_stat_volta_mastery_next"] = new[] { "Цепная молния от крита: {0} → {1} цели", "Crit Chain Lightning: {0} → {1} targets", "Kritik Zincir Yıldırım: {0} → {1} hedef" }
         };
     }
 }

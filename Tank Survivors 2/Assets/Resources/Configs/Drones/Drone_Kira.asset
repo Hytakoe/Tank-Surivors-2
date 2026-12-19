@@ -55,11 +55,11 @@ MonoBehaviour:
   levelUpgradeShardCosts: 080000000e0000001600000020000000
   masteryUpgradeShardCosts: 0c000000140000001e0000002a0000003a000000
   droneEffectPowerByLevel:
-  - 12
+  - 6
+  - 9
+  - 13
   - 18
-  - 26
-  - 36
-  - 50
+  - 25
   tankAbilityPowerByMastery:
   - 1
   - 1.28

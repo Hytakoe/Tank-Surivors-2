@@ -133,7 +133,7 @@ namespace Game.Meta
                 GameFeatureId.Drones,
                 FeatureUnlockRuleType.BossOrMiniBossAndFirstShard,
                 requiredStoryMissionNumber: 0,
-                isImplementedInUi: false, // Включить на Этапе 5 после добавления экрана Дронов
+                isImplementedInUi: true,
                 showUnlockNotification: true,
                 nameKey: "feature_drones_name",
                 descriptionKey: "feature_drones_desc",
