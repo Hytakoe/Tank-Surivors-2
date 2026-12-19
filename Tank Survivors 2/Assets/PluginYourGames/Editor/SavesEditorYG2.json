@@ -7,9 +7,9 @@
         false,
         false
     ],
-    "idSave": 1689,
+    "idSave": 1710,
     "schemaVersion": 1,
-    "scrapBalance": 7181,
+    "scrapBalance": 8231,
     "droneShards": 75,
     "metaUpgradeIds": [
         "meta_armor_hull",
@@ -31,7 +31,7 @@
     "dailyRewardTotalClaims": 1,
     "lastDailyRewardUtcDate": "2026-12-19",
     "hasDailyUniqueDroneReward": false,
-    "equippedSkinId": "Skin_3D_Architect",
+    "equippedSkinId": "Skin_3D_Royal",
     "ownedSkinIds": [
         "skin_default",
         "skin_cobalt",
@@ -40,10 +40,13 @@
         "Skin_3D_RuslanMartin",
         "Skin_3D_Architect",
         "Skin_Color_Custom",
-        "Skin_3D_Victoria"
+        "Skin_3D_Victoria",
+        "Skin_3D_Royal"
     ],
     "customSkinColorHex": "#FFE34D",
-    "ownedPermanentProductIds": [],
+    "ownedPermanentProductIds": [
+        "skin_royal"
+    ],
     "hasDoubleScrapMultiplier": false,
     "processedPurchaseTokens": [],
     "highestUnlockedLevelIndex": 1,
@@ -109,7 +112,7 @@
     "bestSurvivalTime": 1203.3499755859375,
     "bestKills": 1444,
     "bestRunLevel": 52,
-    "manualLanguageCode": "en",
+    "manualLanguageCode": "ru",
     "masterVolume": 1.0,
     "musicVolume": 0.018236955627799035,
     "sfxVolume": 0.15000000596046449,

@@ -173,6 +173,38 @@ namespace Game.Shop
             return false;
         }
 
+        public static string GetLocalizedTitle(in ShopItemViewModel item)
+        {
+            string fallback = item.Product != null ? item.Product.fallbackTitle.Get() : string.Empty;
+            if (item.IsEditorFallback) return fallback;
+
+            bool langMismatch = false;
+#if Payments_yg
+            if (!string.IsNullOrEmpty(YG2.langPayments))
+            {
+                langMismatch = !YG2.langPayments.StartsWith(LocalizationService.GetCode(), StringComparison.OrdinalIgnoreCase);
+            }
+#endif
+            if (langMismatch && !string.IsNullOrEmpty(fallback)) return fallback;
+            return !string.IsNullOrEmpty(item.SdkInfo.Title) ? item.SdkInfo.Title : fallback;
+        }
+
+        public static string GetLocalizedDescription(in ShopItemViewModel item)
+        {
+            string fallback = item.Product != null ? item.Product.fallbackDescription.Get() : string.Empty;
+            if (item.IsEditorFallback) return fallback;
+
+            bool langMismatch = false;
+#if Payments_yg
+            if (!string.IsNullOrEmpty(YG2.langPayments))
+            {
+                langMismatch = !YG2.langPayments.StartsWith(LocalizationService.GetCode(), StringComparison.OrdinalIgnoreCase);
+            }
+#endif
+            if (langMismatch && !string.IsNullOrEmpty(fallback)) return fallback;
+            return !string.IsNullOrEmpty(item.SdkInfo.Description) ? item.SdkInfo.Description : fallback;
+        }
+
         public static string FormatPriceLabel(in ShopItemViewModel item)
         {
             if (item.CurrencySprite != null)
@@ -308,8 +340,8 @@ namespace Game.Shop
                     SdkInfo = new CatalogProductInfo
                     {
                         Id = localDef.yandexPurchaseId,
-                        Title = localDef.fallbackTitle.Get(),
-                        Description = localDef.fallbackDescription.Get(),
+                        Title = string.Empty,
+                        Description = string.Empty,
                         PriceText = mockValue,
                         FullPriceText = $"{mockValue} YAN",
                         CurrencyCode = "YAN",

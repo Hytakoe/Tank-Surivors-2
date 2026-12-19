@@ -1927,12 +1927,12 @@ namespace Game.UI.Hangar
                     });
                 }
 
-                string title = !string.IsNullOrEmpty(item.SdkInfo.Title) ? item.SdkInfo.Title : item.Product.fallbackTitle.Get();
+                string title = YandexShopService.GetLocalizedTitle(in item);
                 if (isPremiumUnownedSkin)
                 {
                     title += $"  <color=#FFD24A>[{LocalizationService.T("shop_premium_badge")}]</color>";
                 }
-                string desc = !string.IsNullOrEmpty(item.SdkInfo.Description) ? item.SdkInfo.Description : item.Product.fallbackDescription.Get();
+                string desc = YandexShopService.GetLocalizedDescription(in item);
 
                 float textLeft = 16f;
                 if (isSkinProduct)
