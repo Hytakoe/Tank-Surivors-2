@@ -15,6 +15,7 @@ namespace Game.Tank
         private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int SkinBlendId = Shader.PropertyToID("_SkinBlend");
+        private static readonly int HitFlashId = Shader.PropertyToID("_HitFlash");
 
         private static Material _cachedBaseSkinMaterial;
         private MaterialPropertyBlock _mpb;
@@ -641,14 +642,16 @@ namespace Game.Tank
                 skinBlend = isDefaultWhite ? 0f : 1f;
             }
 
+            float hitFlash = flash ? 1f : 0f;
             for (int i = 0; i < renderers.Count; i++)
             {
                 Renderer r = renderers[i];
                 if (r == null) continue;
-                r.GetPropertyBlock(_mpb);
+                _mpb.Clear();
                 _mpb.SetColor(BaseColorId, baseTint);
                 _mpb.SetColor(EmissionColorId, emission);
                 _mpb.SetFloat(SkinBlendId, skinBlend);
+                _mpb.SetFloat(HitFlashId, hitFlash);
                 r.SetPropertyBlock(_mpb);
             }
         }

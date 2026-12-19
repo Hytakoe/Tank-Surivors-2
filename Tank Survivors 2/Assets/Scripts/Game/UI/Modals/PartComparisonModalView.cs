@@ -265,11 +265,18 @@ namespace Game.UI.Modals
             if (newPart.mods != null) foreach (var m in newPart.mods) _newMap[m.type] = (_newMap.TryGetValue(m.type, out float oldV) ? oldV : 0f) + m.value;
             if (curPart != null && curPart.mods != null) foreach (var m in curPart.mods) _curMap[m.type] = (_curMap.TryGetValue(m.type, out float oldC) ? oldC : 0f) + m.value;
 
+            TankWeaponData newWeapon = newPart as TankWeaponData;
+            TankWeaponData curWeapon = curPart as TankWeaponData;
+            bool newIsRail = newWeapon != null && newWeapon.fireMode == WeaponFireMode.HitscanRailBeam;
+            bool curIsRail = curWeapon != null && curWeapon.fireMode == WeaponFireMode.HitscanRailBeam;
+            bool anyRail = newIsRail || curIsRail;
+
             foreach (StatType t in Enum.GetValues(typeof(StatType)))
             {
                 bool hasN = _newMap.TryGetValue(t, out float nv);
                 bool hasC = _curMap.TryGetValue(t, out float cv);
-                if (!hasN && !hasC) continue;
+                bool isRailOverrideStat = anyRail && (t == StatType.ProjectileSpeed || t == StatType.Pierce || t == StatType.Projectiles);
+                if (!hasN && !hasC && !isRailOverrideStat) continue;
 
                 var rowGo = new GameObject("StatRow_" + t, typeof(RectTransform), typeof(LayoutElement));
                 rowGo.transform.SetParent(_rowsRoot, false);
@@ -278,12 +285,45 @@ namespace Game.UI.Modals
                 le.minHeight = 32f;
                 var rRt = rowGo.GetComponent<RectTransform>();
 
-                float diff = nv - cv;
-                bool better = diff > 0.0005f;
-                bool worse = diff < -0.0005f;
+                bool better;
+                bool worse;
+                string newValText;
+                string curValText;
+
+                if (anyRail && (t == StatType.ProjectileSpeed || t == StatType.Pierce))
+                {
+                    // Рельсовая пушка: мгновенный луч (бесконечная скорость) и бесконечное пробитие.
+                    // Символ ∞ (U+221E) присутствует в TMP_AtariFont (CreateDigitsText).
+                    newValText = newIsRail ? "\u221E" : (hasN ? FormatStat(t, nv) : "0");
+                    curValText = curIsRail ? "\u221E" : (hasC ? FormatStat(t, cv) : "0");
+                    better = newIsRail && !curIsRail;
+                    worse = !newIsRail && curIsRail;
+                }
+                else if (anyRail && t == StatType.Projectiles)
+                {
+                    // В реальной механике FireSalvo рельсовая пушка всегда выпускает ровно 1 луч.
+                    int newCount = newIsRail
+                        ? 1
+                        : ResolveWeaponProjectileCount(newWeapon, nv);
+                    int curCount = curIsRail
+                        ? 1
+                        : ResolveWeaponProjectileCount(curWeapon, cv);
+                    newValText = newCount.ToString();
+                    curValText = curCount.ToString();
+                    better = newCount > curCount;
+                    worse = newCount < curCount;
+                }
+                else
+                {
+                    float diff = nv - cv;
+                    better = diff > 0.0005f;
+                    worse = diff < -0.0005f;
+                    newValText = hasN ? FormatStat(t, nv) : "0";
+                    curValText = hasC ? FormatStat(t, cv) : "0";
+                }
 
                 Color newValColor = better ? UIThemeConfig.HpGreen : (worse ? UIThemeConfig.DangerRed : UIThemeConfig.TextPrimary);
-                var newValTmp = UIThemeConfig.CreateDigitsText(rRt, "NewVal", hasN ? FormatStat(t, nv) : "0", 20f, newValColor, TextAlignmentOptions.Right);
+                var newValTmp = UIThemeConfig.CreateDigitsText(rRt, "NewVal", newValText, 20f, newValColor, TextAlignmentOptions.Right);
                 newValTmp.rectTransform.anchorMin = new Vector2(0f, 0f);
                 newValTmp.rectTransform.anchorMax = new Vector2(0.28f, 1f);
                 newValTmp.rectTransform.offsetMin = Vector2.zero;
@@ -304,7 +344,7 @@ namespace Game.UI.Modals
                 nameTmp.rectTransform.offsetMin = Vector2.zero;
                 nameTmp.rectTransform.offsetMax = Vector2.zero;
 
-                var curValTmp = UIThemeConfig.CreateDigitsText(rRt, "CurVal", hasC ? FormatStat(t, cv) : "0", 19f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left);
+                var curValTmp = UIThemeConfig.CreateDigitsText(rRt, "CurVal", curValText, 19f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left);
                 curValTmp.rectTransform.anchorMin = new Vector2(0.71f, 0f);
                 curValTmp.rectTransform.anchorMax = new Vector2(1f, 1f);
                 curValTmp.rectTransform.offsetMin = new Vector2(8f, 0f);
@@ -321,6 +361,16 @@ namespace Game.UI.Modals
             }
 
             LayoutRebuilder.ForceRebuildLayoutImmediate(_rowsRoot);
+        }
+
+        private static int ResolveWeaponProjectileCount(TankWeaponData weapon, float bonusValue)
+        {
+            int count = Mathf.Max(1, 1 + Mathf.RoundToInt(bonusValue));
+            if (weapon != null && weapon.fireMode == WeaponFireMode.BuckshotSpread && count < 3)
+            {
+                count = 3;
+            }
+            return count;
         }
 
         private static string FormatStat(StatType t, float val)

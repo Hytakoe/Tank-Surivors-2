@@ -7,9 +7,9 @@
         false,
         false
     ],
-    "idSave": 1341,
+    "idSave": 1493,
     "schemaVersion": 1,
-    "scrapBalance": 4156,
+    "scrapBalance": 4937,
     "metaUpgradeIds": [
         "meta_armor_hull",
         "meta_ordnance",
@@ -66,7 +66,7 @@
     "volumeDefault15Initialized": true,
     "isMuted": false,
     "pcAutoAim": true,
-    "twinStickMode": true,
+    "twinStickMode": false,
     "twinStickAutoFire": false,
     "showOnlyNewDialogues": true
 }

@@ -7,6 +7,7 @@ Shader "TS2/TankBaseSkin"
         [PerRendererData] _BaseColor ("Skin Tint Color", Color) = (1, 1, 1, 1)
         [PerRendererData] _EmissionColor ("Emission Color", Color) = (0, 0, 0, 1)
         [PerRendererData] _SkinBlend ("Skin Recolor Blend", Range(0, 1)) = 0
+        [PerRendererData] _HitFlash ("Hit Flash", Range(0, 1)) = 0
         _Smoothness ("Smoothness", Range(0, 1)) = 0.25
     }
 
@@ -46,6 +47,7 @@ Shader "TS2/TankBaseSkin"
             float4 _BaseColor;
             float4 _EmissionColor;
             float _SkinBlend;
+            float _HitFlash;
 
             struct Attributes
             {
@@ -121,9 +123,9 @@ Shader "TS2/TankBaseSkin"
                 half3 emissionMask = SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, input.uv).rgb;
                 color += emissionMask * _EmissionColor.rgb;
 
-                // При hit-flash (высокий _EmissionColor) дополнительно подсвечиваем всю поверхность
-                float flashBoost = saturate((max(_EmissionColor.r, max(_EmissionColor.g, _EmissionColor.b)) - 1.5) * 0.8);
-                color = lerp(color, half3(1.0, 1.0, 1.0), flashBoost * step(1.5, _EmissionColor.r));
+                // При явном hit-flash (_HitFlash = 1) подсвечиваем всю поверхность белым
+                // (не зависит от HDR-яркости _EmissionColor редкостей Epic/Legendary/Mythic в Linear space).
+                color = lerp(color, half3(1.0, 1.0, 1.0), saturate(_HitFlash));
 
                 color = MixFog(color, input.fogCoord);
                 return half4(color, 1.0);

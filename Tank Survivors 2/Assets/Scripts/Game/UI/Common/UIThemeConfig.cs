@@ -122,6 +122,14 @@ namespace Game.UI.Common
                     }
                 }
 
+                // Символ бесконечности (U+221E) есть в AtariFontFullVersion.ttf, но отсутствует в BulatovSPDemo.otf
+                if (c == '\u221E')
+                {
+                    sb.Append("<font=\"TMP_AtariFont\">\u221E</font>");
+                    i++;
+                    continue;
+                }
+
                 // Фильтр любых суррогатных эмодзи и неподдерживаемых dingbat-символов
                 if (char.IsSurrogate(c) || (c >= '\u2100' && c <= '\u2BFF') || (c >= '\uFE00' && c <= '\uFE0F'))
                 {

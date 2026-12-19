@@ -51,6 +51,7 @@ namespace Game.Core
         public GameCatalogDatabase Catalog => catalog;
         public GameObject EnemyDebrisPrefab => enemyDebrisPrefab;
         public TrackDustPool3D TrackDustPool => _trackDustPool;
+        public HitSparkPool3D HitSparkPool => _hitSparkPool;
         public TopDownCameraRig3D CameraRig => cameraRig;
         public HangarUpgradeService HangarUpgrades { get; private set; }
         public LevelProgressionService LevelProgression { get; private set; }
@@ -89,6 +90,7 @@ namespace Game.Core
         private readonly List<TankPartData> _partPoolBuffer = new List<TankPartData>(64);
         private readonly int[] _abilityHitBuffer = new int[64];
         private readonly TrackDustPool3D _trackDustPool = new TrackDustPool3D();
+        private readonly HitSparkPool3D _hitSparkPool = new HitSparkPool3D();
 
         private TankPartData _pendingPartChoice;
         private int _partChoiceScrapXp;
@@ -235,6 +237,7 @@ namespace Game.Core
             pools.Prewarm(medkitPrefab, 8);
             pools.Prewarm(scrapPickupPrefab, 24);
             _trackDustPool.Prewarm(trackDustPrefab, pools.transform, 32);
+            _hitSparkPool.Prewarm(enemyDebrisPrefab, projectilePlayerPrefab, muzzleFlashPrefab, explosionPrefab, pools.transform);
             TankMovement?.SetTrackDustPool(_trackDustPool);
         }
 
@@ -255,6 +258,7 @@ namespace Game.Core
 
             boot.Pools.ReleaseAllActive();
             _trackDustPool.ReleaseAll();
+            _hitSparkPool.ReleaseAll();
             CombatTargetRegistry.ClearAll();
 
             if (hangarPodium != null) hangarPodium.SetHangarVisible(false);
@@ -349,6 +353,7 @@ namespace Game.Core
             if (biomeStreamer != null) biomeStreamer.ClearWorld();
             GameBootstrapper.Instance?.Pools?.ReleaseAllActive();
             _trackDustPool.ReleaseAll();
+            _hitSparkPool.ReleaseAll();
             CombatTargetRegistry.ClearAll();
             EventBus.Publish(new BossStateEvent { IsActive = false });
             if (playerTankRoot != null) playerTankRoot.gameObject.SetActive(false);
@@ -412,6 +417,7 @@ namespace Game.Core
             {
                 Waves.TickDirector(RunTime, dt);
             }
+            _hitSparkPool.Tick(dt);
         }
 
         public void TriggerActiveMythicButton()
@@ -456,7 +462,7 @@ namespace Game.Core
             var grid = GameBootstrapper.Instance.EnemyGrid;
             if (projectilePlayerPrefab == null || pools == null) return;
             var p = pools.Get<Projectile3D>(projectilePlayerPrefab, pos, Quaternion.identity);
-            if (p != null) p.Launch(pools, grid, explosionPrefab, velocity, dmg, crit, pierce, blast, scaleMult, _obstacleMask, muzzleCheckOrigin);
+            if (p != null) p.Launch(pools, grid, explosionPrefab, velocity, dmg, crit, pierce, blast, scaleMult, _obstacleMask, muzzleCheckOrigin, _hitSparkPool);
         }
 
         private void FirePlayerRailBeam(Vector3 origin, Vector3 dir, float dmg)
@@ -466,7 +472,7 @@ namespace Game.Core
             dir.y = 0f;
             dir.Normalize();
 
-            HitTargetsAlongRay(grid, origin - dir * 1.5f, dir, 29.5f, 0.9f, dmg, true);
+            HitTargetsAlongRay(grid, origin - dir * 1.5f, dir, 29.5f, 0.9f, dmg, true, false);
 
             if (railBeamPrefab != null && pools != null)
             {
@@ -482,7 +488,7 @@ namespace Game.Core
             dir.y = 0f;
             dir.Normalize();
 
-            HitTargetsAlongRay(grid, origin, dir, 30f, 1.4f, dmg, true);
+            HitTargetsAlongRay(grid, origin, dir, 30f, 1.4f, dmg, true, true);
             if (railBeamPrefab != null && pools != null)
             {
                 var beam = pools.Get<RailBeam3D>(railBeamPrefab, origin, Quaternion.identity);
@@ -492,9 +498,14 @@ namespace Game.Core
             GameBootstrapper.Instance?.Audio?.PlayExplosion();
         }
 
-        private void HitTargetsAlongRay(SpatialHashGridXZ grid, Vector3 start, Vector3 dir, float length, float halfWidth, float dmg, bool isCrit)
+        private void HitTargetsAlongRay(SpatialHashGridXZ grid, Vector3 start, Vector3 dir, float length, float halfWidth, float dmg, bool isCrit, bool isMythicBeam = false)
         {
             if (grid == null) return;
+            Color sparkPrimary = isMythicBeam ? new Color(1f, 0.35f, 0.42f, 1f) : new Color(0.45f, 0.98f, 1f, 1f);
+            Color sparkSecondary = isMythicBeam ? new Color(1f, 0.85f, 0.35f, 1f) : new Color(1f, 1f, 1f, 1f);
+            int sparkCount = isMythicBeam ? 7 : 5;
+            float sparkIntensity = isMythicBeam ? 1.35f : 1.15f;
+
             Vector3 mid = start + dir * (length * 0.5f);
             int count = grid.QueryRadiusNonAlloc(mid.x, mid.z, length * 0.55f, _abilityHitBuffer);
             for (int i = 0; i < count; i++)
@@ -509,7 +520,10 @@ namespace Game.Core
                 float hitW = halfWidth + t.TargetHitRadius;
                 if (perp.sqrMagnitude <= hitW * hitW)
                 {
+                    Vector3 hitPos = start + dir * Mathf.Max(0f, proj);
+                    hitPos.y = Mathf.Max(0.75f, t.TargetPosition.y + 0.6f);
                     t.ApplyDamage(dmg, isCrit);
+                    _hitSparkPool.SpawnColoredHit(hitPos, dir, sparkPrimary, sparkSecondary, sparkCount, sparkIntensity);
                 }
             }
         }

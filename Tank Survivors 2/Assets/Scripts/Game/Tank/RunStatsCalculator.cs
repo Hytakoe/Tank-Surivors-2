@@ -173,6 +173,7 @@ namespace Game.Tank
             _final[(int)StatType.XpGain] = Mathf.Max(0.1f, _final[(int)StatType.XpGain]);
             _final[(int)StatType.MagnetRadius] = Mathf.Max(1.5f, _final[(int)StatType.MagnetRadius]);
             _final[(int)StatType.TurnSpeed] = Mathf.Max(30f, _final[(int)StatType.TurnSpeed]);
+            _final[(int)StatType.BlastRadius] = Mathf.Clamp(_final[(int)StatType.BlastRadius], 0f, 1.8f);
             _final[(int)StatType.ScrapGain] = Mathf.Max(0.5f, _final[(int)StatType.ScrapGain]);
         }
 

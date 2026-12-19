@@ -37,6 +37,7 @@ namespace Game.Combat
         private PoolService _pools;
         private SpatialHashGridXZ _grid;
         private GameObject _explosionPrefab;
+        private HitSparkPool3D _hitSparks;
         private Renderer _renderer;
         private TrailRenderer _trail;
         private MaterialPropertyBlock _mpb;
@@ -61,11 +62,13 @@ namespace Game.Combat
             float blastRadius,
             float scaleMult,
             int obstacleMask = 0,
-            Vector3? muzzleCheckOrigin = null)
+            Vector3? muzzleCheckOrigin = null,
+            HitSparkPool3D hitSparks = null)
         {
             _pools = pools;
             _grid = grid;
             _explosionPrefab = explosionPrefab;
+            _hitSparks = hitSparks;
             _velocity = velocity;
             _damage = damage;
             _isCrit = isCrit;
@@ -211,6 +214,7 @@ namespace Game.Combat
 
                 if (blockedByShield)
                 {
+                    _hitSparks?.SpawnColoredHit(hitPos, _velocity, new Color(0.35f, 0.92f, 1f, 1f), new Color(0.85f, 0.98f, 1f, 1f), 5, 1.0f);
                     if (_explosionPrefab != null && _pools != null)
                     {
                         Explosion3D fx = _pools.Get<Explosion3D>(_explosionPrefab, hitPos, Quaternion.identity);
@@ -221,6 +225,8 @@ namespace Game.Combat
                     released = true;
                     return true;
                 }
+
+                _hitSparks?.SpawnHit(hitPos, _velocity, _isCrit);
 
                 if (_blastRadius > 0f)
                 {
@@ -255,10 +261,14 @@ namespace Game.Combat
             {
                 ExplodeAt(pos, explosive != null ? explosive.CombatTargetId : -1);
             }
-            else if (_explosionPrefab != null && _pools != null)
+            else
             {
-                var fx = _pools.Get<Explosion3D>(_explosionPrefab, pos, Quaternion.identity);
-                if (fx != null) fx.Play(_pools, 0.35f, _projColor, 0.12f);
+                _hitSparks?.SpawnColoredHit(pos, _velocity, _projColor, new Color(1f, 0.85f, 0.45f, 1f), 3, 0.8f);
+                if (_explosionPrefab != null && _pools != null)
+                {
+                    var fx = _pools.Get<Explosion3D>(_explosionPrefab, pos, Quaternion.identity);
+                    if (fx != null) fx.Play(_pools, 0.35f, _projColor, 0.12f);
+                }
             }
         }
 
@@ -345,6 +355,7 @@ namespace Game.Combat
             _alreadyHitCount = 0;
             System.Array.Clear(_alreadyHitIds, 0, MaxHitTracking);
             _velocity = Vector3.zero;
+            _hitSparks = null;
             _pierceLeft = 0;
             _blastRadius = 0f;
             _life = 0f;
