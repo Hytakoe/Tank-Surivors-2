@@ -432,7 +432,8 @@ namespace Game.Core
                 YG2.saves != null && YG2.saves.ownedPermanentProductIds != null &&
                 YG2.saves.ownedPermanentProductIds.Contains("bundle_commander"))
             {
-                TankWeaponData epicWep = FindPartByRarity(catalog.weapons, Rarity.Epic);
+                TankWeaponData epicWep = (catalog.FindPartById("Barrel_standard_Epic") as TankWeaponData)
+                    ?? FindPartByRarity(catalog.weapons, Rarity.Epic);
                 if (epicWep != null) startWeapon = epicWep;
             }
 
@@ -1427,7 +1428,7 @@ namespace Game.Core
                 IsNewRecord = true;
                 YG2.saves.bestScore = Score;
                 string extraData = Game.Platform.LeaderboardExtraDataHelper.Encode(YG2.saves.equippedTitleId);
-                GameBootstrapper.Instance?.Platform?.SubmitLeaderboardScore("score", Score, extraData);
+                GameBootstrapper.Instance?.Platform?.SubmitLeaderboardScore(Game.Platform.LeaderboardExtraDataHelper.MainLeaderboardName, Score, extraData);
             }
             if (RunTime > YG2.saves.bestSurvivalTime) YG2.saves.bestSurvivalTime = RunTime;
             if (Kills > YG2.saves.bestKills) YG2.saves.bestKills = Kills;
@@ -1482,6 +1483,7 @@ namespace Game.Core
             SpecialChallenges?.RefreshFromSaves();
             Achievements?.RefreshFromSaves();
             Achievements?.PerformRetroSync(saveIfChanged: false, emitToasts: false);
+            YandexShop?.SyncLegacyOwnershipWithSaves();
             EventBus.Publish(new ChallengeStateChangedEvent());
             EventBus.Publish(new AchievementStateChangedEvent());
         }

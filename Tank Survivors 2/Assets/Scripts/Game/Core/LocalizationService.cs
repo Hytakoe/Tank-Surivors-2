@@ -162,7 +162,13 @@ namespace Game.Core
             ["equipped_skin"] = new[] { "НАДЕТО", "EQUIPPED", "KUŞANILDI" },
             ["buy_btn"] = new[] { "КУПИТЬ", "BUY", "SATIN AL" },
             ["purchased"] = new[] { "КУПЛЕНО", "OWNED", "ALINDI" },
-            ["shop_unavailable"] = new[] { "Внутриигровые покупки пока не активированы в Консоли.", "In-app purchases are currently unavailable.", "Uygulama içi satın alımlar şu anda kapalı." },
+            ["shop_unavailable"] = new[] { "Магазин временно недоступен. Попробуйте позже.", "Shop is temporarily unavailable. Please try again later.", "Mağaza geçici olarak kullanılamıyor. Lütfen sonra tekrar deneyin." },
+            ["shop_unavailable_short"] = new[] { "НЕДОСТУПНО", "UNAVAILABLE", "KAPALI" },
+            ["shop_waiting_payment"] = new[] { "Ожидание подтверждения оплаты...", "Waiting for payment...", "Ödeme bekleniyor..." },
+            ["shop_waiting_short"] = new[] { "ОПЛАТА...", "PAYING...", "ÖDEME..." },
+            ["shop_retry_btn"] = new[] { "ПОВТОРИТЬ", "RETRY", "TEKRAR" },
+            ["shop_editor_mock_hint"] = new[] { "Тестовые цены редактора", "Editor test prices", "Editör test fiyatları" },
+            ["shop_premium_badge"] = new[] { "ПРЕМИУМ", "PREMIUM", "PREMİUM" },
             ["daily_supply_ad"] = new[] { "ЯЩИК +120 ЛОМА (ВИДЕО)", "SUPPLY +120 SCRAP (VIDEO)", "SANDIK +120 HURDA (REKLAM)" },
 
             // Настройки, авторизация, поддержка (пп. 1.2.1, 6.1, 6.9)
@@ -366,11 +372,13 @@ namespace Game.Core
             ["lb_empty"] = new[] { "Пока нет результатов - станьте первым!", "No records yet - be the first!", "Henüz skor yok - ilk siz olun!" },
             ["lb_your_best"] = new[] { "Ваш рекорд: {0}", "Your best: {0}", "En iyi skorun: {0}" },
             ["lb_your_rank"] = new[] { "Место #{0}  /  {1}", "Rank #{0}  /  {1}", "Sıra #{0}  /  {1}" },
+            ["lb_guest_hint"] = new[] { "Войдите в аккаунт, чтобы сохранять рекорды в таблице лидеров.", "Sign in to save your scores on the leaderboard.", "Skorlarını sıralamada kaydetmek için giriş yap." },
 
             // Уведомления
             ["toast_saved"] = new[] { "Прогресс сохранён", "Progress saved", "İlerleme kaydedildi" },
             ["toast_purchase_ok"] = new[] { "Покупка получена!", "Purchase received!", "Satın alma tamamlandı!" },
             ["toast_purchase_fail"] = new[] { "Покупка отменена", "Purchase cancelled", "Satın alma iptal edildi" },
+            ["toast_purchase_error"] = new[] { "Не удалось завершить покупку", "Could not complete purchase", "Satın alma tamamlanamadı" },
             ["toast_boss_incoming"] = new[] { "ВНИМАНИЕ! ОБНАРУЖЕН БОСС СЕКТОРА!", "WARNING! SECTOR BOSS INBOUND!", "DİKKAT! SEKTÖR BOSSU YAKLAŞIYOR!" },
             ["toast_boss_timer_warning"] = new[] { "Уничтожьте босса до истечения таймера!", "Defeat the boss before time runs out!", "Süre dolmadan bossu yok et!" },
             ["toast_miniboss_incoming"] = new[] { "Мини-босс появился!", "Mini-boss appeared!", "Mini-boss ortaya çıktı!" },

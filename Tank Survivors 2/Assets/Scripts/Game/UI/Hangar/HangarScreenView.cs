@@ -150,7 +150,7 @@ namespace Game.UI.Hangar
             var run = RunSessionController.Instance;
             if (run != null && run.YandexShop != null)
             {
-                run.YandexShop.OnShopCatalogRefreshed += RebuildActiveTabContent;
+                run.YandexShop.OnShopCatalogRefreshed += HandleShopCatalogRefreshed;
             }
             SubscribePlatformEvents();
 
@@ -188,7 +188,7 @@ namespace Game.UI.Hangar
             var run = RunSessionController.Instance;
             if (run != null && run.YandexShop != null)
             {
-                run.YandexShop.OnShopCatalogRefreshed -= RebuildActiveTabContent;
+                run.YandexShop.OnShopCatalogRefreshed -= HandleShopCatalogRefreshed;
             }
             UnsubscribePlatformEvents();
         }
@@ -228,6 +228,7 @@ namespace Game.UI.Hangar
         private void HandleAuthStateChanged(bool isAuthorized)
         {
             RefreshAuthUiState(isAuthorized);
+            if (_activeTab == HangarTab.Leaderboard) RebuildActiveTabContent();
         }
 
         private void RefreshAuthUiState()
@@ -1305,7 +1306,8 @@ namespace Game.UI.Hangar
                 }
             }
 
-            if (_activeTab == HangarTab.Skins && tab != HangarTab.Skins)
+            if ((_activeTab == HangarTab.Skins || _activeTab == HangarTab.Shop) &&
+                tab != HangarTab.Skins && tab != HangarTab.Shop)
             {
                 RunSessionController.Instance?.Skins?.ClearPreview();
             }
@@ -1349,9 +1351,16 @@ namespace Game.UI.Hangar
                 UIThemeConfig.SetDualText(_authTopBtnLabel, LocalizationService.T("login_btn"));
             }
 
+            bool isTv = GameBootstrapper.Instance != null && GameBootstrapper.Instance.Platform != null && GameBootstrapper.Instance.Platform.IsTV;
+            if (isTv && _activeTab == HangarTab.Shop) _activeTab = HangarTab.Operations;
+
             for (int i = 0; i < 5; i++)
             {
                 bool active = (int)_activeTab == i;
+                if (i == (int)HangarTab.Shop)
+                {
+                    _tabButtons[i].gameObject.SetActive(!isTv);
+                }
                 if (i == (int)HangarTab.Skins)
                 {
                     bool skinsUnlocked = unlocks == null || unlocks.IsUnlocked(GameFeatureId.Skins);
@@ -1621,6 +1630,8 @@ namespace Game.UI.Hangar
         {
             var skins = run.Skins.GetVisibleSkins();
             if (skins == null) return;
+            var shop = run.YandexShop;
+            bool isTv = GameBootstrapper.Instance != null && GameBootstrapper.Instance.Platform != null && GameBootstrapper.Instance.Platform.IsTV;
 
             for (int i = 0; i < skins.Count; i++)
             {
@@ -1629,10 +1640,14 @@ namespace Game.UI.Hangar
                 bool owned = run.Skins.IsSkinOwned(sk);
                 bool equipped = run.Skins.ActiveSkin == sk;
                 bool isPreviewing = run.Skins.IsPreviewActive && run.Skins.PreviewSkin == sk;
+                bool isIapUnowned = !owned && sk.unlockType == SkinUnlockType.YanIAP;
+
+                // п. 1.6.3.4: на ТВ платные скины за Яны не показываются как покупаемые
+                if (isIapUnowned && isTv) continue;
 
                 Color borderColor = isPreviewing
                     ? UIThemeConfig.TacticalCyan
-                    : (equipped ? UIThemeConfig.ActionAmber : UIThemeConfig.BorderSubtle);
+                    : (equipped ? UIThemeConfig.ActionAmber : (isIapUnowned ? UIThemeConfig.ScrapGold : UIThemeConfig.BorderSubtle));
 
                 var card = CreateRowCard(104f, borderColor);
 
@@ -1663,7 +1678,7 @@ namespace Game.UI.Hangar
                 Color swatchColor = sk.isCustomColor
                     ? (isPreviewing ? run.Skins.DisplayedCustomColor : run.Skins.CustomColor)
                     : sk.GetEffectiveBaseTint(run.Skins.CustomColor, false);
-                var swatch = UIThemeConfig.CreatePanel(card.transform, "Swatch", swatchColor, sk.secondaryAccentColor, false);
+                var swatch = UIThemeConfig.CreatePanel(card.transform, "Swatch", swatchColor, isIapUnowned ? UIThemeConfig.ScrapGold : sk.secondaryAccentColor, false);
                 if (sk.isCustomColor) _activeCustomSkinRowSwatch = swatch;
                 var sRt = swatch.rectTransform;
                 sRt.anchorMin = new Vector2(0f, 0.5f);
@@ -1672,7 +1687,16 @@ namespace Game.UI.Hangar
                 sRt.anchoredPosition = new Vector2(14f, 0f);
                 sRt.sizeDelta = new Vector2(56f, 56f);
 
-                var t = UIThemeConfig.CreateText(card.transform, "Title", sk.title.Get(), 20f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+                string titleText = sk.title.Get();
+                if (isIapUnowned)
+                {
+                    titleText += $"  <color=#FFD24A>[{LocalizationService.T("shop_premium_badge")}]</color>";
+                }
+
+                var t = UIThemeConfig.CreateText(card.transform, "Title", titleText, 20f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+                t.enableAutoSizing = true;
+                t.fontSizeMin = 13f;
+                t.fontSizeMax = 20f;
                 t.rectTransform.anchorMin = new Vector2(0f, 0.52f);
                 t.rectTransform.anchorMax = new Vector2(0.71f, 0.94f);
                 t.rectTransform.offsetMin = new Vector2(86f, 0f);
@@ -1685,12 +1709,17 @@ namespace Game.UI.Hangar
                 d.rectTransform.offsetMax = Vector2.zero;
 
                 bool canBuyScrap = !owned && sk.unlockType == SkinUnlockType.Currency && run.HangarUpgrades.ScrapBalance >= sk.scrapCost;
-                bool isIap = !owned && sk.unlockType == SkinUnlockType.YanIAP;
                 bool isDailyReward = !owned && sk.unlockType == SkinUnlockType.DailyReward;
+                bool purchaseBusy = shop != null && shop.IsPurchaseInProgress;
+                ShopItemViewModel iapItem = default;
+                bool hasIapItem = isIapUnowned && shop != null && shop.TryGetShopItemForSkin(sk, out iapItem);
 
                 string caption;
                 Color btnBg;
                 Color btnFg;
+                Color? btnOutline = null;
+                bool btnInteractable = false;
+
                 if (equipped)
                 {
                     caption = LocalizationService.T("equipped_skin");
@@ -1702,44 +1731,106 @@ namespace Game.UI.Hangar
                     caption = LocalizationService.T("equip_skin");
                     btnBg = UIThemeConfig.TacticalCyan;
                     btnFg = Color.white;
+                    btnInteractable = true;
                 }
                 else if (isDailyReward)
                 {
                     caption = LocalizationService.T("skin_daily_reward_day2");
                     btnBg = new Color(0.18f, 0.25f, 0.36f, 1f);
                     btnFg = UIThemeConfig.ScrapGold;
+                    btnOutline = UIThemeConfig.ScrapGold;
+                    btnInteractable = true;
                 }
                 else if (sk.unlockType == SkinUnlockType.Currency)
                 {
                     caption = $"{LocalizationService.T("buy_btn")}\n{sk.scrapCost}";
                     btnBg = canBuyScrap ? UIThemeConfig.ActionAmber : UIThemeConfig.SurfaceElevated;
                     btnFg = canBuyScrap ? Color.white : UIThemeConfig.TextDisabled;
+                    btnInteractable = canBuyScrap;
+                }
+                else if (isIapUnowned)
+                {
+                    btnOutline = UIThemeConfig.ScrapGold;
+                    if (purchaseBusy)
+                    {
+                        caption = LocalizationService.T("shop_waiting_short");
+                        btnBg = UIThemeConfig.SurfaceElevated;
+                        btnFg = UIThemeConfig.TextSecondary;
+                        btnInteractable = false;
+                    }
+                    else if (hasIapItem)
+                    {
+                        caption = YandexShopService.FormatPriceLabel(in iapItem);
+                        btnBg = UIThemeConfig.ActionAmber;
+                        btnFg = Color.white;
+                        btnInteractable = true;
+                    }
+                    else
+                    {
+                        caption = LocalizationService.T("shop_unavailable_short");
+                        btnBg = UIThemeConfig.SurfaceElevated;
+                        btnFg = UIThemeConfig.TextSecondary;
+                        btnInteractable = true; // По клику запускаем безопасную повторную загрузку каталога
+                    }
                 }
                 else
                 {
-                    caption = LocalizationService.T("tab_shop");
-                    btnBg = isIap ? UIThemeConfig.ActionAmber : UIThemeConfig.SurfaceElevated;
-                    btnFg = isIap ? Color.white : UIThemeConfig.TextDisabled;
+                    caption = LocalizationService.T("locked_short");
+                    btnBg = UIThemeConfig.SurfaceElevated;
+                    btnFg = UIThemeConfig.TextDisabled;
                 }
 
-                Color? btnOutline = isDailyReward ? (Color?)UIThemeConfig.ScrapGold : null;
                 var btn = UIThemeConfig.CreateButton(card.transform, "SkinAction", caption, btnBg, btnFg, isDailyReward ? 13f : 16f, btnOutline);
                 btn.label.enableAutoSizing = true;
                 btn.label.fontSizeMin = 10f;
-                btn.label.fontSizeMax = isDailyReward ? 14f : 16f;
+                btn.label.fontSizeMax = isDailyReward ? 14f : 17f;
                 PlaceRowActionButton(btn.button.GetComponent<RectTransform>());
-                btn.button.interactable = !equipped && (owned || canBuyScrap || isIap || isDailyReward);
+                btn.button.interactable = btnInteractable;
+
+                if (isIapUnowned && !purchaseBusy && hasIapItem && iapItem.CurrencySprite != null)
+                {
+                    var curImg = UIThemeConfig.CreateIconImage(btn.button.transform, "YanIcon", iapItem.CurrencySprite, Color.white, new Vector2(24f, 24f));
+                    curImg.rectTransform.anchorMin = new Vector2(1f, 0.5f);
+                    curImg.rectTransform.anchorMax = new Vector2(1f, 0.5f);
+                    curImg.rectTransform.pivot = new Vector2(1f, 0.5f);
+                    curImg.rectTransform.anchoredPosition = new Vector2(-8f, 2f);
+                    btn.label.rectTransform.offsetMax = new Vector2(-36f, -4f);
+                }
+
+                string capturedProductId = hasIapItem && iapItem.Product != null ? iapItem.Product.yandexPurchaseId : sk.yandexProductId;
                 btn.button.onClick.AddListener(() =>
                 {
                     GameBootstrapper.Instance?.Audio?.PlayUiClick();
-                    if (owned) run.Skins.EquipSkin(sk);
+                    if (owned)
+                    {
+                        run.Skins.EquipSkin(sk);
+                    }
                     else if (sk.unlockType == SkinUnlockType.DailyReward)
                     {
                         OpenDailyRewardsModal();
                         return;
                     }
-                    else if (sk.unlockType == SkinUnlockType.Currency) run.Skins.TryBuySkinWithScrap(sk);
-                    else if (sk.unlockType == SkinUnlockType.YanIAP) SelectTab(HangarTab.Shop);
+                    else if (sk.unlockType == SkinUnlockType.Currency)
+                    {
+                        run.Skins.TryBuySkinWithScrap(sk);
+                    }
+                    else if (sk.unlockType == SkinUnlockType.YanIAP)
+                    {
+                        if (hasIapItem && shop != null)
+                        {
+                            shop.Purchase(capturedProductId);
+                        }
+                        else if (shop != null)
+                        {
+                            shop.RetryLoadCatalog();
+                            EventBus.Publish(new ToastEvent
+                            {
+                                Message = LocalizationService.T("shop_unavailable"),
+                                AccentColor = UIThemeConfig.ActionAmber
+                            });
+                        }
+                        return;
+                    }
                     RebuildActiveTabContent();
                 });
             }
@@ -1750,53 +1841,205 @@ namespace Game.UI.Hangar
             var shop = run.YandexShop;
             if (shop == null || !shop.IsShopAvailable || shop.VisibleItems.Count == 0)
             {
-                var empty = CreateRowCard(96f, UIThemeConfig.BorderSubtle);
-                var msg = UIThemeConfig.CreateText(empty.transform, "Empty", LocalizationService.T("shop_unavailable"), 19f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center);
-                UIThemeConfig.StretchFull(msg.rectTransform, 16f, 10f, 16f, 10f);
+                var empty = CreateRowCard(104f, UIThemeConfig.BorderSubtle);
+                var msg = UIThemeConfig.CreateText(empty.transform, "Empty", LocalizationService.T("shop_unavailable"), 18f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left);
+                msg.enableAutoSizing = true;
+                msg.fontSizeMin = 12f;
+                msg.fontSizeMax = 18f;
+                msg.rectTransform.anchorMin = new Vector2(0f, 0f);
+                msg.rectTransform.anchorMax = new Vector2(0.71f, 1f);
+                msg.rectTransform.offsetMin = new Vector2(16f, 8f);
+                msg.rectTransform.offsetMax = new Vector2(-6f, -8f);
+
+                var retryBtn = UIThemeConfig.CreateButton(empty.transform, "RetryShopBtn", LocalizationService.T("shop_retry_btn"), UIThemeConfig.TacticalCyan, Color.white, 16f);
+                PlaceRowActionButton(retryBtn.button.GetComponent<RectTransform>());
+                retryBtn.button.interactable = shop != null && !shop.IsPurchaseInProgress;
+                retryBtn.button.onClick.AddListener(() =>
+                {
+                    GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                    shop?.RetryLoadCatalog();
+                });
                 return;
             }
+
+            if (shop.IsPurchaseInProgress)
+            {
+                var waitCard = CreateRowCard(54f, UIThemeConfig.TacticalCyan);
+                var waitTxt = UIThemeConfig.CreateText(waitCard.transform, "WaitStatus", LocalizationService.T("shop_waiting_payment"), 16f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
+                UIThemeConfig.StretchFull(waitTxt.rectTransform, 14f, 4f, 14f, 4f);
+            }
+
+#if UNITY_EDITOR
+            if (shop.HasEditorFallbackItems)
+            {
+                var hintCard = CreateRowCard(42f, UIThemeConfig.BorderSubtle);
+                var hintTxt = UIThemeConfig.CreateText(hintCard.transform, "EditorHint", LocalizationService.T("shop_editor_mock_hint"), 14f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center);
+                UIThemeConfig.StretchFull(hintTxt.rectTransform, 12f, 2f, 12f, 2f);
+            }
+#endif
+
+            bool purchaseBusy = shop.IsPurchaseInProgress;
 
             for (int i = 0; i < shop.VisibleItems.Count; i++)
             {
                 ShopItemViewModel item = shop.VisibleItems[i];
                 if (item.Product == null) continue;
 
-                var card = CreateRowCard(108f, item.IsOwnedPermanent ? UIThemeConfig.HpGreen : UIThemeConfig.ActionAmber);
+                TankSkinData linkedSkin = item.Product.unlockSkin;
+                if (linkedSkin == null && shop.TryGetSkinIdForProduct(item.Product.yandexPurchaseId, out string mappedSkinId))
+                {
+                    linkedSkin = run.Catalog.FindSkinExact(mappedSkinId);
+                }
+
+                bool isSkinProduct = linkedSkin != null;
+                bool isSkinEquipped = isSkinProduct && run.Skins != null && run.Skins.ActiveSkin == linkedSkin;
+                bool isSkinPreviewing = isSkinProduct && run.Skins != null && run.Skins.IsPreviewActive && run.Skins.PreviewSkin == linkedSkin;
+                bool isPremiumUnownedSkin = isSkinProduct && !item.IsOwnedPermanent;
+
+                Color cardBorder = isSkinPreviewing
+                    ? UIThemeConfig.TacticalCyan
+                    : (item.IsOwnedPermanent ? UIThemeConfig.HpGreen : (isPremiumUnownedSkin ? UIThemeConfig.ScrapGold : UIThemeConfig.ActionAmber));
+                var card = CreateRowCard(108f, cardBorder);
+
+                // Предпросмотр 3D-скина на подиуме прямо из вкладки магазина
+                if (isSkinProduct)
+                {
+                    card.raycastTarget = true;
+                    var rowBtn = card.gameObject.AddComponent<UnityEngine.UI.Button>();
+                    rowBtn.targetGraphic = card;
+                    var rowColors = rowBtn.colors;
+                    rowColors.normalColor = Color.white;
+                    rowColors.highlightedColor = new Color(1.06f, 1.06f, 1.06f, 1f);
+                    rowColors.pressedColor = new Color(0.92f, 0.94f, 0.98f, 1f);
+                    rowColors.selectedColor = Color.white;
+                    rowBtn.colors = rowColors;
+                    rowBtn.onClick.AddListener(() =>
+                    {
+                        GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                        if (isSkinEquipped && !linkedSkin.isCustomColor)
+                        {
+                            run.Skins.ClearPreview();
+                        }
+                        else
+                        {
+                            run.Skins.SetPreviewSkin(linkedSkin.skinId);
+                        }
+                    });
+                }
+
                 string title = !string.IsNullOrEmpty(item.SdkInfo.Title) ? item.SdkInfo.Title : item.Product.fallbackTitle.Get();
+                if (isPremiumUnownedSkin)
+                {
+                    title += $"  <color=#FFD24A>[{LocalizationService.T("shop_premium_badge")}]</color>";
+                }
                 string desc = !string.IsNullOrEmpty(item.SdkInfo.Description) ? item.SdkInfo.Description : item.Product.fallbackDescription.Get();
 
+                float textLeft = 16f;
+                if (isSkinProduct)
+                {
+                    Color swatchColor = linkedSkin.GetEffectiveBaseTint(run.Skins.CustomColor, false);
+                    var swatch = UIThemeConfig.CreatePanel(card.transform, "Swatch", swatchColor, linkedSkin.secondaryAccentColor, false);
+                    var sRt = swatch.rectTransform;
+                    sRt.anchorMin = new Vector2(0f, 0.5f);
+                    sRt.anchorMax = new Vector2(0f, 0.5f);
+                    sRt.pivot = new Vector2(0f, 0.5f);
+                    sRt.anchoredPosition = new Vector2(14f, 0f);
+                    sRt.sizeDelta = new Vector2(56f, 56f);
+                    textLeft = 86f;
+                }
+
                 var t = UIThemeConfig.CreateText(card.transform, "Title", title, 20f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+                t.enableAutoSizing = true;
+                t.fontSizeMin = 13f;
+                t.fontSizeMax = 20f;
                 t.rectTransform.anchorMin = new Vector2(0f, 0.52f);
                 t.rectTransform.anchorMax = new Vector2(0.70f, 0.94f);
-                t.rectTransform.offsetMin = new Vector2(16f, 0f);
+                t.rectTransform.offsetMin = new Vector2(textLeft, 0f);
                 t.rectTransform.offsetMax = Vector2.zero;
 
                 var d = UIThemeConfig.CreateText(card.transform, "Desc", desc, 15f, UIThemeConfig.TextSecondary);
                 d.rectTransform.anchorMin = new Vector2(0f, 0.08f);
                 d.rectTransform.anchorMax = new Vector2(0.70f, 0.52f);
-                d.rectTransform.offsetMin = new Vector2(16f, 0f);
+                d.rectTransform.offsetMin = new Vector2(textLeft, 0f);
                 d.rectTransform.offsetMax = Vector2.zero;
 
-                string priceLabel = item.IsOwnedPermanent
-                    ? LocalizationService.T("purchased")
-                    : $"{item.SdkInfo.PriceText} {(item.CurrencySprite == null ? item.SdkInfo.CurrencyCode : string.Empty)}".Trim();
+                string btnLabel;
+                Color btnBg;
+                Color btnFg;
+                Color? btnOutline = isPremiumUnownedSkin ? (Color?)UIThemeConfig.ScrapGold : null;
+                bool btnInteractable;
+                bool showYanIcon = false;
 
-                var btn = UIThemeConfig.CreateButton(card.transform, "BuyBtn", priceLabel, item.IsOwnedPermanent ? UIThemeConfig.SurfaceElevated : UIThemeConfig.HpGreen, item.IsOwnedPermanent ? UIThemeConfig.TextSecondary : Color.white, 18f);
-                PlaceRowActionButton(btn.button.GetComponent<RectTransform>());
-                btn.button.interactable = !item.IsOwnedPermanent;
-
-                if (!item.IsOwnedPermanent && item.CurrencySprite != null)
+                if (item.IsOwnedPermanent && isSkinProduct)
                 {
-                    var curImg = UIThemeConfig.CreateIconImage(btn.button.transform, "YanIcon", item.CurrencySprite, Color.white, new Vector2(26f, 26f));
+                    if (isSkinEquipped)
+                    {
+                        btnLabel = LocalizationService.T("equipped_skin");
+                        btnBg = UIThemeConfig.HpGreen;
+                        btnFg = Color.white;
+                        btnInteractable = false;
+                    }
+                    else
+                    {
+                        btnLabel = LocalizationService.T("equip_skin");
+                        btnBg = UIThemeConfig.TacticalCyan;
+                        btnFg = Color.white;
+                        btnInteractable = true;
+                    }
+                }
+                else if (item.IsOwnedPermanent)
+                {
+                    btnLabel = LocalizationService.T("purchased");
+                    btnBg = UIThemeConfig.SurfaceElevated;
+                    btnFg = UIThemeConfig.TextSecondary;
+                    btnInteractable = false;
+                }
+                else if (purchaseBusy)
+                {
+                    btnLabel = LocalizationService.T("shop_waiting_short");
+                    btnBg = UIThemeConfig.SurfaceElevated;
+                    btnFg = UIThemeConfig.TextSecondary;
+                    btnInteractable = false;
+                }
+                else
+                {
+                    btnLabel = YandexShopService.FormatPriceLabel(in item);
+                    btnBg = isPremiumUnownedSkin ? UIThemeConfig.ActionAmber : UIThemeConfig.HpGreen;
+                    btnFg = Color.white;
+                    btnInteractable = true;
+                    showYanIcon = item.CurrencySprite != null;
+                }
+
+                var btn = UIThemeConfig.CreateButton(card.transform, "BuyBtn", btnLabel, btnBg, btnFg, 17f, btnOutline);
+                btn.label.enableAutoSizing = true;
+                btn.label.fontSizeMin = 10f;
+                btn.label.fontSizeMax = 18f;
+                PlaceRowActionButton(btn.button.GetComponent<RectTransform>());
+                btn.button.interactable = btnInteractable;
+
+                if (showYanIcon)
+                {
+                    var curImg = UIThemeConfig.CreateIconImage(btn.button.transform, "YanIcon", item.CurrencySprite, Color.white, new Vector2(24f, 24f));
                     curImg.rectTransform.anchorMin = new Vector2(1f, 0.5f);
                     curImg.rectTransform.anchorMax = new Vector2(1f, 0.5f);
                     curImg.rectTransform.pivot = new Vector2(1f, 0.5f);
-                    curImg.rectTransform.anchoredPosition = new Vector2(-10f, 2f);
-                    btn.label.rectTransform.offsetMax = new Vector2(-42f, -4f);
+                    curImg.rectTransform.anchoredPosition = new Vector2(-8f, 2f);
+                    btn.label.rectTransform.offsetMax = new Vector2(-36f, -4f);
                 }
 
                 string prodId = item.Product.yandexPurchaseId;
-                btn.button.onClick.AddListener(() => shop.Purchase(prodId));
+                bool captureEquip = item.IsOwnedPermanent && isSkinProduct && !isSkinEquipped;
+                btn.button.onClick.AddListener(() =>
+                {
+                    GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                    if (captureEquip)
+                    {
+                        run.Skins?.EquipSkin(linkedSkin);
+                        RebuildActiveTabContent();
+                        return;
+                    }
+                    shop.Purchase(prodId);
+                });
             }
         }
 
@@ -1823,7 +2066,32 @@ namespace Game.UI.Hangar
             stRt.sizeDelta = new Vector2(0f, 30f);
             _localLbTitleRefs.Add(statusTitleRef);
 
-            GameBootstrapper.Instance?.Platform?.FetchLeaderboard("score", snap =>
+            bool isAuth = GameBootstrapper.Instance != null && GameBootstrapper.Instance.Platform != null && GameBootstrapper.Instance.Platform.IsAuthorized;
+            if (!isAuth)
+            {
+                var guestCard = CreateRowCard(72f, UIThemeConfig.ActionAmber);
+                var guestHint = UIThemeConfig.CreateText(guestCard.transform, "GuestHint", LocalizationService.T("lb_guest_hint"), 15f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left);
+                guestHint.enableAutoSizing = true;
+                guestHint.fontSizeMin = 11f;
+                guestHint.fontSizeMax = 15f;
+                guestHint.rectTransform.anchorMin = new Vector2(0f, 0f);
+                guestHint.rectTransform.anchorMax = new Vector2(0.71f, 1f);
+                guestHint.rectTransform.offsetMin = new Vector2(16f, 6f);
+                guestHint.rectTransform.offsetMax = new Vector2(-6f, -6f);
+
+                var signBtn = UIThemeConfig.CreateButton(guestCard.transform, "LbAuthBtn", LocalizationService.T("login_btn"), UIThemeConfig.TacticalCyan, Color.white, 14f);
+                signBtn.label.enableAutoSizing = true;
+                signBtn.label.fontSizeMin = 10f;
+                signBtn.label.fontSizeMax = 14f;
+                PlaceRowActionButton(signBtn.button.GetComponent<RectTransform>());
+                signBtn.button.onClick.AddListener(() =>
+                {
+                    GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                    GameBootstrapper.Instance?.Platform?.OpenAuthDialog();
+                });
+            }
+
+            GameBootstrapper.Instance?.Platform?.FetchLeaderboard(Game.Platform.LeaderboardExtraDataHelper.MainLeaderboardName, snap =>
             {
                 if (this == null || _activeTab != HangarTab.Leaderboard || status == null) return;
 
@@ -2128,12 +2396,38 @@ namespace Game.UI.Hangar
             RunSessionController.Instance?.DailyRewards?.ResetDailyClaimTimerForTest();
             Debug.Log("[DailyRewards] Claim timer reset for test.");
         }
+
+        [ContextMenu("Shop/Simulate Purchase Success (skin_royal)")]
+        private void ContextSimulateRoyalPurchaseSuccess()
+        {
+            RunSessionController.Instance?.YandexShop?.SimulatePurchaseSuccess(YandexShopService.RoyalProductId);
+        }
+
+        [ContextMenu("Shop/Simulate Purchase Failed")]
+        private void ContextSimulateRoyalPurchaseFailed()
+        {
+            RunSessionController.Instance?.YandexShop?.SimulatePurchaseFailed(YandexShopService.RoyalProductId);
+        }
+
+        [ContextMenu("Shop/Reset Royal Ownership (Test)")]
+        private void ContextResetRoyalOwnership()
+        {
+            RunSessionController.Instance?.YandexShop?.ResetRoyalOwnershipForTest();
+        }
 #endif
+
+        private void HandleShopCatalogRefreshed()
+        {
+            if (_activeTab == HangarTab.Skins || _activeTab == HangarTab.Shop)
+            {
+                RebuildActiveTabContent();
+            }
+        }
 
         private void OnSkinChanged(SkinChangedEvent e)
         {
             if (_suppressSkinListRebuild) return;
-            if (_activeTab == HangarTab.Skins) RebuildActiveTabContent();
+            if (_activeTab == HangarTab.Skins || _activeTab == HangarTab.Shop) RebuildActiveTabContent();
         }
     }
 

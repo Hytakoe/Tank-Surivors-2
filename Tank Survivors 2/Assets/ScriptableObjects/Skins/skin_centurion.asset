@@ -24,9 +24,9 @@ MonoBehaviour:
     en: Elite commander gold-plated alloy finish.
     tr: "Elit alt\u0131n kaplama."
   previewIcon: {fileID: 0}
-  unlockType: 3
-  scrapCost: 0
-  yandexProductId: skin_centurion
+  unlockType: 1
+  scrapCost: 900
+  yandexProductId: 
   secretCode: 
   hideUntilUnlocked: 0
   isCustomColor: 0

@@ -12,6 +12,8 @@ namespace Game.Platform
     public static class LeaderboardExtraDataHelper
     {
         public const int CurrentVersion = 1;
+        public const string MainLeaderboardName = "score";
+        public const int MaxExtraDataLength = 200;
 
         [Serializable]
         private struct ExtraDataPayload
@@ -28,7 +30,13 @@ namespace Game.Platform
                 v = CurrentVersion,
                 t = safeTitle
             };
-            return JsonUtility.ToJson(payload);
+            string json = JsonUtility.ToJson(payload);
+            if (json.Length > MaxExtraDataLength)
+            {
+                payload.t = string.Empty;
+                json = JsonUtility.ToJson(payload);
+            }
+            return json;
         }
 
         public static bool TryParseTitleId(string extraData, out string titleId)

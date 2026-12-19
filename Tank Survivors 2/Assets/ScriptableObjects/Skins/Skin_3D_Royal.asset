@@ -24,9 +24,9 @@ MonoBehaviour:
     en: Pearl-gold plating, diadem crown and winged thrusters.
     tr: "\u0130nci-alt\u0131n z\u0131rh, ta\xE7 ve kanatl\u0131 iticiler."
   previewIcon: {fileID: 0}
-  unlockType: 1
-  scrapCost: 1500
-  yandexProductId: 
+  unlockType: 3
+  scrapCost: 0
+  yandexProductId: skin_royal
   secretCode: 
   hideUntilUnlocked: 0
   isCustomColor: 0

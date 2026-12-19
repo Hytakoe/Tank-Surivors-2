@@ -10,6 +10,7 @@ namespace Game.Platform
         public string Title;
         public string Description;
         public string PriceText;
+        public string FullPriceText;
         public string CurrencyCode;
         public string CurrencyImageUrl;
         public bool IsConsumable;

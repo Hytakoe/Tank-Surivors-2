@@ -25,7 +25,7 @@ MonoBehaviour:
     tr: "\u0130stedi\u011Fin tank z\u0131rh rengini se\xE7."
   previewIcon: {fileID: 0}
   unlockType: 1
-  scrapCost: 500
+  scrapCost: 10000
   yandexProductId: 
   secretCode: 
   hideUntilUnlocked: 0

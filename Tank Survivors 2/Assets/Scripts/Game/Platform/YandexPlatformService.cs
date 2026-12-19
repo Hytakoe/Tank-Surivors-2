@@ -20,8 +20,11 @@ namespace Game.Platform
     /// </summary>
     public sealed class YandexPlatformService : MonoBehaviour, IPlatformService
     {
+        public const string MainLeaderboardName = LeaderboardExtraDataHelper.MainLeaderboardName;
+
         private const float CloudSaveThrottleSeconds = 5f;
         private const float LeaderboardCacheTtlSeconds = 30f;
+        private const float LeaderboardRequestTimeoutSeconds = 15f;
 
         private struct CachedLeaderboard
         {
@@ -47,6 +50,8 @@ namespace Game.Platform
         private readonly Dictionary<string, Sprite> _currencySpriteCache = new Dictionary<string, Sprite>(4);
         private readonly Dictionary<string, CachedLeaderboard> _lbCache = new Dictionary<string, CachedLeaderboard>(2);
         private readonly Dictionary<string, List<Action<LeaderboardSnapshot>>> _lbInFlightCallbacks = new Dictionary<string, List<Action<LeaderboardSnapshot>>>(2);
+        private readonly Dictionary<string, float> _lbInFlightStartedAt = new Dictionary<string, float>(2);
+        private readonly HashSet<string> _inFlightConsumeTokens = new HashSet<string>(StringComparer.Ordinal);
 
         private Action _onReadyCallback;
         private Action<string> _onGrantPurchaseReward;
@@ -175,11 +180,29 @@ namespace Game.Platform
             YG2.onErrorRewardedAdv += HandleRewardedClosed;
 
 #if Payments_yg
+            YG2.onGetPayments -= HandleSdkPaymentsUpdated;
+            YG2.onGetPayments += HandleSdkPaymentsUpdated;
+
             YG2.onPurchaseSuccess -= HandlePurchaseSuccess;
             YG2.onPurchaseSuccess += HandlePurchaseSuccess;
 
             YG2.onPurchaseFailed -= HandlePurchaseFailed;
             YG2.onPurchaseFailed += HandlePurchaseFailed;
+
+            YG2.onPurchaseReceived -= HandlePurchaseReceived;
+            YG2.onPurchaseReceived += HandlePurchaseReceived;
+
+            YG2.onGetPendingPurchases -= HandleGetPendingPurchases;
+            YG2.onGetPendingPurchases += HandleGetPendingPurchases;
+
+            YG2.onGetPendingPurchasesFailed -= HandleGetPendingPurchasesFailed;
+            YG2.onGetPendingPurchasesFailed += HandleGetPendingPurchasesFailed;
+
+            YG2.onPurchaseConsumed -= HandlePurchaseConsumed;
+            YG2.onPurchaseConsumed += HandlePurchaseConsumed;
+
+            YG2.onPurchaseConsumeFailed -= HandlePurchaseConsumeFailed;
+            YG2.onPurchaseConsumeFailed += HandlePurchaseConsumeFailed;
 #endif
         }
 
@@ -198,8 +221,14 @@ namespace Game.Platform
             YG2.onErrorRewardedAdv -= HandleRewardedClosed;
 
 #if Payments_yg
+            YG2.onGetPayments -= HandleSdkPaymentsUpdated;
             YG2.onPurchaseSuccess -= HandlePurchaseSuccess;
             YG2.onPurchaseFailed -= HandlePurchaseFailed;
+            YG2.onPurchaseReceived -= HandlePurchaseReceived;
+            YG2.onGetPendingPurchases -= HandleGetPendingPurchases;
+            YG2.onGetPendingPurchasesFailed -= HandleGetPendingPurchasesFailed;
+            YG2.onPurchaseConsumed -= HandlePurchaseConsumed;
+            YG2.onPurchaseConsumeFailed -= HandlePurchaseConsumeFailed;
 #endif
         }
 
@@ -409,14 +438,35 @@ namespace Game.Platform
         {
             _onCatalogUpdated = onUpdated;
             _onGrantPurchaseReward = onGrantPurchaseReward;
-            _activeCatalog.Clear();
 
             if (IsTV)
             {
+                _activeCatalog.Clear();
                 // п. 1.6.3.4: на ТВ инап-покупки запрещены и полностью скрываются
                 _onCatalogUpdated?.Invoke(_activeCatalog);
                 return;
             }
+
+            RebuildActiveCatalogFromSdk();
+
+#if Payments_yg
+            // Безопасное авто-потребление незавершённых покупок (если AutoConsume включён — придут в onPurchaseSuccess,
+            // если выключен — через GetPendingPurchases / onPurchaseReceived с проверкой токена).
+            // Не вызываем _onGrantPurchaseReward вручную перед ConsumePurchases(true), чтобы исключить двойную выдачу.
+            YG2.ConsumePurchases(true);
+            YG2.GetPendingPurchases();
+#else
+#if UNITY_EDITOR
+            Debug.Log("[YandexPlatformService] Payments module (Payments_yg) not imported yet. Editor preview catalog active.");
+#endif
+#endif
+            _onCatalogUpdated?.Invoke(_activeCatalog);
+        }
+
+        private void RebuildActiveCatalogFromSdk()
+        {
+            _activeCatalog.Clear();
+            if (IsTV) return;
 
 #if Payments_yg
             if (YG2.purchases != null)
@@ -432,35 +482,23 @@ namespace Game.Platform
                         Title = p.title,
                         Description = p.description,
                         PriceText = p.priceValue,
+                        FullPriceText = p.price,
                         CurrencyCode = p.priceCurrencyCode,
                         CurrencyImageUrl = p.currencyImageURL,
                         IsConsumable = true,
                         IsAvailableInConsole = true,
-                        IsPurchased = p.consumed == false
+                        IsPurchased = !p.consumed
                     });
-
-                    // п. 1.13.1: авто-выдача и консумирование незавершенных покупок
-                    if (!p.consumed && _onGrantPurchaseReward != null)
-                    {
-                        _onGrantPurchaseReward.Invoke(p.id);
-                    }
                 }
             }
-            YG2.ConsumePurchases();
-#else
-#if UNITY_EDITOR
-            // Резервный каталог симуляции в Редакторе до импорта Payments.unitypackage (в релизе скрыт если Payments не подключен)
-            Debug.Log("[YandexPlatformService] Payments module (Payments_yg) not imported yet. Editor preview catalog active; import YG2 Payments v1.02 before WebGL release.");
 #endif
-#endif
-            _onCatalogUpdated?.Invoke(_activeCatalog);
         }
 
         public IReadOnlyList<CatalogProductInfo> GetActiveCatalog() => _activeCatalog;
 
         public void BuyProduct(string productId, Action<string> onSuccess, Action<string> onFailed)
         {
-            if (IsTV)
+            if (IsTV || string.IsNullOrEmpty(productId))
             {
                 onFailed?.Invoke(productId);
                 return;
@@ -473,17 +511,24 @@ namespace Game.Platform
             SetGameplayState(false, true);
             YG2.BuyPayments(productId);
 #else
-            onFailed?.Invoke(productId);
             _pendingBuySuccess = null;
             _pendingBuyFailed = null;
+            onFailed?.Invoke(productId);
 #endif
         }
 
 #if Payments_yg
+        private void HandleSdkPaymentsUpdated()
+        {
+            RebuildActiveCatalogFromSdk();
+            _onCatalogUpdated?.Invoke(_activeCatalog);
+        }
+
         private void HandlePurchaseSuccess(string productId)
         {
             _onGrantPurchaseReward?.Invoke(productId);
-            YG2.ConsumePurchases();
+            // Передаём false, чтобы не вызывать повторно onPurchaseSuccess и не дублировать выдачу
+            YG2.ConsumePurchases(false);
             SaveProgress(true);
 
             Action<string> cb = _pendingBuySuccess;
@@ -499,7 +544,79 @@ namespace Game.Platform
             _pendingBuySuccess = null;
             _pendingBuyFailed = null;
             ApplyAudioAndTimeScale();
-            cb?.Invoke(string.Empty);
+            cb?.Invoke(productId ?? string.Empty);
+        }
+
+        private void HandlePurchaseReceived(YG.Utils.Pay.PaymentTransaction tx)
+        {
+            if (tx == null || string.IsNullOrEmpty(tx.productID)) return;
+            ProcessPendingTransaction(tx, notifyPendingBuyCallback: true);
+        }
+
+        private void HandleGetPendingPurchases(YG.Utils.Pay.PaymentTransaction[] txs)
+        {
+            if (txs == null || txs.Length == 0) return;
+            for (int i = 0; i < txs.Length; i++)
+            {
+                var tx = txs[i];
+                if (tx == null || string.IsNullOrEmpty(tx.productID)) continue;
+                ProcessPendingTransaction(tx, notifyPendingBuyCallback: false);
+            }
+        }
+
+        private void HandleGetPendingPurchasesFailed(string error)
+        {
+            if (!string.IsNullOrEmpty(error))
+            {
+                Debug.LogWarning($"[YandexPlatformService] GetPendingPurchases failed: {error}");
+            }
+        }
+
+        private void ProcessPendingTransaction(YG.Utils.Pay.PaymentTransaction tx, bool notifyPendingBuyCallback)
+        {
+            EnsureSaveCollectionsInitialized();
+            bool hasToken = !string.IsNullOrEmpty(tx.purchaseToken);
+            bool alreadyProcessed = hasToken && YG2.saves.processedPurchaseTokens.Contains(tx.purchaseToken);
+
+            if (!alreadyProcessed)
+            {
+                _onGrantPurchaseReward?.Invoke(tx.productID);
+                if (hasToken)
+                {
+                    YG2.saves.processedPurchaseTokens.Add(tx.purchaseToken);
+                    if (YG2.saves.processedPurchaseTokens.Count > 200)
+                    {
+                        YG2.saves.processedPurchaseTokens.RemoveAt(0);
+                    }
+                }
+                SaveProgress(true);
+            }
+
+            if (hasToken && _inFlightConsumeTokens.Add(tx.purchaseToken))
+            {
+                YG2.ConsumePurchaseByToken(tx.purchaseToken);
+            }
+
+            if (notifyPendingBuyCallback)
+            {
+                Action<string> cb = _pendingBuySuccess;
+                _pendingBuySuccess = null;
+                _pendingBuyFailed = null;
+                ApplyAudioAndTimeScale();
+                cb?.Invoke(tx.productID);
+            }
+        }
+
+        private void HandlePurchaseConsumed(string purchaseToken)
+        {
+            if (!string.IsNullOrEmpty(purchaseToken))
+                _inFlightConsumeTokens.Remove(purchaseToken);
+        }
+
+        private void HandlePurchaseConsumeFailed(string purchaseToken)
+        {
+            if (!string.IsNullOrEmpty(purchaseToken))
+                _inFlightConsumeTokens.Remove(purchaseToken);
         }
 #endif
 
@@ -584,7 +701,7 @@ namespace Game.Platform
 
         public void SubmitLeaderboardScore(string leaderboardName, int score, string extraData)
         {
-            if (score <= 0) return;
+            if (string.IsNullOrEmpty(leaderboardName) || score <= 0) return;
             if (!string.IsNullOrEmpty(extraData))
             {
                 YG2.SetLeaderboard(leaderboardName, score, extraData);
@@ -614,13 +731,21 @@ namespace Game.Platform
 
             if (_lbInFlightCallbacks.TryGetValue(leaderboardName, out List<Action<LeaderboardSnapshot>> pending))
             {
-                if (onLoaded != null) pending.Add(onLoaded);
-                return;
+                bool timedOut = _lbInFlightStartedAt.TryGetValue(leaderboardName, out float startedAt) &&
+                                Time.realtimeSinceStartup - startedAt > LeaderboardRequestTimeoutSeconds;
+                if (!timedOut)
+                {
+                    if (onLoaded != null) pending.Add(onLoaded);
+                    return;
+                }
+                _lbInFlightCallbacks.Remove(leaderboardName);
+                _lbInFlightStartedAt.Remove(leaderboardName);
             }
 
             var callbacks = new List<Action<LeaderboardSnapshot>>(4);
             if (onLoaded != null) callbacks.Add(onLoaded);
             _lbInFlightCallbacks[leaderboardName] = callbacks;
+            _lbInFlightStartedAt[leaderboardName] = Time.realtimeSinceStartup;
 
             void OnLoaded(LBData data)
             {
@@ -641,6 +766,7 @@ namespace Game.Platform
                     HasValue = true
                 };
 
+                _lbInFlightStartedAt.Remove(leaderboardName);
                 if (_lbInFlightCallbacks.TryGetValue(leaderboardName, out List<Action<LeaderboardSnapshot>> listeners))
                 {
                     _lbInFlightCallbacks.Remove(leaderboardName);
@@ -665,11 +791,16 @@ namespace Game.Platform
             {
                 int currentRank = data.currentPlayer != null ? data.currentPlayer.rank : 0;
                 int currentScore = data.currentPlayer != null ? data.currentPlayer.score : 0;
-                int len = Mathf.Min(topCount, data.players.Length);
-                snap.TopPlayers = new LeaderboardEntryInfo[len];
-                for (int i = 0; i < len; i++)
+                int maxLen = Mathf.Min(topCount, data.players.Length);
+                var filtered = new List<LeaderboardEntryInfo>(maxLen);
+                for (int i = 0; i < maxLen; i++)
                 {
                     LBPlayerData p = data.players[i];
+                    if (p == null) continue;
+                    // Пропускаем заглушку YGInsides.NoLBData для пустой таблицы
+                    bool isDummyNoData = (string.IsNullOrEmpty(p.name) || p.name == "no data") && p.rank <= 0 && p.score <= 0;
+                    if (isDummyNoData) continue;
+
                     string extra = ReadExtraData(p);
                     string uid = ReadUniqueId(p);
                     LeaderboardExtraDataHelper.TryParseTitleId(extra, out string parsedTitle);
@@ -677,7 +808,7 @@ namespace Game.Platform
                         (!string.IsNullOrEmpty(localPlayerId) && !string.IsNullOrEmpty(uid) && string.Equals(uid, localPlayerId, StringComparison.Ordinal)) ||
                         (currentRank > 0 && p.rank == currentRank && p.score == currentScore);
 
-                    snap.TopPlayers[i] = new LeaderboardEntryInfo
+                    filtered.Add(new LeaderboardEntryInfo
                     {
                         Rank = p.rank,
                         PlayerName = string.IsNullOrEmpty(p.name) || p.name == "no data" ? "-" : p.name,
@@ -686,8 +817,9 @@ namespace Game.Platform
                         TitleId = isLocal ? localEquippedTitle : parsedTitle,
                         UniqueId = uid,
                         IsCurrentPlayer = isLocal
-                    };
+                    });
                 }
+                snap.TopPlayers = filtered.Count > 0 ? filtered.ToArray() : Array.Empty<LeaderboardEntryInfo>();
 
                 if (data.currentPlayer != null && data.currentPlayer.rank > 0)
                 {

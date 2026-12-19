@@ -84,8 +84,15 @@ namespace Game.Cosmetics
         {
             if (skin == null) return false;
             if (skin.unlockType == SkinUnlockType.DefaultFree) return true;
-            if (YG2.saves == null || YG2.saves.ownedSkinIds == null) return false;
-            return YG2.saves.ownedSkinIds.Contains(skin.skinId);
+            if (YG2.saves == null) return false;
+            if (YG2.saves.ownedSkinIds != null && YG2.saves.ownedSkinIds.Contains(skin.skinId))
+                return true;
+            if (skin.unlockType == SkinUnlockType.YanIAP &&
+                !string.IsNullOrEmpty(skin.yandexProductId) &&
+                YG2.saves.ownedPermanentProductIds != null &&
+                YG2.saves.ownedPermanentProductIds.Contains(skin.yandexProductId))
+                return true;
+            return false;
         }
 
         public bool TryBuySkinWithScrap(TankSkinData skin)
@@ -286,6 +293,37 @@ namespace Game.Cosmetics
             PreviewSkin = null;
             PreviewCustomColor = null;
         }
+
+        public bool EnsureSkinUnlockedWithoutEquip(string skinId, bool saveImmediately = true)
+        {
+            if (string.IsNullOrEmpty(skinId) || YG2.saves == null) return false;
+            if (YG2.saves.ownedSkinIds == null) YG2.saves.ownedSkinIds = new List<string>();
+            if (YG2.saves.ownedSkinIds.Contains(skinId)) return false;
+            YG2.saves.ownedSkinIds.Add(skinId);
+            if (saveImmediately) _platform?.SaveProgress(true);
+            return true;
+        }
+
+#if UNITY_EDITOR
+        public void ResetSkinOwnershipForTest(string skinId, string productId)
+        {
+            if (YG2.saves != null)
+            {
+                if (!string.IsNullOrEmpty(skinId) && YG2.saves.ownedSkinIds != null)
+                    YG2.saves.ownedSkinIds.Remove(skinId);
+                if (!string.IsNullOrEmpty(productId) && YG2.saves.ownedPermanentProductIds != null)
+                    YG2.saves.ownedPermanentProductIds.Remove(productId);
+                if (!string.IsNullOrEmpty(skinId) && string.Equals(YG2.saves.equippedSkinId, skinId, StringComparison.Ordinal))
+                {
+                    YG2.saves.equippedSkinId = DefaultSkinId;
+                    ActiveSkin = _catalog != null ? _catalog.FindSkin(DefaultSkinId) : null;
+                }
+            }
+            ClearPreviewInternal();
+            _platform?.SaveProgress(true);
+            EventBus.Publish(new SkinChangedEvent { SkinId = ActiveSkin != null ? ActiveSkin.skinId : DefaultSkinId });
+        }
+#endif
 
         private static void UnlockSkinInternal(string skinId)
         {

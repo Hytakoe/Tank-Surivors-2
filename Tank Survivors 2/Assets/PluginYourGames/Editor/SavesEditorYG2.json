@@ -7,7 +7,7 @@
         false,
         false
     ],
-    "idSave": 1685,
+    "idSave": 1689,
     "schemaVersion": 1,
     "scrapBalance": 7181,
     "droneShards": 75,
@@ -42,7 +42,7 @@
         "Skin_Color_Custom",
         "Skin_3D_Victoria"
     ],
-    "customSkinColorHex": "#FFFBF1",
+    "customSkinColorHex": "#FFE34D",
     "ownedPermanentProductIds": [],
     "hasDoubleScrapMultiplier": false,
     "processedPurchaseTokens": [],
@@ -109,7 +109,7 @@
     "bestSurvivalTime": 1203.3499755859375,
     "bestKills": 1444,
     "bestRunLevel": 52,
-    "manualLanguageCode": "ru",
+    "manualLanguageCode": "en",
     "masterVolume": 1.0,
     "musicVolume": 0.018236955627799035,
     "sfxVolume": 0.15000000596046449,
