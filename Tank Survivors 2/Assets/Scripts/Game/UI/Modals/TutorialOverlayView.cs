@@ -63,8 +63,11 @@ namespace Game.UI.Modals
 
         public void ShowIfNeeded()
         {
-            RefreshLocalization();
-            gameObject.SetActive(true);
+            // Базовое обучение перенесено в диалоговый формат (DialogueDirector + DialogueOverlayView),
+            // чтобы не показывать два разных обучения одновременно.
+            gameObject.SetActive(false);
+            if (YG2.saves != null && YG2.saves.tutorialCompleted) return;
+            RunSessionController.Instance?.TryStartTutorialDialogue();
         }
 
         public void RefreshLocalization()

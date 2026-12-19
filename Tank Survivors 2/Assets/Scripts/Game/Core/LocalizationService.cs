@@ -229,7 +229,125 @@ namespace Game.Core
 
             // Диалоги и Туториал (пп. 2.2, 6.8)
             ["dialogue_next"] = new[] { "ДАЛЕЕ [Пробел]", "NEXT [Space]", "İLERİ [Boşluk]" },
+            ["dialogue_next_mobile"] = new[] { "ДАЛЕЕ", "NEXT", "İLERİ" },
+            ["dialogue_done"] = new[] { "ПОНЯТНО", "GOT IT", "TAMAM" },
             ["dialogue_skip"] = new[] { "ПРОПУСТИТЬ", "SKIP", "ATLA" },
+            ["dialogue_radio_fallback"] = new[] { "РАДИО", "RADIO", "TELSİZ" },
+            ["speaker_commander_name"] = new[] { "Командир", "Commander", "Komutan" },
+            ["speaker_commander_role"] = new[] { "Штаб обороны", "Defense Command", "Savunma Komutanlığı" },
+            ["speaker_engineer_name"] = new[] { "Инженер", "Engineer", "Mühendis" },
+            ["speaker_engineer_role"] = new[] { "Бортовая мастерская", "Hangar Workshop", "Atölye Şefi" },
+            ["speaker_role_boss"] = new[] { "Особо опасная цель", "High-Value Target", "Yüksek Tehdit Hedefi" },
+            ["tut_line1_desktop_autoaim"] = new[] {
+                "Движение: WASD или стрелки. Башня наводится и стреляет сама! В настройках доступен ручной твин-стик (мышь).",
+                "Move: WASD or Arrow keys. Your turret auto-aims and fires! Manual Twin-Stick (mouse) is available in Settings.",
+                "Hareket: WASD veya Ok tuşları. Kule otomatik nişan alır ve ateş eder! Çift Çubuk (fare) modu Ayarlarda."
+            },
+            ["tut_line1_desktop_twinstick"] = new[] {
+                "Движение: WASD или стрелки. Наводка мышью, огонь на ЛКМ. Автострельбу и автоприцел можно включить в настройках.",
+                "Move: WASD or Arrow keys. Aim with mouse and shoot with LMB. Auto-fire and Auto-Aim are available in Settings.",
+                "Hareket: WASD veya Ok tuşları. Fare ile nişan al, sol tık ile ateş et. Otomatik ateş ve nişan Ayarlarda."
+            },
+            ["tut_line1_desktop_twinstick_autofire"] = new[] {
+                "Движение: WASD или стрелки. Наводка мышью, стрельба идёт автоматически. Режим управления меняется в настройках.",
+                "Move: WASD or Arrow keys. Aim with mouse while auto-fire engages enemies. Change control mode in Settings.",
+                "Hareket: WASD veya Ok tuşları. Fare ile nişan al, silah otomatik ateş eder. Kontrol modu Ayarlardan değişir."
+            },
+            ["tut_line1_mobile_autoaim"] = new[] {
+                "Движение: левый джойстик. Башня сама наводится и стреляет! Твин-стик с правым стиком доступен в настройках.",
+                "Move: left virtual joystick. Your turret auto-aims and fires! Twin-Stick right stick is available in Settings.",
+                "Hareket: sol sanal joystick. Kule otomatik nişan alır ve ateş eder! Sağ çubuklu Çift Çubuk modu Ayarlarda."
+            },
+            ["tut_line1_mobile_twinstick"] = new[] {
+                "Движение: левый джойстик. Прицел и стрельба: правый стик. Автоприцел можно вернуть в настройках.",
+                "Move: left joystick. Aim and fire: right joystick. Switch back to Auto-Aim anytime in Settings.",
+                "Hareket: sol joystick. Nişan ve ateş: sağ çubuk. İstediğinde Ayarlardan otomatik nişana dönebilirsin."
+            },
+            ["tut_line2_engineer_loot"] = new[] {
+                "Собирайте опыт и техно-лом. Из ящиков выпадают модули танка (корпус, башня, ствол) - сравнивайте редкость и ставьте лучшие!",
+                "Collect XP crystals and tech scrap. Crates drop tank modules (hull, turret, weapon) - compare rarity and equip the best!",
+                "XP ve tekno hurda topla. Sandıklardan tank parçaları (gövde, kule, silah) düşer - nadirliği karşılaştır ve en iyisini tak!"
+            },
+            ["tut_line3_commander_boss"] = new[] {
+                "Волны врагов будут нарастать, а в конце миссии выйдет босс сектора с жёстким таймером. Успейте усилиться!",
+                "Enemy waves will escalate, and a Sector Boss with a strict timer arrives at the end. Power up your tank in time!",
+                "Düşman dalgaları güçlenecek ve görev sonunda süreli Sektör Bossu gelecek. Zamanında güçlen!"
+            },
+            ["tut_line4_engineer_ready"] = new[] {
+                "Танк готов, удачи на задании!",
+                "Tank is ready, good luck on the mission!",
+                "Tank hazır, görevde bol şans!"
+            },
+            ["boss_timer_alert_mission"] = new[] {
+                "ТРЕВОГА! Обнаружен босс сектора! Уничтожьте его за {0}, иначе поражение! Не уходите далеко - иначе босс ускорится!",
+                "ALERT! Sector Boss detected! Destroy it within {0} or fail the mission! Stay close - fleeing or low time triggers enrage!",
+                "DİKKAT! Sektör Bossu tespit edildi! {0} içinde yok et, yoksa kaybedersin! Uzaklaşma - yoksa hızlanıp öfkelenir!"
+            },
+            ["boss_timer_alert_endless"] = new[] {
+                "ТРЕВОГА! Новый босс на арене! Уложитесь в {0} - после нуля он впадёт в смертельную ярость с тройным уроном!",
+                "ALERT! New boss inbound! Defeat it within {0} - at zero it enters deadly enrage with massive speed and damage!",
+                "DİKKAT! Yeni boss sahada! {0} içinde yen - süre dolunca aşırı hız ve hasarla ölümcül öfkeye girer!"
+            },
+            ["boss_taunt_sky_carrier"] = new[] {
+                "Ты посмел встать на пути Авангарда? Мои орудия сотрут твой танк в пепел вместе с этим аванпостом!",
+                "You dare stand in the Vanguard's path? My guns will grind your tank to ash with this entire outpost!",
+                "Öncü'nün yoluna çıkmaya cüret mi ediyorsun? Toplarım tankını bu karakolla birlikte küle çevirecek!"
+            },
+            ["boss_taunt_obelisk_ravager"] = new[] {
+                "Какая жалкая броня... Кристальный резонанс разрежет твой корпус, прежде чем ты успеешь отступить!",
+                "Such fragile armor... Crystal resonance will slice your hull apart before you even turn to flee!",
+                "Ne kadar zayıf bir zırh... Kristal rezonans, kaçmaya fırsatın olmadan gövdeni ikiye bölecek!"
+            },
+            ["boss_taunt_polar_leviathan"] = new[] {
+                "Здесь правит абсолютный ноль. Твой двигатель замёрзнет, а сталь треснет под моим щитом!",
+                "Absolute zero rules here. Your engine will freeze solid and your steel will shatter against my shield!",
+                "Burada mutlak sıfır hüküm sürer. Motorun donacak ve çeliğin kalkanıma çarpıp parçalanacak!"
+            },
+            ["boss_taunt_swarm_mother"] = new[] {
+                "Свежий металл для улья... Моя кислота расплавит твою башню, а рой довершит охоту!",
+                "Fresh metal for the hive... My acid will melt your turret while the swarm finishes the hunt!",
+                "Kovan için taze metal... Asidim kuleni eritecek, sürüm ise avı tamamlayacak!"
+            },
+            ["boss_taunt_architect_core"] = new[] {
+                "Обнаружена аномалия. Запускаю полную зачистку сектора - твоё существование будет стёрто!",
+                "Anomaly detected. Initiating total sector purge - your existence will be erased!",
+                "Anomali tespit edildi. Tam sektör temizliği başlatılıyor - varlığın silinecek!"
+            },
+            ["boss_taunt_default"] = new[] {
+                "Сектор принадлежит нам. Ты не покинешь эту арену живым!",
+                "This sector belongs to us. You will not leave this arena alive!",
+                "Bu sektör bize ait. Bu arenadan sağ çıkamayacaksın!"
+            },
+            ["boss_dossier_sky_carrier"] = new[] {
+                "Сканер по цели: две двуствольные турели бьют очередями. Во второй фазе держитесь в движении - пойдут авиаудары по кругу и камикадзе!",
+                "Target scan: dual twin-barrel turrets fire crossfire bursts. Keep moving in phase 2 - circular airstrikes and kamikaze drones incoming!",
+                "Hedef taraması: iki çift namlulu kule çapraz yaylım ateşi açar. İkinci fazda hareketli kal - hava saldırıları ve kamikazeler geliyor!"
+            },
+            ["boss_dossier_obelisk_ravager"] = new[] {
+                "Сканер по цели: следите за телеграфами - бьёт веером из трёх лучей. Во второй фазе лепестки расходятся и крутят лазерный крест!",
+                "Target scan: watch telegraph lines for its 3-beam fan sweep. In phase 2 its petals widen and spin a dangerous laser cross!",
+                "Hedef taraması: uyarı çizgilerini izle - üçlü ışın yelpazesi atar. İkinci fazda kanatları açılır ve dönen lazer haçı başlar!"
+            },
+            ["boss_dossier_polar_leviathan"] = new[] {
+                "Сканер по цели: шесть сегментов щита блокируют снаряды - пробивайте их! Уклоняйтесь от крио-кольца, оно замедляет танк.",
+                "Target scan: six rotating shield segments block your shots - break them! Dodge the expanding cryo ring that slows your tank.",
+                "Hedef taraması: dönen altı kalkan parçası mermilerini engeller - onları kır! Tankını yavaşlatan kriyo halkasından kaç."
+            },
+            ["boss_dossier_swarm_mother"] = new[] {
+                "Сканер по цели: четыре щупальца бьют кислотой на упреждение и оставляют лужи. Зачищайте рой и уходите от круговой волны!",
+                "Target scan: four tentacles fire leading acid shots leaving toxic pools. Clear summoned swarms quickly and dodge the acid wave!",
+                "Hedef taraması: dört dokunaç zehirli gölet bırakan asit atışları yapar. Sürüyü hızla temizle ve asit dalgasından kaç!"
+            },
+            ["boss_dossier_architect_core"] = new[] {
+                "Сканер по цели: чередует спиральный залп и крест из четырёх лучей с телеграфом. В перегрузке кольца бейте на максимум - урон x1.5!",
+                "Target scan: cycles spiral barrages and a telegraphed 4-beam cross volley. Go all-out during ring overload - it takes x1.5 damage!",
+                "Hedef taraması: sarmal yaylım ve uyarılı dörtlü ışın haçını kullanır. Halka aşırı yüklenince tam güç vur - hasar x1.5!"
+            },
+            ["boss_dossier_default"] = new[] {
+                "Сканер по цели: уклоняйтесь от телеграфируемых зон удара и удерживайте плотный огонь до истечения таймера!",
+                "Target scan: dodge telegraphed attack zones and keep up steady fire before the timer runs out!",
+                "Hedef taraması: uyarı bölgelerinden kaç ve süre dolmadan aralıksız ateş et!"
+            },
             ["tutorial_title"] = new[] { "КАК ИГРАТЬ", "HOW TO PLAY", "NASIL OYNANIR" },
             ["tutorial_desktop"] = new[] {
                 "1. Движение: WASD или стрелки (в любой раскладке).\n2. Прицел: Автоприцел или Твин-стик (мышь + ЛКМ) в настройках.\n3. Собирайте опыт и ящики модулей (Корпус / Башня / Орудие).\n4. Взрывайте цистерны против орды и победите Босса сектора на 20:00.\n5. Активный мифический навык: клавиша Q.",

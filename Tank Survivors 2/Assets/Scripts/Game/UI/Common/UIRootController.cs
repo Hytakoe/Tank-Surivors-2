@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Game.Core;
 using Game.Data;
+using Game.Dialogue;
 using Game.UI.Hangar;
 using Game.UI.Hud;
 using Game.UI.Modals;
@@ -180,7 +181,7 @@ namespace Game.UI.Common
                 run.OnShowPartComparison += OnShowPartChoice;
                 if (run.Dialogues != null)
                 {
-                    run.Dialogues.OnDialogueLineRequested += OnDialogueLine;
+                    run.Dialogues.OnResolvedLineRequested += OnResolvedDialogueLine;
                     run.Dialogues.OnDialogueClosed += OnDialogueClosed;
                 }
             }
@@ -203,7 +204,7 @@ namespace Game.UI.Common
                 run.OnShowPartComparison -= OnShowPartChoice;
                 if (run.Dialogues != null)
                 {
-                    run.Dialogues.OnDialogueLineRequested -= OnDialogueLine;
+                    run.Dialogues.OnResolvedLineRequested -= OnResolvedDialogueLine;
                     run.Dialogues.OnDialogueClosed -= OnDialogueClosed;
                 }
             }
@@ -246,29 +247,31 @@ namespace Game.UI.Common
             else if (state == AppState.DefeatResult) _resultModal?.ShowResult(false);
             else _resultModal?.Hide();
 
-            if (state == AppState.Playing && YG2.saves != null && !YG2.saves.tutorialCompleted)
+            // Обучение управлению теперь воспроизводится через DialogueDirector + DialogueOverlayView
+            // в состоянии IntroDialogue, поэтому устаревший оверлей TutorialOverlay всегда скрыт.
+            if (_tutorialOverlay != null && _tutorialOverlay.gameObject.activeSelf)
             {
-                _tutorialOverlay?.ShowIfNeeded();
-            }
-            else if (state == AppState.LevelUpChoice || state == AppState.PartCompareChoice || state == AppState.HangarHub)
-            {
-                if (_tutorialOverlay != null && _tutorialOverlay.gameObject.activeSelf)
-                    _tutorialOverlay.gameObject.SetActive(false);
+                _tutorialOverlay.gameObject.SetActive(false);
             }
 
             var run = RunSessionController.Instance;
             if (run != null && run.Dialogues != null)
             {
-                run.Dialogues.OnDialogueLineRequested -= OnDialogueLine;
-                run.Dialogues.OnDialogueLineRequested += OnDialogueLine;
+                run.Dialogues.OnResolvedLineRequested -= OnResolvedDialogueLine;
+                run.Dialogues.OnResolvedLineRequested += OnResolvedDialogueLine;
                 run.Dialogues.OnDialogueClosed -= OnDialogueClosed;
                 run.Dialogues.OnDialogueClosed += OnDialogueClosed;
+
+                if (run.Dialogues.IsPlaying && _dialogueOverlay != null && !_dialogueOverlay.gameObject.activeSelf)
+                {
+                    run.Dialogues.RefreshCurrentLine();
+                }
             }
         }
 
         private void OnShowCards(IReadOnlyList<UpgradeCardData> cards) => _cardsModal?.Show(cards);
         private void OnShowPartChoice(TankPartData part, int scrapXp, int scrapCoins) => _partModal?.Show(part, scrapXp, scrapCoins);
-        private void OnDialogueLine(DialogueSequenceData seq, int index) => _dialogueOverlay?.ShowLine(seq, index);
+        private void OnResolvedDialogueLine(RuntimeDialogueLine line, int index, int totalCount) => _dialogueOverlay?.ShowResolvedLine(line, index, totalCount);
         private void OnDialogueClosed() => _dialogueOverlay?.Hide();
 
         private void OnLanguageChanged(LanguageChangedEvent evt)
@@ -277,6 +280,7 @@ namespace Game.UI.Common
             _hudView?.RefreshLocalization();
             _pauseModal?.RefreshLocalization();
             _tutorialOverlay?.RefreshLocalization();
+            _dialogueOverlay?.RefreshLocalization();
             _resultModal?.RefreshLocalization();
         }
 
@@ -287,6 +291,7 @@ namespace Game.UI.Common
             _hangarView?.ApplyResponsiveLayout(isPortrait);
             _hudView?.ApplyResponsiveLayout(isPortrait);
             _cardsModal?.ApplyResponsiveLayout(isPortrait);
+            _dialogueOverlay?.ApplyResponsiveLayout(isPortrait);
         }
 
         private static T CreateModule<T>(Transform parent, string name) where T : MonoBehaviour

@@ -90,9 +90,23 @@ namespace Game.Core
         private readonly List<int> _pickedCardStacks = new List<int>(24);
         private readonly List<UpgradeCardData> _currentCardChoices = new List<UpgradeCardData>(3);
         private readonly List<TankPartData> _partPoolBuffer = new List<TankPartData>(64);
+        private readonly List<RuntimeDialogueLine> _dialogueLinesBuffer = new List<RuntimeDialogueLine>(6);
+        private readonly HashSet<string> _shownEndlessBossIdsThisRun = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
         private readonly int[] _abilityHitBuffer = new int[64];
         private readonly TrackDustPool3D _trackDustPool = new TrackDustPool3D();
         private readonly HitSparkPool3D _hitSparkPool = new HitSparkPool3D();
+
+#if UNITY_EDITOR
+        public enum TutorialPlatformOverride
+        {
+            Auto = 0,
+            ForceDesktop = 1,
+            ForceMobile = 2
+        }
+
+        [Header("Editor Debug")]
+        [SerializeField] private TutorialPlatformOverride debugTutorialPlatformOverride = TutorialPlatformOverride.Auto;
+#endif
 
         private TankPartData _pendingPartChoice;
         private int _partChoiceScrapXp;
@@ -181,6 +195,7 @@ namespace Game.Core
             Waves.OnEnemyKilled += HandleEnemyKilled;
             Waves.OnEnemyProjectileRequested += HandleEnemyProjectileRequested;
             Waves.OnFinalBossTriggered += HandleFinalBossTriggered;
+            Waves.OnEndlessBossTriggered += HandleEndlessBossTriggered;
             Waves.OnFinalBossDefeated += HandleFinalBossDefeated;
             Waves.OnFinalBossTimedOut += HandleFinalBossTimedOut;
 
@@ -283,6 +298,7 @@ namespace Game.Core
 
             _pickedCards.Clear();
             _pickedCardStacks.Clear();
+            _shownEndlessBossIdsThisRun.Clear();
             RunTime = 0f;
             RunLevel = 1;
             CurrentXp = 0f;
@@ -328,10 +344,137 @@ namespace Game.Core
             PublishHudSnapshot();
             boot.SetAppState(AppState.IntroDialogue);
 
-            if (!Dialogues.TryPlaySequence(lvl.introDialogue, true, () => boot.SetAppState(AppState.Playing)))
+            bool needsTutorial = YG2.saves != null && !YG2.saves.tutorialCompleted;
+            if (needsTutorial)
+            {
+                if (!TryStartTutorialDialogue(ResolveIsMobileForTutorial(), () =>
+                    {
+                        MarkTutorialCompletedAndSave();
+                        if (boot != null && boot.CurrentState == AppState.IntroDialogue)
+                        {
+                            boot.SetAppState(AppState.Playing);
+                        }
+                    }))
+                {
+                    MarkTutorialCompletedAndSave();
+                    boot.SetAppState(AppState.Playing);
+                }
+            }
+            else if (!Dialogues.TryPlaySequence(lvl.introDialogue, true, () =>
+                {
+                    if (boot != null && boot.CurrentState == AppState.IntroDialogue)
+                    {
+                        boot.SetAppState(AppState.Playing);
+                    }
+                }))
             {
                 boot.SetAppState(AppState.Playing);
             }
+        }
+
+        public bool ResolveIsMobileForTutorial()
+        {
+#if UNITY_EDITOR
+            if (debugTutorialPlatformOverride == TutorialPlatformOverride.ForceMobile) return true;
+            if (debugTutorialPlatformOverride == TutorialPlatformOverride.ForceDesktop) return false;
+#endif
+            var boot = GameBootstrapper.Instance;
+            if (boot != null && boot.Platform != null && boot.Platform.IsMobile) return true;
+            return YG2.envir != null && YG2.envir.isMobile;
+        }
+
+        public bool TryStartTutorialDialogue()
+        {
+            var boot = GameBootstrapper.Instance;
+            if (boot == null || Dialogues == null || Dialogues.IsPlaying) return false;
+            if (YG2.saves != null && YG2.saves.tutorialCompleted) return false;
+
+            boot.SetAppState(AppState.IntroDialogue);
+            bool started = TryStartTutorialDialogue(ResolveIsMobileForTutorial(), () =>
+            {
+                MarkTutorialCompletedAndSave();
+                if (boot != null && boot.CurrentState == AppState.IntroDialogue)
+                {
+                    boot.SetAppState(AppState.Playing);
+                }
+            });
+            if (!started)
+            {
+                MarkTutorialCompletedAndSave();
+                boot.SetAppState(AppState.Playing);
+            }
+            return started;
+        }
+
+        public bool TryStartTutorialDialogue(bool isMobile, System.Action onCompleted = null)
+        {
+            if (Dialogues == null)
+            {
+                onCompleted?.Invoke();
+                return false;
+            }
+
+            bool isTwinStick = YG2.saves != null && YG2.saves.twinStickMode;
+            bool twinStickAutoFire = YG2.saves != null && YG2.saves.twinStickAutoFire;
+
+            string line1Key;
+            if (isMobile)
+            {
+                line1Key = isTwinStick ? "tut_line1_mobile_twinstick" : "tut_line1_mobile_autoaim";
+            }
+            else if (!isTwinStick)
+            {
+                line1Key = "tut_line1_desktop_autoaim";
+            }
+            else
+            {
+                line1Key = twinStickAutoFire ? "tut_line1_desktop_twinstick_autofire" : "tut_line1_desktop_twinstick";
+            }
+
+            _dialogueLinesBuffer.Clear();
+            _dialogueLinesBuffer.Add(new RuntimeDialogueLine
+            {
+                SpeakerNameLocKey = "speaker_commander_name",
+                SpeakerRoleLocKey = "speaker_commander_role",
+                TextLocKey = line1Key,
+                PortraitKey = DialoguePortraitProvider.CommanderNeutral,
+                AccentColor = new Color(0.055f, 0.647f, 0.914f, 1f)
+            });
+            _dialogueLinesBuffer.Add(new RuntimeDialogueLine
+            {
+                SpeakerNameLocKey = "speaker_engineer_name",
+                SpeakerRoleLocKey = "speaker_engineer_role",
+                TextLocKey = "tut_line2_engineer_loot",
+                PortraitKey = DialoguePortraitProvider.EngineerNeutral,
+                AccentColor = new Color(0.984f, 0.749f, 0.141f, 1f)
+            });
+            _dialogueLinesBuffer.Add(new RuntimeDialogueLine
+            {
+                SpeakerNameLocKey = "speaker_commander_name",
+                SpeakerRoleLocKey = "speaker_commander_role",
+                TextLocKey = "tut_line3_commander_boss",
+                PortraitKey = DialoguePortraitProvider.CommanderAlert,
+                AccentColor = new Color(0.961f, 0.620f, 0.043f, 1f)
+            });
+            _dialogueLinesBuffer.Add(new RuntimeDialogueLine
+            {
+                SpeakerNameLocKey = "speaker_engineer_name",
+                SpeakerRoleLocKey = "speaker_engineer_role",
+                TextLocKey = "tut_line4_engineer_ready",
+                PortraitKey = DialoguePortraitProvider.EngineerHappy,
+                AccentColor = new Color(0.063f, 0.725f, 0.506f, 1f)
+            });
+
+            return Dialogues.TryPlayRuntimeSequence(null, _dialogueLinesBuffer, false, onCompleted);
+        }
+
+        private void MarkTutorialCompletedAndSave()
+        {
+            if (YG2.saves != null && !YG2.saves.tutorialCompleted)
+            {
+                YG2.saves.tutorialCompleted = true;
+            }
+            GameBootstrapper.Instance?.Platform?.SaveProgress(true);
         }
 
         public void ReturnToHangar(bool withInterstitialPause = true)
@@ -363,6 +506,7 @@ namespace Game.Core
 
         private void CleanupRunEntities()
         {
+            Dialogues?.Cancel();
             Waves.ClearAllEnemies();
             if (biomeStreamer != null) biomeStreamer.ClearWorld();
             GameBootstrapper.Instance?.Pools?.ReleaseAllActive();
@@ -661,14 +805,84 @@ namespace Game.Core
 
         private void HandleFinalBossTriggered(BossEncounterData bossData)
         {
-            if (bossData.introDialogue != null)
+            ShowBossIntroDialogue(bossData, isEndlessCyclicBoss: false);
+        }
+
+        private void HandleEndlessBossTriggered(BossEncounterData bossData)
+        {
+            if (bossData == null) return;
+            string bossKey = !string.IsNullOrEmpty(bossData.bossId) ? bossData.bossId : bossData.name;
+            if (!_shownEndlessBossIdsThisRun.Add(bossKey)) return;
+            ShowBossIntroDialogue(bossData, isEndlessCyclicBoss: true);
+        }
+
+        private void BuildBossIntroLines(BossEncounterData bossData, bool isEndlessCyclicBoss)
+        {
+            float durationSec = bossData.encounterDurationSeconds > 0f ? bossData.encounterDurationSeconds : 105f;
+            int totalSec = Mathf.Max(1, Mathf.CeilToInt(durationSec));
+            string timerStr = $"{totalSec / 60:00}:{totalSec % 60:00}";
+
+            bool deadlyEnrageTimeout = isEndlessCyclicBoss || bossData.timeoutBehavior == FinalBossTimeoutBehavior.DeadlyEnrage;
+            string alertLocKey = deadlyEnrageTimeout ? "boss_timer_alert_endless" : "boss_timer_alert_mission";
+            string bossPortraitKey = DialoguePortraitProvider.ResolveBossPortraitKey(bossData);
+            string bossTauntKey = DialoguePortraitProvider.ResolveBossTauntLocKey(bossData);
+            string bossDossierKey = DialoguePortraitProvider.ResolveBossTacticalLocKey(bossData);
+
+            Color dangerAccent = new Color(0.937f, 0.267f, 0.267f, 1f);
+            Color engineerAccent = new Color(0.984f, 0.749f, 0.141f, 1f);
+
+            _dialogueLinesBuffer.Clear();
+            // 1. Командир (тревога + предупреждение о таймере босса)
+            _dialogueLinesBuffer.Add(new RuntimeDialogueLine
             {
-                GameBootstrapper.Instance.SetAppState(AppState.BossIntroDialogue);
-                Dialogues.TryPlaySequence(bossData.introDialogue, false, () =>
+                SpeakerNameLocKey = "speaker_commander_name",
+                SpeakerRoleLocKey = "speaker_commander_role",
+                TextLocKey = alertLocKey,
+                TextFormatArg0 = timerStr,
+                PortraitKey = DialoguePortraitProvider.CommanderAlert,
+                AccentColor = dangerAccent
+            });
+            // 2. Босс (собственная угрожающая реплика)
+            _dialogueLinesBuffer.Add(new RuntimeDialogueLine
+            {
+                DirectSpeakerName = bossData.bossTitle.Get(),
+                SpeakerRoleLocKey = "speaker_role_boss",
+                TextLocKey = bossTauntKey,
+                PortraitKey = bossPortraitKey,
+                AccentColor = dangerAccent
+            });
+            // 3. Инженер (разбор параметров и механик босса по сканеру)
+            _dialogueLinesBuffer.Add(new RuntimeDialogueLine
+            {
+                SpeakerNameLocKey = "speaker_engineer_name",
+                SpeakerRoleLocKey = "speaker_engineer_role",
+                TextLocKey = bossDossierKey,
+                PortraitKey = DialoguePortraitProvider.EngineerNeutral,
+                AccentColor = engineerAccent
+            });
+        }
+
+        private void ShowBossIntroDialogue(BossEncounterData bossData, bool isEndlessCyclicBoss)
+        {
+            if (bossData == null || Dialogues == null) return;
+            var boot = GameBootstrapper.Instance;
+            if (boot == null) return;
+
+            BuildBossIntroLines(bossData, isEndlessCyclicBoss);
+
+            boot.SetAppState(AppState.BossIntroDialogue);
+            if (!Dialogues.TryPlayRuntimeSequence(null, _dialogueLinesBuffer, false, () =>
                 {
-                    if (GameBootstrapper.Instance.CurrentState == AppState.BossIntroDialogue)
-                        GameBootstrapper.Instance.SetAppState(AppState.Playing);
-                });
+                    if (boot != null && boot.CurrentState == AppState.BossIntroDialogue)
+                    {
+                        boot.SetAppState(AppState.Playing);
+                    }
+                }))
+            {
+                if (boot.CurrentState == AppState.BossIntroDialogue)
+                {
+                    boot.SetAppState(AppState.Playing);
+                }
             }
         }
 
@@ -1036,6 +1250,7 @@ namespace Game.Core
             Waves.OnEnemyKilled -= HandleEnemyKilled;
             Waves.OnEnemyProjectileRequested -= HandleEnemyProjectileRequested;
             Waves.OnFinalBossTriggered -= HandleFinalBossTriggered;
+            Waves.OnEndlessBossTriggered -= HandleEndlessBossTriggered;
             Waves.OnFinalBossDefeated -= HandleFinalBossDefeated;
             Waves.OnFinalBossTimedOut -= HandleFinalBossTimedOut;
             if (PlayerHealth != null) PlayerHealth.OnTankDestroyed -= HandlePlayerDestroyed;
@@ -1095,6 +1310,122 @@ namespace Game.Core
         {
             FeatureUnlocks?.NotifyFirstDroneShardPickedUp();
             Debug.Log("[FeatureUnlocks] First drone shard pickup simulated. Drones unlocked = " + (FeatureUnlocks?.AreDronesUnlocked ?? false));
+        }
+
+        public void ResetTutorialForTest()
+        {
+            if (YG2.saves != null)
+            {
+                YG2.saves.tutorialCompleted = false;
+            }
+            GameBootstrapper.Instance?.Platform?.SaveProgress(true);
+            Debug.Log("[Tutorial] tutorialCompleted reset to false and saved immediately.");
+        }
+
+        [ContextMenu("Tutorial & Dialogues/Reset Tutorial Flag (Test)")]
+        private void ContextResetTutorialForTest()
+        {
+            ResetTutorialForTest();
+        }
+
+        [ContextMenu("Tutorial & Dialogues/Platform Override: Auto")]
+        private void ContextTutorialOverrideAuto()
+        {
+            debugTutorialPlatformOverride = TutorialPlatformOverride.Auto;
+            Debug.Log("[Tutorial] Platform override set to Auto.");
+        }
+
+        [ContextMenu("Tutorial & Dialogues/Platform Override: Force Desktop")]
+        private void ContextTutorialOverrideDesktop()
+        {
+            debugTutorialPlatformOverride = TutorialPlatformOverride.ForceDesktop;
+            Debug.Log("[Tutorial] Platform override set to ForceDesktop.");
+        }
+
+        [ContextMenu("Tutorial & Dialogues/Platform Override: Force Mobile")]
+        private void ContextTutorialOverrideMobile()
+        {
+            debugTutorialPlatformOverride = TutorialPlatformOverride.ForceMobile;
+            Debug.Log("[Tutorial] Platform override set to ForceMobile.");
+        }
+
+        [ContextMenu("Tutorial & Dialogues/Preview Tutorial - Desktop (Test)")]
+        private void ContextPreviewTutorialDesktop()
+        {
+            PreviewTutorialBranch(false);
+        }
+
+        [ContextMenu("Tutorial & Dialogues/Preview Tutorial - Mobile (Test)")]
+        private void ContextPreviewTutorialMobile()
+        {
+            PreviewTutorialBranch(true);
+        }
+
+        [ContextMenu("Tutorial & Dialogues/Preview Selected Boss Intro (Test)")]
+        private void ContextPreviewSelectedBossIntro()
+        {
+            PreviewSelectedBossIntro();
+        }
+
+        private void PreviewTutorialBranch(bool forceMobile)
+        {
+            if (Dialogues == null) return;
+            var boot = GameBootstrapper.Instance;
+            bool restorePlaying = boot != null && boot.CurrentState == AppState.Playing;
+            if (restorePlaying)
+            {
+                boot.SetAppState(AppState.IntroDialogue);
+            }
+
+            TryStartTutorialDialogue(forceMobile, () =>
+            {
+                if (restorePlaying && boot != null && boot.CurrentState == AppState.IntroDialogue)
+                {
+                    boot.SetAppState(AppState.Playing);
+                }
+            });
+            Debug.Log($"[Tutorial] Previewing tutorial (isMobile={forceMobile}, twinStick={(YG2.saves != null && YG2.saves.twinStickMode)}).");
+        }
+
+        private void PreviewSelectedBossIntro()
+        {
+            BossEncounterData targetBoss = null;
+            LevelConfigData lvl = LevelProgression != null ? LevelProgression.GetSelectedLevel() : null;
+            if (lvl != null)
+            {
+                targetBoss = lvl.waveConfig != null && lvl.waveConfig.finalBoss != null ? lvl.waveConfig.finalBoss : lvl.finalBoss;
+                if (targetBoss == null && lvl.waveConfig != null && lvl.waveConfig.endlessBossCycle != null && lvl.waveConfig.endlessBossCycle.Length > 0)
+                {
+                    targetBoss = lvl.waveConfig.endlessBossCycle[0];
+                }
+            }
+            if (targetBoss == null && catalog != null && catalog.levels != null)
+            {
+                for (int i = 0; i < catalog.levels.Count; i++)
+                {
+                    LevelConfigData cand = catalog.levels[i];
+                    if (cand == null) continue;
+                    targetBoss = cand.waveConfig != null && cand.waveConfig.finalBoss != null ? cand.waveConfig.finalBoss : cand.finalBoss;
+                    if (targetBoss != null) break;
+                }
+            }
+            if (targetBoss == null)
+            {
+                Debug.LogWarning("[BossDialogue] No BossEncounterData found to preview.");
+                return;
+            }
+
+            var boot = GameBootstrapper.Instance;
+            if (boot != null && boot.CurrentState == AppState.Playing)
+            {
+                ShowBossIntroDialogue(targetBoss, Waves.IsEndlessMode);
+            }
+            else
+            {
+                BuildBossIntroLines(targetBoss, Waves.IsEndlessMode);
+                Dialogues?.TryPlayRuntimeSequence(null, _dialogueLinesBuffer, false);
+            }
+            Debug.Log($"[BossDialogue] Previewing {targetBoss.bossId} -> portrait {DialoguePortraitProvider.ResolveBossPortraitKey(targetBoss)}.");
         }
 #endif
     }

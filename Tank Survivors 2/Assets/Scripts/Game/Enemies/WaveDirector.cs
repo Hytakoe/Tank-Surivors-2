@@ -64,6 +64,7 @@ namespace Game.Enemies
         public event System.Action<HoverEnemyController3D, EnemyArchetypeData, Vector3> OnEnemyKilled;
         public event System.Action<Vector3, Vector3, float, float> OnEnemyProjectileRequested;
         public event System.Action<BossEncounterData> OnFinalBossTriggered;
+        public event System.Action<BossEncounterData> OnEndlessBossTriggered;
         public event System.Action<BossEncounterData, Vector3> OnFinalBossDefeated;
         public event System.Action<BossEncounterData> OnFinalBossTimedOut;
         public event System.Action<BossInfo> OnBossSpawned;
@@ -347,6 +348,7 @@ namespace Game.Enemies
                             _endlessBossCooldownTimer = bossInterval;
                             GetEndlessScalingMultipliers(cfg, runTime, scalingPerMin, out float bossHpScale, out float bossDmgScale, out _, out _);
                             SpawnFinalBoss(nextBoss, bossHpScale, bossDmgScale, true);
+                            if (GameBootstrapper.Instance != null && GameBootstrapper.Instance.CurrentState != AppState.Playing) return;
                         }
                         else
                         {
@@ -374,6 +376,7 @@ namespace Game.Enemies
             {
                 _finalBossSpawned = true;
                 SpawnFinalBoss(finalBossData);
+                if (GameBootstrapper.Instance != null && GameBootstrapper.Instance.CurrentState != AppState.Playing) return;
             }
 
             // 4. Регулярные волны (с учётом передышки после убийства циклического босса в бесконечном режиме)
@@ -736,6 +739,10 @@ namespace Game.Enemies
             if (!isEndlessCyclicBoss)
             {
                 OnFinalBossTriggered?.Invoke(bossData);
+            }
+            else
+            {
+                OnEndlessBossTriggered?.Invoke(bossData);
             }
         }
 

@@ -8,6 +8,7 @@ namespace Game.Data
     {
         public CharacterProfileData speaker;
         public LocalizedText text;
+        public string portraitKey;
     }
 
     [CreateAssetMenu(menuName = "TS2/Dialogue/Dialogue Sequence", fileName = "DialogueSequence")]
