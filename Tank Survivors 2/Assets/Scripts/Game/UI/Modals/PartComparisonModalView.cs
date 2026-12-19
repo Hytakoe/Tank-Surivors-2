@@ -98,23 +98,23 @@ namespace Game.UI.Modals
             _curHeaderText = UIThemeConfig.CreateText(curCard.transform, "CurTitle", "", 21f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, true, FontStyles.Bold);
             UIThemeConfig.StretchFull(_curHeaderText.rectTransform, 16f, 12f, 16f, 12f);
 
-            // Таблица сравнения посередине со скроллом
-            var statsBox = UIThemeConfig.CreatePanel(frame.transform, "StatsComparison", UIThemeConfig.SurfaceCard, UIThemeConfig.BorderSubtle, false);
+            // Таблица сравнения посередине со скроллом (raycastTarget = true для колеса мыши/тачпада/тача)
+            var statsBox = UIThemeConfig.CreatePanel(frame.transform, "StatsComparison", UIThemeConfig.SurfaceCard, UIThemeConfig.BorderSubtle, true);
             statsBox.rectTransform.anchorMin = new Vector2(0.04f, 0.25f);
             statsBox.rectTransform.anchorMax = new Vector2(0.96f, 0.61f);
             statsBox.rectTransform.offsetMin = Vector2.zero;
             statsBox.rectTransform.offsetMax = Vector2.zero;
 
             _statsScrollRect = statsBox.gameObject.AddComponent<ScrollRect>();
-            _statsScrollRect.horizontal = false;
-            _statsScrollRect.vertical = true;
-            _statsScrollRect.movementType = ScrollRect.MovementType.Clamped;
-            _statsScrollRect.scrollSensitivity = 28f;
+            UIThemeConfig.ConfigureScrollRect(_statsScrollRect, ScrollRect.MovementType.Clamped);
 
-            var viewportGo = new GameObject("Viewport", typeof(RectTransform), typeof(RectMask2D));
+            var viewportGo = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(RectMask2D));
             viewportGo.transform.SetParent(statsBox.transform, false);
+            var viewportImg = viewportGo.GetComponent<Image>();
+            viewportImg.color = new Color(1f, 1f, 1f, 0.001f);
+            viewportImg.raycastTarget = true;
             var viewportRt = viewportGo.GetComponent<RectTransform>();
-            UIThemeConfig.StretchFull(viewportRt, 16f, 8f, 16f, 8f);
+            UIThemeConfig.StretchFull(viewportRt, 16f, 8f, 24f, 8f);
             _statsScrollRect.viewport = viewportRt;
 
             var rowsGo = new GameObject("RowsContainer", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
@@ -129,6 +129,7 @@ namespace Game.UI.Modals
 
             var vl = rowsGo.GetComponent<VerticalLayoutGroup>();
             vl.spacing = 6f;
+            vl.padding = new RectOffset(0, 0, 4, 10);
             vl.childAlignment = TextAnchor.UpperCenter;
             vl.childControlWidth = true;
             vl.childControlHeight = false;
@@ -138,6 +139,8 @@ namespace Game.UI.Modals
             var csf = rowsGo.GetComponent<ContentSizeFitter>();
             csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            UIThemeConfig.AttachVerticalScrollbar(_statsScrollRect, statsBox.transform, 8f, 8f, 8f, 8f, autoHide: true);
 
             // Плашка мифического описания под статами
             var mythFooter = UIThemeConfig.CreatePanel(frame.transform, "MythicDescFooter", UIThemeConfig.MythicFooterBg, UIThemeConfig.DangerRed, false, true);
@@ -230,9 +233,16 @@ namespace Game.UI.Modals
                 UIThemeConfig.SetDualText(_curHeaderText, LocalizationService.T("nothing_equipped"));
             }
 
-            BuildComparisonRows(newPart, curPart);
-            if (_statsScrollRect != null) _statsScrollRect.verticalNormalizedPosition = 1f;
+            // Сначала активируем окно, чтобы RectTransform/Viewport получили актуальные размеры перед расчётом контента
             gameObject.SetActive(true);
+            BuildComparisonRows(newPart, curPart);
+            Canvas.ForceUpdateCanvases();
+            if (_rowsRoot != null) LayoutRebuilder.ForceRebuildLayoutImmediate(_rowsRoot);
+            if (_statsScrollRect != null)
+            {
+                _statsScrollRect.StopMovement();
+                _statsScrollRect.verticalNormalizedPosition = 1f;
+            }
         }
 
         public void Hide() => gameObject.SetActive(false);

@@ -72,6 +72,8 @@ namespace Game.UI.Common
         public static readonly Color TextOnLight = new Color(0.059f, 0.090f, 0.165f, 1f);         // #0F172A (на янтарных кнопках)
         public static readonly Color TextOnAccent = Color.white;
 
+        public const float DefaultScrollSensitivity = 12f;
+
         public static UIThemeAssets Assets { get; private set; }
         public static TMP_FontAsset BulatovFont => Assets.BulatovFont;
         public static TMP_FontAsset AtariFont => Assets.AtariFont;
@@ -233,6 +235,84 @@ namespace Game.UI.Common
 
             end = p;
             return end > idx;
+        }
+
+        /// <summary>Единая настройка ScrollRect для плавного скролла колесом/тачпадом и тачем во всей игре.</summary>
+        public static void ConfigureScrollRect(ScrollRect sr, ScrollRect.MovementType movementType = ScrollRect.MovementType.Clamped)
+        {
+            if (sr == null) return;
+            sr.horizontal = false;
+            sr.vertical = true;
+            sr.movementType = movementType;
+            sr.elasticity = 0.08f;
+            sr.inertia = true;
+            sr.decelerationRate = 0.135f;
+            sr.scrollSensitivity = DefaultScrollSensitivity;
+        }
+
+        /// <summary>Создает видимый вертикальный скроллбар в едином стиле и привязывает его к ScrollRect.</summary>
+        public static Scrollbar AttachVerticalScrollbar(
+            ScrollRect sr,
+            Transform parent,
+            float width = 8f,
+            float rightInset = 4f,
+            float topInset = 8f,
+            float bottomInset = 8f,
+            bool autoHide = true)
+        {
+            if (sr == null || parent == null) return null;
+
+            Sprite pillSprite = Assets.BarFrameSprite != null ? Assets.BarFrameSprite : Assets.RoundedPillSprite;
+
+            var sbGo = new GameObject("VerticalScrollbar", typeof(RectTransform), typeof(Image), typeof(Scrollbar), typeof(LayoutElement));
+            sbGo.transform.SetParent(parent, false);
+            sbGo.GetComponent<LayoutElement>().ignoreLayout = true;
+
+            var sbRt = sbGo.GetComponent<RectTransform>();
+            sbRt.anchorMin = new Vector2(1f, 0f);
+            sbRt.anchorMax = new Vector2(1f, 1f);
+            sbRt.pivot = new Vector2(1f, 0.5f);
+            sbRt.offsetMin = new Vector2(-(rightInset + width), bottomInset);
+            sbRt.offsetMax = new Vector2(-rightInset, -topInset);
+
+            var trackImg = sbGo.GetComponent<Image>();
+            ApplySliced(trackImg, pillSprite, 2.4f);
+            trackImg.color = new Color(SliderTrack.r, SliderTrack.g, SliderTrack.b, 0.78f);
+            trackImg.raycastTarget = true;
+
+            var slideArea = CreateRect(sbRt, "Sliding Area");
+            StretchFull(slideArea, 1f, 2f, 1f, 2f);
+
+            var handleGo = new GameObject("Handle", typeof(RectTransform), typeof(Image));
+            handleGo.transform.SetParent(slideArea, false);
+            var handleRt = handleGo.GetComponent<RectTransform>();
+            StretchFull(handleRt);
+
+            var handleImg = handleGo.GetComponent<Image>();
+            ApplySliced(handleImg, pillSprite, 2.4f);
+            handleImg.color = new Color(TacticalCyan.r, TacticalCyan.g, TacticalCyan.b, 0.88f);
+            handleImg.raycastTarget = true;
+
+            var scrollbar = sbGo.GetComponent<Scrollbar>();
+            scrollbar.direction = Scrollbar.Direction.BottomToTop;
+            scrollbar.handleRect = handleRt;
+            scrollbar.targetGraphic = handleImg;
+            scrollbar.transition = Selectable.Transition.ColorTint;
+            var colors = scrollbar.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1f, 1f, 1f, 1f);
+            colors.pressedColor = new Color(0.8f, 0.94f, 1f, 1f);
+            colors.disabledColor = new Color(0.5f, 0.55f, 0.6f, 0.4f);
+            colors.fadeDuration = 0.08f;
+            scrollbar.colors = colors;
+
+            sr.verticalScrollbar = scrollbar;
+            sr.verticalScrollbarVisibility = autoHide
+                ? ScrollRect.ScrollbarVisibility.AutoHide
+                : ScrollRect.ScrollbarVisibility.Permanent;
+            sr.verticalScrollbarSpacing = 6f;
+
+            return scrollbar;
         }
 
         public static RectTransform CreateRect(Transform parent, string name)

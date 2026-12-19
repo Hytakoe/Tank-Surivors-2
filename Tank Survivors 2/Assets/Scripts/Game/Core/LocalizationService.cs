@@ -179,7 +179,7 @@ namespace Game.Core
             ["screen_shake_label"] = new[] { "ТРЯСКА ЭКРАНА", "SCREEN SHAKE", "EKRAN TİTREŞİMİ" },
             ["on_short"] = new[] { "ВКЛ", "ON", "AÇIK" },
             ["off_short"] = new[] { "ВЫКЛ", "OFF", "KAPALI" },
-            ["login_btn"] = new[] { "ВОЙТИ С ЯНДЕКС ID", "SIGN IN YANDEX ID", "YANDEX ID GİRİŞ" },
+            ["login_btn"] = new[] { "ВОЙТИ В АККАУНТ", "SIGN IN", "GİRİŞ YAP" },
             ["login_benefit"] = new[] { "Авторизация сохранит покупки и прогресс на всех устройствах и откроет таблицу лидеров.", "Sign in to sync purchases and progress across devices and enter the leaderboard.", "Satın alımları ve ilerlemeyi tüm cihazlarda eşitlemek için giriş yapın." },
             ["support_label"] = new[] { "Поддержка: {0}", "Support: {0}", "Destek: {0}" },
             ["close_btn"] = new[] { "ЗАКРЫТЬ", "CLOSE", "KAPAT" },

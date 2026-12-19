@@ -41,6 +41,8 @@ namespace Game.Platform
         private bool _hasBlockingModal;
         private float _lastCloudSaveTime = -100f;
         private bool _dirtyPendingCloudSave;
+        private bool _lastObservedAuth;
+        private bool _hasObservedAuth;
 
         public bool IsInitialized => _isInitialized;
         public bool IsMobile => YG2.envir != null && (YG2.envir.isMobile || YG2.envir.isTablet);
@@ -53,6 +55,7 @@ namespace Game.Platform
 
         public event Action OnAudioOrPauseStateChanged;
         public event Action OnSdkDataUpdated;
+        public event Action<bool> OnAuthStateChanged;
         public event Action OnFocusLostPauseRequested;
 
         private void Awake()
@@ -98,6 +101,17 @@ namespace Game.Platform
             {
                 _dirtyPendingCloudSave = false;
                 ExecuteSaveProgressNow();
+            }
+
+            if (_isInitialized)
+            {
+                bool currentAuth = IsAuthorized;
+                if (!_hasObservedAuth || currentAuth != _lastObservedAuth)
+                {
+                    _hasObservedAuth = true;
+                    _lastObservedAuth = currentAuth;
+                    OnAuthStateChanged?.Invoke(currentAuth);
+                }
             }
         }
 
@@ -169,7 +183,10 @@ namespace Game.Platform
         {
             EnsureSaveCollectionsInitialized();
             _isInitialized = true;
+            _hasObservedAuth = true;
+            _lastObservedAuth = IsAuthorized;
             OnSdkDataUpdated?.Invoke();
+            OnAuthStateChanged?.Invoke(_lastObservedAuth);
 
             Action cb = _onReadyCallback;
             _onReadyCallback = null;

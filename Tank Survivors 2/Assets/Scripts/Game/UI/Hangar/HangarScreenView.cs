@@ -86,6 +86,8 @@ namespace Game.UI.Hangar
         private bool _suppressSkinListRebuild;
 
         private readonly List<GameObject> _spawnedRows = new List<GameObject>(24);
+        private bool _isBuilt;
+        private bool _platformSubscribed;
 
         public void Build(Transform parent)
         {
@@ -93,6 +95,7 @@ namespace Game.UI.Hangar
             BuildMainDock();
             BuildSettingsModal();
 
+            _isBuilt = true;
             EventBus.Subscribe<ScrapChangedEvent>(OnScrapChanged);
             EventBus.Subscribe<SkinChangedEvent>(OnSkinChanged);
 
@@ -101,16 +104,23 @@ namespace Game.UI.Hangar
             {
                 run.YandexShop.OnShopCatalogRefreshed += RebuildActiveTabContent;
             }
-            if (GameBootstrapper.Instance != null && GameBootstrapper.Instance.YandexPlatform != null)
-            {
-                GameBootstrapper.Instance.YandexPlatform.OnSdkDataUpdated += RefreshHeaderAndTabs;
-            }
+            SubscribePlatformEvents();
 
             ApplyResponsiveLayout(Screen.width < Screen.height);
         }
 
+        private void OnEnable()
+        {
+            if (_isBuilt)
+            {
+                SubscribePlatformEvents();
+                RefreshAuthUiState();
+            }
+        }
+
         private void OnDisable()
         {
+            UnsubscribePlatformEvents();
             RunSessionController.Instance?.Skins?.ClearPreview();
         }
 
@@ -124,9 +134,66 @@ namespace Game.UI.Hangar
             {
                 run.YandexShop.OnShopCatalogRefreshed -= RebuildActiveTabContent;
             }
-            if (GameBootstrapper.Instance != null && GameBootstrapper.Instance.YandexPlatform != null)
+            UnsubscribePlatformEvents();
+        }
+
+        private void SubscribePlatformEvents()
+        {
+            if (_platformSubscribed) return;
+            var platform = GameBootstrapper.Instance != null ? GameBootstrapper.Instance.YandexPlatform : null;
+            if (platform == null) return;
+            platform.OnSdkDataUpdated -= HandleSdkDataUpdated;
+            platform.OnSdkDataUpdated += HandleSdkDataUpdated;
+            platform.OnAuthStateChanged -= HandleAuthStateChanged;
+            platform.OnAuthStateChanged += HandleAuthStateChanged;
+            _platformSubscribed = true;
+        }
+
+        private void UnsubscribePlatformEvents()
+        {
+            if (!_platformSubscribed) return;
+            var platform = GameBootstrapper.Instance != null ? GameBootstrapper.Instance.YandexPlatform : null;
+            if (platform != null)
             {
-                GameBootstrapper.Instance.YandexPlatform.OnSdkDataUpdated -= RefreshHeaderAndTabs;
+                platform.OnSdkDataUpdated -= HandleSdkDataUpdated;
+                platform.OnAuthStateChanged -= HandleAuthStateChanged;
+            }
+            _platformSubscribed = false;
+        }
+
+        private void HandleSdkDataUpdated()
+        {
+            RefreshHeaderAndTabs();
+            RefreshAuthUiState();
+        }
+
+        private void HandleAuthStateChanged(bool isAuthorized)
+        {
+            RefreshAuthUiState(isAuthorized);
+        }
+
+        private void RefreshAuthUiState()
+        {
+            bool auth = GameBootstrapper.Instance != null && GameBootstrapper.Instance.Platform != null && GameBootstrapper.Instance.Platform.IsAuthorized;
+            RefreshAuthUiState(auth);
+        }
+
+        private void RefreshAuthUiState(bool isAuthorized)
+        {
+            if (_authTopBtn != null)
+            {
+                _authTopBtn.gameObject.SetActive(!isAuthorized);
+                if (!isAuthorized) UIThemeConfig.SetDualText(_authTopBtnLabel, LocalizationService.T("login_btn"));
+            }
+            if (_settingsAuthBtn != null)
+            {
+                _settingsAuthBtn.gameObject.SetActive(!isAuthorized);
+                if (!isAuthorized) UIThemeConfig.SetDualText(_settingsAuthBtnLabel, LocalizationService.T("login_btn"));
+            }
+            if (_settingsAuthHint != null)
+            {
+                _settingsAuthHint.gameObject.SetActive(!isAuthorized);
+                if (!isAuthorized) UIThemeConfig.SetDualText(_settingsAuthHint, LocalizationService.T("login_benefit"));
             }
         }
 
@@ -271,8 +338,8 @@ namespace Game.UI.Hangar
                 });
             }
 
-            // Светлая скругленная область списка с RectMask2D
-            var scrollGo = new GameObject("ScrollArea", typeof(RectTransform), typeof(UnityEngine.UI.Image), typeof(RectMask2D), typeof(ScrollRect));
+            // Область списка с отдельным Viewport (RectMask2D) и видимым вертикальным скроллбаром
+            var scrollGo = new GameObject("ScrollArea", typeof(RectTransform), typeof(UnityEngine.UI.Image), typeof(ScrollRect));
             scrollGo.transform.SetParent(_dockPanel, false);
             var sImg = scrollGo.GetComponent<UnityEngine.UI.Image>();
             if (UIThemeConfig.Assets.RoundedPanelSprite != null)
@@ -281,6 +348,7 @@ namespace Game.UI.Hangar
                 sImg.type = UnityEngine.UI.Image.Type.Sliced;
             }
             sImg.color = new Color(0.059f, 0.090f, 0.165f, 0.55f);
+            sImg.raycastTarget = true;
 
             var sRt = scrollGo.GetComponent<RectTransform>();
             _scrollAreaRt = sRt;
@@ -289,8 +357,16 @@ namespace Game.UI.Hangar
             sRt.offsetMin = new Vector2(14f, 108f);
             sRt.offsetMax = new Vector2(-14f, -86f);
 
+            var viewportGo = new GameObject("Viewport", typeof(RectTransform), typeof(UnityEngine.UI.Image), typeof(RectMask2D));
+            viewportGo.transform.SetParent(scrollGo.transform, false);
+            var vpImg = viewportGo.GetComponent<UnityEngine.UI.Image>();
+            vpImg.color = new Color(1f, 1f, 1f, 0.001f);
+            vpImg.raycastTarget = true;
+            var vpRt = viewportGo.GetComponent<RectTransform>();
+            UIThemeConfig.StretchFull(vpRt, 0f, 0f, 14f, 0f);
+
             var contentGo = new GameObject("Content", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
-            contentGo.transform.SetParent(scrollGo.transform, false);
+            contentGo.transform.SetParent(viewportGo.transform, false);
             var cRt = contentGo.GetComponent<RectTransform>();
             cRt.anchorMin = new Vector2(0f, 1f);
             cRt.anchorMax = new Vector2(1f, 1f);
@@ -310,11 +386,10 @@ namespace Game.UI.Hangar
             csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
             var sr = scrollGo.GetComponent<ScrollRect>();
+            sr.viewport = vpRt;
             sr.content = cRt;
-            sr.horizontal = false;
-            sr.vertical = true;
-            sr.movementType = ScrollRect.MovementType.Elastic;
-            sr.scrollSensitivity = 28f;
+            UIThemeConfig.ConfigureScrollRect(sr, ScrollRect.MovementType.Elastic);
+            UIThemeConfig.AttachVerticalScrollbar(sr, scrollGo.transform, 8f, 4f, 8f, 8f, autoHide: true);
             _scrollRect = sr;
             _contentParent = cRt;
 
@@ -978,7 +1053,12 @@ namespace Game.UI.Hangar
 
             SyncCustomColorPanelVisibility();
             if (_contentParent != null) LayoutRebuilder.ForceRebuildLayoutImmediate(_contentParent);
-            if (_scrollRect != null && _activeTab != HangarTab.Skins) _scrollRect.verticalNormalizedPosition = 1f;
+            Canvas.ForceUpdateCanvases();
+            if (_scrollRect != null && _activeTab != HangarTab.Skins)
+            {
+                _scrollRect.StopMovement();
+                _scrollRect.verticalNormalizedPosition = 1f;
+            }
         }
 
         private void BuildOperationsTab(RunSessionController run)
