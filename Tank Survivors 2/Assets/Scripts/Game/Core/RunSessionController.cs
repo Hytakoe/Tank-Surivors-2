@@ -42,6 +42,12 @@ namespace Game.Core
         [SerializeField] private GameObject medkitPrefab;
         [SerializeField] private GameObject scrapPickupPrefab;
 
+        [Header("Drone Shard Drops")]
+        [SerializeField] private int miniBossMinShards = 1;
+        [SerializeField] private int miniBossMaxShards = 2;
+        [SerializeField] private int finalBossMinShards = 3;
+        [SerializeField] private int finalBossMaxShards = 5;
+
         [Header("Scene Rig References")]
         [SerializeField] private TopDownCameraRig3D cameraRig;
         [SerializeField] private InfiniteBiomeChunkStreamer biomeStreamer;
@@ -62,6 +68,7 @@ namespace Game.Core
         public DailyRewardService DailyRewards { get; private set; }
         public YandexShopService YandexShop { get; private set; }
         public DialogueDirector Dialogues { get; private set; }
+        public DroneService Drones => GameBootstrapper.Instance != null ? GameBootstrapper.Instance.Drones : null;
         public RunStatsCalculator Stats { get; } = new RunStatsCalculator();
 
         public ModularTankAssembler TankAssembler { get; private set; }
@@ -83,6 +90,7 @@ namespace Game.Core
         public int Kills { get; private set; }
         public int Score { get; private set; }
         public int RunScrapEarned { get; private set; }
+        public int RunDroneShardsEarned { get; private set; }
         public bool IsNewRecord { get; private set; }
         public bool ReviveUsedThisRun { get; private set; }
         public bool DoubleScrapClaimedThisRun { get; private set; }
@@ -137,6 +145,7 @@ namespace Game.Core
         private LevelConfigData _activeChallengeLevelOverride;
         private LevelConfigData _currentRunLevel;
         private string _lastRunChallengeId;
+        private System.Action<int> _cachedOnDroneShardPickedUp;
 
         public event System.Action<IReadOnlyList<UpgradeCardData>> OnShowLevelUpCards;
         public event System.Action<TankPartData, int, int> OnShowPartComparison;
@@ -151,6 +160,7 @@ namespace Game.Core
             }
             Instance = this;
             if (catalog == null) catalog = Resources.Load<GameCatalogDatabase>("Configs/GameCatalogDatabase");
+            _cachedOnDroneShardPickedUp = HandleDroneShardPickedUp;
 
             var boot = GameBootstrapper.Instance;
             if (boot != null)
@@ -200,6 +210,8 @@ namespace Game.Core
             DailyRewards ??= new DailyRewardService(catalog, boot.Platform, HangarUpgrades, Skins);
             YandexShop ??= new YandexShopService(catalog, boot.Platform, HangarUpgrades, Skins);
             Dialogues ??= new DialogueDirector(boot.Platform);
+            boot.EnsureDroneServiceInitialized(catalog);
+            Drones?.SyncFromSaves(saveIfChanged: true);
             Skins.RefreshFromSaves();
             if (boot.YandexPlatform != null)
             {
@@ -244,7 +256,15 @@ namespace Game.Core
 
             if (catalog != null && catalog.firstHangarDialogue != null)
             {
-                Dialogues.TryPlaySequence(catalog.firstHangarDialogue, true);
+                bool playedFirst = Dialogues.TryPlaySequence(catalog.firstHangarDialogue, true, TryStartDroneHangarTutorialIfNeeded);
+                if (!playedFirst)
+                {
+                    TryStartDroneHangarTutorialIfNeeded();
+                }
+            }
+            else
+            {
+                TryStartDroneHangarTutorialIfNeeded();
             }
         }
 
@@ -415,6 +435,7 @@ namespace Game.Core
             Kills = 0;
             Score = 0;
             RunScrapEarned = 0;
+            RunDroneShardsEarned = 0;
             IsNewRecord = false;
             ReviveUsedThisRun = false;
             DoubleScrapClaimedThisRun = false;
@@ -615,6 +636,8 @@ namespace Game.Core
                 }
                 if (cameraRig != null) cameraRig.SetHangarMode(true);
                 boot.SetAppState(AppState.HangarHub);
+                Drones?.SyncFromSaves(saveIfChanged: true);
+                TryStartDroneHangarTutorialIfNeeded();
             }
 
             if (withInterstitialPause)
@@ -900,6 +923,7 @@ namespace Game.Core
             {
                 FeatureUnlocks?.NotifyFirstBossOrMiniBossDefeated();
                 Achievements?.NotifyBossKilled();
+                SpawnDroneShardsBurst(pos, RollMiniBossShardCount());
                 if (_hasActiveChallenge && _activeChallengeDef.TargetBossKills > 0 && !HasEndlessBossCycle(_currentRunLevel))
                 {
                     ActiveChallengeBossKills++;
@@ -1088,6 +1112,7 @@ namespace Game.Core
                     }
                 }
 
+                SpawnDroneShardsBurst(deathPos, RollFinalBossShardCount());
                 PublishKillsScore();
                 float bonusXp = Mathf.Max(35f, 25f + RunLevel * 8f);
                 AddXp(bonusXp);
@@ -1120,17 +1145,44 @@ namespace Game.Core
             HangarUpgrades.AddScrap(bonusScrap);
             Achievements?.NotifyScrapCollected(bonusScrap);
             Achievements?.NotifyMissionVictory();
+            int finalBossShards = RollFinalBossShardCount();
+            if (finalBossShards > 0)
+            {
+                HandleDroneShardPickedUp(finalBossShards, allowDialogueImmediately: false);
+            }
             SaveRunRecords();
 
             LastRunVictory = true;
+            bool needsShardDialogue = YG2.saves != null && !YG2.saves.hasSeenDroneShardDialogue && Dialogues != null;
             if (bossData.defeatDialogue != null)
             {
                 GameBootstrapper.Instance.SetAppState(AppState.BossIntroDialogue);
                 Dialogues.TryPlaySequence(bossData.defeatDialogue, false, () =>
                 {
+                    if (needsShardDialogue && Dialogues.TryPlayFirstDroneShardDialogue(FeatureUnlocks, () =>
+                        {
+                            GameBootstrapper.Instance.SetAppState(AppState.VictoryResult);
+                            OnRunEnded?.Invoke(true);
+                        }))
+                    {
+                        return;
+                    }
                     GameBootstrapper.Instance.SetAppState(AppState.VictoryResult);
                     OnRunEnded?.Invoke(true);
                 });
+            }
+            else if (needsShardDialogue)
+            {
+                GameBootstrapper.Instance.SetAppState(AppState.BossIntroDialogue);
+                if (!Dialogues.TryPlayFirstDroneShardDialogue(FeatureUnlocks, () =>
+                    {
+                        GameBootstrapper.Instance.SetAppState(AppState.VictoryResult);
+                        OnRunEnded?.Invoke(true);
+                    }))
+                {
+                    GameBootstrapper.Instance.SetAppState(AppState.VictoryResult);
+                    OnRunEnded?.Invoke(true);
+                }
             }
             else
             {
@@ -1480,6 +1532,7 @@ namespace Game.Core
         private void HandleSdkDataUpdated()
         {
             FeatureUnlocks?.RefreshFromSaves();
+            Drones?.SyncFromSaves(saveIfChanged: false);
             SpecialChallenges?.RefreshFromSaves();
             Achievements?.RefreshFromSaves();
             Achievements?.PerformRetroSync(saveIfChanged: false, emitToasts: false);
@@ -1516,6 +1569,110 @@ namespace Game.Core
         {
             T comp = go.GetComponent<T>();
             return comp != null ? comp : go.AddComponent<T>();
+        }
+
+        private int RollMiniBossShardCount()
+        {
+            int min = Mathf.Max(0, miniBossMinShards);
+            int max = Mathf.Max(min, miniBossMaxShards);
+            return Random.Range(min, max + 1);
+        }
+
+        private int RollFinalBossShardCount()
+        {
+            int min = Mathf.Max(0, finalBossMinShards);
+            int max = Mathf.Max(min, finalBossMaxShards);
+            return Random.Range(min, max + 1);
+        }
+
+        private void SpawnDroneShardsBurst(Vector3 centerPos, int count)
+        {
+            var pools = GameBootstrapper.Instance != null ? GameBootstrapper.Instance.Pools : null;
+            if (count <= 0 || pools == null || xpCrystalPrefab == null) return;
+
+            float stepAngle = (Mathf.PI * 2f) / Mathf.Max(1, count);
+            float baseAngle = Random.value * Mathf.PI * 2f;
+            float spreadRadius = count == 1 ? 0.45f : 1.15f;
+
+            for (int i = 0; i < count; i++)
+            {
+                float ang = baseAngle + i * stepAngle;
+                Vector3 spawnPos = new Vector3(
+                    centerPos.x + Mathf.Cos(ang) * spreadRadius,
+                    0.55f,
+                    centerPos.z + Mathf.Sin(ang) * spreadRadius);
+
+                GameObject go = pools.Get(xpCrystalPrefab, spawnPos, Quaternion.identity);
+                if (go == null) continue;
+                GetOrAdd<SimplePickup3D>(go).InitDroneShard(
+                    pools,
+                    PlayerHealth,
+                    Stats,
+                    1,
+                    _cachedOnDroneShardPickedUp);
+            }
+        }
+
+        private void HandleDroneShardPickedUp(int amount)
+        {
+            HandleDroneShardPickedUp(amount, allowDialogueImmediately: true);
+        }
+
+        private void HandleDroneShardPickedUp(int amount, bool allowDialogueImmediately)
+        {
+            if (amount <= 0) return;
+
+            RunDroneShardsEarned += amount;
+            HangarUpgrades?.AddDroneShards(amount, saveImmediately: true);
+
+            EventBus.Publish(new ToastEvent
+            {
+                Message = LocalizationService.Format("toast_drone_shard_picked", amount),
+                AccentColor = new Color(0.68f, 0.36f, 1.0f, 1f)
+            });
+
+            if (YG2.saves != null && !YG2.saves.hasPickedUpFirstDroneShard)
+            {
+                FeatureUnlocks?.NotifyFirstDroneShardPickedUp();
+                Drones?.SyncFromSaves(saveIfChanged: true);
+            }
+
+            if (allowDialogueImmediately &&
+                YG2.saves != null &&
+                !YG2.saves.hasSeenDroneShardDialogue &&
+                Dialogues != null &&
+                !Dialogues.IsPlaying)
+            {
+                var boot = GameBootstrapper.Instance;
+                if (boot != null && boot.CurrentState == AppState.Playing)
+                {
+                    boot.SetAppState(AppState.IntroDialogue);
+                    if (!Dialogues.TryPlayFirstDroneShardDialogue(FeatureUnlocks, () =>
+                        {
+                            if (boot != null && boot.CurrentState == AppState.IntroDialogue)
+                            {
+                                boot.SetAppState(AppState.Playing);
+                            }
+                        }))
+                    {
+                        if (boot.CurrentState == AppState.IntroDialogue)
+                        {
+                            boot.SetAppState(AppState.Playing);
+                        }
+                    }
+                }
+            }
+        }
+
+        private void TryStartDroneHangarTutorialIfNeeded()
+        {
+            var boot = GameBootstrapper.Instance;
+            if (boot == null || boot.CurrentState != AppState.HangarHub) return;
+            if (Dialogues == null || Dialogues.IsPlaying) return;
+            if (YG2.saves == null || !YG2.saves.dronesUnlocked || YG2.saves.hasCompletedDroneHangarTutorial) return;
+
+            Drones?.SyncFromSaves(saveIfChanged: true);
+            Dialogues.TryPlayDroneHangarTutorialDialogue(FeatureUnlocks);
         }
 
 #if UNITY_EDITOR

@@ -226,3 +226,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ed0d11ca624a28b42982ea07be99fbca, type: 2}
   - {fileID: 11400000, guid: af5cf54649dc808488b2a232cb1e57b8, type: 2}
   firstHangarDialogue: {fileID: 11400000, guid: b47191765decdad449cca95c4e071d39, type: 2}
+  drones:
+  - {fileID: 11400000, guid: 36619d7c1e6ba3f489fdb93c0415cd1d, type: 2}
+  - {fileID: 11400000, guid: fb8cfc18be79a6b408c92172b9f0c873, type: 2}
+  - {fileID: 11400000, guid: b32bfd0535f653c4ab39bfcfcadfb404, type: 2}
+  - {fileID: 11400000, guid: 6eaf32088976aa441a25c15e939cc781, type: 2}
+  - {fileID: 11400000, guid: 1eca3e5486dd4a245a2c9125343101c7, type: 2}

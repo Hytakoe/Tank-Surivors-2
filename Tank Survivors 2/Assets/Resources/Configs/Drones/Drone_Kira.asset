@@ -1,0 +1,123 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6302ae183dbd84846b6407ade6ff4974, type: 3}
+  m_Name: Drone_Kira
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.DroneData
+  id: drone_kira
+  droneType: 1
+  unlockType: 1
+  unlockShardCost: 15
+  displayName:
+    ru: "\u041A\u0438\u0440\u0430"
+    en: Kira
+    tr: Kira
+  roleTitle:
+    ru: "\u041E\u0433\u043D\u0435\u043C\u0451\u0442\u043D\u044B\u0439 \u0448\u0442\u0443\u0440\u043C\u043E\u0432\u0438\u043A"
+    en: Flamer Striker
+    tr: Alev Taarruz Dronu
+  description:
+    ru: "\u0421\u0436\u0438\u0433\u0430\u0435\u0442 \u0431\u043B\u0438\u0436\u0430\u0439\u0448\u0438\u0435
+      \u0432\u043E\u043B\u043D\u044B \u0432\u0440\u0430\u0433\u043E\u0432 \u043F\u043B\u0430\u0437\u043C\u0435\u043D\u043D\u044B\u043C
+      \u043F\u043E\u0442\u043E\u043A\u043E\u043C \u0438 \u043E\u0441\u0442\u0430\u0432\u043B\u044F\u0435\u0442
+      \u0437\u043E\u043D\u044B \u0433\u043E\u0440\u0435\u043D\u0438\u044F."
+    en: Scorches nearby enemy waves with plasma fire and leaves burning zones.
+    tr: "Yak\u0131n d\xFC\u015Fman dalgalar\u0131n\u0131 plazma aleviyle yakar ve
+      yanma alanlar\u0131 b\u0131rak\u0131r."
+  abilityName:
+    ru: "\u0417\u0430\u0436\u0438\u0433\u0430\u0442\u0435\u043B\u044C\u043D\u044B\u0435
+      \u0431\u043E\u0435\u043F\u0440\u0438\u043F\u0430\u0441\u044B"
+    en: Incendiary Rounds
+    tr: "Yan\u0131c\u0131 Mermiler"
+  abilityDescription:
+    ru: "\u041D\u0430 5-\u043C \u0443\u0440\u043E\u0432\u043D\u0435 \u0441\u043D\u0430\u0440\u044F\u0434\u044B
+      \u0442\u0430\u043D\u043A\u0430 \u043F\u043E\u0434\u0436\u0438\u0433\u0430\u044E\u0442
+      \u0432\u0440\u0430\u0433\u043E\u0432 \u0438 \u043D\u0430\u043D\u043E\u0441\u044F\u0442
+      \u043F\u043E\u0432\u044B\u0448\u0435\u043D\u043D\u044B\u0439 \u0443\u0440\u043E\u043D
+      \u043F\u043E \u0433\u043E\u0440\u044F\u0449\u0438\u043C \u0446\u0435\u043B\u044F\u043C."
+    en: At level 5 tank shells ignite enemies and deal bonus damage to burning targets.
+    tr: "5. seviyede tank mermileri d\xFC\u015Fmanlar\u0131 tutu\u015Fturur ve yanan
+      hedeflere ek hasar verir."
+  modelPrefab: {fileID: 919132149155446097, guid: 6647e7e3298e7394981015c94558aed7, type: 3}
+  portraitResourcePath: Portraits/Drones/Drone_Kira_Portrait
+  fullArtResourcePath: Portraits/Drones/Drone_Kira_Full
+  accentColor: {r: 1, g: 0.5, b: 0.14, a: 1}
+  maxLevel: 5
+  maxAbilityMasteryLevel: 5
+  levelUpgradeShardCosts: 080000000e0000001600000020000000
+  masteryUpgradeShardCosts: 0c000000140000001e0000002a0000003a000000
+  droneEffectPowerByLevel:
+  - 12
+  - 18
+  - 26
+  - 36
+  - 50
+  tankAbilityPowerByMastery:
+  - 1
+  - 1.28
+  - 1.6
+  - 1.98
+  - 2.4
+  - 2.95
+  victoryLines:
+  - ru: "\u0425\u0430! \u0412\u043E\u0442 \u044D\u0442\u043E \u0444\u0435\u0439\u0435\u0440\u0432\u0435\u0440\u043A!
+      \u041E\u0442 \u043D\u0438\u0445 \u0434\u0430\u0436\u0435 \u043F\u0435\u043F\u043B\u0430
+      \u043D\u0435 \u043E\u0441\u0442\u0430\u043B\u043E\u0441\u044C!"
+    en: Ha! Now that's fireworks! Not even ash is left of them!
+    tr: "Ha! \u0130\u015Fte buna havai fi\u015Fek denir! K\xFClleri bile kalmad\u0131!"
+  - ru: "\u0413\u043E\u0440\u044F\u0447\u043E \u0431\u044B\u043B\u043E, \u0430? \u0414\u0430\u0432\u0430\u0439
+      \u0432 \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0439 \u0441\u0435\u043A\u0442\u043E\u0440,
+      \u043C\u043E\u0438 \u0441\u043E\u043F\u043B\u0430 \u0435\u0449\u0451 \u043D\u0435
+      \u043E\u0441\u0442\u044B\u043B\u0438!"
+    en: "Getting hot in here, huh? Next sector \u2014 my nozzles aren't even cool
+      yet!"
+    tr: "Buras\u0131 \u0131s\u0131nd\u0131 de\u011Fil mi? S\u0131radaki sekt\xF6re
+      ge\xE7elim, nozullar\u0131m h\xE2l\xE2 s\u0131cak!"
+  - ru: "\u042F \u0436\u0435 \u0433\u043E\u0432\u043E\u0440\u0438\u043B\u0430: \u0435\u0441\u043B\u0438
+      \u043E\u0433\u043D\u044F \u043D\u0435 \u0445\u0432\u0430\u0442\u0430\u0435\u0442,
+      \u043F\u0440\u043E\u0441\u0442\u043E \u0434\u043E\u0431\u0430\u0432\u044C \u0435\u0449\u0451
+      \u043E\u0433\u043D\u044F!"
+    en: 'Told you: if fire isn''t enough, just add more fire!'
+    tr: "Sana s\xF6ylemi\u015Ftim: ate\u015F yetmiyorsa biraz daha ate\u015F ekle!"
+  - ru: "\u0411\u043E\u0441\u0441 \u043F\u043E\u0434\u0436\u0430\u0440\u0438\u043B\u0441\u044F
+      \u0434\u043E \u0445\u0440\u0443\u0441\u0442\u044F\u0449\u0435\u0439 \u043A\u043E\u0440\u043E\u0447\u043A\u0438.
+      \u041E\u0431\u043E\u0436\u0430\u044E \u043D\u0430\u0448\u0443 \u043A\u043E\u043C\u0430\u043D\u0434\u0443!"
+    en: That boss got roasted crispy. I love our squad!
+    tr: "Boss \xE7\u0131t\u0131r \xE7\u0131t\u0131r k\u0131zard\u0131. Ekibimize
+      bay\u0131l\u0131yorum!"
+  defeatLines:
+  - ru: "\u042D\u0439, \u043C\u044B \u0442\u043E\u043B\u044C\u043A\u043E \u0440\u0430\u0437\u043E\u0433\u0440\u0435\u043B\u0438\u0441\u044C!
+      \u0421\u0440\u043E\u0447\u043D\u043E \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0443\u0441\u043A\u0430\u0435\u043C
+      \u0432\u044B\u043B\u0435\u0442, \u044F \u0445\u043E\u0447\u0443 \u0440\u0435\u0432\u0430\u043D\u0448!"
+    en: Hey, we were just warming up! Relaunch right now, I want a rematch!
+    tr: "Hey, daha yeni \u0131s\u0131n\u0131yorduk! Hemen tekrar \xE7\u0131kal\u0131m,
+      r\xF6van\u015F istiyorum!"
+  - ru: "\u0411\u043B\u0438\u043D, \u0442\u043E\u043F\u043B\u0438\u0432\u043E \u043A\u043E\u043D\u0447\u0438\u043B\u043E\u0441\u044C
+      \u043D\u0435 \u0432\u043E\u0432\u0440\u0435\u043C\u044F... \u0412 \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0439
+      \u0440\u0430\u0437 \u0441\u043F\u0430\u043B\u044E \u0438\u0445 \u0432\u0441\u0435\u0445
+      \u0434\u043E\u0442\u043B\u0430!"
+    en: Dang, ran out of fuel at the worst moment... Next time I'll burn them all!
+    tr: "Kahretsin, yak\u0131t en k\xF6t\xFC anda bitti... Bir dahaki sefere hepsini
+      yakaca\u011F\u0131m!"
+  - ru: "\u041D\u0435 \u0441\u043C\u0435\u0439\u0441\u044F, \u043E\u043D\u0438 \u043F\u0440\u043E\u0441\u0442\u043E
+      \u0437\u0430\u0434\u0430\u0432\u0438\u043B\u0438 \u0447\u0438\u0441\u043B\u043E\u043C!
+      \u041F\u043E\u0433\u043D\u0430\u043B\u0438 \u0435\u0449\u0451 \u0440\u0430\u0437,
+      \u0441 \u0434\u0432\u043E\u0439\u043D\u043E\u0439 \u043F\u043E\u0434\u0430\u0447\u0435\u0439
+      \u043F\u043B\u0430\u0437\u043C\u044B!"
+    en: Don't laugh, they just swarmed us! Let's go again with double plasma!
+    tr: "G\xFClme, sadece say\u0131lar\u0131 fazlayd\u0131! \xC7ift plazmayla tekrar
+      girelim!"
+  - ru: "\u041B\u0430\u0434\u043D\u043E, \u0441\u0447\u0451\u0442 \u043E\u0434\u0438\u043D-\u043D\u043E\u043B\u044C
+      \u0432 \u0438\u0445 \u043F\u043E\u043B\u044C\u0437\u0443. \u041D\u043E \u0444\u0438\u043D\u0430\u043B
+      \u0442\u043E\u0447\u043D\u043E \u043E\u0441\u0442\u0430\u043D\u0435\u0442\u0441\u044F
+      \u0437\u0430 \u043C\u043D\u043E\u0439!"
+    en: Alright, one-zero for them. But the finale is definitely mine!
+    tr: "Tamam, skor onlara bir-s\u0131f\u0131r. Ama final kesinlikle benim!"

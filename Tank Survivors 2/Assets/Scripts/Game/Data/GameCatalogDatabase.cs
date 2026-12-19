@@ -35,11 +35,24 @@ namespace Game.Data
         public List<CharacterProfileData> characters = new List<CharacterProfileData>();
         public DialogueSequenceData firstHangarDialogue;
 
+        [Header("Combat Drones")]
+        public List<DroneData> drones = new List<DroneData>();
+
         public TankPartData FindPartById(string partId)
         {
             for (int i = 0; i < hulls.Count; i++) if (hulls[i] != null && hulls[i].partId == partId) return hulls[i];
             for (int i = 0; i < turrets.Count; i++) if (turrets[i] != null && turrets[i].partId == partId) return turrets[i];
             for (int i = 0; i < weapons.Count; i++) if (weapons[i] != null && weapons[i].partId == partId) return weapons[i];
+            return null;
+        }
+
+        public DroneData FindDroneById(string droneId)
+        {
+            if (string.IsNullOrEmpty(droneId) || drones == null) return null;
+            for (int i = 0; i < drones.Count; i++)
+            {
+                if (drones[i] != null && drones[i].id == droneId) return drones[i];
+            }
             return null;
         }
 

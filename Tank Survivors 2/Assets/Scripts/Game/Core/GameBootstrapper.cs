@@ -1,3 +1,5 @@
+using Game.Data;
+using Game.Meta;
 using Game.Platform;
 using UnityEngine;
 
@@ -20,6 +22,7 @@ namespace Game.Core
         public YandexPlatformService YandexPlatform => platformService;
         public PoolService Pools => poolService;
         public AudioService Audio => audioService;
+        public DroneService Drones { get; private set; }
         public SpatialHashGridXZ EnemyGrid { get; } = new SpatialHashGridXZ(4f);
         public AppState CurrentState { get; private set; } = AppState.Boot;
 
@@ -52,6 +55,8 @@ namespace Game.Core
 
         private void OnDestroy()
         {
+            Drones?.Dispose();
+            Drones = null;
             if (platformService != null)
             {
                 platformService.OnFocusLostPauseRequested -= HandleFocusLostPauseRequested;
@@ -70,9 +75,19 @@ namespace Game.Core
         {
             LocalizationService.Initialize(platformService);
             audioService.Initialize(platformService);
+            EnsureDroneServiceInitialized(null);
             SetAppState(AppState.HangarHub);
             OnBootServicesReady?.Invoke();
             platformService.NotifyGameReady();
+        }
+
+        public void EnsureDroneServiceInitialized(GameCatalogDatabase catalog)
+        {
+            if (Drones != null) return;
+            GameCatalogDatabase resolved = catalog != null
+                ? catalog
+                : Resources.Load<GameCatalogDatabase>("Configs/GameCatalogDatabase");
+            Drones = new DroneService(resolved, platformService);
         }
 
         public void SetAppState(AppState newState)

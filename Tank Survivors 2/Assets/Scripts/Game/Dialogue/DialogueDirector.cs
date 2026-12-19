@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Game.Data;
+using Game.Meta;
 using Game.Platform;
 using UnityEngine;
 using YG;
@@ -38,6 +39,7 @@ namespace Game.Dialogue
 
         private readonly IPlatformService _platform;
         private readonly List<RuntimeDialogueLine> _runtimeLines = new List<RuntimeDialogueLine>(8);
+        private readonly List<RuntimeDialogueLine> _droneDialogueBuffer = new List<RuntimeDialogueLine>(4);
 
         private DialogueSequenceData _activeSequence;
         private bool _usingRuntimeLines;
@@ -202,6 +204,100 @@ namespace Game.Dialogue
                 AccentColor = accent
             };
             return true;
+        }
+
+        public bool TryPlayFirstDroneShardDialogue(FeatureUnlockService unlocks, Action onCompleted = null)
+        {
+            if (YG2.saves == null || YG2.saves.hasSeenDroneShardDialogue || IsPlaying)
+            {
+                onCompleted?.Invoke();
+                return false;
+            }
+
+            if (unlocks != null)
+            {
+                unlocks.MarkDroneShardDialogueSeen();
+            }
+            else
+            {
+                YG2.saves.hasSeenDroneShardDialogue = true;
+                _platform?.SaveProgress(true);
+            }
+
+            _droneDialogueBuffer.Clear();
+            _droneDialogueBuffer.Add(new RuntimeDialogueLine
+            {
+                SpeakerNameLocKey = "speaker_engineer_name",
+                SpeakerRoleLocKey = "speaker_engineer_role",
+                TextLocKey = "drone_shard_dlg_line1",
+                PortraitKey = DialoguePortraitProvider.EngineerNeutral,
+                AccentColor = DefaultGold
+            });
+            _droneDialogueBuffer.Add(new RuntimeDialogueLine
+            {
+                SpeakerNameLocKey = "speaker_commander_name",
+                SpeakerRoleLocKey = "speaker_commander_role",
+                TextLocKey = "drone_shard_dlg_line2",
+                PortraitKey = DialoguePortraitProvider.CommanderNeutral,
+                AccentColor = DefaultCyan
+            });
+            _droneDialogueBuffer.Add(new RuntimeDialogueLine
+            {
+                SpeakerNameLocKey = "speaker_engineer_name",
+                SpeakerRoleLocKey = "speaker_engineer_role",
+                TextLocKey = "drone_shard_dlg_line3",
+                PortraitKey = DialoguePortraitProvider.EngineerHappy,
+                AccentColor = DefaultGreen
+            });
+
+            return TryPlayRuntimeSequence(null, _droneDialogueBuffer, false, onCompleted);
+        }
+
+        public bool TryPlayDroneHangarTutorialDialogue(FeatureUnlockService unlocks, Action onCompleted = null)
+        {
+            if (YG2.saves == null || !YG2.saves.dronesUnlocked || YG2.saves.hasCompletedDroneHangarTutorial || IsPlaying)
+            {
+                onCompleted?.Invoke();
+                return false;
+            }
+
+            if (unlocks != null)
+            {
+                unlocks.MarkDroneHangarTutorialCompleted();
+            }
+            else
+            {
+                YG2.saves.hasCompletedDroneHangarTutorial = true;
+                _platform?.SaveProgress(true);
+            }
+
+            _droneDialogueBuffer.Clear();
+            _droneDialogueBuffer.Add(new RuntimeDialogueLine
+            {
+                SpeakerNameLocKey = "speaker_commander_name",
+                SpeakerRoleLocKey = "speaker_commander_role",
+                TextLocKey = "drone_hangar_tut_line1",
+                PortraitKey = DialoguePortraitProvider.CommanderNeutral,
+                AccentColor = DefaultCyan
+            });
+            _droneDialogueBuffer.Add(new RuntimeDialogueLine
+            {
+                SpeakerNameLocKey = "speaker_engineer_name",
+                SpeakerRoleLocKey = "speaker_engineer_role",
+                TextLocKey = "drone_hangar_tut_line2",
+                PortraitKey = DialoguePortraitProvider.EngineerNeutral,
+                AccentColor = DefaultGold
+            });
+            _droneDialogueBuffer.Add(new RuntimeDialogueLine
+            {
+                SpeakerNameLocKey = "speaker_engineer_name",
+                SpeakerRoleLocKey = "speaker_engineer_role",
+                TextLocKey = "drone_hangar_tut_line3",
+                PortraitKey = DialoguePortraitProvider.EngineerHappy,
+                AccentColor = DefaultGreen
+            });
+
+            return TryPlayRuntimeSequence(null, _droneDialogueBuffer, false, onCompleted);
         }
 
         private void EmitCurrentLine()

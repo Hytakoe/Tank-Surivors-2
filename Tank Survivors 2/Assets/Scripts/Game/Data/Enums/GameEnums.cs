@@ -108,6 +108,22 @@ namespace Game.Data
         SwarmMinionCall = 4
     }
 
+    public enum DroneType
+    {
+        Healer = 0,
+        Flamer = 1,
+        Cryo = 2,
+        Shield = 3,
+        Storm = 4
+    }
+
+    public enum DroneUnlockType
+    {
+        Starter = 0,
+        Shards = 1,
+        DailyReward = 2
+    }
+
     public static class RarityStyles
     {
         // Цвета редкости для светлого дружелюбного интерфейса (высокий контраст на светлых карточках)

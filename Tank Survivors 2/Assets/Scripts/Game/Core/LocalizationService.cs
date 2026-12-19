@@ -616,7 +616,42 @@ namespace Game.Core
             ["title_arena_legend"] = new[] { "Легенда полигона", "Arena Legend", "Arena Efsanesi" },
             ["title_midnight_rider"] = new[] { "Ночной гонщик", "Midnight Rider", "Gece Yarışçısı" },
             ["title_architect"] = new[] { "Архитектор", "Architect", "Mimar" },
-            ["title_victoria"] = new[] { "Виктория", "Victoria", "Victoria" }
+            ["title_victoria"] = new[] { "Виктория", "Victoria", "Victoria" },
+
+            // Система дронов-помощников (пикапы, диалог осколка, обучение в ангаре)
+            ["toast_drone_shard_picked"] = new[] { "Осколок дрона: +{0}", "Drone Shard: +{0}", "Dron Parçası: +{0}" },
+
+            ["drone_shard_dlg_line1"] = new[] {
+                "Постойте! Это редкий энергетический Осколок из ядра босса. Такие нужны для сборки и прокачки боевых дронов-помощников!",
+                "Hold on! That is a rare energy Shard from the boss core. We use these to assemble and upgrade combat helper drones!",
+                "Dur! Bu boss çekirdeğinden çıkan nadir bir enerji Parçası. Savaş destek dronlarını kurmak ve geliştirmek için kullanıyoruz!"
+            },
+            ["drone_shard_dlg_line2"] = new[] {
+                "Отсек дронов в Ангаре разблокирован. После боя обязательно загляните туда, чтобы активировать поддержку.",
+                "The Drone Bay in the Hangar is now unlocked. Be sure to check it out after this battle to deploy drone support.",
+                "Hangardaki Dron Bölmesi artık açık. Destek dronunu devreye almak için savaştan sonra mutlaka uğra."
+            },
+            ["drone_shard_dlg_line3"] = new[] {
+                "Не пропускайте Осколки с мини-боссов и финальных боссов — каждый приближает нас к новому дрону!",
+                "Do not miss Shards dropped by mini-bosses and sector bosses — every piece brings a new drone closer!",
+                "Mini-boss ve sektör bosslarından düşen Parçaları kaçırma — her biri yeni bir drona yaklaştırır!"
+            },
+
+            ["drone_hangar_tut_line1"] = new[] {
+                "Добро пожаловать в отсек дронов! Стартовый мед-дрон Мира уже активирован и готов к вылету вместе с вашим танком.",
+                "Welcome to the Drone Bay! Your starter repair drone Mira is already unlocked and ready to fly alongside your tank.",
+                "Dron Bölmesine hoş geldin! Başlangıç tamir dronu Mira hazır ve tankınla birlikte uçmaya bekliyor."
+            },
+            ["drone_hangar_tut_line2"] = new[] {
+                "Осколки, добытые с боссов, тратятся на разблокировку новых дронов и их усиление до 5-го уровня.",
+                "Shards looted from bosses are spent to unlock new drones and upgrade them up to level 5.",
+                "Bosslardan toplanan Parçalar yeni dronları açmak ve onları 5. seviyeye kadar geliştirmek için kullanılır."
+            },
+            ["drone_hangar_tut_line3"] = new[] {
+                "На 5-м уровне каждый дрон открывает уникальное усиление для танка, которое можно прокачивать дальше за Осколки!",
+                "At level 5, every drone unlocks a unique tank ability bonus that you can upgrade even further with Shards!",
+                "5. seviyede her dron, Parçalarla daha da geliştirebileceğin özel bir tank yeteneği açar!"
+            }
         };
     }
 }

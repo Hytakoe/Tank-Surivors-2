@@ -3,6 +3,15 @@ using System.Collections.Generic;
 
 namespace YG
 {
+    [Serializable]
+    public class DroneProgressEntry
+    {
+        public string id = "";
+        public bool unlocked = false;
+        public int level = 1;
+        public int masteryLevel = 0;
+    }
+
     /// <summary>
     /// Расширение облачных и локальных сохранений YG2 для Tank Survivors 2.
     /// </summary>
@@ -64,6 +73,10 @@ namespace YG
         public bool hasPickedUpFirstDroneShard = false;
         public bool hasSeenDroneShardDialogue = false;
         public bool hasCompletedDroneHangarTutorial = false;
+
+        // Прогресс и экипировка боевых дронов (JsonUtility-совместимый формат)
+        public string equippedDroneId = "";
+        public List<DroneProgressEntry> droneProgress = new List<DroneProgressEntry>();
 
         // Рекорды и статистика
         public int bestScore = 0;
