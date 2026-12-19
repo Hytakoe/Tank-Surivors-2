@@ -12,11 +12,17 @@ namespace Game.Meta
     {
         private readonly GameCatalogDatabase _catalog;
         private readonly IPlatformService _platform;
+        private FeatureUnlockService _featureUnlocks;
 
         public LevelProgressionService(GameCatalogDatabase catalog, IPlatformService platform)
         {
             _catalog = catalog;
             _platform = platform;
+        }
+
+        public void SetFeatureUnlockService(FeatureUnlockService featureUnlocks)
+        {
+            _featureUnlocks = featureUnlocks;
         }
 
         public int SelectedLevelIndex { get; set; } = 0;
@@ -30,7 +36,9 @@ namespace Game.Meta
                 LevelConfigData lvl = _catalog.levels[levelIndex];
                 if (lvl != null && lvl.isEndlessMode)
                 {
-                    return YG2.saves != null && YG2.saves.endlessModeUnlocked;
+                    return _featureUnlocks != null
+                        ? _featureUnlocks.IsUnlocked(GameFeatureId.EndlessMode)
+                        : (YG2.saves != null && YG2.saves.endlessModeUnlocked);
                 }
             }
             if (YG2.saves == null) return levelIndex == 0;
@@ -58,6 +66,7 @@ namespace Game.Meta
                 YG2.saves.highestUnlockedLevelIndex = nextIdx;
             }
             YG2.saves.endlessModeUnlocked = true;
+            _featureUnlocks?.EvaluateUnlocks(saveIfPersistedFlagsChanged: false, emitEventsOnNewUnlocks: true);
             _platform?.SaveProgress(true);
         }
 

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Game.Core;
 using Game.Data;
+using Game.Meta;
 using Game.Shop;
 using Game.UI.Common;
 using TMPro;
@@ -32,9 +33,11 @@ namespace Game.UI.Hangar
         private TMP_Text _scrapText;
         private TMP_Text _shardsText;
         private UnityEngine.UI.Button _dailyRewardsBtn;
+        private UnityEngine.UI.Image _dailyRewardsBtnBg;
         private TMP_Text _dailyRewardsBtnLabel;
         private GameObject _dailyRewardsBadgeDot;
         private DailyRewardsModalView _dailyRewardsModal;
+        private FeatureUnlockBannerView _featureUnlockBanner;
         private TMP_Text _freeSupplyBtnLabel;
         private UnityEngine.UI.Button _authTopBtn;
         private TMP_Text _authTopBtnLabel;
@@ -94,6 +97,7 @@ namespace Game.UI.Hangar
         private bool _isBuilt;
         private bool _platformSubscribed;
         private bool _waitingDialogueForAutoDaily;
+        private bool _waitingDialogueForUnlockBanner;
         private static bool _autoOpenedDailyThisSession;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -108,6 +112,7 @@ namespace Game.UI.Hangar
             BuildMainDock();
             BuildSettingsModal();
             BuildDailyRewardsModal();
+            BuildFeatureUnlockBanner();
 
             _isBuilt = true;
             EventBus.Subscribe<ScrapChangedEvent>(OnScrapChanged);
@@ -147,6 +152,7 @@ namespace Game.UI.Hangar
             EventBus.Unsubscribe<DailyRewardStateChangedEvent>(OnDailyRewardStateChanged);
             EventBus.Unsubscribe<SkinChangedEvent>(OnSkinChanged);
             UnsubscribeDialogueAutoDaily();
+            UnsubscribeDialogueUnlockBanner();
 
             var run = RunSessionController.Instance;
             if (run != null && run.YandexShop != null)
@@ -184,6 +190,7 @@ namespace Game.UI.Hangar
         {
             RefreshHeaderAndTabs();
             RefreshAuthUiState();
+            TryShowPendingFeatureUnlockBanner();
             TryAutoOpenDailyRewards();
         }
 
@@ -274,6 +281,7 @@ namespace Game.UI.Hangar
             var dailyBtn = UIThemeConfig.CreateButton(rightRow, "DailyRewardsBtn", "", UIThemeConfig.TacticalCyan, Color.white, 15f, UIThemeConfig.ScrapGold);
             dailyBtn.button.gameObject.AddComponent<LayoutElement>().preferredWidth = 152f;
             _dailyRewardsBtn = dailyBtn.button;
+            _dailyRewardsBtnBg = dailyBtn.bg;
             _dailyRewardsBtnLabel = dailyBtn.label;
             _dailyRewardsBtnLabel.enableAutoSizing = true;
             _dailyRewardsBtnLabel.fontSizeMin = 11f;
@@ -925,6 +933,7 @@ namespace Game.UI.Hangar
             {
                 RefreshHeaderAndTabs();
                 RebuildActiveTabContent();
+                TryShowPendingFeatureUnlockBanner();
                 TryAutoOpenDailyRewards();
             }
         }
@@ -937,8 +946,85 @@ namespace Game.UI.Hangar
             _dailyRewardsModal.Build(transform);
         }
 
+        private void BuildFeatureUnlockBanner()
+        {
+            var go = new GameObject("FeatureUnlockBanner", typeof(RectTransform));
+            go.transform.SetParent(transform, false);
+            _featureUnlockBanner = go.AddComponent<FeatureUnlockBannerView>();
+            _featureUnlockBanner.Build(transform);
+        }
+
+        private void TryShowPendingFeatureUnlockBanner()
+        {
+            if (_featureUnlockBanner == null || _featureUnlockBanner.IsShowing) return;
+            if (GameBootstrapper.Instance == null || GameBootstrapper.Instance.CurrentState != AppState.HangarHub) return;
+            if (_settingsModal != null && _settingsModal.activeSelf) return;
+
+            var run = RunSessionController.Instance;
+            if (run == null || run.FeatureUnlocks == null) return;
+
+            if (!run.FeatureUnlocks.TryGetPendingNotificationFeature(out GameFeatureId feature))
+            {
+                return;
+            }
+
+            if (run.Dialogues != null && run.Dialogues.IsPlaying)
+            {
+                if (!_waitingDialogueForUnlockBanner)
+                {
+                    _waitingDialogueForUnlockBanner = true;
+                    run.Dialogues.OnDialogueClosed += HandleDialogueClosedForUnlockBanner;
+                }
+                return;
+            }
+
+            run.FeatureUnlocks.MarkNotificationShown(feature, saveImmediately: true);
+            _featureUnlockBanner.Show(feature, () =>
+            {
+                if (this == null || !gameObject.activeInHierarchy) return;
+                if (run.FeatureUnlocks != null && run.FeatureUnlocks.TryGetPendingNotificationFeature(out _))
+                {
+                    TryShowPendingFeatureUnlockBanner();
+                }
+                else
+                {
+                    TryAutoOpenDailyRewards();
+                }
+            });
+        }
+
+        private void HandleDialogueClosedForUnlockBanner()
+        {
+            UnsubscribeDialogueUnlockBanner();
+            if (this != null && gameObject.activeInHierarchy)
+            {
+                TryShowPendingFeatureUnlockBanner();
+            }
+        }
+
+        private void UnsubscribeDialogueUnlockBanner()
+        {
+            if (!_waitingDialogueForUnlockBanner) return;
+            _waitingDialogueForUnlockBanner = false;
+            var run = RunSessionController.Instance;
+            if (run != null && run.Dialogues != null)
+            {
+                run.Dialogues.OnDialogueClosed -= HandleDialogueClosedForUnlockBanner;
+            }
+        }
+
         public void OpenDailyRewardsModal()
         {
+            var unlocks = RunSessionController.Instance?.FeatureUnlocks;
+            if (unlocks != null && !unlocks.IsUnlocked(GameFeatureId.DailyRewards))
+            {
+                EventBus.Publish(new ToastEvent
+                {
+                    Message = unlocks.GetLockReasonLocalized(GameFeatureId.DailyRewards),
+                    AccentColor = UIThemeConfig.DangerRed
+                });
+                return;
+            }
             GameBootstrapper.Instance?.Audio?.PlayUiClick();
             _dailyRewardsModal?.Show();
         }
@@ -948,9 +1034,14 @@ namespace Game.UI.Hangar
             if (_autoOpenedDailyThisSession) return;
             if (GameBootstrapper.Instance == null || GameBootstrapper.Instance.CurrentState != AppState.HangarHub) return;
             if (_settingsModal != null && _settingsModal.activeSelf) return;
+            if (_featureUnlockBanner != null && _featureUnlockBanner.IsShowing) return;
 
             var run = RunSessionController.Instance;
             if (run == null || run.DailyRewards == null) return;
+            if (run.FeatureUnlocks != null && !run.FeatureUnlocks.IsUnlocked(GameFeatureId.DailyRewards))
+            {
+                return;
+            }
             if (!run.DailyRewards.CanClaimToday)
             {
                 _autoOpenedDailyThisSession = true;
@@ -974,6 +1065,7 @@ namespace Game.UI.Hangar
         private void HandleDialogueClosedForAutoDaily()
         {
             UnsubscribeDialogueAutoDaily();
+            UnsubscribeDialogueUnlockBanner();
             if (this != null && gameObject.activeInHierarchy)
             {
                 TryAutoOpenDailyRewards();
@@ -1009,6 +1101,7 @@ namespace Game.UI.Hangar
                 _dockPanel.offsetMax = Vector2.zero;
             }
             _dailyRewardsModal?.ApplyResponsiveLayout(isPortrait);
+            _featureUnlockBanner?.ApplyResponsiveLayout(isPortrait);
         }
 
         public void RefreshLocalization()
@@ -1017,6 +1110,7 @@ namespace Game.UI.Hangar
             RebuildActiveTabContent();
             if (_settingsModal != null && _settingsModal.activeSelf) RefreshSettingsModal();
             if (_dailyRewardsModal != null && _dailyRewardsModal.gameObject.activeSelf) _dailyRewardsModal.RefreshLocalization();
+            if (_featureUnlockBanner != null && _featureUnlockBanner.IsShowing) _featureUnlockBanner.RefreshLocalization();
         }
 
         private void OnSubmitSecretCode()
@@ -1060,6 +1154,20 @@ namespace Game.UI.Hangar
 
         private void SelectTab(HangarTab tab)
         {
+            if (tab == HangarTab.Skins)
+            {
+                var unlocks = RunSessionController.Instance?.FeatureUnlocks;
+                if (unlocks != null && !unlocks.IsUnlocked(GameFeatureId.Skins))
+                {
+                    EventBus.Publish(new ToastEvent
+                    {
+                        Message = unlocks.GetLockReasonLocalized(GameFeatureId.Skins),
+                        AccentColor = UIThemeConfig.DangerRed
+                    });
+                    return;
+                }
+            }
+
             if (_activeTab == HangarTab.Skins && tab != HangarTab.Skins)
             {
                 RunSessionController.Instance?.Skins?.ClearPreview();
@@ -1077,8 +1185,19 @@ namespace Game.UI.Hangar
             UIThemeConfig.SetDualText(_scrapText, LocalizationService.Format("scrap_currency", scrap));
             int shards = RunSessionController.Instance?.HangarUpgrades?.DroneShardsBalance ?? 0;
             UIThemeConfig.SetDualText(_shardsText, LocalizationService.Format("shards_currency", shards));
-            UIThemeConfig.SetDualText(_dailyRewardsBtnLabel, LocalizationService.T("daily_rewards_btn"));
-            bool canClaimDaily = RunSessionController.Instance?.DailyRewards?.CanClaimToday ?? false;
+            var unlocks = RunSessionController.Instance?.FeatureUnlocks;
+            bool dailyUnlocked = unlocks == null || unlocks.IsUnlocked(GameFeatureId.DailyRewards);
+            ApplyFeatureButtonLockState(
+                _dailyRewardsBtn,
+                _dailyRewardsBtnLabel,
+                _dailyRewardsBtnBg,
+                dailyUnlocked,
+                GameFeatureId.DailyRewards,
+                UIThemeConfig.TacticalCyan,
+                Color.white,
+                LocalizationService.T("daily_rewards_btn"));
+
+            bool canClaimDaily = dailyUnlocked && (RunSessionController.Instance?.DailyRewards?.CanClaimToday ?? false);
             if (_dailyRewardsBadgeDot != null) _dailyRewardsBadgeDot.SetActive(canClaimDaily);
             UIThemeConfig.SetDualText(_freeSupplyBtnLabel, LocalizationService.T("daily_supply_ad"));
             UIThemeConfig.SetDualText(_langTopLabel, LocalizationService.GetNativeName());
@@ -1094,9 +1213,25 @@ namespace Game.UI.Hangar
             for (int i = 0; i < 5; i++)
             {
                 bool active = (int)_activeTab == i;
-                UIThemeConfig.SetDualText(_tabLabels[i], LocalizationService.T(_tabKeys[i]));
-                _tabBgs[i].color = active ? UIThemeConfig.TacticalCyan : UIThemeConfig.SurfaceElevated;
-                _tabLabels[i].color = active ? Color.white : UIThemeConfig.TextPrimary;
+                if (i == (int)HangarTab.Skins)
+                {
+                    bool skinsUnlocked = unlocks == null || unlocks.IsUnlocked(GameFeatureId.Skins);
+                    ApplyFeatureButtonLockState(
+                        _tabButtons[i],
+                        _tabLabels[i],
+                        _tabBgs[i],
+                        skinsUnlocked,
+                        GameFeatureId.Skins,
+                        active ? UIThemeConfig.TacticalCyan : UIThemeConfig.SurfaceElevated,
+                        active ? Color.white : UIThemeConfig.TextPrimary,
+                        LocalizationService.T(_tabKeys[i]));
+                }
+                else
+                {
+                    UIThemeConfig.SetDualText(_tabLabels[i], LocalizationService.T(_tabKeys[i]));
+                    _tabBgs[i].color = active ? UIThemeConfig.TacticalCyan : UIThemeConfig.SurfaceElevated;
+                    _tabLabels[i].color = active ? Color.white : UIThemeConfig.TextPrimary;
+                }
                 _tabBgs[i].SetVerticesDirty();
                 _tabBgs[i].SetMaterialDirty();
             }
@@ -1208,7 +1343,9 @@ namespace Game.UI.Hangar
                 LevelConfigData lvl = lvls[i];
                 if (lvl == null) continue;
                 int idx = i;
-                bool unlocked = run.LevelProgression.IsLevelUnlocked(i);
+                bool unlocked = lvl.isEndlessMode && run.FeatureUnlocks != null
+                    ? run.FeatureUnlocks.IsUnlocked(GameFeatureId.EndlessMode)
+                    : run.LevelProgression.IsLevelUnlocked(i);
                 bool selected = run.LevelProgression.SelectedLevelIndex == i;
                 bool completed = run.LevelProgression.IsLevelCompleted(lvl.levelId);
 
@@ -1232,6 +1369,10 @@ namespace Game.UI.Hangar
                 }
                 else
                 {
+                    string lockReason = lvl.isEndlessMode && run.FeatureUnlocks != null
+                        ? run.FeatureUnlocks.GetLockReasonLocalized(GameFeatureId.EndlessMode)
+                        : LocalizationService.T("complete_previous_level");
+
                     var lockTitle = UIThemeConfig.CreateText(card.transform, "LockedTitle", LocalizationService.T("locked_title"), 22f, UIThemeConfig.DangerRed, TextAlignmentOptions.Left, true, FontStyles.Bold);
                     lockTitle.textWrappingMode = TextWrappingModes.NoWrap;
                     lockTitle.enableAutoSizing = true;
@@ -1242,7 +1383,7 @@ namespace Game.UI.Hangar
                     lockTitle.rectTransform.offsetMin = new Vector2(16f, 0f);
                     lockTitle.rectTransform.offsetMax = Vector2.zero;
 
-                    var lockHint = UIThemeConfig.CreateText(card.transform, "LockedHint", LocalizationService.T("complete_previous_level"), 18f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Normal);
+                    var lockHint = UIThemeConfig.CreateText(card.transform, "LockedHint", lockReason, 18f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Normal);
                     lockHint.enableAutoSizing = true;
                     lockHint.fontSizeMin = 14f;
                     lockHint.fontSizeMax = 19f;
@@ -1252,26 +1393,38 @@ namespace Game.UI.Hangar
                     lockHint.rectTransform.offsetMax = Vector2.zero;
                 }
 
-                Color btnBg = selected ? UIThemeConfig.HpGreen : (unlocked ? UIThemeConfig.TacticalCyan : UIThemeConfig.DangerRed);
+                Color btnBg = selected ? UIThemeConfig.HpGreen : UIThemeConfig.TacticalCyan;
                 Color btnTxtCol = Color.white;
-                string btnTxt = unlocked
-                    ? LocalizationService.T(selected ? "selected_short" : "select_short")
-                    : LocalizationService.T("locked_short");
+                string btnTxt = LocalizationService.T(selected ? "selected_short" : "select_short");
 
                 var selBtn = UIThemeConfig.CreateButton(card.transform, "SelectBtn", btnTxt, btnBg, btnTxtCol, 16f);
                 PlaceRowActionButton(selBtn.button.GetComponent<RectTransform>());
-                selBtn.button.interactable = unlocked;
 
-                // Векторный спрайт галочки (выбрано) или замка (закрыто)
-                Sprite badgeSp = selected ? UIThemeConfig.Assets.CheckIcon : (!unlocked ? UIThemeConfig.Assets.LockIcon : null);
-                if (badgeSp != null)
+                if (!unlocked)
                 {
-                    var spImg = UIThemeConfig.CreateIconImage(selBtn.button.transform, "Badge", badgeSp, btnTxtCol, new Vector2(20f, 20f));
-                    spImg.rectTransform.anchorMin = new Vector2(0f, 0.5f);
-                    spImg.rectTransform.anchorMax = new Vector2(0f, 0.5f);
-                    spImg.rectTransform.pivot = new Vector2(0f, 0.5f);
-                    spImg.rectTransform.anchoredPosition = new Vector2(10f, 2f);
-                    selBtn.label.rectTransform.offsetMin = new Vector2(32f, 8f);
+                    ApplyFeatureButtonLockState(
+                        selBtn.button,
+                        selBtn.label,
+                        selBtn.bg,
+                        false,
+                        GameFeatureId.EndlessMode,
+                        btnBg,
+                        btnTxtCol,
+                        btnTxt,
+                        showReasonOnButton: false);
+                }
+                else
+                {
+                    selBtn.button.interactable = true;
+                    if (selected && UIThemeConfig.Assets.CheckIcon != null)
+                    {
+                        var spImg = UIThemeConfig.CreateIconImage(selBtn.button.transform, "Badge", UIThemeConfig.Assets.CheckIcon, btnTxtCol, new Vector2(20f, 20f));
+                        spImg.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+                        spImg.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+                        spImg.rectTransform.pivot = new Vector2(0f, 0.5f);
+                        spImg.rectTransform.anchoredPosition = new Vector2(10f, 2f);
+                        selBtn.label.rectTransform.offsetMin = new Vector2(32f, 8f);
+                    }
                 }
 
                 selBtn.button.onClick.AddListener(() =>
@@ -1564,6 +1717,96 @@ namespace Game.UI.Hangar
             rt.anchorMax = new Vector2(0.98f, 0.86f);
             rt.offsetMin = Vector2.zero;
             rt.offsetMax = Vector2.zero;
+        }
+
+        /// <summary>
+        /// Единый helper-метод оформления заблокированной/разблокированной кнопки фичи в ангаре
+        /// (цвет, иконка замка, текст условия из FeatureUnlockService.GetLockReasonLocalized).
+        /// Готов для переиспользования в Чате 6 (кнопка «Испытания»).
+        /// </summary>
+        public static void ApplyFeatureButtonLockState(
+            UnityEngine.UI.Button button,
+            TMP_Text label,
+            UnityEngine.UI.Image bg,
+            bool isUnlocked,
+            GameFeatureId featureId,
+            Color unlockedBgColor,
+            Color unlockedTextColor,
+            string unlockedText,
+            bool showReasonOnButton = false,
+            TMP_Text externalReasonLabel = null)
+        {
+            if (button == null) return;
+
+            const string lockIconName = "FeatureLockIcon";
+            Transform existingIcon = button.transform.Find(lockIconName);
+
+            button.interactable = isUnlocked;
+
+            if (isUnlocked)
+            {
+                if (bg != null) bg.color = unlockedBgColor;
+                if (label != null)
+                {
+                    label.color = unlockedTextColor;
+                    UIThemeConfig.SetDualText(label, unlockedText);
+                    if (existingIcon != null)
+                    {
+                        var om = label.rectTransform.offsetMin;
+                        if (Mathf.Approximately(om.x, 32f))
+                        {
+                            label.rectTransform.offsetMin = new Vector2(12f, om.y);
+                        }
+                    }
+                }
+                if (existingIcon != null) existingIcon.gameObject.SetActive(false);
+                if (externalReasonLabel != null) externalReasonLabel.gameObject.SetActive(false);
+                return;
+            }
+
+            var unlocks = RunSessionController.Instance?.FeatureUnlocks;
+            string reason = unlocks != null
+                ? unlocks.GetLockReasonLocalized(featureId)
+                : LocalizationService.T("locked_short");
+
+            if (bg != null) bg.color = UIThemeConfig.DangerRed;
+            if (label != null)
+            {
+                label.color = Color.white;
+                string lockedCaption = showReasonOnButton ? reason : LocalizationService.T("locked_short");
+                UIThemeConfig.SetDualText(label, lockedCaption);
+            }
+
+            if (UIThemeConfig.Assets.LockIcon != null)
+            {
+                Image lockImg;
+                if (existingIcon != null)
+                {
+                    lockImg = existingIcon.GetComponent<Image>();
+                    existingIcon.gameObject.SetActive(true);
+                }
+                else
+                {
+                    lockImg = UIThemeConfig.CreateIconImage(button.transform, lockIconName, UIThemeConfig.Assets.LockIcon, Color.white, new Vector2(20f, 20f));
+                    var le = lockImg.gameObject.AddComponent<LayoutElement>();
+                    le.ignoreLayout = true;
+                    lockImg.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+                    lockImg.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+                    lockImg.rectTransform.pivot = new Vector2(0f, 0.5f);
+                    lockImg.rectTransform.anchoredPosition = new Vector2(10f, 2f);
+                }
+                if (label != null)
+                {
+                    var om = label.rectTransform.offsetMin;
+                    label.rectTransform.offsetMin = new Vector2(32f, om.y);
+                }
+            }
+
+            if (externalReasonLabel != null)
+            {
+                externalReasonLabel.gameObject.SetActive(true);
+                UIThemeConfig.SetDualText(externalReasonLabel, reason);
+            }
         }
 
         private void OnScrapChanged(ScrapChangedEvent e)

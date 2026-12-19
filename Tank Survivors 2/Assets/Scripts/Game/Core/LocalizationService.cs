@@ -331,7 +331,29 @@ namespace Game.Core
             ["daily_claimed_toast_skin"] = new[] { "Награда дня {0}: открыт скин {1}!", "Day {0} reward: unlocked {1} skin!", "Gün {0} ödülü: {1} açıldı!" },
             ["daily_claimed_toast_skin_comp"] = new[] { "Скин уже есть! Компенсация: +{0} Лома", "Skin already owned! Compensation: +{0} Scrap", "Kaplama mevcut! Telafi: +{0} Hurda" },
             ["daily_claimed_toast_drone"] = new[] { "Награда дня 7: {0} и +{1} Осколков!", "Day 7 reward: {0} and +{1} Shards!", "Gün 7 ödülü: {0} ve +{1} Parça!" },
-            ["skin_daily_reward_day2"] = new[] { "Награда за 2-й день входа", "Day 2 Login Reward", "2. Gün Giriş Ödülü" }
+            ["skin_daily_reward_day2"] = new[] { "Награда за 2-й день входа", "Day 2 Login Reward", "2. Gün Giriş Ödülü" },
+
+            // Система разблокировки возможностей (FeatureUnlockService)
+            ["feature_unlock_banner_title"] = new[] { "НОВАЯ ВОЗМОЖНОСТЬ ОТКРЫТА!", "NEW FEATURE UNLOCKED!", "YENİ ÖZELLİK AÇILDI!" },
+            ["feature_unlock_ok_btn"] = new[] { "ОТЛИЧНО", "GOT IT", "TAMAM" },
+            ["feature_skins_name"] = new[] { "Скины танка", "Tank Skins", "Tank Kaplamaları" },
+            ["feature_skins_desc"] = new[] { "Выбирайте окраску и 3D-образы для танка.", "Customize your tank with colors and 3D skins.", "Tankını renk ve 3D kaplamalarla özelleştir." },
+            ["feature_daily_rewards_name"] = new[] { "Ежедневные награды", "Daily Rewards", "Günlük Ödüller" },
+            ["feature_daily_rewards_desc"] = new[] { "Забирайте бонусы каждый день без потери серии.", "Claim bonuses every day without losing progress.", "İlerleme kaybetmeden her gün ödül al." },
+            ["feature_endless_name"] = new[] { "Бесконечный режим", "Endless Mode", "Sonsuz Mod" },
+            ["feature_endless_desc"] = new[] { "Испытайте билд против бесконечных волн врагов и боссов.", "Test your build against endless waves of enemies and bosses.", "Sonsuz düşman ve boss dalgalarına karşı kendini dene." },
+            ["feature_challenges_name"] = new[] { "Особые испытания", "Special Challenges", "Özel Görevler" },
+            ["feature_challenges_desc"] = new[] { "Специальные боевые условия и повышенные награды.", "Special combat modifiers with bonus rewards.", "Özel savaş koşulları ve ek ödüller." },
+            ["feature_achievements_name"] = new[] { "Достижения", "Achievements", "Başarımlar" },
+            ["feature_achievements_desc"] = new[] { "Выполняйте боевые задачи и получайте награды.", "Complete combat milestones to earn rewards.", "Ödül kazanmak için savaş hedeflerini tamamla." },
+            ["feature_drones_name"] = new[] { "Боевые дроны", "Combat Drones", "Savaş Dronları" },
+            ["feature_drones_desc"] = new[] { "Собирайте и улучшайте дронов из Осколков.", "Craft and upgrade combat drones using Shards.", "Parçalarla savaş dronları üret ve geliştir." },
+            ["feature_skill_tree_name"] = new[] { "Дерево навыков", "Skill Tree", "Yetenek Ağacı" },
+            ["feature_skill_tree_desc"] = new[] { "Открывайте постоянные таланты для усиления танка.", "Unlock permanent talents to power up your tank.", "Tankını güçlendirmek için kalıcı yetenekler aç." },
+            ["feature_lock_default"] = new[] { "Условие пока не выполнено", "Unlock requirement not met", "Açma koşulu henüz tamamlanmadı" },
+            ["feature_lock_complete_mission_1"] = new[] { "Пройдите 1-ю миссию", "Complete Mission 1", "1. Görevi tamamla" },
+            ["feature_lock_complete_mission_n"] = new[] { "Пройдите {0}-ю миссию", "Complete Mission {0}", "{0}. Görevi tamamla" },
+            ["feature_lock_drones"] = new[] { "Победите первого босса и подберите Осколок дрона", "Defeat the first boss and pick up a Drone Shard", "İlk bossu yen ve bir Dron Parçası topla" }
         };
     }
 }

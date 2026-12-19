@@ -1,3 +1,4 @@
+using Game.Meta;
 using UnityEngine;
 
 namespace Game.Core
@@ -118,5 +119,10 @@ namespace Game.Core
     {
         public string Message;
         public Color AccentColor;
+    }
+
+    public struct FeatureUnlockedEvent
+    {
+        public GameFeatureId Feature;
     }
 }

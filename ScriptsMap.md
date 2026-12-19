@@ -60,6 +60,7 @@
 - `Game/UI/Common/BeveledBorder.cs` — процедурная/графическая рамка со скошенными углами для UI.
 - `Game/UI/Common/ToastNotificationView.cs` — всплывающие уведомления (тосты).
 - `Game/UI/Hangar/HangarScreenView.cs` — экран ангара: выбор уровня, старт боя, магазин и улучшения.
+- `Game/UI/Hangar/FeatureUnlockBannerView.cs` — процедурное модальное уведомление «Новая возможность открыта!» в ангаре.
 - `Game/UI/Hud/BattleHudView.cs` — боевой HUD: HP, опыт, уровень, таймер, счётчик убийств.
 - `Game/UI/Modals/LevelUpCardsModalView.cs` — окно выбора карточек улучшений при повышении уровня.
 - `Game/UI/Modals/PartComparisonModalView.cs` — окно сравнения найденной детали танка с текущей.
@@ -71,6 +72,7 @@
 ## Upgrades / Inventory / Meta
 - `Game/Meta/HangarUpgradeService.cs` — покупка и прокачка мета-улучшений в ангаре.
 - `Game/Meta/LevelProgressionService.cs` — прогрессия уровней, разблокировка локаций и наград.
+- `Game/Meta/FeatureUnlockService.cs` — единый реестр (`GameFeatureId`) и сервис поэтапной разблокировки возможностей, хуков дронов и уведомлений.
 - `Game/Meta/HangarPodiumController3D.cs` — управление 3D-подиумом танка в ангаре (вращение, показ).
 - `Game/Loot/LootPartCrate3D.cs` — ящики с деталями танка, выпадающие на арене.
 - `Game/Loot/SimplePickup3D.cs` — подбираемые предметы (опыт, монеты, аптечки).

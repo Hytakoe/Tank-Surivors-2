@@ -55,6 +55,7 @@ namespace Game.Core
         public TopDownCameraRig3D CameraRig => cameraRig;
         public HangarUpgradeService HangarUpgrades { get; private set; }
         public LevelProgressionService LevelProgression { get; private set; }
+        public FeatureUnlockService FeatureUnlocks { get; private set; }
         public SkinLoadoutService Skins { get; private set; }
         public DailyRewardService DailyRewards { get; private set; }
         public YandexShopService YandexShop { get; private set; }
@@ -119,6 +120,8 @@ namespace Game.Core
             {
                 HangarUpgrades = new HangarUpgradeService(catalog, boot.Platform);
                 LevelProgression = new LevelProgressionService(catalog, boot.Platform);
+                FeatureUnlocks = new FeatureUnlockService(catalog, boot.Platform);
+                LevelProgression.SetFeatureUnlockService(FeatureUnlocks);
                 Skins = new SkinLoadoutService(catalog, boot.Platform);
                 DailyRewards = new DailyRewardService(catalog, boot.Platform, HangarUpgrades, Skins);
                 YandexShop = new YandexShopService(catalog, boot.Platform, HangarUpgrades, Skins);
@@ -146,11 +149,19 @@ namespace Game.Core
             var boot = GameBootstrapper.Instance;
             HangarUpgrades ??= new HangarUpgradeService(catalog, boot.Platform);
             LevelProgression ??= new LevelProgressionService(catalog, boot.Platform);
+            FeatureUnlocks ??= new FeatureUnlockService(catalog, boot.Platform);
+            LevelProgression.SetFeatureUnlockService(FeatureUnlocks);
+            FeatureUnlocks.RefreshFromSaves();
             Skins ??= new SkinLoadoutService(catalog, boot.Platform);
             DailyRewards ??= new DailyRewardService(catalog, boot.Platform, HangarUpgrades, Skins);
             YandexShop ??= new YandexShopService(catalog, boot.Platform, HangarUpgrades, Skins);
             Dialogues ??= new DialogueDirector(boot.Platform);
             Skins.RefreshFromSaves();
+            if (boot.YandexPlatform != null)
+            {
+                boot.YandexPlatform.OnSdkDataUpdated -= HandleSdkDataUpdated;
+                boot.YandexPlatform.OnSdkDataUpdated += HandleSdkDataUpdated;
+            }
 
             SetupPlayerComponents();
             PrewarmCorePools();
@@ -605,6 +616,11 @@ namespace Game.Core
             Kills++;
             Score += Mathf.RoundToInt(10 + data.xpReward * 5f + (data.isMiniBoss ? 250f : 0f));
 
+            if (data != null && data.isMiniBoss)
+            {
+                FeatureUnlocks?.NotifyFirstBossOrMiniBossDefeated();
+            }
+
             var pools = GameBootstrapper.Instance.Pools;
             if (xpCrystalPrefab != null && pools != null)
             {
@@ -658,6 +674,8 @@ namespace Game.Core
 
         private void HandleFinalBossDefeated(BossEncounterData bossData, Vector3 deathPos)
         {
+            FeatureUnlocks?.NotifyFirstBossOrMiniBossDefeated();
+
             if (Waves.IsEndlessMode)
             {
                 Score += 2500;
@@ -1002,8 +1020,18 @@ namespace Game.Core
             });
         }
 
+        private void HandleSdkDataUpdated()
+        {
+            FeatureUnlocks?.RefreshFromSaves();
+        }
+
         private void OnDestroy()
         {
+            var boot = GameBootstrapper.Instance;
+            if (boot != null && boot.YandexPlatform != null)
+            {
+                boot.YandexPlatform.OnSdkDataUpdated -= HandleSdkDataUpdated;
+            }
             EventBus.Unsubscribe<SkinChangedEvent>(OnSkinChanged);
             Waves.OnEnemyKilled -= HandleEnemyKilled;
             Waves.OnEnemyProjectileRequested -= HandleEnemyProjectileRequested;
@@ -1032,6 +1060,41 @@ namespace Game.Core
         {
             DailyRewards?.ResetAllDailyProgressForTest();
             Debug.Log("[DailyRewards] All daily reward progress reset for test (Week 1, Day 1).");
+        }
+
+        [ContextMenu("Feature Unlocks/Reset All Unlocks (Test)")]
+        private void ContextResetAllFeatureUnlocks()
+        {
+            FeatureUnlocks?.DebugResetAllUnlocks();
+            Debug.Log("[FeatureUnlocks] All feature unlocks, notifications and drone flags reset.");
+        }
+
+        [ContextMenu("Feature Unlocks/Unlock All Features (Test)")]
+        private void ContextUnlockAllFeatures()
+        {
+            FeatureUnlocks?.DebugUnlockAllFeatures();
+            Debug.Log("[FeatureUnlocks] All features force-unlocked.");
+        }
+
+        [ContextMenu("Feature Unlocks/Simulate Mission 1 Completed (Test)")]
+        private void ContextSimulateMission1Completed()
+        {
+            FeatureUnlocks?.DebugSimulateMission1Completed();
+            Debug.Log("[FeatureUnlocks] Mission 1 completion simulated. EndlessMode & SpecialChallenges unlocked.");
+        }
+
+        [ContextMenu("Feature Unlocks/Reset Unlock Notifications (Test)")]
+        private void ContextResetUnlockNotifications()
+        {
+            FeatureUnlocks?.DebugResetUnlockNotifications();
+            Debug.Log("[FeatureUnlocks] Unlock notification mask reset. Re-enter hangar to test banner.");
+        }
+
+        [ContextMenu("Feature Unlocks/Simulate First Drone Shard Pickup (Test)")]
+        private void ContextSimulateFirstDroneShardPickup()
+        {
+            FeatureUnlocks?.NotifyFirstDroneShardPickedUp();
+            Debug.Log("[FeatureUnlocks] First drone shard pickup simulated. Drones unlocked = " + (FeatureUnlocks?.AreDronesUnlocked ?? false));
         }
 #endif
     }

@@ -37,6 +37,16 @@ namespace YG
         public bool endlessModeUnlocked = false;
         public bool tutorialCompleted = false;
 
+        // Система разблокировки возможностей (FeatureUnlockService)
+        public int shownFeatureUnlockMask = 0;
+
+        // Задел под Этап 5: цепочка открытия дронов и обучения
+        public bool hasDefeatedFirstBossOrMiniBoss = false;
+        public bool dronesUnlocked = false;
+        public bool hasPickedUpFirstDroneShard = false;
+        public bool hasSeenDroneShardDialogue = false;
+        public bool hasCompletedDroneHangarTutorial = false;
+
         // Рекорды и статистика
         public int bestScore = 0;
         public float bestSurvivalTime = 0f;
