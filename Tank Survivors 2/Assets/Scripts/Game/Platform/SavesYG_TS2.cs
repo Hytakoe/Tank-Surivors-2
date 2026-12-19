@@ -25,6 +25,7 @@ namespace YG
         public List<string> metaUpgradeIds = new List<string>();
         public List<int> metaUpgradeLevels = new List<int>();
         public List<string> unlockedPartArchetypes = new List<string>();
+        public string equippedHullId = "";
 
         // Ежедневные награды (7-дневный накопительный цикл, UTC)
         public int dailyRewardTotalClaims = 0;

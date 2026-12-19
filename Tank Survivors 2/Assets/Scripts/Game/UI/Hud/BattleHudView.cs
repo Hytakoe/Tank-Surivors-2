@@ -456,7 +456,12 @@ namespace Game.UI.Hud
             if (_hpFill != null && e.MaxHp > 0f)
                 _hpFill.rectTransform.localScale = new Vector3(Mathf.Clamp01(e.Hp / e.MaxHp), 1f, 1f);
             if (_hpText != null)
-                _hpText.text = $"{Mathf.CeilToInt(e.Hp)} / {Mathf.CeilToInt(e.MaxHp)}";
+            {
+                if (e.Shield >= 1f)
+                    _hpText.text = $"{Mathf.CeilToInt(e.Hp)} <color=#38CFFF>+{Mathf.CeilToInt(e.Shield)}</color> / {Mathf.CeilToInt(e.MaxHp)}";
+                else
+                    _hpText.text = $"{Mathf.CeilToInt(e.Hp)} / {Mathf.CeilToInt(e.MaxHp)}";
+            }
         }
 
         private void OnXpChanged(XpChangedEvent e)

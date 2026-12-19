@@ -700,7 +700,94 @@ namespace Game.Core
             ["drone_stat_volta_chain"] = new[] { "Урон: {0:0.#} | Цепи: {1} цели | КД: {2:0.00}с", "Damage: {0:0.#} | Chain: {1} targets | CD: {2:0.00}s", "Hasar: {0:0.#} | Zincir: {1} hedef | BS: {2:0.00}sn" },
             ["drone_stat_volta_chain_next"] = new[] { "Урон: {0:0.#} → {1:0.#} | Цепи: {2} → {3} цели | КД: {4:0.00} → {5:0.00}с", "Damage: {0:0.#} → {1:0.#} | Chain: {2} → {3} targets | CD: {4:0.00} → {5:0.00}s", "Hasar: {0:0.#} → {1:0.#} | Zincir: {2} → {3} hedef | BS: {4:0.00} → {5:0.00}sn" },
             ["drone_stat_volta_mastery"] = new[] { "Цепная молния от крита: {0} цели", "Crit Chain Lightning: {0} targets", "Kritik Zincir Yıldırım: {0} hedef" },
-            ["drone_stat_volta_mastery_next"] = new[] { "Цепная молния от крита: {0} → {1} цели", "Crit Chain Lightning: {0} → {1} targets", "Kritik Zincir Yıldırım: {0} → {1} hedef" }
+            ["drone_stat_volta_mastery_next"] = new[] { "Цепная молния от крита: {0} → {1} цели", "Crit Chain Lightning: {0} → {1} targets", "Kritik Zincir Yıldırım: {0} → {1} hedef" },
+
+            // Ветки деталей и типы шасси (задел под Дерево навыков 5.9)
+            ["branch_Tracked"] = new[] { "Гусеничные", "Tracked", "Paletli" },
+            ["branch_Walker"] = new[] { "Шагоходы", "Walkers", "Yürüyenler" },
+            ["branch_Hover"] = new[] { "Ховеры", "Hovers", "Hoverler" },
+            ["branch_StandardTurret"] = new[] { "Стандартные башни", "Standard Turrets", "Standart Kuleler" },
+            ["branch_TacticalTurret"] = new[] { "Тактические башни", "Tactical Turrets", "Taktik Kuleler" },
+            ["branch_Kinetic"] = new[] { "Кинетическое", "Kinetic", "Kinetik" },
+            ["branch_Plasma"] = new[] { "Плазменное", "Plasma", "Plazma" },
+            ["branch_Rocket"] = new[] { "Ракетное", "Rocket", "Roket" },
+            ["branch_Laser"] = new[] { "Лазерное", "Laser", "Lazer" },
+            ["locomotion_Tracked"] = new[] { "Гусеницы", "Tracked", "Paletli" },
+            ["locomotion_Walker"] = new[] { "Шагоход", "Walker", "Yürüyen" },
+            ["locomotion_Hover"] = new[] { "Ховер", "Hover", "Hover" },
+
+            // 6 новых корпусов: 3 Шагохода + 3 Ховера
+            ["hull_walker_strider_title"] = new[] { "Страйдер", "Strider", "Strider" },
+            ["hull_walker_strider_desc"] = new[] {
+                "+65 прочность, +28% скорость, +8% броня, +2,5 регенерация, +8% скорострельность",
+                "+65 HP, +28% Speed, +8% Armor, +2.5 Regen, +8% Fire Rate",
+                "+65 Can, +28% Hız, +8% Zırh, +2.5 Yenilenme, +8% Atış Hızı"
+            },
+            ["hull_walker_strider_mythic"] = new[] {
+                "МИФ: Кинетический шаг — в движении скорострельность плавно растёт до +20%",
+                "MYTH: Kinetic Stride — moving ramps weapon fire rate up to +20%",
+                "MİT: Kinetik Adım — hareket halinde atış hızı kademeli olarak +20% artar"
+            },
+
+            ["hull_walker_arachnid_title"] = new[] { "Арахнид", "Arachnid", "Arachnid" },
+            ["hull_walker_arachnid_desc"] = new[] {
+                "+150 прочность, +18% броня, +14% скорость, +4,5 регенерация, +1 магнит",
+                "+150 HP, +18% Armor, +14% Speed, +4.5 Regen, +1 Magnet",
+                "+150 Can, +18% Zırh, +14% Hız, +4.5 Yenilenme, +1 Mıknatıs"
+            },
+            ["hull_walker_arachnid_mythic"] = new[] {
+                "МИФ: Сейсмоудар — каждые 4,5с удар по земле вокруг танка (урон и отталкивание)",
+                "MYTH: Seismic Slam — every 4.5s slams nearby enemies (AoE damage and knockback)",
+                "MİT: Sismik Darbe — 4.5sn'de bir yakındaki düşmanlara alan hasarı ve itme"
+            },
+
+            ["hull_walker_colossus_title"] = new[] { "Колосс", "Colossus", "Colossus" },
+            ["hull_walker_colossus_desc"] = new[] {
+                "+460 прочность, +38% броня, -8% скорость, +9 регенерация",
+                "+460 HP, +38% Armor, -8% Speed, +9 Regen",
+                "+460 Can, +38% Zırh, -8% Hız, +9 Yenilenme"
+            },
+            ["hull_walker_colossus_mythic"] = new[] {
+                "МИФ: Осадная опора — стоя >0,8с: -25% входящего урона и +25% урона оружия",
+                "MYTH: Siege Anchor — standing still >0.8s: -25% damage taken and +25% weapon damage",
+                "MİT: Kuşatma Çapası — 0.8sn sabit durunca: -25% alınan hasar ve +25% silah hasarı"
+            },
+
+            ["hull_hover_dart_title"] = new[] { "Дарт", "Dart", "Dart" },
+            ["hull_hover_dart_desc"] = new[] {
+                "+35 прочность, +48% скорость, +2 регенерация, +1,5 магнит",
+                "+35 HP, +48% Speed, +2 Regen, +1.5 Magnet",
+                "+35 Can, +48% Hız, +2 Yenilenme, +1.5 Mıknatıs"
+            },
+            ["hull_hover_dart_mythic"] = new[] {
+                "МИФ: Ионный след — на высокой скорости оставляет энергозоны с периодическим уроном",
+                "MYTH: Ion Trail — at high speed leaves energy zones that damage pursuers over time",
+                "MİT: İyon İzi — yüksek hızda takip edenlere süreli hasar veren enerji alanları bırakır"
+            },
+
+            ["hull_hover_manta_title"] = new[] { "Манта", "Manta", "Manta" },
+            ["hull_hover_manta_desc"] = new[] {
+                "+120 прочность, +22% скорость, +12% броня, +4 регенерация, +4 магнит",
+                "+120 HP, +22% Speed, +12% Armor, +4 Regen, +4 Magnet",
+                "+120 Can, +22% Hız, +12% Zırh, +4 Yenilenme, +4 Mıknatıs"
+            },
+            ["hull_hover_manta_mythic"] = new[] {
+                "МИФ: Репульсорный рывок — резкий разворот выпускает ударную волну (КД 4с)",
+                "MYTH: Repulsor Dash — sharp turn emits a knockback shockwave (4s CD)",
+                "MİT: İtici Atılım — keskin dönüşte itici şok dalgası yayar (4sn BS)"
+            },
+
+            ["hull_hover_aegis_title"] = new[] { "Эгида", "Aegis", "Aegis" },
+            ["hull_hover_aegis_desc"] = new[] {
+                "+340 прочность, +32% броня, +6% скорость, +7 регенерация",
+                "+340 HP, +32% Armor, +6% Speed, +7 Regen",
+                "+340 Can, +32% Zırh, +6% Hız, +7 Yenilenme"
+            },
+            ["hull_hover_aegis_mythic"] = new[] {
+                "МИФ: Кинетический контур — в движении копит энергощит до 25% макс. HP",
+                "MYTH: Kinetic Circuit — moving charges an absorbing shield up to 25% Max HP",
+                "MİT: Kinetik Devre — hareket halinde maks. HP'nin %25'ine kadar kalkan şarj eder"
+            }
         };
     }
 }

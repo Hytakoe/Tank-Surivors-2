@@ -150,6 +150,22 @@ namespace Game.Enemies
             if (changed) SyncStatusVisualTint();
         }
 
+        public void ApplyKnockback(Vector3 worldDirectionXZ, float distance)
+        {
+            if (!_isAlive || _isDead || distance <= 0.001f) return;
+            worldDirectionXZ.y = 0f;
+            float sqrMag = worldDirectionXZ.sqrMagnitude;
+            if (sqrMag < 0.0001f) return;
+            worldDirectionXZ /= Mathf.Sqrt(sqrMag);
+
+            bool isMiniBoss = _data != null && _data.isMiniBoss;
+            float effectiveDist = isMiniBoss ? distance * 0.30f : distance;
+            Vector3 nextPos = transform.position + worldDirectionXZ * effectiveDist;
+            ObstacleCollisionHelper.PushOutOfObstacles(ref nextPos, TargetHitRadius * 0.85f, _obstacleMask);
+            nextPos.y = _data != null ? _data.hoverMinY : transform.position.y;
+            transform.position = nextPos;
+        }
+
         private void SyncStatusVisualTint()
         {
             if (_status.TryGetVisualTint(out Color col, out float intensity))

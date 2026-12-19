@@ -66,6 +66,8 @@ namespace Game.Tank
         public Color ResolvedBaseTint => _resolvedBaseTint;
 
         public Transform HullRoot => _hullInstance != null ? _hullInstance.transform : transform;
+        public WalkerLegAnimator3D WalkerAnimator { get; private set; }
+        public HullLocomotionType CurrentLocomotionType => HullData != null ? HullData.locomotionType : HullLocomotionType.Tracked;
         public Transform SocketTurret { get; private set; }
         public Transform SocketWeapon { get; private set; }
         public Transform SocketAuxTurret { get; private set; }
@@ -131,12 +133,27 @@ namespace Game.Tank
                     SocketAuxTurret = FindChildRecursive(_hullInstance.transform, "Socket_AuxTurret");
                     SocketMineDrop = FindChildRecursive(_hullInstance.transform, "Socket_MineDrop");
 
+                    if (hull.locomotionType == HullLocomotionType.Walker)
+                    {
+                        WalkerAnimator = _hullInstance.GetComponent<WalkerLegAnimator3D>();
+                        if (WalkerAnimator == null)
+                        {
+                            WalkerAnimator = _hullInstance.AddComponent<WalkerLegAnimator3D>();
+                        }
+                        WalkerAnimator.Initialize(_hullInstance.transform);
+                    }
+                    else
+                    {
+                        WalkerAnimator = null;
+                    }
+
                     _hasHullBounds = ComputeLocalBounds(_hullInstance, out _hullLocalBounds);
                     CacheBaseRenderers(_hullInstance, _hullBaseRenderers);
                 }
                 else
                 {
                     _hullInstance = null;
+                    WalkerAnimator = null;
                     SocketTurret = null;
                     SocketAuxTurret = null;
                     SocketMineDrop = null;
@@ -287,6 +304,10 @@ namespace Game.Tank
         {
             ClearSkinList(_hullSkinAttachments);
             if (_currentSkin == null || _hullInstance == null || !_hasHullBounds) return;
+
+            // Вариант А: для шагоходов и ховеров не спавним гусеничные корпусные накладки скинов,
+            // чтобы избежать клиппинга с ногами и крыльями ховера (перекрас корпуса и ног сохраняется).
+            if (HullData != null && HullData.locomotionType != HullLocomotionType.Tracked) return;
 
             Transform parent = _hullInstance.transform;
             Vector3 bMin = _hullLocalBounds.min;

@@ -15,7 +15,10 @@ namespace Game.Tank
         private PlayerDroneController3D _droneController;
         private float _hp = 100f;
         private float _maxHp = 100f;
+        private float _shield;
+        private int _lastPublishedShieldInt = -1;
         private float _armor;
+        private float _incomingDamageMultiplier = 1f;
         private float _invulnTimer;
         private float _hitFlashTimer;
         private bool _isHitFlashing;
@@ -24,6 +27,7 @@ namespace Game.Tank
 
         public float Hp => _hp;
         public float MaxHp => _maxHp;
+        public float Shield => _shield;
         public bool IsDead { get; private set; }
         public bool IsHealingDisabled => _healingDisabled;
         public float CurrentRecoilPitch => _currentHullPitch;
@@ -42,11 +46,58 @@ namespace Game.Tank
             _assembler = assembler;
             _maxHp = Mathf.Max(1f, maxHp);
             _hp = _maxHp;
+            _shield = 0f;
+            _lastPublishedShieldInt = 0;
+            _incomingDamageMultiplier = 1f;
             IsDead = false;
             _invulnTimer = 0f;
             _currentHullPitch = 0f;
             _movement?.ClearSlow();
             PublishHp();
+        }
+
+        public void SetIncomingDamageMultiplier(float multiplier)
+        {
+            _incomingDamageMultiplier = Mathf.Clamp(multiplier, 0.2f, 2f);
+        }
+
+        /// <summary>
+        /// «Кинетический контур» (Hull_Hover_Aegis): в движении заряжает поглощающий энергощит
+        /// до maxShieldRatio * MaxHP; при простое щит медленно угасает.
+        /// </summary>
+        public void TickKineticShield(bool enabled, bool isMoving, float maxShieldRatio, float dt)
+        {
+            if (IsDead || dt <= 0f) return;
+
+            if (!enabled)
+            {
+                if (_shield > 0f)
+                {
+                    _shield = 0f;
+                    _lastPublishedShieldInt = 0;
+                    PublishHp();
+                }
+                return;
+            }
+
+            float maxShield = Mathf.Max(0f, _maxHp * Mathf.Clamp(maxShieldRatio, 0f, 0.5f));
+            if (maxShield <= 0f) return;
+
+            if (isMoving)
+            {
+                _shield = Mathf.Min(maxShield, _shield + maxShield * 0.16f * dt);
+            }
+            else if (_shield > 0f)
+            {
+                _shield = Mathf.Max(0f, _shield - maxShield * 0.08f * dt);
+            }
+
+            int shieldInt = Mathf.CeilToInt(_shield);
+            if (shieldInt != _lastPublishedShieldInt)
+            {
+                _lastPublishedShieldInt = shieldInt;
+                PublishHp();
+            }
         }
 
         public void SetHealingDisabled(bool disabled)
@@ -143,7 +194,23 @@ namespace Game.Tank
                 return false;
             }
 
-            float reduced = rawDamage * (1f - _armor);
+            float reduced = rawDamage * (1f - _armor) * _incomingDamageMultiplier;
+            if (_shield > 0f && reduced > 0f)
+            {
+                float absorbed = Mathf.Min(_shield, reduced);
+                _shield -= absorbed;
+                reduced -= absorbed;
+                _lastPublishedShieldInt = Mathf.CeilToInt(_shield);
+
+                if (reduced <= 0.001f)
+                {
+                    _invulnTimer = 0.22f;
+                    PublishHp();
+                    GameBootstrapper.Instance?.Audio?.PlayHit();
+                    return false;
+                }
+            }
+
             _hp = Mathf.Max(0f, _hp - reduced);
             _invulnTimer = 0.22f;
             _isHitFlashing = true;
@@ -175,6 +242,8 @@ namespace Game.Tank
         {
             IsDead = false;
             _hp = _maxHp;
+            _shield = 0f;
+            _lastPublishedShieldInt = 0;
             _invulnTimer = 2.5f;
             _isHitFlashing = false;
             _currentHullPitch = 0f;
@@ -201,7 +270,7 @@ namespace Game.Tank
             {
                 Hp = _hp,
                 MaxHp = _maxHp,
-                Shield = 0f
+                Shield = _shield
             });
         }
     }

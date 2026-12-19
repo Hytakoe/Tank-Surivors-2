@@ -6,6 +6,7 @@ namespace Game.Data
     public sealed class TankHullData : TankPartData
     {
         [Header("3D Hull Mechanics")]
+        public HullLocomotionType locomotionType = HullLocomotionType.Tracked;
         public float colliderHalfExtent = 1.15f;
         public float turnSpeedDegPerSec = 420f;
         public float baseMoveSpeed = 5.4f;

@@ -37,6 +37,7 @@ namespace Game.Meta
         private string _displayedDroneId = string.Empty;
         private DroneData _previewDrone;
         private float _droneBobPhase;
+        private float _hullIdlePhase;
         private bool _eventsSubscribed;
 
         private bool _isVisible = true;
@@ -56,8 +57,9 @@ namespace Game.Meta
 
             if (catalog != null)
             {
+                TankHullData startHull = ResolveStartHull(catalog);
                 previewAssembler.Assemble(
-                    catalog.defaultHull,
+                    startHull,
                     catalog.defaultTurret,
                     catalog.defaultWeapon,
                     skins != null ? skins.DisplayedSkin : null,
@@ -277,6 +279,30 @@ namespace Game.Meta
             previewAssembler.ApplySkin(skins.DisplayedSkin, skins.DisplayedCustomColor);
         }
 
+        public void RefreshEquippedHullFromSaves(SkinLoadoutService skins)
+        {
+            if (previewAssembler == null || _catalog == null) return;
+            TankHullData hull = ResolveStartHull(_catalog);
+            previewAssembler.Assemble(
+                hull,
+                _catalog.defaultTurret,
+                _catalog.defaultWeapon,
+                skins != null ? skins.DisplayedSkin : null,
+                skins != null ? (Color?)skins.DisplayedCustomColor : null);
+        }
+
+        private static TankHullData ResolveStartHull(GameCatalogDatabase catalog)
+        {
+            if (catalog == null) return null;
+            string savedHullId = YG.YG2.saves != null ? YG.YG2.saves.equippedHullId : null;
+            if (!string.IsNullOrEmpty(savedHullId))
+            {
+                TankHullData found = catalog.FindHullByIdOrArchetype(savedHullId);
+                if (found != null) return found;
+            }
+            return catalog.defaultHull;
+        }
+
         public void SetHangarVisible(bool visible)
         {
             _isVisible = visible;
@@ -295,6 +321,24 @@ namespace Game.Meta
                 Vector3 pos = droneLocalOffset;
                 pos.y += Mathf.Sin(_droneBobPhase) * droneBobAmplitude;
                 _droneAnchor.localPosition = pos;
+            }
+
+            if (previewAssembler != null)
+            {
+                HullLocomotionType loco = previewAssembler.CurrentLocomotionType;
+                if (loco == HullLocomotionType.Walker && previewAssembler.WalkerAnimator != null)
+                {
+                    previewAssembler.WalkerAnimator.TickHangarIdle(dt);
+                }
+                else if (loco == HullLocomotionType.Hover && previewAssembler.HullRoot != null && previewAssembler.HullRoot != previewAssembler.transform)
+                {
+                    _hullIdlePhase += dt * 2.4f;
+                    if (_hullIdlePhase > 62.83185f) _hullIdlePhase -= 62.83185f;
+                    float hoverY = Mathf.Sin(_hullIdlePhase) * 0.08f;
+                    float swayRoll = Mathf.Sin(_hullIdlePhase * 0.45f) * 1.4f;
+                    previewAssembler.HullRoot.localPosition = new Vector3(0f, hoverY, 0f);
+                    previewAssembler.HullRoot.localRotation = Quaternion.Euler(0f, 0f, swayRoll);
+                }
             }
 
             Transform pivot = turntablePivot != null ? turntablePivot : (previewAssembler != null ? previewAssembler.transform : transform);

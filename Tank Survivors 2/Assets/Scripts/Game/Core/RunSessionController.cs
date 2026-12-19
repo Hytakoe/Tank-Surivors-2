@@ -315,7 +315,7 @@ namespace Game.Core
             pools.Prewarm(enemyDebrisPrefab, 64);
             pools.Prewarm(railBeamPrefab, 12);
             pools.Prewarm(minePrefab, 16);
-            pools.Prewarm(telegraphPrefab, 24);
+            pools.Prewarm(telegraphPrefab, 36);
             pools.Prewarm(lootCratePrefab, 8);
             pools.Prewarm(xpCrystalPrefab, 64);
             pools.Prewarm(medkitPrefab, 8);
@@ -446,7 +446,7 @@ namespace Game.Core
             DoubleScrapClaimedThisRun = false;
             LastRunVictory = false;
 
-            TankHullData startHull = catalog.defaultHull;
+            TankHullData startHull = ResolveStartingHull();
             TankTurretData startTurret = catalog.defaultTurret;
             TankWeaponData startWeapon = catalog.defaultWeapon;
 
@@ -464,6 +464,7 @@ namespace Game.Core
             }
 
             TankAssembler.Assemble(startHull, startTurret, startWeapon, Skins.ActiveSkin, Skins.CustomColor);
+            TankMovement.SetLocomotionType(TankAssembler.CurrentLocomotionType);
             Mythic.Init(TankAssembler);
             Mythic.ResetCooldowns();
             RebuildStats();
@@ -698,12 +699,78 @@ namespace Game.Core
             biomeStreamer?.RegisterExplosivesInSpatialGrid();
 
             // 2. Обновляем движение и мир
+            TankHullData activeHull = TankAssembler.HullData;
+            HullLocomotionType loco = activeHull != null ? activeHull.locomotionType : HullLocomotionType.Tracked;
+            float hullTurn = activeHull != null ? activeHull.turnSpeedDegPerSec : 420f;
+            float hullRadius = activeHull != null ? activeHull.colliderHalfExtent : 1.15f;
+
             bool wasMoving = TankMovement.IsMoving;
-            TankMovement.TickMovement(Stats.Get(StatType.MoveSpeed), TankAssembler.HullData.turnSpeedDegPerSec, TankAssembler.HullData.colliderHalfExtent, dt);
-            if (wasMoving != TankMovement.IsMoving && TankAssembler.HullData.mythicAbility == MythicAbilityId.HullLightMomentum)
+            TankMovement.TickMovement(
+                Stats.Get(StatType.MoveSpeed),
+                hullTurn,
+                hullRadius,
+                dt,
+                loco,
+                TankAssembler.WalkerAnimator,
+                Mythic.SiegeCrouchOffsetY);
+
+            Mythic.TickHullPassives(
+                TankMovement.IsMoving,
+                TankMovement.MoveDirection,
+                TankMovement.CurrentSpeedRatio,
+                boot.EnemyGrid,
+                dt,
+                out bool hullStatDirty,
+                out bool triggerSeismic,
+                out bool triggerIonTrail,
+                out bool triggerRepulsor);
+
+            if (hullStatDirty || (wasMoving != TankMovement.IsMoving && activeHull != null && activeHull.mythicAbility == MythicAbilityId.HullLightMomentum))
             {
                 RebuildStats();
             }
+
+            if (triggerSeismic)
+            {
+                TankAssembler.WalkerAnimator?.TriggerStompDip(0.14f);
+                ExecuteKnockbackWavePulse(
+                    playerTankRoot.position,
+                    5.2f,
+                    Stats.Get(StatType.Damage) * 2.2f,
+                    2.8f,
+                    new Color(1f, 0.62f, 0.18f, 1f),
+                    0.34f,
+                    0.22f);
+            }
+
+            if (triggerIonTrail)
+            {
+                Vector3 trailDir = TankMovement.MoveDirection.sqrMagnitude > 0.01f
+                    ? TankMovement.MoveDirection
+                    : playerTankRoot.forward;
+                SpawnPlayerIonZone(
+                    playerTankRoot.position - trailDir * (hullRadius * 0.85f),
+                    1.65f,
+                    2.75f,
+                    Stats.Get(StatType.Damage) * 0.65f,
+                    0.45f);
+            }
+
+            if (triggerRepulsor)
+            {
+                ExecuteKnockbackWavePulse(
+                    playerTankRoot.position,
+                    5.5f,
+                    Stats.Get(StatType.Damage) * 1.8f,
+                    3.8f,
+                    new Color(0.22f, 0.85f, 1f, 1f),
+                    0.30f,
+                    0.18f);
+            }
+
+            bool isAegisShieldHull = activeHull != null && activeHull.mythicAbility == MythicAbilityId.HullHoverAegisKineticShield;
+            PlayerHealth.SetIncomingDamageMultiplier(Mythic.IsSiegeAnchorActive ? 0.75f : 1f);
+            PlayerHealth.TickKineticShield(isAegisShieldHull, TankMovement.IsMoving, 0.25f, dt);
 
             biomeStreamer?.UpdateChunksAround(playerTankRoot.position);
 
@@ -711,7 +778,7 @@ namespace Game.Core
             bool isMobile = boot.Platform != null && boot.Platform.IsMobile;
             TankAim.TickAimAndFire(Stats, Mythic, boot.EnemyGrid, isMobile, SpawnPlayerProjectileFromTurret, FirePlayerRailBeam, dt);
             PlayerHealth.TickHealth(Stats.Get(StatType.Regen), dt);
-            TankMovement.TickVisualSuspension(TankAssembler.HullRoot, PlayerHealth.CurrentRecoilPitch, dt);
+            TankMovement.TickVisualSuspension(TankAssembler.HullRoot, PlayerHealth.CurrentRecoilPitch, dt, loco, TankAssembler.WalkerAnimator);
             Mythic.TickMythics(
                 Stats,
                 boot.EnemyGrid,
@@ -770,7 +837,9 @@ namespace Game.Core
                 passiveBonuses,
                 challengeHpMult,
                 challengeDmgMult,
-                challengeDisableHeal);
+                challengeDisableHeal,
+                Mythic != null ? Mythic.StriderFireRateCharge01 : 0f,
+                Mythic != null && Mythic.IsSiegeAnchorActive);
 
             PlayerHealth?.SyncMaxHpAndArmor(Stats.Get(StatType.MaxHp), Stats.Get(StatType.Armor));
         }
@@ -877,6 +946,85 @@ namespace Game.Core
                     PlayerDroneController3D.NotifyWeaponDamageDealt(t, dmg, false);
                 }
             }
+        }
+
+        private void ExecuteKnockbackWavePulse(
+            Vector3 center,
+            float radius,
+            float dmg,
+            float knockbackDist,
+            Color ringColor,
+            float ringDuration,
+            float cameraTrauma)
+        {
+            var boot = GameBootstrapper.Instance;
+            if (boot == null) return;
+            var grid = boot.EnemyGrid;
+            if (grid != null)
+            {
+                int count = grid.QueryRadiusNonAlloc(center.x, center.z, radius, _abilityHitBuffer);
+                for (int i = 0; i < count; i++)
+                {
+                    ICombatTarget t = CombatTargetRegistry.Get(_abilityHitBuffer[i]);
+                    if (t == null || !t.IsTargetAlive) continue;
+
+                    t.ApplyDamage(dmg, false);
+                    PlayerDroneController3D.NotifyWeaponDamageDealt(t, dmg, false);
+
+                    if (knockbackDist > 0.01f && t is HoverEnemyController3D enemy)
+                    {
+                        Vector3 push = enemy.TargetPosition - center;
+                        push.y = 0f;
+                        if (push.sqrMagnitude < 0.0001f) push = Vector3.forward;
+                        enemy.ApplyKnockback(push, knockbackDist);
+                    }
+                }
+            }
+
+            if (shockwaveRingPrefab != null && boot.Pools != null)
+            {
+                Vector3 ringPos = new Vector3(center.x, 0.14f, center.z);
+                ShockwaveRingVfx3D ring = boot.Pools.Get<ShockwaveRingVfx3D>(shockwaveRingPrefab, ringPos, Quaternion.Euler(90f, 0f, 0f));
+                if (ring != null)
+                {
+                    ring.Play(boot.Pools, 1.0f, radius * 2.05f, ringColor, ringDuration);
+                }
+            }
+
+            if (cameraTrauma > 0f) cameraRig?.AddTrauma(cameraTrauma);
+            boot.Audio?.PlayExplosion();
+        }
+
+        private void SpawnPlayerIonZone(Vector3 worldPos, float radius, float duration, float tickDamage, float tickInterval)
+        {
+            var boot = GameBootstrapper.Instance;
+            if (boot == null || boot.Pools == null || telegraphPrefab == null) return;
+            worldPos.y = 0.045f;
+            TelegraphZone3D zone = boot.Pools.Get<TelegraphZone3D>(telegraphPrefab, worldPos, Quaternion.identity);
+            if (zone != null)
+            {
+                zone.ShowPlayerIonZone(
+                    boot.Pools,
+                    boot.EnemyGrid,
+                    worldPos,
+                    radius,
+                    duration,
+                    tickDamage,
+                    tickInterval,
+                    new Color(0.18f, 0.90f, 1.0f, 1f));
+            }
+        }
+
+        private TankHullData ResolveStartingHull()
+        {
+            if (catalog == null) return null;
+            string savedHullId = YG2.saves != null ? YG2.saves.equippedHullId : null;
+            if (!string.IsNullOrEmpty(savedHullId))
+            {
+                TankHullData found = catalog.FindHullByIdOrArchetype(savedHullId);
+                if (found != null) return found;
+            }
+            return catalog.defaultHull;
         }
 
         private void ExecuteOrbitalCannonStrike(Vector3 targetPos, float dmg)
@@ -1384,12 +1532,14 @@ namespace Game.Core
             TankWeaponData w = _pendingPartChoice as TankWeaponData ?? TankAssembler.WeaponData;
 
             TankAssembler.Assemble(h, t, w, Skins.ActiveSkin, Skins.CustomColor);
+            TankMovement.SetLocomotionType(TankAssembler.CurrentLocomotionType);
             if (h != null && t != null && w != null)
             {
                 Achievements?.NotifyLoadoutUpdated(h.rarity, t.rarity, w.rarity);
             }
             Mythic.RefreshEquippedMythics();
             RebuildStats();
+            PlayerHealth?.SetIncomingDamageMultiplier(Mythic.IsSiegeAnchorActive ? 0.75f : 1f);
             _pendingPartChoice = null;
 
             EventBus.Publish(new PartsUpdatedEvent());
@@ -2051,6 +2201,70 @@ namespace Game.Core
             GameBootstrapper.Instance?.Platform?.SaveProgress(true);
             EventBus.Publish(new DroneStateChangedEvent { DroneId = YG2.saves.equippedDroneId });
             Debug.Log("[Debug] Unlocked all drones (including Daily Reward drone Volta).");
+        }
+
+        [ContextMenu("Hulls/Equip Hull_Walker_Strider (Test)")]
+        private void ContextEquipStrider() => DebugEquipHullById("Hull_Walker_Strider_Mythic");
+
+        [ContextMenu("Hulls/Equip Hull_Walker_Arachnid (Test)")]
+        private void ContextEquipArachnid() => DebugEquipHullById("Hull_Walker_Arachnid_Mythic");
+
+        [ContextMenu("Hulls/Equip Hull_Walker_Colossus (Test)")]
+        private void ContextEquipColossus() => DebugEquipHullById("Hull_Walker_Colossus_Mythic");
+
+        [ContextMenu("Hulls/Equip Hull_Hover_Dart (Test)")]
+        private void ContextEquipDart() => DebugEquipHullById("Hull_Hover_Dart_Mythic");
+
+        [ContextMenu("Hulls/Equip Hull_Hover_Manta (Test)")]
+        private void ContextEquipManta() => DebugEquipHullById("Hull_Hover_Manta_Mythic");
+
+        [ContextMenu("Hulls/Equip Hull_Hover_Aegis (Test)")]
+        private void ContextEquipAegis() => DebugEquipHullById("Hull_Hover_Aegis_Mythic");
+
+        [ContextMenu("Hulls/Reset Equipped Hull to Default (Test)")]
+        private void ContextResetHullToDefault()
+        {
+            if (YG2.saves != null)
+            {
+                YG2.saves.equippedHullId = "";
+                GameBootstrapper.Instance?.Platform?.SaveProgress(true);
+            }
+            DebugEquipHullById(catalog != null && catalog.defaultHull != null ? catalog.defaultHull.partId : "");
+        }
+
+        private void DebugEquipHullById(string hullId)
+        {
+            if (catalog == null) return;
+            TankHullData hull = string.IsNullOrEmpty(hullId)
+                ? catalog.defaultHull
+                : catalog.FindHullByIdOrArchetype(hullId);
+            if (hull == null)
+            {
+                Debug.LogWarning($"[Debug] Hull '{hullId}' not found in catalog. Run Tools/TS2/Setup New Hulls Catalog first.");
+                return;
+            }
+
+            if (YG2.saves != null)
+            {
+                YG2.saves.equippedHullId = hull.partId;
+                GameBootstrapper.Instance?.Platform?.SaveProgress(true);
+            }
+
+            if (hangarPodium != null)
+            {
+                hangarPodium.RefreshEquippedHullFromSaves(Skins);
+            }
+
+            if (TankAssembler != null && playerTankRoot != null && playerTankRoot.gameObject.activeSelf)
+            {
+                TankAssembler.Assemble(hull, TankAssembler.TurretData ?? catalog.defaultTurret, TankAssembler.WeaponData ?? catalog.defaultWeapon, Skins.ActiveSkin, Skins.CustomColor);
+                TankMovement?.SetLocomotionType(TankAssembler.CurrentLocomotionType);
+                Mythic?.RefreshEquippedMythics();
+                RebuildStats();
+                PlayerHealth?.SetIncomingDamageMultiplier(1f);
+                EventBus.Publish(new PartsUpdatedEvent());
+            }
+            Debug.Log($"[Debug] Equipped hull: {hull.partId} ({hull.locomotionType})");
         }
 #endif
     }

@@ -19,6 +19,26 @@ namespace Game.Data
         Weapon = 2
     }
 
+    public enum PartBranch
+    {
+        Tracked = 0,
+        Walker = 1,
+        Hover = 2,
+        StandardTurret = 3,
+        TacticalTurret = 4,
+        Kinetic = 5,
+        Plasma = 6,
+        Rocket = 7,
+        Laser = 8
+    }
+
+    public enum HullLocomotionType
+    {
+        Tracked = 0,
+        Walker = 1,
+        Hover = 2
+    }
+
     public enum StatType
     {
         MaxHp = 0,
@@ -67,7 +87,13 @@ namespace Game.Data
         WeaponDuplexDoubleSalvo,
         WeaponMgOverdrive,
         WeaponRailLaserBeam,
-        WeaponShotgunNova
+        WeaponShotgunNova,
+        HullWalkerStriderStride,
+        HullWalkerArachnidSeismic,
+        HullWalkerColossusSiege,
+        HullHoverDartIonTrail,
+        HullHoverMantaRepulsor,
+        HullHoverAegisKineticShield
     }
 
     public enum SkinUnlockType

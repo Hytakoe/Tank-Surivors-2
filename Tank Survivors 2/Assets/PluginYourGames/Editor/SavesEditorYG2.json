@@ -7,9 +7,9 @@
         false,
         false
     ],
-    "idSave": 2070,
+    "idSave": 2136,
     "schemaVersion": 1,
-    "scrapBalance": 11747,
+    "scrapBalance": 11896,
     "droneShards": 153,
     "metaUpgradeIds": [
         "meta_armor_hull",
@@ -28,6 +28,7 @@
         2
     ],
     "unlockedPartArchetypes": [],
+    "equippedHullId": "Hull_Hover_Aegis_Mythic",
     "dailyRewardTotalClaims": 1,
     "lastDailyRewardUtcDate": "2026-12-19",
     "hasDailyUniqueDroneReward": true,
@@ -69,11 +70,11 @@
     "completedChallengeIds": [],
     "claimedChallengeRewardIds": [],
     "hasVisitedChallengesScreen": true,
-    "totalEnemiesKilled": 1419,
+    "totalEnemiesKilled": 1522,
     "totalBossesKilled": 6,
-    "totalDecorDestroyed": 203,
-    "totalScrapCollected": 2036,
-    "bestEndlessSeconds": 0,
+    "totalDecorDestroyed": 218,
+    "totalScrapCollected": 2143,
+    "bestEndlessSeconds": 122,
     "totalMissionVictories": 2,
     "achievementIds": [
         "ach_kills",
@@ -88,7 +89,7 @@
         "ach_secret_victoria"
     ],
     "achievementUnlockedTiers": [
-        1,
+        2,
         1,
         1,
         1,

@@ -36,7 +36,9 @@ namespace Game.Tank
             ChallengePassiveBonuses challengeBonuses = default,
             float challengeMaxHpMult = 1f,
             float challengeDamageMult = 1f,
-            bool challengeDisableHealing = false)
+            bool challengeDisableHealing = false,
+            float striderFireRateCharge01 = 0f,
+            bool isColossusSiegeActive = false)
         {
             Array.Clear(_flat, 0, StatCount);
             Array.Clear(_percent, 0, StatCount);
@@ -117,6 +119,18 @@ namespace Game.Tank
             {
                 _final[(int)StatType.MoveSpeed] *= 1.25f;
                 _final[(int)StatType.FireRate] *= 1.45f;
+            }
+
+            // Шагоход Strider («Кинетический шаг»): плавный рост скорострельности до +20% в движении
+            if (striderFireRateCharge01 > 0.001f)
+            {
+                _final[(int)StatType.FireRate] *= 1f + 0.20f * Mathf.Clamp01(striderFireRateCharge01);
+            }
+
+            // Шагоход Colossus («Осадная опора»): +25% урона оружия при фиксации опор
+            if (isColossusSiegeActive)
+            {
+                _final[(int)StatType.Damage] *= 1.25f;
             }
 
             if (turret != null)

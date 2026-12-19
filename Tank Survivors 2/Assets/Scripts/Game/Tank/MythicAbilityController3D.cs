@@ -1,23 +1,52 @@
 using Game.Core;
 using Game.Data;
+using Game.Enemies;
+using Game.Enemies.Bosses;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace Game.Tank
 {
     /// <summary>
-    /// Все 17 мифических пассивных и активных способностей модулей в 3D:
-    /// - Вспомогательная турель на Socket_AuxTurret (Hull_Scout_H)
-    /// - Постановка 3D-мин из Socket_MineDrop (Hull_Heavy)
-    /// - Аура шипов (Hull_Fortress)
-    /// - Активки орудий на клавишу Q / HUD-кнопку (Луч рельсотрона, Орбитальный удар, Круговой залп, Овердрайвы).
+    /// Все мифические пассивные и активные способности модулей в 3D:
+    /// - Гусеничные корпуса: турель (Hull_Scout_H), мины (Hull_Heavy), аура шипов (Hull_Fortress)
+    /// - Шагоходы: Кинетический шаг (Strider), Сейсмоудар (Arachnid), Осадная опора (Colossus)
+    /// - Ховеры: Ионный след (Dart), Репульсорный рывок (Manta), Кинетический контур (Aegis)
+    /// - Активки орудий на клавишу Q / HUD-кнопку.
+    /// Zero-Allocation в Update.
     /// </summary>
     public sealed class MythicAbilityController3D : MonoBehaviour
     {
+        private const float StriderChargeTimeSec = 1.8f;
+        private const float StriderDecayTimeSec = 1.1f;
+        private const float ArachnidSeismicCooldownSec = 4.5f;
+        private const float ArachnidSeismicRadius = 5.2f;
+        private const float ColossusSiegeDelaySec = 0.8f;
+        private const float ColossusSiegeCrouchY = -0.16f;
+        private const float DartIonTrailIntervalSec = 0.45f;
+        private const float DartIonMinSpeedRatio = 0.65f;
+        private const float MantaRepulsorCooldownSec = 4.0f;
+        private const float MantaTurnDotThreshold = 0.10f;
+        private const float MantaDirMemorySec = 0.65f;
+
+        private readonly int[] _sensorBuffer = new int[12];
+
         private ModularTankAssembler _assembler;
         private float _mineTimer;
         private float _auxFireTimer;
         private float _fortressAuraTimer;
+
+        // Состояния 6 новых корпусов (шагоходы и ховеры)
+        private MythicAbilityId _trackedHullMythic = MythicAbilityId.None;
+        private float _striderCharge01;
+        private int _lastStriderStep = -1;
+        private float _seismicTimer;
+        private float _stationaryTimer;
+        private float _siegeCrouchOffsetY;
+        private float _ionTrailTimer;
+        private float _repulsorCooldownTimer;
+        private float _moveDirMemoryTimer;
+        private Vector3 _lastStableMoveDir;
 
         private float _cooldownEndTime;
         private float _buffEndTime;
@@ -30,6 +59,10 @@ namespace Game.Tank
         public float BuffRemaining => Mathf.Max(0f, _buffEndTime - Time.time);
         public bool IsBuffActive => BuffRemaining > 0f && HasActiveWeaponMythic;
         public bool CanActivate => HasActiveWeaponMythic && !IsBuffActive && Time.time >= _cooldownEndTime;
+
+        public float StriderFireRateCharge01 => _striderCharge01;
+        public bool IsSiegeAnchorActive { get; private set; }
+        public float SiegeCrouchOffsetY => _siegeCrouchOffsetY;
 
         public bool ShouldFireBackward =>
             _assembler != null && _assembler.TurretData != null && _assembler.TurretData.mythicAbility == MythicAbilityId.TurretStandardBackfire;
@@ -52,6 +85,21 @@ namespace Game.Tank
             _mineTimer = 1f;
             _auxFireTimer = 0.2f;
             _fortressAuraTimer = 0.4f;
+            ResetHullPassiveState();
+        }
+
+        public void ResetHullPassiveState()
+        {
+            _striderCharge01 = 0f;
+            _lastStriderStep = 0;
+            _seismicTimer = 1.5f;
+            _stationaryTimer = 0f;
+            IsSiegeAnchorActive = false;
+            _siegeCrouchOffsetY = 0f;
+            _ionTrailTimer = 0.15f;
+            _repulsorCooldownTimer = 0f;
+            _moveDirMemoryTimer = 0f;
+            _lastStableMoveDir = Vector3.zero;
         }
 
         public void RefreshEquippedMythics()
@@ -66,6 +114,186 @@ namespace Game.Tank
                 _buffEndTime = 0f;
                 _cooldownTotal = w != null && w.activeCooldown > 0f ? w.activeCooldown : 10f;
             }
+
+            MythicAbilityId nextHull = _assembler.HullData != null ? _assembler.HullData.mythicAbility : MythicAbilityId.None;
+            if (nextHull != _trackedHullMythic)
+            {
+                _trackedHullMythic = nextHull;
+                ResetHullPassiveState();
+            }
+        }
+
+        /// <summary>
+        /// Zero-Allocation тик мифических способностей 6 новых корпусов (шагоходы и ховеры).
+        /// Возвращает флаги одноразовых боевых событий для исполнения в RunSessionController.
+        /// </summary>
+        public void TickHullPassives(
+            bool isMoving,
+            Vector3 moveDir,
+            float speedRatio,
+            SpatialHashGridXZ enemyGrid,
+            float dt,
+            out bool requestStatRebuild,
+            out bool triggerArachnidSeismic,
+            out bool triggerDartIonTrail,
+            out bool triggerMantaRepulsor)
+        {
+            requestStatRebuild = false;
+            triggerArachnidSeismic = false;
+            triggerDartIonTrail = false;
+            triggerMantaRepulsor = false;
+
+            if (_assembler == null || dt <= 0f) return;
+
+            MythicAbilityId hullMythic = _assembler.HullData != null ? _assembler.HullData.mythicAbility : MythicAbilityId.None;
+            if (hullMythic != _trackedHullMythic)
+            {
+                _trackedHullMythic = hullMythic;
+                ResetHullPassiveState();
+                requestStatRebuild = true;
+            }
+
+            // 1. Strider («Кинетический шаг»): в движении скорострельность плавно растёт до +20%
+            if (hullMythic == MythicAbilityId.HullWalkerStriderStride)
+            {
+                if (isMoving)
+                {
+                    _striderCharge01 = Mathf.MoveTowards(_striderCharge01, 1f, dt / StriderChargeTimeSec);
+                }
+                else
+                {
+                    _striderCharge01 = Mathf.MoveTowards(_striderCharge01, 0f, dt / StriderDecayTimeSec);
+                }
+
+                int step = Mathf.RoundToInt(_striderCharge01 * 20f);
+                if (step != _lastStriderStep)
+                {
+                    _lastStriderStep = step;
+                    requestStatRebuild = true;
+                }
+            }
+            else if (_striderCharge01 > 0f)
+            {
+                _striderCharge01 = 0f;
+                _lastStriderStep = 0;
+                requestStatRebuild = true;
+            }
+
+            // 2. Arachnid («Сейсмоудар»): раз в 4.5с, если рядом есть враги -> удар по земле
+            if (hullMythic == MythicAbilityId.HullWalkerArachnidSeismic)
+            {
+                if (_seismicTimer > 0f) _seismicTimer -= dt;
+                if (_seismicTimer <= 0f && HasAliveEnemyInRadius(enemyGrid, transform.position, ArachnidSeismicRadius))
+                {
+                    _seismicTimer = ArachnidSeismicCooldownSec;
+                    triggerArachnidSeismic = true;
+                }
+            }
+
+            // 3. Colossus («Осадная опора»): стоя >0.8с -> -25% входящего урона, +25% урона оружия и приседание
+            if (hullMythic == MythicAbilityId.HullWalkerColossusSiege)
+            {
+                if (!isMoving)
+                {
+                    _stationaryTimer += dt;
+                    if (!IsSiegeAnchorActive && _stationaryTimer >= ColossusSiegeDelaySec)
+                    {
+                        IsSiegeAnchorActive = true;
+                        requestStatRebuild = true;
+                    }
+                }
+                else
+                {
+                    _stationaryTimer = 0f;
+                    if (IsSiegeAnchorActive)
+                    {
+                        IsSiegeAnchorActive = false;
+                        requestStatRebuild = true;
+                    }
+                }
+
+                float targetCrouch = IsSiegeAnchorActive ? ColossusSiegeCrouchY : 0f;
+                _siegeCrouchOffsetY = Mathf.Lerp(_siegeCrouchOffsetY, targetCrouch, 1f - Mathf.Exp(-8f * dt));
+            }
+            else
+            {
+                _stationaryTimer = 0f;
+                if (IsSiegeAnchorActive)
+                {
+                    IsSiegeAnchorActive = false;
+                    requestStatRebuild = true;
+                }
+                _siegeCrouchOffsetY = Mathf.Lerp(_siegeCrouchOffsetY, 0f, 1f - Mathf.Exp(-8f * dt));
+            }
+
+            // 4. Dart («Ионный след»): на высокой скорости периодически оставляет энергозоны позади
+            if (hullMythic == MythicAbilityId.HullHoverDartIonTrail)
+            {
+                if (isMoving && speedRatio >= DartIonMinSpeedRatio)
+                {
+                    _ionTrailTimer -= dt;
+                    if (_ionTrailTimer <= 0f)
+                    {
+                        _ionTrailTimer = DartIonTrailIntervalSec;
+                        triggerDartIonTrail = true;
+                    }
+                }
+                else if (_ionTrailTimer < 0.12f)
+                {
+                    _ionTrailTimer = 0.12f;
+                }
+            }
+
+            // 5. Manta («Репульсорный рывок»): резкая смена направления движения (dot < 0.1, КД 4с)
+            if (hullMythic == MythicAbilityId.HullHoverMantaRepulsor)
+            {
+                if (_repulsorCooldownTimer > 0f) _repulsorCooldownTimer -= dt;
+                if (_moveDirMemoryTimer > 0f) _moveDirMemoryTimer -= dt;
+
+                if (isMoving && moveDir.sqrMagnitude > 0.25f)
+                {
+                    Vector3 curDir = moveDir.normalized;
+                    if (_repulsorCooldownTimer <= 0f && _moveDirMemoryTimer > 0f && _lastStableMoveDir.sqrMagnitude > 0.25f)
+                    {
+                        float dot = Vector3.Dot(_lastStableMoveDir, curDir);
+                        if (dot < MantaTurnDotThreshold)
+                        {
+                            _repulsorCooldownTimer = MantaRepulsorCooldownSec;
+                            _lastStableMoveDir = curDir;
+                            _moveDirMemoryTimer = MantaDirMemorySec;
+                            triggerMantaRepulsor = true;
+                        }
+                    }
+
+                    if (!triggerMantaRepulsor)
+                    {
+                        if (_lastStableMoveDir.sqrMagnitude < 0.25f || _moveDirMemoryTimer <= 0f)
+                        {
+                            _lastStableMoveDir = curDir;
+                        }
+                        else
+                        {
+                            _lastStableMoveDir = Vector3.Slerp(_lastStableMoveDir, curDir, 1f - Mathf.Exp(-5.5f * dt)).normalized;
+                        }
+                        _moveDirMemoryTimer = MantaDirMemorySec;
+                    }
+                }
+            }
+        }
+
+        private bool HasAliveEnemyInRadius(SpatialHashGridXZ enemyGrid, Vector3 center, float radius)
+        {
+            if (enemyGrid == null) return false;
+            int count = enemyGrid.QueryRadiusNonAlloc(center.x, center.z, radius, _sensorBuffer);
+            for (int i = 0; i < count; i++)
+            {
+                ICombatTarget target = CombatTargetRegistry.Get(_sensorBuffer[i]);
+                if (target != null && target.IsTargetAlive && (target is HoverEnemyController3D || target is BossController3D))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         public void TickMythics(

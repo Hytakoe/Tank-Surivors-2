@@ -46,6 +46,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d144da2f2c374f145b7b06dd6cbd00e5, type: 2}
   - {fileID: 11400000, guid: 51c3be316e9a5f046b65644bd84cda32, type: 2}
   - {fileID: 11400000, guid: 100f5f0992300564eac012fff44c03a4, type: 2}
+  - {fileID: 11400000, guid: 9ac53b1211df4e84dbf3e5c3561bdc70, type: 2}
+  - {fileID: 11400000, guid: 610c820a61dffe94daffa87a7116c1e5, type: 2}
+  - {fileID: 11400000, guid: 6ceebe7902223814f8dff54f6da5a7cb, type: 2}
+  - {fileID: 11400000, guid: 5af580916276a0e4984fd13a17696bb8, type: 2}
+  - {fileID: 11400000, guid: 88b53bd942d5c2f4e93b6a392687758c, type: 2}
+  - {fileID: 11400000, guid: a52707279455b0e47acb44add27c412e, type: 2}
   turrets:
   - {fileID: 11400000, guid: 180cd5d6d147953439f5d5ea40265ee8, type: 2}
   - {fileID: 11400000, guid: a9440b77e43e73743a085b2c2a374003, type: 2}
