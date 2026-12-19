@@ -298,7 +298,40 @@ namespace Game.Core
             ["secret_code_already_unlocked"] = new[] { "Этот скин уже открыт: {0}", "This skin is already unlocked: {0}", "Bu kaplama zaten açık: {0}" },
             ["secret_code_invalid"] = new[] { "Неверный секретный код", "Invalid secret code", "Geçersiz gizli kod" },
             ["custom_color_title"] = new[] { "Цвет танка", "Tank Color", "Tank Rengi" },
-            ["custom_color_preview_hint"] = new[] { "Купите скин, чтобы сохранить цвет", "Buy skin to save color", "Rengi kaydetmek için kaplamayı al" }
+            ["custom_color_preview_hint"] = new[] { "Купите скин, чтобы сохранить цвет", "Buy skin to save color", "Rengi kaydetmek için kaplamayı al" },
+
+            // Валюта «Осколки» и Ежедневные награды (7-дневный цикл, UTC)
+            ["shards_currency"] = new[] { "Осколки: {0}", "Shards: {0}", "Parçalar: {0}" },
+            ["shards_label_only"] = new[] { "Осколки:", "Shards:", "Parçalar:" },
+            ["shards_short"] = new[] { "Осколки", "Shards", "Parça" },
+            ["daily_rewards_btn"] = new[] { "НАГРАДЫ", "REWARDS", "ÖDÜLLER" },
+            ["daily_rewards_title"] = new[] { "ЕЖЕДНЕВНЫЕ НАГРАДЫ", "DAILY REWARDS", "GÜNLÜK ÖDÜLLER" },
+            ["daily_rewards_week_1"] = new[] { "НЕДЕЛЯ 1  /  СПЕЦНАГРАДЫ", "WEEK 1  /  SPECIAL REWARDS", "HAFTA 1  /  ÖZEL ÖDÜLLER" },
+            ["daily_rewards_week_repeat"] = new[] { "НЕДЕЛЯ {0}  /  РЕГУЛЯРНЫЙ ЦИКЛ", "WEEK {0}  /  RECURRING CYCLE", "HAFTA {0}  /  TEKRAR DÖNGÜSÜ" },
+            ["daily_rewards_progress"] = new[] { "Собрано дней: {0}", "Days claimed: {0}", "Alınan gün: {0}" },
+            ["daily_day_label"] = new[] { "ДЕНЬ {0}", "DAY {0}", "GÜN {0}" },
+            ["daily_status_claimed"] = new[] { "ПОЛУЧЕНО", "CLAIMED", "ALINDI" },
+            ["daily_status_today"] = new[] { "ДОСТУПНО СЕГОДНЯ", "AVAILABLE TODAY", "BUGÜN HAZIR" },
+            ["daily_status_future"] = new[] { "БУДУЩИЙ ДЕНЬ", "UPCOMING DAY", "SONRAKİ GÜN" },
+            ["daily_claim_btn"] = new[] { "ЗАБРАТЬ", "CLAIM", "AL" },
+            ["daily_next_timer"] = new[] { "Следующая награда через: {0}", "Next reward in: {0}", "Sonraki ödül: {0}" },
+            ["daily_all_claimed_today"] = new[] { "Награда за сегодня уже получена", "Today's reward has been claimed", "Bugünün ödülü alındı" },
+            ["daily_clock_warning"] = new[] { "Обнаружен откат даты устройства. Награда откроется при верной дате UTC.", "Device date rollback detected. Reward unlocks on valid UTC date.", "Cihaz tarihi geri alınmış. Ödül geçerli UTC tarihinde açılır." },
+            ["daily_reward_scrap_title"] = new[] { "Техно-лом", "Tech Scrap", "Tekno Hurda" },
+            ["daily_reward_scrap_val"] = new[] { "+{0} Лома", "+{0} Scrap", "+{0} Hurda" },
+            ["daily_reward_shards_title"] = new[] { "Осколки дронов", "Drone Shards", "Dron Parçaları" },
+            ["daily_reward_shards_val"] = new[] { "+{0} Осколков", "+{0} Shards", "+{0} Parça" },
+            ["daily_reward_shogun_desc"] = new[] { "Уникальный 3D-скин для танка", "Unique 3D tank skin", "Özel 3D tank kaplaması" },
+            ["daily_reward_compensation"] = new[] { "Уже есть: +{0} Лома", "Owned: +{0} Scrap", "Mevcut: +{0} Hurda" },
+            ["daily_reward_unique_drone_name"] = new[] { "Дрон «Эгида-7»", "Drone Aegis-7", "Aegis-7 Dronu" },
+            ["daily_reward_unique_drone_desc"] = new[] { "Уникальный дрон + {0} Осколков", "Unique drone + {0} Shards", "Özel dron + {0} Parça" },
+            ["daily_reward_drone_unlocked_tag"] = new[] { "АКТИВИРОВАН", "UNLOCKED", "AÇILDI" },
+            ["daily_claimed_toast_scrap"] = new[] { "Награда дня {0}: +{1} Лома", "Day {0} reward: +{1} Scrap", "Gün {0} ödülü: +{1} Hurda" },
+            ["daily_claimed_toast_shards"] = new[] { "Награда дня {0}: +{1} Осколков", "Day {0} reward: +{1} Shards", "Gün {0} ödülü: +{1} Parça" },
+            ["daily_claimed_toast_skin"] = new[] { "Награда дня {0}: открыт скин {1}!", "Day {0} reward: unlocked {1} skin!", "Gün {0} ödülü: {1} açıldı!" },
+            ["daily_claimed_toast_skin_comp"] = new[] { "Скин уже есть! Компенсация: +{0} Лома", "Skin already owned! Compensation: +{0} Scrap", "Kaplama mevcut! Telafi: +{0} Hurda" },
+            ["daily_claimed_toast_drone"] = new[] { "Награда дня 7: {0} и +{1} Осколков!", "Day 7 reward: {0} and +{1} Shards!", "Gün 7 ödülü: {0} ve +{1} Parça!" },
+            ["skin_daily_reward_day2"] = new[] { "Награда за 2-й день входа", "Day 2 Login Reward", "2. Gün Giriş Ödülü" }
         };
     }
 }

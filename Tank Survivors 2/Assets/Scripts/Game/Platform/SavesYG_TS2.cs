@@ -12,9 +12,15 @@ namespace YG
 
         // Мета-прогрессия Ангара
         public long scrapBalance = 0;
+        public int droneShards = 0;
         public List<string> metaUpgradeIds = new List<string>();
         public List<int> metaUpgradeLevels = new List<int>();
         public List<string> unlockedPartArchetypes = new List<string>();
+
+        // Ежедневные награды (7-дневный накопительный цикл, UTC)
+        public int dailyRewardTotalClaims = 0;
+        public string lastDailyRewardUtcDate = "";
+        public bool hasDailyUniqueDroneReward = false;
 
         // Скины и покупки за Ян
         public string equippedSkinId = "skin_default";

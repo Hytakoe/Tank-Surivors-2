@@ -84,6 +84,22 @@ namespace Game.Core
         public long TotalScrap;
     }
 
+    public struct DroneShardsChangedEvent
+    {
+        public int TotalShards;
+    }
+
+    public struct DailyRewardStateChangedEvent
+    {
+    }
+
+    public struct DailyRewardClaimedEvent
+    {
+        public int TotalClaims;
+        public int WeekNumber;
+        public int DayNumber;
+    }
+
     public struct SkinChangedEvent
     {
         public string SkinId;

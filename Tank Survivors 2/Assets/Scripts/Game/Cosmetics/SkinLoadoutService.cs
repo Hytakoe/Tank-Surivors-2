@@ -122,6 +122,29 @@ namespace Game.Cosmetics
             _platform?.SaveProgress(true);
         }
 
+        public bool UnlockSkinFromReward(string skinId, bool equipImmediately = false, bool saveImmediately = true)
+        {
+            if (string.IsNullOrEmpty(skinId) || YG2.saves == null) return false;
+            bool wasOwned = YG2.saves.ownedSkinIds != null && YG2.saves.ownedSkinIds.Contains(skinId);
+            UnlockSkinInternal(skinId);
+
+            TankSkinData skin = _catalog != null ? _catalog.FindSkinExact(skinId) : null;
+            if (equipImmediately && skin != null)
+            {
+                ClearPreviewInternal();
+                ActiveSkin = skin;
+                YG2.saves.equippedSkinId = skin.skinId;
+            }
+
+            if (saveImmediately)
+            {
+                _platform?.SaveProgress(true);
+            }
+
+            EventBus.Publish(new SkinChangedEvent { SkinId = skin != null ? skin.skinId : skinId });
+            return !wasOwned;
+        }
+
         public bool EquipSkin(TankSkinData skin)
         {
             if (skin == null || !IsSkinOwned(skin)) return false;

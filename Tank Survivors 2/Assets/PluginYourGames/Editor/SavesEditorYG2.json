@@ -7,9 +7,10 @@
         false,
         false
     ],
-    "idSave": 1493,
+    "idSave": 1494,
     "schemaVersion": 1,
-    "scrapBalance": 4937,
+    "scrapBalance": 5087,
+    "droneShards": 0,
     "metaUpgradeIds": [
         "meta_armor_hull",
         "meta_ordnance",
@@ -27,6 +28,9 @@
         2
     ],
     "unlockedPartArchetypes": [],
+    "dailyRewardTotalClaims": 1,
+    "lastDailyRewardUtcDate": "2026-12-19",
+    "hasDailyUniqueDroneReward": false,
     "equippedSkinId": "Skin_3D_Architect",
     "ownedSkinIds": [
         "skin_default",

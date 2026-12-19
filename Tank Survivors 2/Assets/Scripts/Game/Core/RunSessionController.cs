@@ -56,6 +56,7 @@ namespace Game.Core
         public HangarUpgradeService HangarUpgrades { get; private set; }
         public LevelProgressionService LevelProgression { get; private set; }
         public SkinLoadoutService Skins { get; private set; }
+        public DailyRewardService DailyRewards { get; private set; }
         public YandexShopService YandexShop { get; private set; }
         public DialogueDirector Dialogues { get; private set; }
         public RunStatsCalculator Stats { get; } = new RunStatsCalculator();
@@ -119,6 +120,7 @@ namespace Game.Core
                 HangarUpgrades = new HangarUpgradeService(catalog, boot.Platform);
                 LevelProgression = new LevelProgressionService(catalog, boot.Platform);
                 Skins = new SkinLoadoutService(catalog, boot.Platform);
+                DailyRewards = new DailyRewardService(catalog, boot.Platform, HangarUpgrades, Skins);
                 YandexShop = new YandexShopService(catalog, boot.Platform, HangarUpgrades, Skins);
                 Dialogues = new DialogueDirector(boot.Platform);
             }
@@ -145,6 +147,7 @@ namespace Game.Core
             HangarUpgrades ??= new HangarUpgradeService(catalog, boot.Platform);
             LevelProgression ??= new LevelProgressionService(catalog, boot.Platform);
             Skins ??= new SkinLoadoutService(catalog, boot.Platform);
+            DailyRewards ??= new DailyRewardService(catalog, boot.Platform, HangarUpgrades, Skins);
             YandexShop ??= new YandexShopService(catalog, boot.Platform, HangarUpgrades, Skins);
             Dialogues ??= new DialogueDirector(boot.Platform);
             Skins.RefreshFromSaves();
@@ -1015,5 +1018,21 @@ namespace Game.Core
             T comp = go.GetComponent<T>();
             return comp != null ? comp : go.AddComponent<T>();
         }
+
+#if UNITY_EDITOR
+        [ContextMenu("Daily Rewards/Reset Claim Timer (Test)")]
+        private void ContextResetDailyClaimTimer()
+        {
+            DailyRewards?.ResetDailyClaimTimerForTest();
+            Debug.Log("[DailyRewards] Claim timer reset for test. Next reward is claimable now.");
+        }
+
+        [ContextMenu("Daily Rewards/Reset All Progress (Test)")]
+        private void ContextResetAllDailyProgress()
+        {
+            DailyRewards?.ResetAllDailyProgressForTest();
+            Debug.Log("[DailyRewards] All daily reward progress reset for test (Week 1, Day 1).");
+        }
+#endif
     }
 }

@@ -23,13 +23,50 @@ namespace Game.Meta
         }
 
         public long ScrapBalance => YG2.saves != null ? YG2.saves.scrapBalance : 0;
+        public int DroneShardsBalance => YG2.saves != null ? YG2.saves.droneShards : 0;
+
+        public int GetDroneShards() => DroneShardsBalance;
 
         public void AddScrap(long amount)
+        {
+            AddScrap(amount, true);
+        }
+
+        public void AddScrap(long amount, bool saveImmediately)
         {
             if (amount <= 0 || YG2.saves == null) return;
             YG2.saves.scrapBalance += amount;
             EventBus.Publish(new ScrapChangedEvent { TotalScrap = YG2.saves.scrapBalance });
+            if (saveImmediately)
+            {
+                _platform?.SaveProgress(true);
+            }
+        }
+
+        public void AddDroneShards(int amount)
+        {
+            AddDroneShards(amount, true);
+        }
+
+        public void AddDroneShards(int amount, bool saveImmediately)
+        {
+            if (amount <= 0 || YG2.saves == null) return;
+            if (YG2.saves.droneShards < 0) YG2.saves.droneShards = 0;
+            YG2.saves.droneShards += amount;
+            EventBus.Publish(new DroneShardsChangedEvent { TotalShards = YG2.saves.droneShards });
+            if (saveImmediately)
+            {
+                _platform?.SaveProgress(true);
+            }
+        }
+
+        public bool TrySpendDroneShards(int amount)
+        {
+            if (amount <= 0 || YG2.saves == null || YG2.saves.droneShards < amount) return false;
+            YG2.saves.droneShards -= amount;
+            EventBus.Publish(new DroneShardsChangedEvent { TotalShards = YG2.saves.droneShards });
             _platform?.SaveProgress(true);
+            return true;
         }
 
         public int GetUpgradeLevel(string upgradeId)

@@ -24,8 +24,8 @@ MonoBehaviour:
     en: Samurai plating, kabuto crest and war banners.
     tr: "Samuray z\u0131rh\u0131, kabuto mi\u011Fferi ve sava\u015F sancaklar\u0131."
   previewIcon: {fileID: 0}
-  unlockType: 1
-  scrapCost: 1000
+  unlockType: 5
+  scrapCost: 0
   yandexProductId: 
   secretCode: 
   hideUntilUnlocked: 0

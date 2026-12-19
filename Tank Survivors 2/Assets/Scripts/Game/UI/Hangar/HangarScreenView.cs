@@ -30,6 +30,11 @@ namespace Game.UI.Hangar
 
         private TMP_Text _titleText;
         private TMP_Text _scrapText;
+        private TMP_Text _shardsText;
+        private UnityEngine.UI.Button _dailyRewardsBtn;
+        private TMP_Text _dailyRewardsBtnLabel;
+        private GameObject _dailyRewardsBadgeDot;
+        private DailyRewardsModalView _dailyRewardsModal;
         private TMP_Text _freeSupplyBtnLabel;
         private UnityEngine.UI.Button _authTopBtn;
         private TMP_Text _authTopBtnLabel;
@@ -88,15 +93,26 @@ namespace Game.UI.Hangar
         private readonly List<GameObject> _spawnedRows = new List<GameObject>(24);
         private bool _isBuilt;
         private bool _platformSubscribed;
+        private bool _waitingDialogueForAutoDaily;
+        private static bool _autoOpenedDailyThisSession;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetSessionStatics()
+        {
+            _autoOpenedDailyThisSession = false;
+        }
 
         public void Build(Transform parent)
         {
             BuildTopBar();
             BuildMainDock();
             BuildSettingsModal();
+            BuildDailyRewardsModal();
 
             _isBuilt = true;
             EventBus.Subscribe<ScrapChangedEvent>(OnScrapChanged);
+            EventBus.Subscribe<DroneShardsChangedEvent>(OnDroneShardsChanged);
+            EventBus.Subscribe<DailyRewardStateChangedEvent>(OnDailyRewardStateChanged);
             EventBus.Subscribe<SkinChangedEvent>(OnSkinChanged);
 
             var run = RunSessionController.Instance;
@@ -127,7 +143,10 @@ namespace Game.UI.Hangar
         private void OnDestroy()
         {
             EventBus.Unsubscribe<ScrapChangedEvent>(OnScrapChanged);
+            EventBus.Unsubscribe<DroneShardsChangedEvent>(OnDroneShardsChanged);
+            EventBus.Unsubscribe<DailyRewardStateChangedEvent>(OnDailyRewardStateChanged);
             EventBus.Unsubscribe<SkinChangedEvent>(OnSkinChanged);
+            UnsubscribeDialogueAutoDaily();
 
             var run = RunSessionController.Instance;
             if (run != null && run.YandexShop != null)
@@ -165,6 +184,7 @@ namespace Game.UI.Hangar
         {
             RefreshHeaderAndTabs();
             RefreshAuthUiState();
+            TryAutoOpenDailyRewards();
         }
 
         private void HandleAuthStateChanged(bool isAuthorized)
@@ -210,20 +230,20 @@ namespace Game.UI.Hangar
             _titleText = UIThemeConfig.CreateText(bRt, "GameTitle", LocalizationService.T("game_title"), 30f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
             _titleText.textWrappingMode = TextWrappingModes.NoWrap;
             _titleText.enableAutoSizing = true;
-            _titleText.fontSizeMin = 20f;
+            _titleText.fontSizeMin = 18f;
             _titleText.fontSizeMax = 30f;
             _titleText.rectTransform.anchorMin = new Vector2(0f, 0f);
-            _titleText.rectTransform.anchorMax = new Vector2(0.30f, 1f);
-            _titleText.rectTransform.offsetMin = new Vector2(22f, 6f);
+            _titleText.rectTransform.anchorMax = new Vector2(0.24f, 1f);
+            _titleText.rectTransform.offsetMin = new Vector2(20f, 6f);
             _titleText.rectTransform.offsetMax = new Vector2(0f, -6f);
 
             var rightRow = UIThemeConfig.CreateRect(bRt, "TopActionsRow");
-            rightRow.anchorMin = new Vector2(0.30f, 0f);
+            rightRow.anchorMin = new Vector2(0.24f, 0f);
             rightRow.anchorMax = new Vector2(1f, 1f);
-            rightRow.offsetMin = new Vector2(8f, 12f);
-            rightRow.offsetMax = new Vector2(-16f, -12f);
+            rightRow.offsetMin = new Vector2(6f, 12f);
+            rightRow.offsetMax = new Vector2(-14f, -12f);
             var hl = rightRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-            hl.spacing = 10f;
+            hl.spacing = 8f;
             hl.childAlignment = TextAnchor.MiddleRight;
             hl.childControlWidth = true;
             hl.childControlHeight = true;
@@ -232,17 +252,60 @@ namespace Game.UI.Hangar
 
             // Светлая тёплая капсула баланса техно-лома
             var scrapBox = UIThemeConfig.CreatePanel(rightRow, "ScrapBox", UIThemeConfig.ScrapBadgeBg, UIThemeConfig.ActionAmber, false, true);
-            scrapBox.gameObject.AddComponent<LayoutElement>().preferredWidth = 225f;
-            _scrapText = UIThemeConfig.CreateText(scrapBox.transform, "ScrapVal", "0", 19f, UIThemeConfig.ScrapGold, TextAlignmentOptions.Center, true, FontStyles.Bold);
-            UIThemeConfig.StretchFull(_scrapText.rectTransform, 10f, 4f, 10f, 4f);
+            scrapBox.gameObject.AddComponent<LayoutElement>().preferredWidth = 178f;
+            _scrapText = UIThemeConfig.CreateText(scrapBox.transform, "ScrapVal", "0", 17f, UIThemeConfig.ScrapGold, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _scrapText.enableAutoSizing = true;
+            _scrapText.fontSizeMin = 12f;
+            _scrapText.fontSizeMax = 18f;
+            _scrapText.textWrappingMode = TextWrappingModes.NoWrap;
+            UIThemeConfig.StretchFull(_scrapText.rectTransform, 8f, 4f, 8f, 4f);
+
+            // Капсула валюты «Осколки» (для дронов)
+            var shardsBox = UIThemeConfig.CreatePanel(rightRow, "ShardsBox", new Color(0.14f, 0.11f, 0.24f, 0.95f), new Color(0.56f, 0.42f, 1f, 1f), false, true);
+            shardsBox.gameObject.AddComponent<LayoutElement>().preferredWidth = 148f;
+            _shardsText = UIThemeConfig.CreateText(shardsBox.transform, "ShardsVal", "0", 17f, new Color(0.80f, 0.72f, 1f, 1f), TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _shardsText.enableAutoSizing = true;
+            _shardsText.fontSizeMin = 12f;
+            _shardsText.fontSizeMax = 18f;
+            _shardsText.textWrappingMode = TextWrappingModes.NoWrap;
+            UIThemeConfig.StretchFull(_shardsText.rectTransform, 8f, 4f, 8f, 4f);
+
+            // Кнопка ежедневных наград с индикатором доступной награды
+            var dailyBtn = UIThemeConfig.CreateButton(rightRow, "DailyRewardsBtn", "", UIThemeConfig.TacticalCyan, Color.white, 15f, UIThemeConfig.ScrapGold);
+            dailyBtn.button.gameObject.AddComponent<LayoutElement>().preferredWidth = 152f;
+            _dailyRewardsBtn = dailyBtn.button;
+            _dailyRewardsBtnLabel = dailyBtn.label;
+            _dailyRewardsBtnLabel.enableAutoSizing = true;
+            _dailyRewardsBtnLabel.fontSizeMin = 11f;
+            _dailyRewardsBtnLabel.fontSizeMax = 15f;
+            _dailyRewardsBtnLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            var badgeGo = new GameObject("DailyBadgeDot", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            badgeGo.transform.SetParent(dailyBtn.button.transform, false);
+            badgeGo.GetComponent<LayoutElement>().ignoreLayout = true;
+            var badgeImg = badgeGo.GetComponent<Image>();
+            badgeImg.color = UIThemeConfig.DangerRed;
+            badgeImg.raycastTarget = false;
+            if (UIThemeConfig.Assets.CircleSprite != null) badgeImg.sprite = UIThemeConfig.Assets.CircleSprite;
+            var badgeOutline = badgeGo.AddComponent<Outline>();
+            badgeOutline.effectColor = Color.white;
+            badgeOutline.effectDistance = new Vector2(1.5f, -1.5f);
+            var badgeRt = badgeImg.rectTransform;
+            badgeRt.anchorMin = new Vector2(1f, 1f);
+            badgeRt.anchorMax = new Vector2(1f, 1f);
+            badgeRt.pivot = new Vector2(0.5f, 0.5f);
+            badgeRt.anchoredPosition = new Vector2(-6f, -6f);
+            badgeRt.sizeDelta = new Vector2(18f, 18f);
+            _dailyRewardsBadgeDot = badgeGo;
+            _dailyRewardsBadgeDot.SetActive(false);
+            _dailyRewardsBtn.onClick.AddListener(OpenDailyRewardsModal);
 
             // Бесплатный ящик снабжения за видеорекламу (п. 4.5.1)
-            var freeBtn = UIThemeConfig.CreateButton(rightRow, "FreeSupplyAdBtn", "", UIThemeConfig.HpGreen, Color.white, 16f);
-            freeBtn.button.gameObject.AddComponent<LayoutElement>().preferredWidth = 258f;
+            var freeBtn = UIThemeConfig.CreateButton(rightRow, "FreeSupplyAdBtn", "", UIThemeConfig.HpGreen, Color.white, 15f);
+            freeBtn.button.gameObject.AddComponent<LayoutElement>().preferredWidth = 216f;
             _freeSupplyBtnLabel = freeBtn.label;
             _freeSupplyBtnLabel.enableAutoSizing = true;
-            _freeSupplyBtnLabel.fontSizeMin = 12f;
-            _freeSupplyBtnLabel.fontSizeMax = 16f;
+            _freeSupplyBtnLabel.fontSizeMin = 11f;
+            _freeSupplyBtnLabel.fontSizeMax = 15f;
             freeBtn.button.onClick.AddListener(() =>
             {
                 GameBootstrapper.Instance?.Audio?.PlayUiClick();
@@ -254,10 +317,13 @@ namespace Game.UI.Hangar
             });
 
             // Вход с Яндекс ID (только для гостя)
-            var authBtn = UIThemeConfig.CreateButton(rightRow, "AuthBtn", "", UIThemeConfig.TacticalCyan, Color.white, 15f);
-            authBtn.button.gameObject.AddComponent<LayoutElement>().preferredWidth = 190f;
+            var authBtn = UIThemeConfig.CreateButton(rightRow, "AuthBtn", "", UIThemeConfig.TacticalCyan, Color.white, 14f);
+            authBtn.button.gameObject.AddComponent<LayoutElement>().preferredWidth = 156f;
             _authTopBtn = authBtn.button;
             _authTopBtnLabel = authBtn.label;
+            _authTopBtnLabel.enableAutoSizing = true;
+            _authTopBtnLabel.fontSizeMin = 11f;
+            _authTopBtnLabel.fontSizeMax = 14f;
             _authTopBtn.onClick.AddListener(() =>
             {
                 GameBootstrapper.Instance?.Audio?.PlayUiClick();
@@ -265,17 +331,20 @@ namespace Game.UI.Hangar
             });
 
             // Универсальная кнопка языка с глобусом + самоназванием (п. 6.9)
-            var langBtn = UIThemeConfig.CreateButton(rightRow, "LangBtn", "", UIThemeConfig.SurfaceCard, UIThemeConfig.TextPrimary, 18f, UIThemeConfig.BorderSubtle);
-            langBtn.button.gameObject.AddComponent<LayoutElement>().preferredWidth = 172f;
+            var langBtn = UIThemeConfig.CreateButton(rightRow, "LangBtn", "", UIThemeConfig.SurfaceCard, UIThemeConfig.TextPrimary, 16f, UIThemeConfig.BorderSubtle);
+            langBtn.button.gameObject.AddComponent<LayoutElement>().preferredWidth = 142f;
             _langTopLabel = langBtn.label;
+            _langTopLabel.enableAutoSizing = true;
+            _langTopLabel.fontSizeMin = 12f;
+            _langTopLabel.fontSizeMax = 16f;
             if (UIThemeConfig.WorldIcon != null)
             {
-                var icon = UIThemeConfig.CreateIconImage(langBtn.button.transform, "Globe", UIThemeConfig.WorldIcon, UIThemeConfig.TacticalCyan, new Vector2(26f, 26f));
+                var icon = UIThemeConfig.CreateIconImage(langBtn.button.transform, "Globe", UIThemeConfig.WorldIcon, UIThemeConfig.TacticalCyan, new Vector2(24f, 24f));
                 icon.rectTransform.anchorMin = new Vector2(0f, 0.5f);
                 icon.rectTransform.anchorMax = new Vector2(0f, 0.5f);
                 icon.rectTransform.pivot = new Vector2(0f, 0.5f);
-                icon.rectTransform.anchoredPosition = new Vector2(12f, 0f);
-                _langTopLabel.rectTransform.offsetMin = new Vector2(44f, 6f);
+                icon.rectTransform.anchoredPosition = new Vector2(10f, 0f);
+                _langTopLabel.rectTransform.offsetMin = new Vector2(38f, 6f);
             }
             langBtn.button.onClick.AddListener(() =>
             {
@@ -285,7 +354,7 @@ namespace Game.UI.Hangar
 
             // Кнопка настроек с векторной иконкой шестерёнки (п. 6.9)
             var setBtn = UIThemeConfig.CreateButton(rightRow, "SettingsBtn", string.Empty, UIThemeConfig.SurfaceCard, UIThemeConfig.TacticalCyan, 22f, UIThemeConfig.BorderSubtle);
-            setBtn.button.gameObject.AddComponent<LayoutElement>().preferredWidth = 68f;
+            setBtn.button.gameObject.AddComponent<LayoutElement>().preferredWidth = 58f;
             if (UIThemeConfig.SettingsIcon != null)
             {
                 var gIcon = UIThemeConfig.CreateIconImage(setBtn.button.transform, "GearIcon", UIThemeConfig.SettingsIcon, UIThemeConfig.TacticalCyan, new Vector2(30f, 30f));
@@ -856,6 +925,69 @@ namespace Game.UI.Hangar
             {
                 RefreshHeaderAndTabs();
                 RebuildActiveTabContent();
+                TryAutoOpenDailyRewards();
+            }
+        }
+
+        private void BuildDailyRewardsModal()
+        {
+            var go = new GameObject("DailyRewardsModal", typeof(RectTransform));
+            go.transform.SetParent(transform, false);
+            _dailyRewardsModal = go.AddComponent<DailyRewardsModalView>();
+            _dailyRewardsModal.Build(transform);
+        }
+
+        public void OpenDailyRewardsModal()
+        {
+            GameBootstrapper.Instance?.Audio?.PlayUiClick();
+            _dailyRewardsModal?.Show();
+        }
+
+        private void TryAutoOpenDailyRewards()
+        {
+            if (_autoOpenedDailyThisSession) return;
+            if (GameBootstrapper.Instance == null || GameBootstrapper.Instance.CurrentState != AppState.HangarHub) return;
+            if (_settingsModal != null && _settingsModal.activeSelf) return;
+
+            var run = RunSessionController.Instance;
+            if (run == null || run.DailyRewards == null) return;
+            if (!run.DailyRewards.CanClaimToday)
+            {
+                _autoOpenedDailyThisSession = true;
+                return;
+            }
+
+            if (run.Dialogues != null && run.Dialogues.IsPlaying)
+            {
+                if (!_waitingDialogueForAutoDaily)
+                {
+                    _waitingDialogueForAutoDaily = true;
+                    run.Dialogues.OnDialogueClosed += HandleDialogueClosedForAutoDaily;
+                }
+                return;
+            }
+
+            _autoOpenedDailyThisSession = true;
+            _dailyRewardsModal?.Show();
+        }
+
+        private void HandleDialogueClosedForAutoDaily()
+        {
+            UnsubscribeDialogueAutoDaily();
+            if (this != null && gameObject.activeInHierarchy)
+            {
+                TryAutoOpenDailyRewards();
+            }
+        }
+
+        private void UnsubscribeDialogueAutoDaily()
+        {
+            if (!_waitingDialogueForAutoDaily) return;
+            _waitingDialogueForAutoDaily = false;
+            var run = RunSessionController.Instance;
+            if (run != null && run.Dialogues != null)
+            {
+                run.Dialogues.OnDialogueClosed -= HandleDialogueClosedForAutoDaily;
             }
         }
 
@@ -876,6 +1008,7 @@ namespace Game.UI.Hangar
                 _dockPanel.offsetMin = Vector2.zero;
                 _dockPanel.offsetMax = Vector2.zero;
             }
+            _dailyRewardsModal?.ApplyResponsiveLayout(isPortrait);
         }
 
         public void RefreshLocalization()
@@ -883,6 +1016,7 @@ namespace Game.UI.Hangar
             RefreshHeaderAndTabs();
             RebuildActiveTabContent();
             if (_settingsModal != null && _settingsModal.activeSelf) RefreshSettingsModal();
+            if (_dailyRewardsModal != null && _dailyRewardsModal.gameObject.activeSelf) _dailyRewardsModal.RefreshLocalization();
         }
 
         private void OnSubmitSecretCode()
@@ -941,6 +1075,11 @@ namespace Game.UI.Hangar
             UIThemeConfig.SetDualText(_titleText, LocalizationService.T("game_title"));
             long scrap = RunSessionController.Instance?.HangarUpgrades?.ScrapBalance ?? 0;
             UIThemeConfig.SetDualText(_scrapText, LocalizationService.Format("scrap_currency", scrap));
+            int shards = RunSessionController.Instance?.HangarUpgrades?.DroneShardsBalance ?? 0;
+            UIThemeConfig.SetDualText(_shardsText, LocalizationService.Format("shards_currency", shards));
+            UIThemeConfig.SetDualText(_dailyRewardsBtnLabel, LocalizationService.T("daily_rewards_btn"));
+            bool canClaimDaily = RunSessionController.Instance?.DailyRewards?.CanClaimToday ?? false;
+            if (_dailyRewardsBadgeDot != null) _dailyRewardsBadgeDot.SetActive(canClaimDaily);
             UIThemeConfig.SetDualText(_freeSupplyBtnLabel, LocalizationService.T("daily_supply_ad"));
             UIThemeConfig.SetDualText(_langTopLabel, LocalizationService.GetNativeName());
             UIThemeConfig.SetDualText(_deployBtnLabel, LocalizationService.T("deploy_btn"));
@@ -1254,23 +1393,58 @@ namespace Game.UI.Hangar
 
                 bool canBuyScrap = !owned && sk.unlockType == SkinUnlockType.Currency && run.HangarUpgrades.ScrapBalance >= sk.scrapCost;
                 bool isIap = !owned && sk.unlockType == SkinUnlockType.YanIAP;
+                bool isDailyReward = !owned && sk.unlockType == SkinUnlockType.DailyReward;
 
-                string caption = equipped
-                    ? LocalizationService.T("equipped_skin")
-                    : (owned ? LocalizationService.T("equip_skin") : (sk.unlockType == SkinUnlockType.Currency ? $"{LocalizationService.T("buy_btn")}\n{sk.scrapCost}" : LocalizationService.T("tab_shop")));
+                string caption;
+                Color btnBg;
+                Color btnFg;
+                if (equipped)
+                {
+                    caption = LocalizationService.T("equipped_skin");
+                    btnBg = UIThemeConfig.HpGreen;
+                    btnFg = Color.white;
+                }
+                else if (owned)
+                {
+                    caption = LocalizationService.T("equip_skin");
+                    btnBg = UIThemeConfig.TacticalCyan;
+                    btnFg = Color.white;
+                }
+                else if (isDailyReward)
+                {
+                    caption = LocalizationService.T("skin_daily_reward_day2");
+                    btnBg = new Color(0.18f, 0.25f, 0.36f, 1f);
+                    btnFg = UIThemeConfig.ScrapGold;
+                }
+                else if (sk.unlockType == SkinUnlockType.Currency)
+                {
+                    caption = $"{LocalizationService.T("buy_btn")}\n{sk.scrapCost}";
+                    btnBg = canBuyScrap ? UIThemeConfig.ActionAmber : UIThemeConfig.SurfaceElevated;
+                    btnFg = canBuyScrap ? Color.white : UIThemeConfig.TextDisabled;
+                }
+                else
+                {
+                    caption = LocalizationService.T("tab_shop");
+                    btnBg = isIap ? UIThemeConfig.ActionAmber : UIThemeConfig.SurfaceElevated;
+                    btnFg = isIap ? Color.white : UIThemeConfig.TextDisabled;
+                }
 
-                Color btnBg = equipped
-                    ? UIThemeConfig.HpGreen
-                    : (owned ? UIThemeConfig.TacticalCyan : (canBuyScrap || isIap ? UIThemeConfig.ActionAmber : UIThemeConfig.SurfaceElevated));
-                Color btnFg = (equipped || owned || canBuyScrap || isIap) ? Color.white : UIThemeConfig.TextDisabled;
-
-                var btn = UIThemeConfig.CreateButton(card.transform, "SkinAction", caption, btnBg, btnFg, 16f);
+                Color? btnOutline = isDailyReward ? (Color?)UIThemeConfig.ScrapGold : null;
+                var btn = UIThemeConfig.CreateButton(card.transform, "SkinAction", caption, btnBg, btnFg, isDailyReward ? 13f : 16f, btnOutline);
+                btn.label.enableAutoSizing = true;
+                btn.label.fontSizeMin = 10f;
+                btn.label.fontSizeMax = isDailyReward ? 14f : 16f;
                 PlaceRowActionButton(btn.button.GetComponent<RectTransform>());
-                btn.button.interactable = !equipped && (owned || canBuyScrap || isIap);
+                btn.button.interactable = !equipped && (owned || canBuyScrap || isIap || isDailyReward);
                 btn.button.onClick.AddListener(() =>
                 {
                     GameBootstrapper.Instance?.Audio?.PlayUiClick();
                     if (owned) run.Skins.EquipSkin(sk);
+                    else if (sk.unlockType == SkinUnlockType.DailyReward)
+                    {
+                        OpenDailyRewardsModal();
+                        return;
+                    }
                     else if (sk.unlockType == SkinUnlockType.Currency) run.Skins.TryBuySkinWithScrap(sk);
                     else if (sk.unlockType == SkinUnlockType.YanIAP) SelectTab(HangarTab.Shop);
                     RebuildActiveTabContent();
@@ -1397,6 +1571,30 @@ namespace Game.UI.Hangar
             UIThemeConfig.SetDualText(_scrapText, LocalizationService.Format("scrap_currency", e.TotalScrap));
             if (_activeTab == HangarTab.Workshop || _activeTab == HangarTab.Skins) RebuildActiveTabContent();
         }
+
+        private void OnDroneShardsChanged(DroneShardsChangedEvent e)
+        {
+            if (_shardsText != null)
+            {
+                UIThemeConfig.SetDualText(_shardsText, LocalizationService.Format("shards_currency", e.TotalShards));
+            }
+        }
+
+        private void OnDailyRewardStateChanged(DailyRewardStateChangedEvent e)
+        {
+            bool canClaim = RunSessionController.Instance?.DailyRewards?.CanClaimToday ?? false;
+            if (_dailyRewardsBadgeDot != null) _dailyRewardsBadgeDot.SetActive(canClaim);
+            if (_activeTab == HangarTab.Skins) RebuildActiveTabContent();
+        }
+
+#if UNITY_EDITOR
+        [ContextMenu("Daily Rewards/Reset Claim Timer (Test)")]
+        private void ContextResetDailyTimer()
+        {
+            RunSessionController.Instance?.DailyRewards?.ResetDailyClaimTimerForTest();
+            Debug.Log("[DailyRewards] Claim timer reset for test.");
+        }
+#endif
 
         private void OnSkinChanged(SkinChangedEvent e)
         {

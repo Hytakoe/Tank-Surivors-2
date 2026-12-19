@@ -206,6 +206,9 @@ namespace Game.Platform
             if (YG2.saves.processedPurchaseTokens == null) YG2.saves.processedPurchaseTokens = new List<string>();
             if (YG2.saves.completedLevelIds == null) YG2.saves.completedLevelIds = new List<string>();
             if (YG2.saves.seenDialogueIds == null) YG2.saves.seenDialogueIds = new List<string>();
+            if (YG2.saves.droneShards < 0) YG2.saves.droneShards = 0;
+            if (YG2.saves.dailyRewardTotalClaims < 0) YG2.saves.dailyRewardTotalClaims = 0;
+            if (YG2.saves.lastDailyRewardUtcDate == null) YG2.saves.lastDailyRewardUtcDate = string.Empty;
         }
 
         public void NotifyGameReady()
