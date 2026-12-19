@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Game.Data;
+using Game.Meta;
 using UnityEngine;
 
 namespace Game.Tank
@@ -31,7 +32,11 @@ namespace Game.Tank
             bool hasDoubleScrapIap,
             bool isLightMovingMythicActive,
             bool isBarrelMythicBuffActive,
-            MythicAbilityId activeWeaponMythic)
+            MythicAbilityId activeWeaponMythic,
+            ChallengePassiveBonuses challengeBonuses = default,
+            float challengeMaxHpMult = 1f,
+            float challengeDamageMult = 1f,
+            bool challengeDisableHealing = false)
         {
             Array.Clear(_flat, 0, StatCount);
             Array.Clear(_percent, 0, StatCount);
@@ -159,6 +164,26 @@ namespace Game.Tank
             {
                 _final[(int)StatType.ScrapGain] *= 2f;
             }
+
+            // 7.5 Постоянные пассивные бонусы от пройденных испытаний
+            if (challengeBonuses.DamagePct > 0f)
+                _final[(int)StatType.Damage] *= 1f + challengeBonuses.DamagePct;
+            if (challengeBonuses.MaxHpPct > 0f)
+                _final[(int)StatType.MaxHp] *= 1f + challengeBonuses.MaxHpPct;
+            if (challengeBonuses.MoveSpeedPct > 0f)
+                _final[(int)StatType.MoveSpeed] *= 1f + challengeBonuses.MoveSpeedPct;
+            if (challengeBonuses.ScrapGainPct > 0f)
+                _final[(int)StatType.ScrapGain] *= 1f + challengeBonuses.ScrapGainPct;
+            if (challengeBonuses.MagnetRadiusPct > 0f)
+                _final[(int)StatType.MagnetRadius] *= 1f + challengeBonuses.MagnetRadiusPct;
+
+            // 7.6 Модификаторы активного испытания
+            if (!Mathf.Approximately(challengeMaxHpMult, 1f))
+                _final[(int)StatType.MaxHp] *= Mathf.Max(0.1f, challengeMaxHpMult);
+            if (!Mathf.Approximately(challengeDamageMult, 1f))
+                _final[(int)StatType.Damage] *= Mathf.Max(0.1f, challengeDamageMult);
+            if (challengeDisableHealing)
+                _final[(int)StatType.Regen] = 0f;
 
             // 8. Пределы безопасности
             _final[(int)StatType.MaxHp] = Mathf.Max(20f, _final[(int)StatType.MaxHp]);

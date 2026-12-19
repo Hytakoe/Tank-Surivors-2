@@ -113,7 +113,7 @@ namespace Game.Meta
                 GameFeatureId.SpecialChallenges,
                 FeatureUnlockRuleType.CompletedStoryMission,
                 requiredStoryMissionNumber: 1,
-                isImplementedInUi: false, // Включить в Чате 6 после добавления экрана Испытаний
+                isImplementedInUi: true,
                 showUnlockNotification: true,
                 nameKey: "feature_challenges_name",
                 descriptionKey: "feature_challenges_desc",

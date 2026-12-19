@@ -7,9 +7,9 @@
         false,
         false
     ],
-    "idSave": 1652,
+    "idSave": 1675,
     "schemaVersion": 1,
-    "scrapBalance": 6607,
+    "scrapBalance": 6631,
     "droneShards": 0,
     "metaUpgradeIds": [
         "meta_armor_hull",
@@ -55,12 +55,17 @@
         "diag_level_1_intro",
         "diag_boss_1_intro",
         "diag_boss_1_victory",
-        "diag_level_2_intro"
+        "diag_level_2_intro",
+        "diag_level_3_intro",
+        "diag_level_4_intro"
     ],
     "endlessModeUnlocked": true,
     "tutorialCompleted": true,
-    "shownFeatureUnlockMask": 4,
-    "hasDefeatedFirstBossOrMiniBoss": true,
+    "shownFeatureUnlockMask": 12,
+    "completedChallengeIds": [],
+    "claimedChallengeRewardIds": [],
+    "hasVisitedChallengesScreen": true,
+    "hasDefeatedFirstBossOrMiniBoss": false,
     "dronesUnlocked": false,
     "hasPickedUpFirstDroneShard": false,
     "hasSeenDroneShardDialogue": false,

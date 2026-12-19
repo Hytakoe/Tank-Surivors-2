@@ -217,6 +217,8 @@ namespace Game.Enemies.Bosses
         private bool _isDeadlyEnraged;
         private bool _timeoutTriggered;
         private float _externalDamageMultiplier = 1f;
+        private float _externalSpeedMultiplier = 1f;
+        private float _externalAttackRateMultiplier = 1f;
         private bool _disableTimeoutDefeat;
 
         public BossVariant Variant => variant;
@@ -318,7 +320,10 @@ namespace Game.Enemies.Bosses
             System.Action<int> onSpawnHoverSkiffs = null,
             float hpMultiplier = 1f,
             float damageMultiplier = 1f,
-            bool disableTimeoutDefeat = false)
+            bool disableTimeoutDefeat = false,
+            float speedMultiplier = 1f,
+            float attackRateMultiplier = 1f,
+            float timerDurationMultiplier = 1f)
         {
             _activationGeneration++;
             CancelAllActiveHazards();
@@ -343,13 +348,15 @@ namespace Game.Enemies.Bosses
             _slideSign = 0f;
             _slideMemoryTimer = 0f;
 
-            _totalTime = data.encounterDurationSeconds > 0f ? data.encounterDurationSeconds : 105f;
+            _totalTime = (data.encounterDurationSeconds > 0f ? data.encounterDurationSeconds : 105f) * Mathf.Clamp(timerDurationMultiplier, 0.25f, 3f);
             _remainingTime = _totalTime;
             _farFromPlayerTimer = 0f;
             _enrageProgress = 0f;
             _isDeadlyEnraged = false;
             _timeoutTriggered = false;
             _externalDamageMultiplier = Mathf.Max(0.1f, damageMultiplier);
+            _externalSpeedMultiplier = Mathf.Max(0.1f, speedMultiplier);
+            _externalAttackRateMultiplier = Mathf.Max(0.1f, attackRateMultiplier);
             _disableTimeoutDefeat = disableTimeoutDefeat;
             BossTrackerId = -1;
 
@@ -530,7 +537,7 @@ namespace Game.Enemies.Bosses
             float maxEnrageSpd = _data.maxEnrageSpeedMultiplier > 1f ? _data.maxEnrageSpeedMultiplier : 2.6f;
             float deadlySpd = _data.deadlyEnrageSpeedMultiplier > 1f ? _data.deadlyEnrageSpeedMultiplier : 3.2f;
             float enrageSpeedMult = _isDeadlyEnraged ? deadlySpd : Mathf.Lerp(1f, maxEnrageSpd, _enrageProgress);
-            float speed = _data.moveSpeed * Mathf.Max(0.8f, phase.speedMultiplier) * enrageSpeedMult;
+            float speed = _data.moveSpeed * Mathf.Max(0.8f, phase.speedMultiplier) * enrageSpeedMult * _externalSpeedMultiplier;
             float minPlayerDist = _player.HullRadius + TargetHitRadius;
             float stopDist = _isDeadlyEnraged ? minPlayerDist : 7.5f;
             bool isAdvancing = dist > stopDist;
@@ -596,7 +603,8 @@ namespace Game.Enemies.Bosses
                 _turret.rotation = Quaternion.RotateTowards(_turret.rotation, Quaternion.LookRotation(dir, Vector3.up), 140f * dt);
             }
 
-            if (_contactTimer > 0f) _contactTimer -= dt;
+            float attackDt = dt * _externalAttackRateMultiplier;
+            if (_contactTimer > 0f) _contactTimer -= attackDt;
             if (dist <= TargetHitRadius + 1.2f && _contactTimer <= 0f)
             {
                 _contactTimer = 0.7f;
@@ -628,7 +636,7 @@ namespace Game.Enemies.Bosses
                     TickArchitectCore(dt, playerPos, dir);
                     break;
                 default:
-                    _attackTimer -= dt;
+                    _attackTimer -= dt * _externalAttackRateMultiplier;
                     if (_attackTimer <= 0f)
                     {
                         float baseCd = phase.attackCooldown > 0.5f ? phase.attackCooldown : 3f;
@@ -667,7 +675,7 @@ namespace Game.Enemies.Bosses
             }
             else
             {
-                _attackTimer -= dt;
+                _attackTimer -= dt * _externalAttackRateMultiplier;
                 if (_attackTimer <= 0f)
                 {
                     _attackTimer = (IsPhase2 ? 2.4f : 3.0f) * _coreCooldownBonusMult * enrageRate;
@@ -679,7 +687,7 @@ namespace Game.Enemies.Bosses
             if (!IsPhase2) return;
 
             // Фаза 2: серия телеграфируемых авиаударов по кругу вокруг игрока
-            _secondaryTimer -= dt;
+            _secondaryTimer -= dt * _externalAttackRateMultiplier;
             if (_secondaryTimer <= 0f)
             {
                 _secondaryTimer = 5.4f * enrageRate;
@@ -687,7 +695,7 @@ namespace Game.Enemies.Bosses
             }
 
             // Фаза 2: призыв пары Enemy_Kamikaze через WaveDirector (с учётом лимита WebGL)
-            _summonTimer -= dt;
+            _summonTimer -= dt * _externalAttackRateMultiplier;
             if (_summonTimer <= 0f)
             {
                 _summonTimer = 10.5f * enrageRate;
@@ -800,7 +808,7 @@ namespace Game.Enemies.Bosses
             }
             else
             {
-                _attackTimer -= dt;
+                _attackTimer -= dt * _externalAttackRateMultiplier;
                 if (_attackTimer <= 0f)
                 {
                     if (phase2)
@@ -819,7 +827,7 @@ namespace Game.Enemies.Bosses
             // Фаза 2: дополнительный прицельный залп снарядами в позицию игрока
             if (phase2)
             {
-                _secondaryTimer -= dt;
+                _secondaryTimer -= dt * _externalAttackRateMultiplier;
                 if (_secondaryTimer <= 0f)
                 {
                     _secondaryTimer = 2.8f * enrageRate;
@@ -1058,7 +1066,7 @@ namespace Game.Enemies.Bosses
             }
 
             // Периодический запуск крио-волны (чаще во 2-й фазе <50% HP)
-            _attackTimer -= dt;
+            _attackTimer -= dt * _externalAttackRateMultiplier;
             if (_attackTimer <= 0f)
             {
                 _attackTimer = (phase2 ? 3.8f : 6.0f) * _coreCooldownBonusMult * enrageRate;
@@ -1066,7 +1074,7 @@ namespace Game.Enemies.Bosses
             }
 
             // Лёгкие крио-залпы между волнами
-            _cryoShotTimer -= dt;
+            _cryoShotTimer -= dt * _externalAttackRateMultiplier;
             if (_cryoShotTimer <= 0f)
             {
                 _cryoShotTimer = (phase2 ? 2.2f : 3.2f) * enrageRate;
@@ -1172,7 +1180,7 @@ namespace Game.Enemies.Bosses
             }
 
             // Поочерёдные кислотные плевки с упреждением и лужами (AcidSprayer / TelegraphZone3D)
-            _attackTimer -= dt;
+            _attackTimer -= dt * _externalAttackRateMultiplier;
             if (_attackTimer <= 0f)
             {
                 _attackTimer = (phase2 ? 0.62f : 1.08f) * _coreCooldownBonusMult * enrageRate;
@@ -1180,7 +1188,7 @@ namespace Game.Enemies.Bosses
             }
 
             // Периодический призыв мелкого роя Enemy_HoverSkiff (с учётом WebGL-лимита врагов)
-            _summonTimer -= dt;
+            _summonTimer -= dt * _externalAttackRateMultiplier;
             if (_summonTimer <= 0f)
             {
                 _summonTimer = (phase2 ? 7.8f : 10.5f) * enrageRate;
@@ -1224,7 +1232,7 @@ namespace Game.Enemies.Bosses
 
             if (!phase2) return;
 
-            _secondaryTimer -= dt;
+            _secondaryTimer -= dt * _externalAttackRateMultiplier;
             if (_secondaryTimer <= 0f)
             {
                 _secondaryTimer = 4.4f * enrageRate;
@@ -1365,7 +1373,7 @@ namespace Game.Enemies.Bosses
             // Короткая пауза между паттернами (короче во 2-й фазе)
             if (_architectPauseTimer > 0f)
             {
-                _architectPauseTimer -= dt;
+                _architectPauseTimer -= dt * _externalAttackRateMultiplier;
                 return;
             }
 
@@ -1373,7 +1381,7 @@ namespace Game.Enemies.Bosses
             {
                 case 0: // Паттерн 1: Спиральный буллит-хелл
                     _architectPatternTimer -= dt;
-                    _architectShotTimer -= dt;
+                    _architectShotTimer -= dt * _externalAttackRateMultiplier;
                     if (_architectShotTimer <= 0f)
                     {
                         _architectShotTimer = (phase2 ? 0.21f : 0.30f) * _coreCooldownBonusMult * enrageRate;

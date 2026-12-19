@@ -1,5 +1,6 @@
 using Game.Core;
 using Game.Data;
+using Game.Meta;
 using Game.UI.Common;
 using TMPro;
 using UnityEngine;
@@ -44,6 +45,13 @@ namespace Game.UI.Hud
         private TMP_Text _mythicLabel;
 
         private TMP_Text _pauseBtnText;
+
+        // Компактная плашка активного испытания (0 аллокаций в Update)
+        private GameObject _challengeBadgeRoot;
+        private RectTransform _challengeBadgeRt;
+        private TMP_Text _challengeTitleText;
+        private TMP_Text _challengeConditionText;
+        private readonly char[] _challengeProgressChars = { '0', '/', '2' };
 
         private RectTransform _xpRt;
         private RectTransform _levelRt;
@@ -202,6 +210,40 @@ namespace Game.UI.Hud
                     GameBootstrapper.Instance.SetAppState(AppState.Paused);
             });
 
+            // 6b. Компактная плашка активного испытания (справа под кнопкой Паузы, не перекрывает таймер, босс-бар и стики-баннеры)
+            var chPanel = UIThemeConfig.CreatePanel(transform, "ActiveChallengePill", UIThemeConfig.HudPillBg, new Color(0.56f, 0.42f, 1.00f, 1f), false, true);
+            _challengeBadgeRoot = chPanel.gameObject;
+            _challengeBadgeRt = chPanel.rectTransform;
+            _challengeBadgeRt.anchorMin = new Vector2(1f, 1f);
+            _challengeBadgeRt.anchorMax = new Vector2(1f, 1f);
+            _challengeBadgeRt.pivot = new Vector2(1f, 1f);
+            _challengeBadgeRt.anchoredPosition = new Vector2(-20f, -90f);
+            _challengeBadgeRt.sizeDelta = new Vector2(236f, 54f);
+
+            var chStrip = UIThemeConfig.CreateRarityStrip(_challengeBadgeRt, new Color(0.68f, 0.52f, 1f, 1f), 5f, 3f);
+            chStrip.gameObject.name = "ChallengeAccentStrip";
+
+            _challengeTitleText = UIThemeConfig.CreateText(_challengeBadgeRt, "ChallengeTitle", "", 15f, UIThemeConfig.ScrapGold, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _challengeTitleText.textWrappingMode = TextWrappingModes.NoWrap;
+            _challengeTitleText.enableAutoSizing = true;
+            _challengeTitleText.fontSizeMin = 10f;
+            _challengeTitleText.fontSizeMax = 15f;
+            _challengeTitleText.rectTransform.anchorMin = new Vector2(0f, 0.50f);
+            _challengeTitleText.rectTransform.anchorMax = new Vector2(1f, 1f);
+            _challengeTitleText.rectTransform.offsetMin = new Vector2(14f, 0f);
+            _challengeTitleText.rectTransform.offsetMax = new Vector2(-10f, -4f);
+
+            _challengeConditionText = UIThemeConfig.CreateText(_challengeBadgeRt, "ChallengeProgress", "", 14f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _challengeConditionText.textWrappingMode = TextWrappingModes.NoWrap;
+            _challengeConditionText.enableAutoSizing = true;
+            _challengeConditionText.fontSizeMin = 10f;
+            _challengeConditionText.fontSizeMax = 14f;
+            _challengeConditionText.rectTransform.anchorMin = new Vector2(0f, 0f);
+            _challengeConditionText.rectTransform.anchorMax = new Vector2(1f, 0.52f);
+            _challengeConditionText.rectTransform.offsetMin = new Vector2(14f, 4f);
+            _challengeConditionText.rectTransform.offsetMax = new Vector2(-10f, 0f);
+            _challengeBadgeRoot.SetActive(false);
+
             // 7. Крупная кнопка мифического навыка справа снизу (поднята выше зоны нижнего стики-баннера)
             var mythTuple = UIThemeConfig.CreateButton(transform, "MythicActiveButton", LocalizationService.T("mythic_ready"), UIThemeConfig.DangerRed, Color.white, 20f);
             _mythicBtnRoot = mythTuple.button.gameObject;
@@ -226,6 +268,7 @@ namespace Game.UI.Hud
             EventBus.Subscribe<KillsScoreChangedEvent>(OnKillsScoreChanged);
             EventBus.Subscribe<BossStateEvent>(OnBossChanged);
             EventBus.Subscribe<PartsUpdatedEvent>(OnPartsChanged);
+            EventBus.Subscribe<ChallengeProgressChangedEvent>(OnChallengeProgressChanged);
         }
 
         private void OnDestroy()
@@ -236,6 +279,7 @@ namespace Game.UI.Hud
             EventBus.Unsubscribe<KillsScoreChangedEvent>(OnKillsScoreChanged);
             EventBus.Unsubscribe<BossStateEvent>(OnBossChanged);
             EventBus.Unsubscribe<PartsUpdatedEvent>(OnPartsChanged);
+            EventBus.Unsubscribe<ChallengeProgressChangedEvent>(OnChallengeProgressChanged);
         }
 
         public void SetVisible(bool visible)
@@ -249,6 +293,7 @@ namespace Game.UI.Hud
             }
             ApplyResponsiveLayout(Screen.width < Screen.height);
             RefreshParts();
+            RefreshChallengeBadge();
         }
 
         public void ApplyResponsiveLayout(bool isPortrait)
@@ -296,6 +341,12 @@ namespace Game.UI.Hud
                 _pauseRt.sizeDelta = new Vector2(isPortrait ? 120f : 138f, isPortrait ? 46f : 52f);
             }
 
+            if (_challengeBadgeRt != null)
+            {
+                _challengeBadgeRt.anchoredPosition = new Vector2(isPortrait ? -16f : -20f, isPortrait ? -170f : -90f);
+                _challengeBadgeRt.sizeDelta = new Vector2(isPortrait ? 188f : 236f, isPortrait ? 46f : 54f);
+            }
+
             if (_mythicRt != null)
             {
                 _mythicRt.anchoredPosition = new Vector2(isPortrait ? -18f : -24f, isPortrait ? 96f : 84f);
@@ -307,6 +358,56 @@ namespace Game.UI.Hud
         {
             UIThemeConfig.SetDualText(_pauseBtnText, LocalizationService.T("hud_pause"));
             RefreshParts();
+            RefreshChallengeBadge();
+        }
+
+        private void OnChallengeProgressChanged(ChallengeProgressChangedEvent e)
+        {
+            UpdateChallengeProgressDigits(e.Progress, e.Target);
+        }
+
+        private void RefreshChallengeBadge()
+        {
+            if (_challengeBadgeRoot == null) return;
+            var run = RunSessionController.Instance;
+            if (run == null || !run.TryGetActiveChallenge(out SpecialChallengeDefinition def))
+            {
+                _challengeBadgeRoot.SetActive(false);
+                return;
+            }
+
+            _challengeBadgeRoot.SetActive(true);
+            UIThemeConfig.SetDualText(_challengeTitleText, LocalizationService.T(def.TitleKey));
+            if (def.TargetBossKills > 0)
+            {
+                UpdateChallengeProgressDigits(run.ActiveChallengeBossKills, def.TargetBossKills);
+            }
+            else
+            {
+                if (_challengeConditionText != null)
+                {
+                    if (UIThemeConfig.BulatovFont != null) _challengeConditionText.font = UIThemeConfig.BulatovFont;
+                    _challengeConditionText.color = UIThemeConfig.TextPrimary;
+                }
+                UIThemeConfig.SetDualText(_challengeConditionText, LocalizationService.T(def.HudLabelKey));
+            }
+        }
+
+        private void UpdateChallengeProgressDigits(int progress, int target)
+        {
+            if (_challengeConditionText == null || target <= 0) return;
+            if (_challengeBadgeRoot != null && !_challengeBadgeRoot.activeSelf)
+                _challengeBadgeRoot.SetActive(true);
+
+            int p = Mathf.Clamp(progress, 0, 9);
+            int t = Mathf.Clamp(target, 1, 9);
+            _challengeProgressChars[0] = (char)('0' + p);
+            _challengeProgressChars[1] = '/';
+            _challengeProgressChars[2] = (char)('0' + t);
+
+            if (UIThemeConfig.AtariFont != null) _challengeConditionText.font = UIThemeConfig.AtariFont;
+            _challengeConditionText.color = p >= t ? UIThemeConfig.HpGreen : UIThemeConfig.ScrapGold;
+            _challengeConditionText.SetCharArray(_challengeProgressChars, 0, 3);
         }
 
         private void Update()

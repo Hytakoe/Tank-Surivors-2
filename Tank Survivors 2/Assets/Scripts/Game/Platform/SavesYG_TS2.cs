@@ -40,6 +40,11 @@ namespace YG
         // Система разблокировки возможностей (FeatureUnlockService)
         public int shownFeatureUnlockMask = 0;
 
+        // Уникальные испытания (SpecialChallengeService)
+        public List<string> completedChallengeIds = new List<string>();
+        public List<string> claimedChallengeRewardIds = new List<string>();
+        public bool hasVisitedChallengesScreen = false;
+
         // Задел под Этап 5: цепочка открытия дронов и обучения
         public bool hasDefeatedFirstBossOrMiniBoss = false;
         public bool dronesUnlocked = false;

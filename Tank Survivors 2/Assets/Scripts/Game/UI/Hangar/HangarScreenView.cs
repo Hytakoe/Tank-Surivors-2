@@ -37,6 +37,7 @@ namespace Game.UI.Hangar
         private TMP_Text _dailyRewardsBtnLabel;
         private GameObject _dailyRewardsBadgeDot;
         private DailyRewardsModalView _dailyRewardsModal;
+        private ChallengesModalView _challengesModal;
         private FeatureUnlockBannerView _featureUnlockBanner;
         private TMP_Text _freeSupplyBtnLabel;
         private UnityEngine.UI.Button _authTopBtn;
@@ -50,6 +51,11 @@ namespace Game.UI.Hangar
 
         private UnityEngine.UI.Button _deployBtn;
         private TMP_Text _deployBtnLabel;
+        private UnityEngine.UI.Button _challengesBtn;
+        private UnityEngine.UI.Image _challengesBtnBg;
+        private TMP_Text _challengesBtnLabel;
+        private GameObject _challengesBadgeDot;
+        private TMP_Text _challengesBadgeCountText;
 
         private GameObject _settingsModal;
         private TMP_Text _settingsTitle;
@@ -112,12 +118,15 @@ namespace Game.UI.Hangar
             BuildMainDock();
             BuildSettingsModal();
             BuildDailyRewardsModal();
+            BuildChallengesModal();
             BuildFeatureUnlockBanner();
 
             _isBuilt = true;
             EventBus.Subscribe<ScrapChangedEvent>(OnScrapChanged);
             EventBus.Subscribe<DroneShardsChangedEvent>(OnDroneShardsChanged);
             EventBus.Subscribe<DailyRewardStateChangedEvent>(OnDailyRewardStateChanged);
+            EventBus.Subscribe<ChallengeStateChangedEvent>(OnChallengeStateChanged);
+            EventBus.Subscribe<FeatureUnlockedEvent>(OnFeatureUnlocked);
             EventBus.Subscribe<SkinChangedEvent>(OnSkinChanged);
 
             var run = RunSessionController.Instance;
@@ -150,6 +159,8 @@ namespace Game.UI.Hangar
             EventBus.Unsubscribe<ScrapChangedEvent>(OnScrapChanged);
             EventBus.Unsubscribe<DroneShardsChangedEvent>(OnDroneShardsChanged);
             EventBus.Unsubscribe<DailyRewardStateChangedEvent>(OnDailyRewardStateChanged);
+            EventBus.Unsubscribe<ChallengeStateChangedEvent>(OnChallengeStateChanged);
+            EventBus.Unsubscribe<FeatureUnlockedEvent>(OnFeatureUnlocked);
             EventBus.Unsubscribe<SkinChangedEvent>(OnSkinChanged);
             UnsubscribeDialogueAutoDaily();
             UnsubscribeDialogueUnlockBanner();
@@ -473,22 +484,62 @@ namespace Game.UI.Hangar
             // Компактная встроенная панель HSV-цветового круга для Skin_Color_Custom (над кнопкой В БОЙ)
             BuildInlineCustomColorPanel();
 
-            // Сочная оранжевая кнопка В БОЙ!
+            // Нижняя панель кнопок: В БОЙ! (слева) и ИСПЫТАНИЯ (справа, с замком до 1-й миссии и бейджем наград)
             var deploy = UIThemeConfig.CreateButton(_dockPanel, "DeployBtn", LocalizationService.T("deploy_btn"), UIThemeConfig.ActionAmber, Color.white, 28f);
             var dRt = deploy.button.GetComponent<RectTransform>();
             dRt.anchorMin = new Vector2(0f, 0f);
-            dRt.anchorMax = new Vector2(1f, 0f);
+            dRt.anchorMax = new Vector2(0.60f, 0f);
             dRt.pivot = new Vector2(0.5f, 0f);
-            dRt.anchoredPosition = new Vector2(0f, 16f);
-            dRt.sizeDelta = new Vector2(-28f, 78f);
+            dRt.offsetMin = new Vector2(14f, 16f);
+            dRt.offsetMax = new Vector2(-5f, 94f);
             _deployBtn = deploy.button;
             _deployBtnLabel = deploy.label;
+            _deployBtnLabel.enableAutoSizing = true;
+            _deployBtnLabel.fontSizeMin = 18f;
+            _deployBtnLabel.fontSizeMax = 28f;
             _deployBtn.onClick.AddListener(() =>
             {
                 GameBootstrapper.Instance?.Audio?.PlayUiClick();
                 RunSessionController.Instance?.Skins?.ClearPreview();
                 RunSessionController.Instance?.StartSelectedOperation();
             });
+
+            var challenges = UIThemeConfig.CreateButton(_dockPanel, "ChallengesBtn", LocalizationService.T("challenges_btn"), new Color(0.45f, 0.25f, 0.85f, 1f), Color.white, 20f, new Color(0.68f, 0.52f, 1f, 1f));
+            var chRt = challenges.button.GetComponent<RectTransform>();
+            chRt.anchorMin = new Vector2(0.60f, 0f);
+            chRt.anchorMax = new Vector2(1f, 0f);
+            chRt.pivot = new Vector2(0.5f, 0f);
+            chRt.offsetMin = new Vector2(5f, 16f);
+            chRt.offsetMax = new Vector2(-14f, 94f);
+            _challengesBtn = challenges.button;
+            _challengesBtnBg = challenges.bg;
+            _challengesBtnLabel = challenges.label;
+            _challengesBtnLabel.enableAutoSizing = true;
+            _challengesBtnLabel.fontSizeMin = 11f;
+            _challengesBtnLabel.fontSizeMax = 21f;
+
+            var chBadgeGo = new GameObject("ChallengesBadgeDot", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            chBadgeGo.transform.SetParent(challenges.button.transform, false);
+            chBadgeGo.GetComponent<LayoutElement>().ignoreLayout = true;
+            var chBadgeImg = chBadgeGo.GetComponent<Image>();
+            chBadgeImg.color = UIThemeConfig.DangerRed;
+            chBadgeImg.raycastTarget = false;
+            if (UIThemeConfig.Assets.CircleSprite != null) chBadgeImg.sprite = UIThemeConfig.Assets.CircleSprite;
+            var chBadgeOutline = chBadgeGo.AddComponent<Outline>();
+            chBadgeOutline.effectColor = Color.white;
+            chBadgeOutline.effectDistance = new Vector2(1.5f, -1.5f);
+            var chBadgeRt = chBadgeImg.rectTransform;
+            chBadgeRt.anchorMin = new Vector2(1f, 1f);
+            chBadgeRt.anchorMax = new Vector2(1f, 1f);
+            chBadgeRt.pivot = new Vector2(0.5f, 0.5f);
+            chBadgeRt.anchoredPosition = new Vector2(-8f, -8f);
+            chBadgeRt.sizeDelta = new Vector2(26f, 26f);
+            _challengesBadgeCountText = UIThemeConfig.CreateDigitsText(chBadgeGo.transform, "Count", "1", 15f, Color.white, TextAlignmentOptions.Center);
+            UIThemeConfig.StretchFull(_challengesBadgeCountText.rectTransform);
+            _challengesBadgeDot = chBadgeGo;
+            _challengesBadgeDot.SetActive(false);
+
+            _challengesBtn.onClick.AddListener(OpenChallengesModal);
         }
 
         private void BuildSettingsModal()
@@ -946,6 +997,30 @@ namespace Game.UI.Hangar
             _dailyRewardsModal.Build(transform);
         }
 
+        private void BuildChallengesModal()
+        {
+            var go = new GameObject("ChallengesModal", typeof(RectTransform));
+            go.transform.SetParent(transform, false);
+            _challengesModal = go.AddComponent<ChallengesModalView>();
+            _challengesModal.Build(transform);
+        }
+
+        public void OpenChallengesModal()
+        {
+            var unlocks = RunSessionController.Instance?.FeatureUnlocks;
+            if (unlocks != null && !unlocks.IsUnlocked(GameFeatureId.SpecialChallenges))
+            {
+                EventBus.Publish(new ToastEvent
+                {
+                    Message = unlocks.GetLockReasonLocalized(GameFeatureId.SpecialChallenges),
+                    AccentColor = UIThemeConfig.DangerRed
+                });
+                return;
+            }
+            GameBootstrapper.Instance?.Audio?.PlayUiClick();
+            _challengesModal?.Show();
+        }
+
         private void BuildFeatureUnlockBanner()
         {
             var go = new GameObject("FeatureUnlockBanner", typeof(RectTransform));
@@ -1101,6 +1176,7 @@ namespace Game.UI.Hangar
                 _dockPanel.offsetMax = Vector2.zero;
             }
             _dailyRewardsModal?.ApplyResponsiveLayout(isPortrait);
+            _challengesModal?.ApplyResponsiveLayout(isPortrait);
             _featureUnlockBanner?.ApplyResponsiveLayout(isPortrait);
         }
 
@@ -1110,6 +1186,7 @@ namespace Game.UI.Hangar
             RebuildActiveTabContent();
             if (_settingsModal != null && _settingsModal.activeSelf) RefreshSettingsModal();
             if (_dailyRewardsModal != null && _dailyRewardsModal.gameObject.activeSelf) _dailyRewardsModal.RefreshLocalization();
+            if (_challengesModal != null && _challengesModal.gameObject.activeSelf) _challengesModal.RefreshLocalization();
             if (_featureUnlockBanner != null && _featureUnlockBanner.IsShowing) _featureUnlockBanner.RefreshLocalization();
         }
 
@@ -1202,6 +1279,7 @@ namespace Game.UI.Hangar
             UIThemeConfig.SetDualText(_freeSupplyBtnLabel, LocalizationService.T("daily_supply_ad"));
             UIThemeConfig.SetDualText(_langTopLabel, LocalizationService.GetNativeName());
             UIThemeConfig.SetDualText(_deployBtnLabel, LocalizationService.T("deploy_btn"));
+            RefreshChallengesButtonState();
 
             bool auth = GameBootstrapper.Instance != null && GameBootstrapper.Instance.Platform != null && GameBootstrapper.Instance.Platform.IsAuthorized;
             if (_authTopBtn != null)
@@ -1828,6 +1906,54 @@ namespace Game.UI.Hangar
             bool canClaim = RunSessionController.Instance?.DailyRewards?.CanClaimToday ?? false;
             if (_dailyRewardsBadgeDot != null) _dailyRewardsBadgeDot.SetActive(canClaim);
             if (_activeTab == HangarTab.Skins) RebuildActiveTabContent();
+        }
+
+        private void OnChallengeStateChanged(ChallengeStateChangedEvent e)
+        {
+            RefreshChallengesButtonState();
+        }
+
+        private void OnFeatureUnlocked(FeatureUnlockedEvent e)
+        {
+            RefreshHeaderAndTabs();
+        }
+
+        private void RefreshChallengesButtonState()
+        {
+            if (_challengesBtn == null) return;
+            var run = RunSessionController.Instance;
+            var unlocks = run?.FeatureUnlocks;
+            bool challengesUnlocked = unlocks != null && unlocks.IsUnlocked(GameFeatureId.SpecialChallenges);
+            ApplyFeatureButtonLockState(
+                _challengesBtn,
+                _challengesBtnLabel,
+                _challengesBtnBg,
+                challengesUnlocked,
+                GameFeatureId.SpecialChallenges,
+                new Color(0.45f, 0.25f, 0.85f, 1f),
+                Color.white,
+                LocalizationService.T("challenges_btn"),
+                showReasonOnButton: true);
+
+            var border = _challengesBtn.GetComponent<BeveledBorder>();
+            if (border != null && border.BorderImage != null)
+            {
+                border.BorderImage.color = challengesUnlocked
+                    ? new Color(0.68f, 0.52f, 1f, 1f)
+                    : UIThemeConfig.DangerRed;
+            }
+
+            int unclaimed = challengesUnlocked && run?.SpecialChallenges != null
+                ? run.SpecialChallenges.UnclaimedRewardCount
+                : 0;
+            if (_challengesBadgeDot != null)
+            {
+                _challengesBadgeDot.SetActive(unclaimed > 0);
+                if (unclaimed > 0 && _challengesBadgeCountText != null)
+                {
+                    _challengesBadgeCountText.text = unclaimed.ToString();
+                }
+            }
         }
 
 #if UNITY_EDITOR

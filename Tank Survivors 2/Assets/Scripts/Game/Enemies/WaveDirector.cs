@@ -56,6 +56,36 @@ namespace Game.Enemies
         private int _nextBossTrackerId = 1;
         private int _stateVersion;
 
+        // Модификаторы активного испытания (чисто сбрасываются вне испытания)
+        private float _challengeEnemyHpMult = 1f;
+        private float _challengeEnemyDamageMult = 1f;
+        private float _challengeEnemySpeedMult = 1f;
+        private float _challengeEnemyAttackRateMult = 1f;
+        private float _challengeBossTimerMult = 1f;
+
+        public void SetChallengeModifiers(
+            float enemyHpMult,
+            float enemyDamageMult,
+            float enemySpeedMult,
+            float enemyAttackRateMult,
+            float bossTimerMult)
+        {
+            _challengeEnemyHpMult = Mathf.Max(0.1f, enemyHpMult);
+            _challengeEnemyDamageMult = Mathf.Max(0.1f, enemyDamageMult);
+            _challengeEnemySpeedMult = Mathf.Max(0.1f, enemySpeedMult);
+            _challengeEnemyAttackRateMult = Mathf.Max(0.1f, enemyAttackRateMult);
+            _challengeBossTimerMult = Mathf.Clamp(bossTimerMult, 0.25f, 3f);
+        }
+
+        public void ResetChallengeModifiers()
+        {
+            _challengeEnemyHpMult = 1f;
+            _challengeEnemyDamageMult = 1f;
+            _challengeEnemySpeedMult = 1f;
+            _challengeEnemyAttackRateMult = 1f;
+            _challengeBossTimerMult = 1f;
+        }
+
         public BossController3D ActiveBoss { get; private set; }
         public int ActiveEnemyCount => _activeEnemies.Count;
         public bool IsEndlessMode => _isEndless;
@@ -592,14 +622,15 @@ namespace Game.Enemies
                 _grid,
                 _player,
                 archetype,
-                hpMult,
-                dmgMult,
+                hpMult * _challengeEnemyHpMult,
+                dmgMult * _challengeEnemyDamageMult,
                 _cachedOnEnemyKilled,
                 _cachedOnEnemyShot,
                 _cachedOnSpawnDeathBurst,
                 _obstacleMask,
-                speedMult,
-                _combatPrefabs);
+                speedMult * _challengeEnemySpeedMult,
+                _combatPrefabs,
+                _challengeEnemyAttackRateMult);
 
             _activeEnemies.Add(ctrl);
 
@@ -704,9 +735,12 @@ namespace Game.Enemies
                 _shockwaveRingPrefab,
                 SpawnKamikazeMinionsForBoss,
                 SpawnHoverSkiffMinionsForBoss,
-                hpMultiplier,
-                damageMultiplier,
-                isEndlessCyclicBoss);
+                hpMultiplier * _challengeEnemyHpMult,
+                damageMultiplier * _challengeEnemyDamageMult,
+                isEndlessCyclicBoss,
+                _challengeEnemySpeedMult,
+                _challengeEnemyAttackRateMult,
+                _challengeBossTimerMult);
 
             ActiveBoss = boss;
             int trackerId = _nextBossTrackerId++;

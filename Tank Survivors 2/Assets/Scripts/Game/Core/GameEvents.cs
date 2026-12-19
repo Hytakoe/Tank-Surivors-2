@@ -125,4 +125,14 @@ namespace Game.Core
     {
         public GameFeatureId Feature;
     }
+
+    public struct ChallengeStateChangedEvent
+    {
+    }
+
+    public struct ChallengeProgressChangedEvent
+    {
+        public int Progress;
+        public int Target;
+    }
 }

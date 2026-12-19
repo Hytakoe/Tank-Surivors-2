@@ -56,6 +56,7 @@ namespace Game.Core
         public HangarUpgradeService HangarUpgrades { get; private set; }
         public LevelProgressionService LevelProgression { get; private set; }
         public FeatureUnlockService FeatureUnlocks { get; private set; }
+        public SpecialChallengeService SpecialChallenges { get; private set; }
         public SkinLoadoutService Skins { get; private set; }
         public DailyRewardService DailyRewards { get; private set; }
         public YandexShopService YandexShop { get; private set; }
@@ -86,6 +87,21 @@ namespace Game.Core
         public bool DoubleScrapClaimedThisRun { get; private set; }
         public bool LastRunVictory { get; private set; }
 
+        // Состояние активного испытания (сбрасывается при выходе/обычном запуске)
+        public bool HasActiveChallenge => _hasActiveChallenge;
+        public string ActiveChallengeId => _hasActiveChallenge ? _activeChallengeDef.Id : null;
+        public int ActiveChallengeBossKills { get; private set; }
+        public int ActiveChallengeTargetBossKills => _hasActiveChallenge ? _activeChallengeDef.TargetBossKills : 0;
+        public string LastRunCompletedChallengeId { get; private set; }
+        public bool LastRunChallengeNewlyCompleted { get; private set; }
+        public bool IsHealingDisabledByChallenge => _hasActiveChallenge && _activeChallengeDef.DisableHealing;
+
+        public bool TryGetActiveChallenge(out SpecialChallengeDefinition def)
+        {
+            def = _activeChallengeDef;
+            return _hasActiveChallenge;
+        }
+
         private readonly List<UpgradeCardData> _pickedCards = new List<UpgradeCardData>(24);
         private readonly List<int> _pickedCardStacks = new List<int>(24);
         private readonly List<UpgradeCardData> _currentCardChoices = new List<UpgradeCardData>(3);
@@ -115,6 +131,12 @@ namespace Game.Core
         private bool _servicesInitialized;
         private bool _wasPausedBeforeDialogue;
 
+        private bool _hasActiveChallenge;
+        private SpecialChallengeDefinition _activeChallengeDef;
+        private LevelConfigData _activeChallengeLevelOverride;
+        private LevelConfigData _currentRunLevel;
+        private string _lastRunChallengeId;
+
         public event System.Action<IReadOnlyList<UpgradeCardData>> OnShowLevelUpCards;
         public event System.Action<TankPartData, int, int> OnShowPartComparison;
         public event System.Action<bool> OnRunEnded;
@@ -136,6 +158,7 @@ namespace Game.Core
                 LevelProgression = new LevelProgressionService(catalog, boot.Platform);
                 FeatureUnlocks = new FeatureUnlockService(catalog, boot.Platform);
                 LevelProgression.SetFeatureUnlockService(FeatureUnlocks);
+                SpecialChallenges = new SpecialChallengeService(catalog, boot.Platform, HangarUpgrades);
                 Skins = new SkinLoadoutService(catalog, boot.Platform);
                 DailyRewards = new DailyRewardService(catalog, boot.Platform, HangarUpgrades, Skins);
                 YandexShop = new YandexShopService(catalog, boot.Platform, HangarUpgrades, Skins);
@@ -166,6 +189,8 @@ namespace Game.Core
             FeatureUnlocks ??= new FeatureUnlockService(catalog, boot.Platform);
             LevelProgression.SetFeatureUnlockService(FeatureUnlocks);
             FeatureUnlocks.RefreshFromSaves();
+            SpecialChallenges ??= new SpecialChallengeService(catalog, boot.Platform, HangarUpgrades);
+            SpecialChallenges.RefreshFromSaves();
             Skins ??= new SkinLoadoutService(catalog, boot.Platform);
             DailyRewards ??= new DailyRewardService(catalog, boot.Platform, HangarUpgrades, Skins);
             YandexShop ??= new YandexShopService(catalog, boot.Platform, HangarUpgrades, Skins);
@@ -275,15 +300,94 @@ namespace Game.Core
             var boot = GameBootstrapper.Instance;
             if (boot == null) return;
 
+            ClearActiveChallengeState(clearLastRunChallenge: true);
             boot.SetAppState(AppState.LoadingRun);
             boot.Platform.ShowInterstitialAtLogicalPause(() => BeginOperationInternal());
+        }
+
+        public void StartChallenge(string challengeId)
+        {
+            var boot = GameBootstrapper.Instance;
+            if (boot == null || SpecialChallenges == null) return;
+            if (FeatureUnlocks != null && !FeatureUnlocks.IsUnlocked(GameFeatureId.SpecialChallenges)) return;
+            if (!SpecialChallengeService.TryGetById(challengeId, out SpecialChallengeDefinition def)) return;
+
+            LevelConfigData targetLevel = SpecialChallenges.FindTargetLevel(in def);
+            if (targetLevel == null)
+            {
+                Debug.LogWarning($"[SpecialChallenges] Target level not found for challenge '{challengeId}'.");
+                return;
+            }
+
+            _hasActiveChallenge = true;
+            _activeChallengeDef = def;
+            _activeChallengeLevelOverride = targetLevel;
+            _lastRunChallengeId = def.Id;
+            ActiveChallengeBossKills = 0;
+            LastRunCompletedChallengeId = null;
+            LastRunChallengeNewlyCompleted = false;
+
+            boot.SetAppState(AppState.LoadingRun);
+            boot.Platform.ShowInterstitialAtLogicalPause(() => BeginOperationInternal());
+        }
+
+        public void RetryLastOrStartSelectedOperation()
+        {
+            if (!string.IsNullOrEmpty(_lastRunChallengeId))
+            {
+                StartChallenge(_lastRunChallengeId);
+                return;
+            }
+            StartSelectedOperation();
+        }
+
+        private void ClearActiveChallengeState(bool clearLastRunChallenge)
+        {
+            _hasActiveChallenge = false;
+            _activeChallengeDef = default;
+            _activeChallengeLevelOverride = null;
+            _currentRunLevel = null;
+            ActiveChallengeBossKills = 0;
+            LastRunCompletedChallengeId = null;
+            LastRunChallengeNewlyCompleted = false;
+            if (clearLastRunChallenge)
+            {
+                _lastRunChallengeId = null;
+            }
+            Waves.ResetChallengeModifiers();
+            PlayerHealth?.SetHealingDisabled(false);
         }
 
         private void BeginOperationInternal()
         {
             var boot = GameBootstrapper.Instance;
-            LevelConfigData lvl = LevelProgression.GetSelectedLevel();
+            LevelConfigData lvl = _hasActiveChallenge && _activeChallengeLevelOverride != null
+                ? _activeChallengeLevelOverride
+                : LevelProgression.GetSelectedLevel();
             if (lvl == null) return;
+
+            _currentRunLevel = lvl;
+            bool isEndlessRun = _hasActiveChallenge
+                ? _activeChallengeDef.IsEndlessTarget
+                : (LevelProgression.SelectedEndlessMode || lvl.isEndlessMode);
+
+            // Всегда сбрасываем боевые модификаторы перед новым забегом (исключает утечку правил между режимами)
+            Waves.ResetChallengeModifiers();
+            PlayerHealth?.SetHealingDisabled(false);
+            ActiveChallengeBossKills = 0;
+            LastRunCompletedChallengeId = null;
+            LastRunChallengeNewlyCompleted = false;
+
+            if (_hasActiveChallenge)
+            {
+                Waves.SetChallengeModifiers(
+                    _activeChallengeDef.EnemyHpMult,
+                    _activeChallengeDef.EnemyDamageMult,
+                    _activeChallengeDef.EnemySpeedMult,
+                    _activeChallengeDef.EnemyAttackRateMult,
+                    _activeChallengeDef.BossTimerMult);
+                PlayerHealth?.SetHealingDisabled(_activeChallengeDef.DisableHealing);
+            }
 
             boot.Pools.ReleaseAllActive();
             _trackDustPool.ReleaseAll();
@@ -315,8 +419,12 @@ namespace Game.Core
             TankTurretData startTurret = catalog.defaultTurret;
             TankWeaponData startWeapon = catalog.defaultWeapon;
 
-            // Бонус стартового набора Командира (инап): начинаем с Эпическим модулем
-            if (YG2.saves != null && YG2.saves.ownedPermanentProductIds != null &&
+            // Бонус стартового набора Командира (инап): начинаем с Эпическим модулем (отключено в испытании «Базовая сборка»)
+            bool starterRarityBlocked = _hasActiveChallenge &&
+                                        _activeChallengeDef.HasMaxPartRarityLimit &&
+                                        _activeChallengeDef.MaxPartRarity < Rarity.Epic;
+            if (!starterRarityBlocked &&
+                YG2.saves != null && YG2.saves.ownedPermanentProductIds != null &&
                 YG2.saves.ownedPermanentProductIds.Contains("bundle_commander"))
             {
                 TankWeaponData epicWep = FindPartByRarity(catalog.weapons, Rarity.Epic);
@@ -334,7 +442,7 @@ namespace Game.Core
                 biomeStreamer.SetBiomeAndReset(lvl.biome, Vector3.zero);
             }
 
-            Waves.BeginLevel(lvl, LevelProgression.SelectedEndlessMode || lvl.isEndlessMode);
+            Waves.BeginLevel(lvl, isEndlessRun);
 
             if (cameraRig != null)
             {
@@ -342,6 +450,14 @@ namespace Game.Core
             }
 
             PublishHudSnapshot();
+            if (_hasActiveChallenge && _activeChallengeDef.TargetBossKills > 0)
+            {
+                EventBus.Publish(new ChallengeProgressChangedEvent
+                {
+                    Progress = 0,
+                    Target = _activeChallengeDef.TargetBossKills
+                });
+            }
             boot.SetAppState(AppState.IntroDialogue);
 
             bool needsTutorial = YG2.saves != null && !YG2.saves.tutorialCompleted;
@@ -506,6 +622,7 @@ namespace Game.Core
 
         private void CleanupRunEntities()
         {
+            ClearActiveChallengeState(clearLastRunChallenge: true);
             Dialogues?.Cancel();
             Waves.ClearAllEnemies();
             if (biomeStreamer != null) biomeStreamer.ClearWorld();
@@ -593,6 +710,13 @@ namespace Game.Core
 
         public void RebuildStats()
         {
+            ChallengePassiveBonuses passiveBonuses = SpecialChallenges != null
+                ? SpecialChallenges.GetPassiveBonuses()
+                : default;
+            float challengeHpMult = _hasActiveChallenge ? _activeChallengeDef.PlayerMaxHpMult : 1f;
+            float challengeDmgMult = _hasActiveChallenge ? _activeChallengeDef.PlayerDamageMult : 1f;
+            bool challengeDisableHeal = _hasActiveChallenge && _activeChallengeDef.DisableHealing;
+
             Stats.Rebuild(
                 TankAssembler.HullData,
                 TankAssembler.TurretData,
@@ -604,7 +728,11 @@ namespace Game.Core
                 YG2.saves != null && YG2.saves.hasDoubleScrapMultiplier,
                 TankAssembler.HullData != null && TankAssembler.HullData.mythicAbility == MythicAbilityId.HullLightMomentum && TankMovement.IsMoving,
                 Mythic != null && Mythic.IsBuffActive,
-                Mythic != null ? Mythic.ActiveWeaponMythic : MythicAbilityId.None);
+                Mythic != null ? Mythic.ActiveWeaponMythic : MythicAbilityId.None,
+                passiveBonuses,
+                challengeHpMult,
+                challengeDmgMult,
+                challengeDisableHeal);
 
             PlayerHealth?.SyncMaxHpAndArmor(Stats.Get(StatType.MaxHp), Stats.Get(StatType.Armor));
         }
@@ -763,6 +891,20 @@ namespace Game.Core
             if (data != null && data.isMiniBoss)
             {
                 FeatureUnlocks?.NotifyFirstBossOrMiniBossDefeated();
+                if (_hasActiveChallenge && _activeChallengeDef.TargetBossKills > 0 && !HasEndlessBossCycle(_currentRunLevel))
+                {
+                    ActiveChallengeBossKills++;
+                    EventBus.Publish(new ChallengeProgressChangedEvent
+                    {
+                        Progress = ActiveChallengeBossKills,
+                        Target = _activeChallengeDef.TargetBossKills
+                    });
+                    if (ActiveChallengeBossKills >= _activeChallengeDef.TargetBossKills)
+                    {
+                        CompleteEndlessChallengeVictory();
+                        return;
+                    }
+                }
             }
 
             var pools = GameBootstrapper.Instance.Pools;
@@ -783,7 +925,7 @@ namespace Game.Core
                 });
             }
 
-            if (medkitPrefab != null && pools != null && SimplePickup3D.ActiveMedkitCount < 10 && Random.value <= data.medkitDropChance)
+            if (!IsHealingDisabledByChallenge && medkitPrefab != null && pools != null && SimplePickup3D.ActiveMedkitCount < 10 && Random.value <= data.medkitDropChance)
             {
                 GameObject go = pools.Get(medkitPrefab, pos + new Vector3(-0.4f, 0.35f, 0.2f), Quaternion.identity);
                 GetOrAdd<SimplePickup3D>(go).InitMedkit(pools, PlayerHealth);
@@ -818,7 +960,8 @@ namespace Game.Core
 
         private void BuildBossIntroLines(BossEncounterData bossData, bool isEndlessCyclicBoss)
         {
-            float durationSec = bossData.encounterDurationSeconds > 0f ? bossData.encounterDurationSeconds : 105f;
+            float baseDurationSec = bossData.encounterDurationSeconds > 0f ? bossData.encounterDurationSeconds : 105f;
+            float durationSec = baseDurationSec * (_hasActiveChallenge ? _activeChallengeDef.BossTimerMult : 1f);
             int totalSec = Mathf.Max(1, Mathf.CeilToInt(durationSec));
             string timerStr = $"{totalSec / 60:00}:{totalSec % 60:00}";
 
@@ -897,6 +1040,22 @@ namespace Game.Core
                 RunScrapEarned += endlessScrap;
                 HangarUpgrades?.AddScrap(endlessScrap);
 
+                if (_hasActiveChallenge && _activeChallengeDef.TargetBossKills > 0)
+                {
+                    ActiveChallengeBossKills++;
+                    EventBus.Publish(new ChallengeProgressChangedEvent
+                    {
+                        Progress = ActiveChallengeBossKills,
+                        Target = _activeChallengeDef.TargetBossKills
+                    });
+                    if (ActiveChallengeBossKills >= _activeChallengeDef.TargetBossKills)
+                    {
+                        PublishKillsScore();
+                        CompleteEndlessChallengeVictory();
+                        return;
+                    }
+                }
+
                 var pools = GameBootstrapper.Instance != null ? GameBootstrapper.Instance.Pools : null;
                 if (pools != null)
                 {
@@ -910,7 +1069,7 @@ namespace Game.Core
                         }
                     }
 
-                    if (medkitPrefab != null && SimplePickup3D.ActiveMedkitCount < 10)
+                    if (!IsHealingDisabledByChallenge && medkitPrefab != null && SimplePickup3D.ActiveMedkitCount < 10)
                     {
                         GameObject medGo = pools.Get(medkitPrefab, deathPos + new Vector3(-0.8f, 0.35f, 0.4f), Quaternion.identity);
                         GetOrAdd<SimplePickup3D>(medGo).InitMedkit(pools, PlayerHealth);
@@ -924,13 +1083,25 @@ namespace Game.Core
             }
 
             Waves.ResetAllBossesAndTimers();
+            Waves.ResetChallengeModifiers();
+            PlayerHealth?.SetHealingDisabled(false);
             Score += 2500;
             int bonusScrap = Mathf.RoundToInt(bossData.rewardScrap * Stats.Get(StatType.ScrapGain));
-            LevelConfigData lvl = LevelProgression.GetSelectedLevel();
+            LevelConfigData lvl = _currentRunLevel != null ? _currentRunLevel : LevelProgression.GetSelectedLevel();
             if (lvl != null)
             {
                 bonusScrap += Mathf.RoundToInt(lvl.completionScrapReward * Stats.Get(StatType.ScrapGain));
-                LevelProgression.MarkLevelCompleted(lvl);
+                if (!_hasActiveChallenge)
+                {
+                    LevelProgression.MarkLevelCompleted(lvl);
+                }
+            }
+
+            if (_hasActiveChallenge && SpecialChallenges != null)
+            {
+                SpecialChallenges.MarkCompleted(_activeChallengeDef.Id, out bool isFirstCompletion);
+                LastRunCompletedChallengeId = _activeChallengeDef.Id;
+                LastRunChallengeNewlyCompleted = isFirstCompletion;
             }
 
             RunScrapEarned += bonusScrap;
@@ -954,10 +1125,39 @@ namespace Game.Core
             }
         }
 
+        private void CompleteEndlessChallengeVictory()
+        {
+            Waves.ResetAllBossesAndTimers();
+            Waves.ResetChallengeModifiers();
+            PlayerHealth?.SetHealingDisabled(false);
+
+            if (_hasActiveChallenge && SpecialChallenges != null)
+            {
+                SpecialChallenges.MarkCompleted(_activeChallengeDef.Id, out bool isFirstCompletion);
+                LastRunCompletedChallengeId = _activeChallengeDef.Id;
+                LastRunChallengeNewlyCompleted = isFirstCompletion;
+            }
+
+            SaveRunRecords();
+            LastRunVictory = true;
+            GameBootstrapper.Instance.SetAppState(AppState.VictoryResult);
+            OnRunEnded?.Invoke(true);
+        }
+
+        private static bool HasEndlessBossCycle(LevelConfigData level)
+        {
+            return level != null &&
+                   level.waveConfig != null &&
+                   level.waveConfig.endlessBossCycle != null &&
+                   level.waveConfig.endlessBossCycle.Length > 0;
+        }
+
         private void HandleFinalBossTimedOut(BossEncounterData bossData)
         {
             if (Waves.IsEndlessMode) return;
             Waves.ResetAllBossesAndTimers();
+            Waves.ResetChallengeModifiers();
+            PlayerHealth?.SetHealingDisabled(false);
             SaveRunRecords();
             LastRunVictory = false;
             GameBootstrapper.Instance.SetAppState(AppState.DefeatResult);
@@ -974,6 +1174,8 @@ namespace Game.Core
             else
             {
                 Waves.ResetAllBossesAndTimers();
+                Waves.ResetChallengeModifiers();
+                PlayerHealth?.SetHealingDisabled(false);
                 LastRunVictory = false;
                 GameBootstrapper.Instance.SetAppState(AppState.DefeatResult);
             }
@@ -1001,6 +1203,8 @@ namespace Game.Core
         public void DeclineReviveAndFinish()
         {
             Waves.ResetAllBossesAndTimers();
+            Waves.ResetChallengeModifiers();
+            PlayerHealth?.SetHealingDisabled(false);
             LastRunVictory = false;
             GameBootstrapper.Instance.SetAppState(AppState.DefeatResult);
         }
@@ -1079,6 +1283,17 @@ namespace Game.Core
         public void EquipPendingPart()
         {
             if (_pendingPartChoice == null) return;
+            if (_hasActiveChallenge &&
+                _activeChallengeDef.HasMaxPartRarityLimit &&
+                _pendingPartChoice.rarity > _activeChallengeDef.MaxPartRarity)
+            {
+                EventBus.Publish(new ToastEvent
+                {
+                    Message = LocalizationService.T("ch_stock_tank_equip_blocked"),
+                    AccentColor = new Color(0.961f, 0.620f, 0.043f, 1f)
+                });
+                return;
+            }
             TankHullData h = _pendingPartChoice as TankHullData ?? TankAssembler.HullData;
             TankTurretData t = _pendingPartChoice as TankTurretData ?? TankAssembler.TurretData;
             TankWeaponData w = _pendingPartChoice as TankWeaponData ?? TankAssembler.WeaponData;
@@ -1131,6 +1346,10 @@ namespace Game.Core
         {
             if (catalog == null) return null;
             Rarity r = RollRarity(guaranteeHigh);
+            if (_hasActiveChallenge && _activeChallengeDef.HasMaxPartRarityLimit && r > _activeChallengeDef.MaxPartRarity)
+            {
+                r = _activeChallengeDef.MaxPartRarity;
+            }
             _partPoolBuffer.Clear();
 
             int slotRoll = Random.Range(0, 3);
@@ -1209,9 +1428,10 @@ namespace Game.Core
             PublishXp();
             PublishKillsScore();
             EventBus.Publish(new PartsUpdatedEvent());
-            LevelConfigData selectedLvl = LevelProgression != null ? LevelProgression.GetSelectedLevel() : null;
-            float opDuration = selectedLvl != null ? selectedLvl.GetOperationDurationSeconds() : 450f;
-            EventBus.Publish(new RunTimerSecondEvent { Minutes = 0, Seconds = 0, TotalSeconds = 0f, OperationDuration = LevelProgression != null && LevelProgression.SelectedEndlessMode ? -1f : opDuration });
+            LevelConfigData activeLvl = _currentRunLevel != null ? _currentRunLevel : (LevelProgression != null ? LevelProgression.GetSelectedLevel() : null);
+            bool isEndlessHud = _hasActiveChallenge ? _activeChallengeDef.IsEndlessTarget : (LevelProgression != null && LevelProgression.SelectedEndlessMode);
+            float opDuration = activeLvl != null ? activeLvl.GetOperationDurationSeconds() : 450f;
+            EventBus.Publish(new RunTimerSecondEvent { Minutes = 0, Seconds = 0, TotalSeconds = 0f, OperationDuration = isEndlessHud ? -1f : opDuration });
         }
 
         private void PublishXp()
@@ -1237,6 +1457,8 @@ namespace Game.Core
         private void HandleSdkDataUpdated()
         {
             FeatureUnlocks?.RefreshFromSaves();
+            SpecialChallenges?.RefreshFromSaves();
+            EventBus.Publish(new ChallengeStateChangedEvent());
         }
 
         private void OnDestroy()
@@ -1310,6 +1532,43 @@ namespace Game.Core
         {
             FeatureUnlocks?.NotifyFirstDroneShardPickedUp();
             Debug.Log("[FeatureUnlocks] First drone shard pickup simulated. Drones unlocked = " + (FeatureUnlocks?.AreDronesUnlocked ?? false));
+        }
+
+        [ContextMenu("Special Challenges/Complete Next Challenge (Test)")]
+        private void ContextCompleteNextChallenge()
+        {
+            string completedId = SpecialChallenges?.DebugCompleteNextChallenge();
+            Debug.Log(string.IsNullOrEmpty(completedId)
+                ? "[SpecialChallenges] All challenges are already completed."
+                : $"[SpecialChallenges] Challenge force-completed: {completedId}. Open Challenges in Hangar to claim reward.");
+        }
+
+        [ContextMenu("Special Challenges/Complete Glass Cannon (Test)")]
+        private void ContextCompleteGlassCannon()
+        {
+            SpecialChallenges?.MarkCompleted(SpecialChallengeService.IdGlassCannon, out _);
+            Debug.Log("[SpecialChallenges] Glass Cannon force-completed and saved.");
+        }
+
+        [ContextMenu("Special Challenges/Complete Titan Slayer (Test)")]
+        private void ContextCompleteTitanSlayer()
+        {
+            SpecialChallenges?.MarkCompleted(SpecialChallengeService.IdTitanSlayer, out _);
+            Debug.Log("[SpecialChallenges] Titan Slayer force-completed and saved.");
+        }
+
+        [ContextMenu("Special Challenges/Claim All Completed Rewards (Test)")]
+        private void ContextClaimAllChallengeRewards()
+        {
+            int count = SpecialChallenges != null ? SpecialChallenges.DebugClaimAllCompletedRewards() : 0;
+            Debug.Log($"[SpecialChallenges] Claimed {count} challenge rewards and saved.");
+        }
+
+        [ContextMenu("Special Challenges/Reset All Challenge Progress (Test)")]
+        private void ContextResetAllChallenges()
+        {
+            SpecialChallenges?.DebugResetAllChallenges();
+            Debug.Log("[SpecialChallenges] All challenge progress, claimed rewards and visit flag reset.");
         }
 
         public void ResetTutorialForTest()

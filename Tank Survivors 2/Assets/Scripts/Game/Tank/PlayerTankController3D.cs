@@ -19,10 +19,12 @@ namespace Game.Tank
         private float _hitFlashTimer;
         private bool _isHitFlashing;
         private float _currentHullPitch;
+        private bool _healingDisabled;
 
         public float Hp => _hp;
         public float MaxHp => _maxHp;
         public bool IsDead { get; private set; }
+        public bool IsHealingDisabled => _healingDisabled;
         public float CurrentRecoilPitch => _currentHullPitch;
         public float HullRadius => _assembler != null && _assembler.HullData != null ? _assembler.HullData.colliderHalfExtent : 1.15f;
 
@@ -44,6 +46,11 @@ namespace Game.Tank
             _currentHullPitch = 0f;
             _movement?.ClearSlow();
             PublishHp();
+        }
+
+        public void SetHealingDisabled(bool disabled)
+        {
+            _healingDisabled = disabled;
         }
 
         public void ApplySlow(float multiplier, float duration)
@@ -125,7 +132,7 @@ namespace Game.Tank
 
         public float Heal(float amount)
         {
-            if (IsDead || amount <= 0f) return 0f;
+            if (_healingDisabled || IsDead || amount <= 0f) return 0f;
             float prev = _hp;
             _hp = Mathf.Min(_maxHp, _hp + amount);
             float gained = _hp - prev;

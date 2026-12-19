@@ -471,7 +471,52 @@ namespace Game.Core
             ["feature_lock_default"] = new[] { "Условие пока не выполнено", "Unlock requirement not met", "Açma koşulu henüz tamamlanmadı" },
             ["feature_lock_complete_mission_1"] = new[] { "Пройдите 1-ю миссию", "Complete Mission 1", "1. Görevi tamamla" },
             ["feature_lock_complete_mission_n"] = new[] { "Пройдите {0}-ю миссию", "Complete Mission {0}", "{0}. Görevi tamamla" },
-            ["feature_lock_drones"] = new[] { "Победите первого босса и подберите Осколок дрона", "Defeat the first boss and pick up a Drone Shard", "İlk bossu yen ve bir Dron Parçası topla" }
+            ["feature_lock_drones"] = new[] { "Победите первого босса и подберите Осколок дрона", "Defeat the first boss and pick up a Drone Shard", "İlk bossu yen ve bir Dron Parçası topla" },
+
+            // Уникальные испытания (SpecialChallengeService)
+            ["challenges_btn"] = new[] { "ИСПЫТАНИЯ", "CHALLENGES", "GÖREVLER" },
+            ["challenges_title"] = new[] { "ОСОБЫЕ ИСПЫТАНИЯ", "SPECIAL CHALLENGES", "ÖZEL GÖREVLER" },
+            ["ch_progress_counter"] = new[] { "Пройдено: {0}/{1}", "Cleared: {0}/{1}", "Tamamlanan: {0}/{1}" },
+            ["ch_passive_summary_empty"] = new[] { "Пройдите испытания, чтобы открыть постоянные бонусы", "Clear challenges to unlock permanent bonuses", "Kalıcı bonuslar için görevleri tamamla" },
+            ["ch_passive_summary_prefix"] = new[] { "Бонусы: {0}", "Bonuses: {0}", "Bonuslar: {0}" },
+            ["ch_target_mission_1"] = new[] { "Миссия 1", "Mission 1", "Görev 1" },
+            ["ch_target_mission_2"] = new[] { "Миссия 2", "Mission 2", "Görev 2" },
+            ["ch_target_mission_3"] = new[] { "Миссия 3", "Mission 3", "Görev 3" },
+            ["ch_target_mission_4"] = new[] { "Миссия 4", "Mission 4", "Görev 4" },
+            ["ch_target_endless_meadow"] = new[] { "Бесконечный: Луг", "Endless: Meadow", "Sonsuz: Çayır" },
+            ["ch_reward_line"] = new[] { "Награда: {0}  /  +{1} Лома  /  +{2} Осколков", "Reward: {0}  /  +{1} Scrap  /  +{2} Shards", "Ödül: {0}  /  +{1} Hurda  /  +{2} Parça" },
+            ["ch_start_btn"] = new[] { "НАЧАТЬ", "START", "BAŞLA" },
+            ["ch_claim_reward_btn"] = new[] { "ЗАБРАТЬ НАГРАДУ", "CLAIM REWARD", "ÖDÜLÜ AL" },
+            ["ch_status_done"] = new[] { "ВЫПОЛНЕНО", "COMPLETED", "TAMAMLANDI" },
+            ["ch_claimed_toast"] = new[] { "Получено навсегда: {0}  /  +{1} Лома  /  +{2} Осколков", "Permanent bonus: {0}  /  +{1} Scrap  /  +{2} Shards", "Kalıcı bonus: {0}  /  +{1} Hurda  /  +{2} Parça" },
+            ["ch_result_banner_new"] = new[] { "Испытание пройдено: {0}! Заберите награду в ангаре", "Challenge cleared: {0}! Claim reward in Hangar", "Görev tamamlandı: {0}! Ödülü Hangarda al" },
+            ["ch_result_banner_repeat"] = new[] { "Испытание пройдено снова: {0}", "Challenge cleared again: {0}", "Görev tekrar geçildi: {0}" },
+            ["ch_stock_tank_equip_blocked"] = new[] { "Базовая сборка: нельзя ставить детали выше Редкой", "Stock Tank: modules above Rare are forbidden", "Standart Donanım: Nadir üstü parçalar yasak" },
+
+            ["ch_glass_cannon_title"] = new[] { "Стеклянная пушка", "Glass Cannon", "Cam Top" },
+            ["ch_glass_cannon_cond"] = new[] { "Макс. HP танка -50%, но ваш урон +40%.", "Tank Max HP -50%, but your damage +40%.", "Tank Maks. HP -50%, ancak hasarın +40%." },
+            ["ch_glass_cannon_hud"] = new[] { "-50% HP / +40% Урон", "-50% HP / +40% Dmg", "-50% HP / +40% Hasar" },
+            ["ch_glass_cannon_reward"] = new[] { "+15% к урону навсегда", "+15% permanent Damage", "+15% kalıcı Hasar" },
+
+            ["ch_no_repairs_title"] = new[] { "Без ремонта", "No Repairs", "Tamir Yok" },
+            ["ch_no_repairs_cond"] = new[] { "Аптечки, регенерация и любой хил отключены на весь забег.", "Medkits, regen and all healing disabled for the run.", "Tamir kitleri, yenilenme ve tüm iyileşme kapalı." },
+            ["ch_no_repairs_hud"] = new[] { "Хил отключён", "No healing", "İyileşme yok" },
+            ["ch_no_repairs_reward"] = new[] { "+25% к макс. HP навсегда", "+25% permanent Max HP", "+25% kalıcı Maks. HP" },
+
+            ["ch_overdrive_title"] = new[] { "Форсаж", "Overdrive", "Aşırı Yük" },
+            ["ch_overdrive_cond"] = new[] { "Враги быстрее на +25% и атакуют чаще. Таймер босса -20%.", "Enemies move +25% faster and attack sooner. Boss timer -20%.", "Düşmanlar +25% daha hızlı ve sık saldırır. Boss süresi -20%." },
+            ["ch_overdrive_hud"] = new[] { "Враги +25% / Босс -20%", "Fast foes / Boss -20%", "Hızlı düşman / -20%" },
+            ["ch_overdrive_reward"] = new[] { "+12% к скорости танка навсегда", "+12% permanent Move Speed", "+12% kalıcı Hız" },
+
+            ["ch_stock_tank_title"] = new[] { "Базовая сборка", "Stock Tank", "Standart Donanım" },
+            ["ch_stock_tank_cond"] = new[] { "Запрещены модули выше редкости Rare (Редкий) на весь забег.", "Tank modules capped at Rare rarity for the entire run.", "Tüm görevde tank parçaları Nadir seviyesiyle sınırlı." },
+            ["ch_stock_tank_hud"] = new[] { "Модули до Rare", "Max Rare parts", "Maks. Nadir parça" },
+            ["ch_stock_tank_reward"] = new[] { "+20% к лому навсегда", "+20% permanent Scrap Gain", "+20% kalıcı Hurda" },
+
+            ["ch_titan_slayer_title"] = new[] { "Охотник на титанов", "Titan Slayer", "Titan Avcısı" },
+            ["ch_titan_slayer_cond"] = new[] { "Победите 2 боссов за один забег. Враги усилены на +25%.", "Defeat 2 bosses in one run. Enemies +25% stronger.", "Tek turda 2 boss yen. Düşmanlar +25% daha güçlü." },
+            ["ch_titan_slayer_hud"] = new[] { "Боссы: 0/2", "Bosses: 0/2", "Boss: 0/2" },
+            ["ch_titan_slayer_reward"] = new[] { "+20% к магниту сбора навсегда", "+20% permanent Magnet Radius", "+20% kalıcı Mıknatıs" }
         };
     }
 }

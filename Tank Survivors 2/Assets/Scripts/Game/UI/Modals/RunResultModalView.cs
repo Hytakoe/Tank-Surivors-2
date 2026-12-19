@@ -1,4 +1,5 @@
 using Game.Core;
+using Game.Meta;
 using Game.UI.Common;
 using TMPro;
 using UnityEngine;
@@ -11,10 +12,14 @@ namespace Game.UI.Modals
     /// </summary>
     public sealed class RunResultModalView : MonoBehaviour
     {
+        private RectTransform _panelRt;
+        private RectTransform _statsCardRt;
         private TMP_Text _titleText;
         private TMP_Text _statsText;
         private GameObject _recordPill;
         private TMP_Text _recordPillLabel;
+        private GameObject _challengeBanner;
+        private TMP_Text _challengeBannerLabel;
 
         private UnityEngine.UI.Button _reviveAdBtn;
         private TMP_Text _reviveAdLabel;
@@ -36,6 +41,7 @@ namespace Game.UI.Modals
 
             var panel = UIThemeConfig.CreatePanel(backdrop.transform, "ResultPanel", UIThemeConfig.SurfaceDark, UIThemeConfig.BorderSubtle, true);
             var rt = panel.rectTransform;
+            _panelRt = rt;
             rt.anchorMin = new Vector2(0.5f, 0.5f);
             rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.sizeDelta = new Vector2(620f, 550f);
@@ -48,19 +54,49 @@ namespace Game.UI.Modals
             _titleText.rectTransform.sizeDelta = new Vector2(0f, 52f);
 
             var statsCard = UIThemeConfig.CreatePanel(rt, "StatsCard", UIThemeConfig.SurfaceCard, UIThemeConfig.BorderSubtle, false);
-            statsCard.rectTransform.anchorMin = new Vector2(0.08f, 0.48f);
-            statsCard.rectTransform.anchorMax = new Vector2(0.92f, 0.82f);
-            statsCard.rectTransform.offsetMin = Vector2.zero;
-            statsCard.rectTransform.offsetMax = Vector2.zero;
+            _statsCardRt = statsCard.rectTransform;
+            _statsCardRt.anchorMin = new Vector2(0.08f, 1f);
+            _statsCardRt.anchorMax = new Vector2(0.92f, 1f);
+            _statsCardRt.pivot = new Vector2(0.5f, 1f);
+            _statsCardRt.anchoredPosition = new Vector2(0f, -86f);
+            _statsCardRt.sizeDelta = new Vector2(0f, 184f);
 
             _statsText = UIThemeConfig.CreateText(statsCard.transform, "Stats", "", 23f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Center, true, FontStyles.Bold);
             UIThemeConfig.StretchFull(_statsText.rectTransform, 16f, 12f, 16f, 12f);
 
+            // Баннер успешного прохождения особого испытания
+            var chBanner = UIThemeConfig.CreatePanel(rt, "ChallengeCompletedBanner", new Color(0.14f, 0.09f, 0.25f, 0.96f), UIThemeConfig.ScrapGold, false, true);
+            _challengeBanner = chBanner.gameObject;
+            var cbRt = chBanner.rectTransform;
+            cbRt.anchorMin = new Vector2(0.08f, 1f);
+            cbRt.anchorMax = new Vector2(0.92f, 1f);
+            cbRt.pivot = new Vector2(0.5f, 1f);
+            cbRt.anchoredPosition = new Vector2(0f, -280f);
+            cbRt.sizeDelta = new Vector2(0f, 64f);
+
+            if (UIThemeConfig.Assets.StarBadgeIcon != null)
+            {
+                var chStar = UIThemeConfig.CreateIconImage(chBanner.transform, "ChallengeStar", UIThemeConfig.Assets.StarBadgeIcon, UIThemeConfig.ScrapGold, new Vector2(26f, 26f));
+                chStar.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+                chStar.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+                chStar.rectTransform.pivot = new Vector2(0f, 0.5f);
+                chStar.rectTransform.anchoredPosition = new Vector2(14f, 0f);
+            }
+
+            _challengeBannerLabel = UIThemeConfig.CreateText(chBanner.transform, "ChallengeBannerText", "", 17f, UIThemeConfig.ScrapGold, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _challengeBannerLabel.enableAutoSizing = true;
+            _challengeBannerLabel.fontSizeMin = 12f;
+            _challengeBannerLabel.fontSizeMax = 18f;
+            UIThemeConfig.StretchFull(_challengeBannerLabel.rectTransform, 46f, 4f, 14f, 4f);
+            _challengeBanner.SetActive(false);
+
             // Графический бейдж НОВЫЙ РЕКОРД со спрайтом звезды
             var rec = UIThemeConfig.CreatePanel(rt, "NewRecordPill", UIThemeConfig.ScrapBadgeBg, UIThemeConfig.ActionAmber, false, true);
             _recordPill = rec.gameObject;
-            rec.rectTransform.anchorMin = new Vector2(0.5f, 0.41f);
-            rec.rectTransform.anchorMax = new Vector2(0.5f, 0.41f);
+            rec.rectTransform.anchorMin = new Vector2(0.5f, 0f);
+            rec.rectTransform.anchorMax = new Vector2(0.5f, 0f);
+            rec.rectTransform.pivot = new Vector2(0.5f, 0f);
+            rec.rectTransform.anchoredPosition = new Vector2(0f, 248f);
             rec.rectTransform.sizeDelta = new Vector2(280f, 36f);
 
             var star = UIThemeConfig.CreateIconImage(rec.transform, "Star", UIThemeConfig.Assets.StarBadgeIcon, UIThemeConfig.ActionAmber, new Vector2(20f, 20f));
@@ -88,7 +124,7 @@ namespace Game.UI.Modals
             PlaceBtn(retry.button, 98f);
             _retryBtn = retry.button;
             _retryLabel = retry.label;
-            _retryBtn.onClick.AddListener(() => RunSessionController.Instance?.StartSelectedOperation());
+            _retryBtn.onClick.AddListener(() => RunSessionController.Instance?.RetryLastOrStartSelectedOperation());
 
             var hangar = UIThemeConfig.CreateButton(rt, "HangarBtn", LocalizationService.T("hangar_return_btn"), UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, 21f, UIThemeConfig.BorderSubtle);
             PlaceBtn(hangar.button, 22f);
@@ -155,6 +191,28 @@ namespace Game.UI.Modals
                 $"{min:00}:{sec:00}   /   {LocalizationService.Format("hud_level", run.RunLevel)}\n" +
                 $"{LocalizationService.Format("hud_kills", run.Kills)}   /   {LocalizationService.Format("hud_score", run.Score)}\n" +
                 $"<color=#CC7705>{LocalizationService.T("scrap_label_only")} +{run.RunScrapEarned}</color>");
+
+            bool showChallengeBanner = !_isReviveMode &&
+                                       _isVictory &&
+                                       !string.IsNullOrEmpty(run.LastRunCompletedChallengeId) &&
+                                       SpecialChallengeService.TryGetById(run.LastRunCompletedChallengeId, out SpecialChallengeDefinition chDef);
+
+            if (_panelRt != null)
+            {
+                _panelRt.sizeDelta = new Vector2(620f, showChallengeBanner ? 644f : 570f);
+            }
+
+            if (_challengeBanner != null)
+            {
+                _challengeBanner.SetActive(showChallengeBanner);
+                if (showChallengeBanner && SpecialChallengeService.TryGetById(run.LastRunCompletedChallengeId, out chDef))
+                {
+                    string bannerText = run.LastRunChallengeNewlyCompleted
+                        ? LocalizationService.Format("ch_result_banner_new", LocalizationService.T(chDef.TitleKey))
+                        : LocalizationService.Format("ch_result_banner_repeat", LocalizationService.T(chDef.TitleKey));
+                    UIThemeConfig.SetDualText(_challengeBannerLabel, bannerText);
+                }
+            }
 
             _recordPill.SetActive(run.IsNewRecord && !_isReviveMode);
             if (run.IsNewRecord) UIThemeConfig.SetDualText(_recordPillLabel, LocalizationService.T("new_record_badge"));

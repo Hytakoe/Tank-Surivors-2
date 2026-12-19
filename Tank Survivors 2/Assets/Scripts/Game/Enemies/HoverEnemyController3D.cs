@@ -48,6 +48,7 @@ namespace Game.Enemies
         private float _maxHp;
         private float _damageMult = 1f;
         private float _speedMult = 1f;
+        private float _attackRateMult = 1f;
         private float _contactTimer;
         private float _shotTimer;
         private float _hoverPhase;
@@ -143,7 +144,8 @@ namespace Game.Enemies
             System.Action<Vector3, float, int, bool> onSpawnDeathBurst = null,
             int obstacleMask = 0,
             float speedMult = 1f,
-            EnemyCombatPrefabs combatPrefabs = default)
+            EnemyCombatPrefabs combatPrefabs = default,
+            float attackRateMult = 1f)
         {
             ResetSpecialState();
 
@@ -154,6 +156,7 @@ namespace Game.Enemies
             _combatPrefabs = combatPrefabs;
             _damageMult = dmgMult;
             _speedMult = Mathf.Max(0.1f, speedMult);
+            _attackRateMult = Mathf.Max(0.1f, attackRateMult);
             _onKilled = onKilled;
             _onSpawnEnemyShot = onSpawnEnemyShot;
             _onSpawnDeathBurst = onSpawnDeathBurst;
@@ -389,7 +392,7 @@ namespace Game.Enemies
             }
 
             // Контактный урон (учитываем minPlayerDist + небольшой зазор для срабатывания при касании)
-            if (_contactTimer > 0f) _contactTimer -= dt;
+            if (_contactTimer > 0f) _contactTimer -= dt * _attackRateMult;
             float contactDist = minPlayerDist + 0.15f;
             if (dist <= contactDist && _contactTimer <= 0f)
             {
@@ -746,7 +749,7 @@ namespace Game.Enemies
                 return atPlayerContact ? right * (_flankSign * effectiveSpeed) : _dashDir * effectiveSpeed;
             }
 
-            _specialCooldownTimer -= dt;
+            _specialCooldownTimer -= dt * _attackRateMult;
             if (_specialCooldownTimer <= 0f && dist <= 18.5f && !atPlayerContact)
             {
                 _specialCooldownTimer = Mathf.Max(1.2f, _data.specialCooldown);
@@ -794,7 +797,7 @@ namespace Game.Enemies
             switch (_data.specialBehavior)
             {
                 case EnemySpecialBehavior.Bombardier:
-                    _specialCooldownTimer -= dt;
+                    _specialCooldownTimer -= dt * _attackRateMult;
                     if (_specialCooldownTimer <= 0f && dist <= _data.attackRange)
                     {
                         _specialCooldownTimer = Mathf.Max(1.2f, _data.specialCooldown);
@@ -809,7 +812,7 @@ namespace Game.Enemies
                 case EnemySpecialBehavior.CryoInterceptor:
                     if (!_isDashing && dist <= _data.attackRange)
                     {
-                        _shotTimer -= dt;
+                        _shotTimer -= dt * _attackRateMult;
                         if (_shotTimer <= 0f)
                         {
                             _shotTimer = Mathf.Max(0.8f, _data.shotInterval);
@@ -821,7 +824,7 @@ namespace Game.Enemies
                 case EnemySpecialBehavior.AcidSprayer:
                     if (dist <= _data.attackRange)
                     {
-                        _shotTimer -= dt;
+                        _shotTimer -= dt * _attackRateMult;
                         if (_shotTimer <= 0f)
                         {
                             _shotTimer = Mathf.Max(1.0f, _data.shotInterval);
@@ -833,7 +836,7 @@ namespace Game.Enemies
                 case EnemySpecialBehavior.PrismGuard:
                     if (dist <= _data.attackRange)
                     {
-                        _shotTimer -= dt;
+                        _shotTimer -= dt * _attackRateMult;
                         if (_shotTimer <= 0f)
                         {
                             _shotTimer = Mathf.Max(1.0f, _data.shotInterval);
@@ -845,7 +848,7 @@ namespace Game.Enemies
                 default:
                     if (_data.isRanged && dist <= _data.attackRange)
                     {
-                        _shotTimer -= dt;
+                        _shotTimer -= dt * _attackRateMult;
                         if (_shotTimer <= 0f)
                         {
                             _shotTimer = _data.shotInterval;
@@ -921,7 +924,7 @@ namespace Game.Enemies
 
             if (dist > _data.attackRange) return;
 
-            _shotTimer -= dt;
+            _shotTimer -= dt * _attackRateMult;
             if (_shotTimer > 0f) return;
 
             Vector3 muzzle = GetMuzzlePosition(moveDir);
