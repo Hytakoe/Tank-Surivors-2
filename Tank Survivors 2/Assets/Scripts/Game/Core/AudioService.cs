@@ -12,6 +12,7 @@ namespace Game.Core
     public sealed class AudioService : MonoBehaviour
     {
         private const float MinShootSfxInterval = 0.065f;
+        private const float MinEchoShootSfxInterval = 0.045f;
         private const float MinHitSfxInterval = 0.05f;
         private const float MinHitMarkerSfxInterval = 0.06f;
         private const float MinExplosionSfxInterval = 0.06f;
@@ -38,6 +39,7 @@ namespace Game.Core
         private AudioClip _uiClickClip;
         private AudioClip _propBreakClip;
         private float _lastShootSoundTime;
+        private float _lastEchoShootSoundTime;
         private float _lastHitSoundTime;
         private float _lastHitMarkerSoundTime;
         private float _lastExplosionSoundTime;
@@ -115,13 +117,32 @@ namespace Game.Core
 
         public void PlayShoot(WeaponFireMode fireMode)
         {
-            if (Time.unscaledTime - _lastShootSoundTime < MinShootSfxInterval) return;
-            _lastShootSoundTime = Time.unscaledTime;
+            PlayShoot(fireMode, false);
+        }
+
+        public void PlayShoot(WeaponFireMode fireMode, bool isEcho)
+        {
+            float now = Time.unscaledTime;
+            if (isEcho)
+            {
+                if (now - _lastEchoShootSoundTime < MinEchoShootSfxInterval) return;
+                _lastEchoShootSoundTime = now;
+            }
+            else
+            {
+                if (now - _lastShootSoundTime < MinShootSfxInterval) return;
+                _lastShootSoundTime = now;
+            }
 
             AudioClip clip = ResolveShootClip(fireMode);
             float baseVol = fireMode == WeaponFireMode.RotaryGatling ? 0.24f : 0.32f;
             float volRand = Random.Range(0.95f, 1.0f);
             float pitchRand = Random.Range(0.92f, 1.08f);
+            if (isEcho)
+            {
+                baseVol *= 0.56f;
+                pitchRand *= 1.24f;
+            }
             PlaySfx(clip, baseVol * volRand, pitchRand);
         }
 

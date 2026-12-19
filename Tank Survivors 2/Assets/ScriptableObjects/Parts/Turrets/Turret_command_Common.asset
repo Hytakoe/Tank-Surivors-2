@@ -15,6 +15,7 @@ MonoBehaviour:
   partId: Turret_command_Common
   archetypeId: turret_command
   rarity: 0
+  branch: 3
   title:
     ru: "\u041A\u043E\u043C\u0430\u043D\u0434\u0438\u0440\u0441\u043A\u0430\u044F
       \u0431\u0430\u0448\u043D\u044F"
@@ -37,3 +38,23 @@ MonoBehaviour:
     isPercent: 1
   mythicAbility: 0
   baseTurnSpeed: 250
+  tacticalBehavior: 0
+  allowTurretSkin3DOverlays: 1
+  echoDelaySeconds: 0.12
+  echoDamageMultiplier: 0.5
+  mythicOverloadEveryNthEcho: 3
+  pulseChargePerShot: 5
+  pulseChargePerHit: 20
+  pulseRadius: 5.6
+  pulseDamageMultiplier: 2.6
+  pulseKnockbackDistance: 4.4
+  mythicDefuseFireRateBonus: 0.3
+  mythicDefuseBuffDuration: 2
+  orbitalIntervalSeconds: 6.5
+  orbitalTelegraphDuration: 0.8
+  orbitalRadius: 3.8
+  orbitalDamageMultiplier: 4.5
+  mythicSecondStrikeDelay: 0.55
+  mythicScorchDuration: 3.5
+  mythicScorchTickInterval: 0.45
+  mythicScorchDamageMultiplier: 0.65

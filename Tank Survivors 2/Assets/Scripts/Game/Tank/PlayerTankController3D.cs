@@ -34,6 +34,7 @@ namespace Game.Tank
         public float HullRadius => _assembler != null && _assembler.HullData != null ? _assembler.HullData.colliderHalfExtent : 1.15f;
 
         public event System.Action OnTankDestroyed;
+        public event System.Action OnTankDamaged;
 
         private void Awake()
         {
@@ -219,6 +220,7 @@ namespace Game.Tank
 
             PublishHp();
             GameBootstrapper.Instance?.Audio?.PlayHit();
+            OnTankDamaged?.Invoke();
 
             if (_hp <= 0f)
             {

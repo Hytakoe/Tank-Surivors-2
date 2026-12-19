@@ -30,10 +30,32 @@ namespace Game.Tank
         private const float LosScanInterval = 0.08f;
         private const float LosCastHeightY = 0.8f;
         private const int MaxLosCandidates = 16;
+        private const int EchoQueueCapacity = 8;
+
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
+        private static readonly Color EchoFlashColor = new Color(0.32f, 0.92f, 1.0f, 1f);
+        private static readonly Color EchoOverloadFlashColor = new Color(1.0f, 0.82f, 0.25f, 1f);
+
+        private struct PendingEchoShot
+        {
+            public float Timer;
+        }
 
         private readonly int[] _losCandidateIds = new int[MaxLosCandidates];
         private readonly float[] _losCandidateDistSq = new float[MaxLosCandidates];
         private readonly RaycastHit[] _losHits = new RaycastHit[8];
+        private readonly PendingEchoShot[] _echoQueue = new PendingEchoShot[EchoQueueCapacity];
+        private int _echoQueueCount;
+        private int _echoShotCounter;
+
+        private MaterialPropertyBlock _flashMpb;
+        private Transform _cachedFlashMainTr;
+        private Transform _cachedFlashLTr;
+        private Transform _cachedFlashRTr;
+        private Renderer _cachedFlashMainRenderer;
+        private Renderer _cachedFlashLRenderer;
+        private Renderer _cachedFlashRRenderer;
 
         private int _obstacleMask;
         private int _cachedTargetId = -1;
@@ -71,6 +93,9 @@ namespace Game.Tank
             _cachedTargetId = -1;
             _losScanTimer = 0f;
             _hasValidAutoTarget = false;
+            _fireCooldown = 0f;
+            _echoQueueCount = 0;
+            _echoShotCounter = 0;
         }
 
         public void SetObstacleLayerMask(int mask)
@@ -118,6 +143,10 @@ namespace Game.Tank
             AimForward = _turretWorldRot * Vector3.forward;
 
             AnimateWeaponParts(dt);
+            _assembler.TacticalTurretAnimator?.TickBattleAnimation(dt, mythic != null ? mythic.PulseCharge01 : 0f);
+
+            // Очередь отложенных эхо-выстрелов TwinSync (Zero-Allocation, не сбрасывает основной _fireCooldown)
+            TickEchoQueue(stats, mythic, onSpawnProjectile, onFireRailBeam, dt);
 
             bool shouldFire;
             if (!isTwinStick)
@@ -141,8 +170,54 @@ namespace Game.Tank
             {
                 float rate = Mathf.Max(0.25f, stats.Get(StatType.FireRate));
                 _fireCooldown = 1f / rate;
-                FireSalvo(stats, mythic, onSpawnProjectile, onFireRailBeam);
+                ExecuteWeaponShot(stats, mythic, false, 1f, false, onSpawnProjectile, onFireRailBeam);
             }
+        }
+
+        private void TickEchoQueue(
+            RunStatsCalculator stats,
+            MythicAbilityController3D mythic,
+            System.Action<Vector3, Vector3, float, bool, int, float, float, Vector3> onSpawnProjectile,
+            System.Action<Vector3, Vector3, float, bool> onFireRailBeam,
+            float dt)
+        {
+            if (_echoQueueCount <= 0) return;
+
+            TankTurretData turret = _assembler != null ? _assembler.TurretData : null;
+            if (turret == null || turret.tacticalBehavior != TacticalTurretBehavior.TwinSync)
+            {
+                _echoQueueCount = 0;
+                return;
+            }
+
+            for (int i = 0; i < _echoQueueCount; )
+            {
+                _echoQueue[i].Timer -= dt;
+                if (_echoQueue[i].Timer <= 0f)
+                {
+                    int last = _echoQueueCount - 1;
+                    for (int j = i; j < last; j++) _echoQueue[j] = _echoQueue[j + 1];
+                    _echoQueueCount = last;
+
+                    _echoShotCounter++;
+                    bool isMythicOverload = turret.mythicAbility == MythicAbilityId.TurretTwinSyncOverload;
+                    int nth = Mathf.Max(1, turret.mythicOverloadEveryNthEcho);
+                    bool forceCrit = isMythicOverload && (_echoShotCounter % nth == 0);
+                    float dmgMult = forceCrit ? 1.0f : Mathf.Max(0.1f, turret.echoDamageMultiplier);
+
+                    ExecuteWeaponShot(stats, mythic, true, dmgMult, forceCrit, onSpawnProjectile, onFireRailBeam);
+                }
+                else
+                {
+                    i++;
+                }
+            }
+        }
+
+        private void EnqueueEchoShot(float delaySeconds)
+        {
+            if (_echoQueueCount >= EchoQueueCapacity) return;
+            _echoQueue[_echoQueueCount++].Timer = Mathf.Max(0.05f, delaySeconds);
         }
 
         private Vector3 DetermineDesiredAimDirection(SpatialHashGridXZ enemyGrid, bool isMobile, bool isTwinStick, float dt)
@@ -273,36 +348,58 @@ namespace Game.Tank
             return true;
         }
 
-        private void FireSalvo(
+        /// <summary>
+        /// Единая точка выстрела любого типа оружия (включая будущее оружие 5.8: плазма, ракеты, лазеры).
+        /// Эхо-выстрел (isEcho = true) не вызывает рекурсию, не сбрасывает основной таймер перезарядки
+        /// и использует damageMultiplier / forceCrit (в т.ч. для мифика TwinSync «Перегрузка эха»).
+        /// </summary>
+        private void ExecuteWeaponShot(
             RunStatsCalculator stats,
             MythicAbilityController3D mythic,
+            bool isEcho,
+            float damageMultiplier,
+            bool forceCrit,
             System.Action<Vector3, Vector3, float, bool, int, float, float, Vector3> onSpawnProjectile,
             System.Action<Vector3, Vector3, float, bool> onFireRailBeam)
         {
             TankWeaponData weapon = _assembler.WeaponData;
+            TankTurretData turret = _assembler.TurretData;
             WeaponFireMode mode = weapon != null ? weapon.fireMode : WeaponFireMode.SingleProjectile;
-            float recoilDist = weapon != null ? weapon.recoilDistance : 0.16f;
+            float recoilDist = (weapon != null ? weapon.recoilDistance : 0.16f) * (isEcho ? 0.55f : 1f);
 
-            float baseDmg = stats.Get(StatType.Damage);
-            bool isCrit = Random.value < stats.Get(StatType.CritChance);
+            float baseDmg = stats.Get(StatType.Damage) * damageMultiplier;
+            bool isCrit = forceCrit || (Random.value < stats.Get(StatType.CritChance));
             float finalDmg = isCrit ? baseDmg * (1f + stats.Get(StatType.CritDamage)) : baseDmg;
             int count = Mathf.Max(1, stats.GetInt(StatType.Projectiles));
             int pierce = Mathf.Max(0, stats.GetInt(StatType.Pierce));
             float projSpeed = stats.Get(StatType.ProjectileSpeed);
             float blast = stats.Get(StatType.BlastRadius);
             float scaleMult = mythic != null && mythic.IsStandardBarrelBuffActive ? 1.8f : 1f;
+            if (isEcho)
+            {
+                scaleMult *= forceCrit ? 1.12f : 0.88f;
+            }
 
             Vector3 turretCenter = _assembler.SocketTurret != null ? _assembler.SocketTurret.position : transform.position;
             Vector3 muzzlePos = ResolveMuzzlePosition(mode, out bool isLeft);
             Vector3 baseDir = AimForward;
 
+            if (!isEcho)
+            {
+                mythic?.NotifyPrimaryShotFired();
+                if (turret != null && turret.tacticalBehavior == TacticalTurretBehavior.TwinSync)
+                {
+                    EnqueueEchoShot(turret.echoDelaySeconds);
+                }
+            }
+
             if (mode == WeaponFireMode.HitscanRailBeam)
             {
                 TriggerRecoil(recoilDist, isLeft, false);
-                TriggerMuzzleFlash(isLeft, false);
-                TriggerShotFeel(weapon, mode, baseDir);
+                TriggerMuzzleFlash(isLeft, false, isEcho, forceCrit);
+                TriggerShotFeel(weapon, mode, baseDir, isEcho);
                 onFireRailBeam?.Invoke(muzzlePos, baseDir, finalDmg * 1.15f, isCrit);
-                GameBootstrapper.Instance?.Audio?.PlayShoot(mode);
+                GameBootstrapper.Instance?.Audio?.PlayShoot(mode, isEcho);
                 return;
             }
 
@@ -314,15 +411,15 @@ namespace Game.Tank
             {
                 TriggerRecoil(recoilDist, true, true);
                 TriggerRecoil(recoilDist, false, true);
-                TriggerMuzzleFlash(true, true);
-                TriggerMuzzleFlash(false, true);
+                TriggerMuzzleFlash(true, true, isEcho, forceCrit);
+                TriggerMuzzleFlash(false, true, isEcho, forceCrit);
             }
             else
             {
                 TriggerRecoil(recoilDist, isLeft, isDuplex);
-                TriggerMuzzleFlash(isLeft, isDuplex);
+                TriggerMuzzleFlash(isLeft, isDuplex, isEcho, forceCrit);
             }
-            TriggerShotFeel(weapon, mode, baseDir);
+            TriggerShotFeel(weapon, mode, baseDir, isEcho);
 
             float spreadStep;
             if (mode == WeaponFireMode.BuckshotSpread)
@@ -369,7 +466,7 @@ namespace Game.Tank
                 onSpawnProjectile?.Invoke(muzzlePos - baseDir * 1.1f, -baseDir * projSpeed, finalDmg, isCrit, pierce, blast, scaleMult, turretCenter);
             }
 
-            GameBootstrapper.Instance?.Audio?.PlayShoot(mode);
+            GameBootstrapper.Instance?.Audio?.PlayShoot(mode, isEcho);
         }
 
         private Vector3 ResolveMuzzlePosition(WeaponFireMode mode, out bool isLeft)
@@ -385,7 +482,7 @@ namespace Game.Tank
             return transform.position + AimForward * 1.4f + Vector3.up * 0.85f;
         }
 
-        private void TriggerShotFeel(TankWeaponData weapon, WeaponFireMode mode, Vector3 shotDir)
+        private void TriggerShotFeel(TankWeaponData weapon, WeaponFireMode mode, Vector3 shotDir, bool isEcho)
         {
             int rarityIndex = weapon != null ? (int)weapon.rarity : 0;
             float basePitch;
@@ -417,24 +514,33 @@ namespace Game.Tank
             float pitchDeg = Mathf.Clamp(basePitch + rarityIndex * 0.15f, 1.5f, 4f);
             float impulseDist = Mathf.Clamp(baseImpulse + rarityIndex * 0.006f, 0.04f, 0.12f);
 
+            if (isEcho)
+            {
+                _cameraRig?.AddShotImpulse(shotDir, impulseDist * 0.45f, 0.05f);
+                return;
+            }
+
             _playerTank?.TriggerHullPitchRecoil(pitchDeg);
             _cameraRig?.AddShotImpulse(shotDir, impulseDist, 0.07f);
         }
 
-        private void TriggerMuzzleFlash(bool isLeft, bool isDuplex)
+        private void TriggerMuzzleFlash(bool isLeft, bool isDuplex, bool isEcho, bool isOverloadCrit)
         {
             if (_assembler == null) return;
             Transform target = null;
+            Renderer flashRenderer = null;
             if (isDuplex)
             {
                 if (isLeft && _assembler.MuzzleFlashL != null)
                 {
                     target = _assembler.MuzzleFlashL;
+                    flashRenderer = GetCachedFlashRenderer(target, ref _cachedFlashLTr, ref _cachedFlashLRenderer);
                     _muzzleFlashTimerL = MuzzleFlashDuration;
                 }
                 else if (!isLeft && _assembler.MuzzleFlashR != null)
                 {
                     target = _assembler.MuzzleFlashR;
+                    flashRenderer = GetCachedFlashRenderer(target, ref _cachedFlashRTr, ref _cachedFlashRRenderer);
                     _muzzleFlashTimerR = MuzzleFlashDuration;
                 }
             }
@@ -442,19 +548,49 @@ namespace Game.Tank
             if (target == null && _assembler.MuzzleFlashMain != null)
             {
                 target = _assembler.MuzzleFlashMain;
+                flashRenderer = GetCachedFlashRenderer(target, ref _cachedFlashMainTr, ref _cachedFlashMainRenderer);
                 _muzzleFlashTimerMain = MuzzleFlashDuration;
             }
 
             if (target == null) return;
 
+            if (flashRenderer != null)
+            {
+                if (isEcho)
+                {
+                    if (_flashMpb == null) _flashMpb = new MaterialPropertyBlock();
+                    Color tint = isOverloadCrit ? EchoOverloadFlashColor : EchoFlashColor;
+                    _flashMpb.Clear();
+                    _flashMpb.SetColor(BaseColorId, tint);
+                    _flashMpb.SetColor(EmissionColorId, tint * (isOverloadCrit ? 2.6f : 2.0f));
+                    flashRenderer.SetPropertyBlock(_flashMpb);
+                }
+                else
+                {
+                    flashRenderer.SetPropertyBlock(null);
+                }
+            }
+
             float rotZ = Random.Range(0f, 360f);
-            float scale = Random.Range(0.85f, 1.25f);
+            float scale = isEcho
+                ? (isOverloadCrit ? Random.Range(1.05f, 1.32f) : Random.Range(0.72f, 0.96f))
+                : Random.Range(0.85f, 1.25f);
             target.localRotation = Quaternion.Euler(0f, 0f, rotZ);
             target.localScale = Vector3.one * scale;
             if (!target.gameObject.activeSelf)
             {
                 target.gameObject.SetActive(true);
             }
+        }
+
+        private static Renderer GetCachedFlashRenderer(Transform target, ref Transform cachedTr, ref Renderer cachedRenderer)
+        {
+            if (target != cachedTr)
+            {
+                cachedTr = target;
+                cachedRenderer = target != null ? target.GetComponentInChildren<Renderer>(true) : null;
+            }
+            return cachedRenderer;
         }
 
         private void TriggerRecoil(float dist, bool isLeft, bool isDuplex)

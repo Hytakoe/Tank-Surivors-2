@@ -7,9 +7,9 @@
         false,
         false
     ],
-    "idSave": 2136,
+    "idSave": 2164,
     "schemaVersion": 1,
-    "scrapBalance": 11896,
+    "scrapBalance": 9714,
     "droneShards": 153,
     "metaUpgradeIds": [
         "meta_armor_hull",
@@ -28,11 +28,11 @@
         2
     ],
     "unlockedPartArchetypes": [],
-    "equippedHullId": "Hull_Hover_Aegis_Mythic",
+    "equippedHullId": "Hull_Walker_Strider_Mythic",
     "dailyRewardTotalClaims": 1,
     "lastDailyRewardUtcDate": "2026-12-19",
     "hasDailyUniqueDroneReward": true,
-    "equippedSkinId": "Skin_3D_Architect",
+    "equippedSkinId": "Skin_3D_Valkyrie",
     "ownedSkinIds": [
         "skin_default",
         "skin_cobalt",
@@ -42,7 +42,9 @@
         "Skin_3D_Architect",
         "Skin_Color_Custom",
         "Skin_3D_Victoria",
-        "Skin_3D_Royal"
+        "Skin_3D_Royal",
+        "Skin_3D_Raider",
+        "Skin_3D_Valkyrie"
     ],
     "customSkinColorHex": "#FFE34D",
     "ownedPermanentProductIds": [
@@ -70,10 +72,10 @@
     "completedChallengeIds": [],
     "claimedChallengeRewardIds": [],
     "hasVisitedChallengesScreen": true,
-    "totalEnemiesKilled": 1522,
+    "totalEnemiesKilled": 1576,
     "totalBossesKilled": 6,
-    "totalDecorDestroyed": 218,
-    "totalScrapCollected": 2143,
+    "totalDecorDestroyed": 229,
+    "totalScrapCollected": 2161,
     "bestEndlessSeconds": 122,
     "totalMissionVictories": 2,
     "achievementIds": [

@@ -423,65 +423,81 @@ def build_walker_strider(col):
 
 
 def build_walker_arachnid(col):
-    """Medium 4-legged spider walker with reactive knee/shin armor plates. Feet Z=0.0, Socket Z=0.93."""
+    """Medium 4-legged spider walker with grounded armor, anchored pistons & clean joints. Feet Z=0.0, Socket Z=0.93."""
     name = "Hull_Walker_Arachnid"
     clear_hierarchy(name)
 
     b = PartMeshBuilder(name)
-    b.add_cyl(0.92, 0.84, 0.26, segments=8, loc=(0, 0, 0.56), uv_key="dark_steel")
-    b.add_cyl(1.06, 0.94, 0.26, segments=8, loc=(0, 0, 0.76), uv_key="player_sand_base")
-    b.add_cyl(0.84, 0.74, 0.10, segments=8, loc=(0, 0, 0.88), uv_key="player_sand_light")
+    b.add_cyl(0.80, 0.74, 0.26, segments=8, loc=(0, 0, 0.56), uv_key="dark_steel")
+    b.add_cyl(0.94, 0.84, 0.26, segments=8, loc=(0, 0, 0.76), uv_key="player_sand_base")
+    b.add_cyl(0.78, 0.68, 0.10, segments=8, loc=(0, 0, 0.88), uv_key="player_sand_light")
     for s in (-1, 1):
-        b.add_box((0.28, 1.18, 0.26), loc=(s * 0.94, 0.02, 0.82), uv_key="player_sand_light", bevel=0.02, taper_y=0.85)
-        b.add_box((0.12, 0.78, 0.12), loc=(s * 1.08, 0.02, 0.82), uv_key="dark_steel", bevel=0.008)
-    b.add_box((0.78, 0.56, 0.26), loc=(0, -1.04, 0.72), rot_deg=(12, 0, 0), uv_key="player_sand_shadow", bevel=0.018, taper_y=0.62)
-    b.add_box((0.46, 0.22, 0.16), loc=(0, -1.24, 0.74), uv_key="dark_steel", bevel=0.01)
-    b.add_box((0.36, 0.06, 0.08), loc=(0, -1.36, 0.74), uv_key="glow_cyan", bevel=0.005)
-    b.add_box((0.88, 0.44, 0.28), loc=(0, 1.02, 0.74), uv_key="dark_steel", bevel=0.018)
+        b.add_box((0.24, 1.02, 0.24), loc=(s * 0.86, 0.02, 0.82), uv_key="player_sand_light", bevel=0.018, taper_y=0.85)
+        b.add_box((0.10, 0.68, 0.12), loc=(s * 0.98, 0.02, 0.82), uv_key="dark_steel", bevel=0.008)
+    b.add_box((0.72, 0.52, 0.24), loc=(0, -0.96, 0.72), rot_deg=(12, 0, 0), uv_key="player_sand_shadow", bevel=0.018, taper_y=0.62)
+    b.add_box((0.44, 0.22, 0.16), loc=(0, -1.16, 0.74), uv_key="dark_steel", bevel=0.01)
+    b.add_box((0.34, 0.06, 0.08), loc=(0, -1.28, 0.74), uv_key="glow_cyan", bevel=0.005)
+    b.add_box((0.82, 0.42, 0.26), loc=(0, 0.94, 0.74), uv_key="dark_steel", bevel=0.018)
     b.add_cyl(0.66, 0.64, 0.06, segments=12, loc=(0, 0, 0.91), uv_key="dark_steel_deep")
+
+    mounts = (
+        ("FL", (0.84, -0.84, 0.64), 45.0),
+        ("FR", (-0.84, -0.84, 0.64), -45.0),
+        ("RL", (0.84, 0.84, 0.64), 135.0),
+        ("RR", (-0.84, 0.84, 0.64), -135.0),
+    )
+    # Hip pylons run straight from inside the core into the center of each external hip drum
+    for _, loc, _ in mounts:
+        b.add_strut((loc[0] * 0.55, loc[1] * 0.55, 0.64), (loc[0], loc[1], 0.64), width=0.20, thickness=0.20, uv_key="dark_steel_deep", bevel=0.01)
     root = b.build(col)
 
     add_socket("Socket_Turret", (0.0, 0.0, 0.93), root, col)
 
-    mounts = (
-        ("FL", (0.72, -0.72, 0.64), 45.0),
-        ("FR", (-0.72, -0.72, 0.64), -45.0),
-        ("RL", (0.72, 0.72, 0.64), 135.0),
-        ("RR", (-0.72, 0.72, 0.64), -135.0),
-    )
     for suffix, loc, rot_z in mounts:
         elbow_rel = (0.0, -0.34, -0.06)
         knee_rel = (0.0, -0.74, 0.22)  # World Z = 0.86
 
         leg = PartMeshBuilder(f"Leg_{suffix}")
-        leg.add_drum_joint((0, 0, 0), radius=0.22, width=0.30, outer_uv="dark_steel_deep", cap_uv="player_steel_base")
-        leg.add_strut((0, 0, 0), elbow_rel, width=0.28, thickness=0.26, uv_key="player_sand_shadow", bevel=0.016)
-        leg.add_strut(elbow_rel, knee_rel, width=0.30, thickness=0.28, uv_key="player_sand_base", bevel=0.016)
-        leg.add_box((0.34, 0.54, 0.14), loc=(0, -0.52, 0.20), rot_deg=(-32, 0, 0), uv_key="player_sand_light", bevel=0.014)
-        leg.add_drum_joint(elbow_rel, radius=0.17, width=0.30, outer_uv="dark_steel", cap_uv="player_steel_shadow")
-        leg.add_box((0.32, 0.30, 0.12), loc=(0, -0.36, -0.22), uv_key="dark_steel_deep", bevel=0.012, taper_top=0.80)
-        leg.add_piston((0, -0.10, 0.16), (0, -0.58, 0.30), r_outer=0.055, r_rod=0.035)
-        leg.add_drum_joint(knee_rel, radius=0.23, width=0.36, outer_uv="dark_steel", cap_uv="player_sand_base", hub_uv="accent_bronze")
+        leg.add_drum_joint((0, 0, 0), radius=0.19, width=0.34, outer_uv="dark_steel_deep", cap_uv="player_steel_base")
+        leg.add_strut((0, 0, 0), elbow_rel, width=0.20, thickness=0.20, uv_key="player_sand_shadow", bevel=0.014)
+        leg.add_strut(elbow_rel, knee_rel, width=0.24, thickness=0.22, uv_key="player_sand_base", bevel=0.015)
+        # Upper femur armor plate embedded cleanly into femur top (width 0.30 < drums 0.34/0.38)
+        leg.add_box((0.30, 0.26, 0.09), loc=(0, -0.51, 0.20), rot_deg=(-35, 0, 0), uv_key="player_sand_light", bevel=0.012)
+        leg.add_drum_joint(elbow_rel, radius=0.16, width=0.34, outer_uv="dark_steel", cap_uv="player_steel_shadow")
+        leg.add_box((0.24, 0.24, 0.11), loc=(0, -0.34, -0.21), uv_key="dark_steel_deep", bevel=0.010, taper_top=0.80)
+        # Upper actuator piston anchored firmly inside both hip & knee drums
+        leg.add_piston((0, -0.11, 0.13), (0, -0.59, 0.29), r_outer=0.048, r_rod=0.030)
+        leg.add_drum_joint(knee_rel, radius=0.20, width=0.38, outer_uv="dark_steel", cap_uv="player_sand_base", hub_uv="accent_bronze")
         leg_obj = leg.build(col, parent=root, loc=loc, rot_deg=(0, 0, rot_z))
 
         # Shin parented at knee_rel (world Z = 0.86 -> ground at local Z = -0.86)
         shin = PartMeshBuilder(f"Shin_{suffix}")
         ankle_rel = (0.0, -0.44, -0.72)  # World Z = 0.14
+        shin_len = math.hypot(0.44, 0.72)
+        ny, nz = -0.72 / shin_len, 0.44 / shin_len
         shin_angle = -math.degrees(math.atan2(0.44, 0.72))
 
-        shin.add_strut((0, 0, 0), ankle_rel, width=0.26, thickness=0.24, uv_key="dark_steel", bevel=0.016)
-        shin.add_piston((0, 0.12, -0.14), (0, -0.26, -0.64), r_outer=0.06, r_rod=0.038)
-        shin.add_box((0.46, 0.30, 0.30), loc=(0, -0.16, 0.16), rot_deg=(shin_angle + 18, 0, 0), uv_key="player_steel_light", bevel=0.018, taper_top=0.78)
-        for idx, t in enumerate((0.18, 0.38, 0.58, 0.76)):
-            py = -0.44 * t - 0.17
-            pz = -0.72 * t + 0.08
-            uv_plate = "player_steel_base" if idx % 2 == 0 else "player_steel_shadow"
-            w_plate = 0.44 - idx * 0.03
-            shin.add_box((w_plate, 0.13, 0.16), loc=(0, py, pz), rot_deg=(shin_angle, 0, 0), uv_key=uv_plate, bevel=0.012)
-            for bx in (-0.10, 0.10):
-                shin.add_box((0.13, 0.06, 0.11), loc=(bx, py - 0.07, pz + 0.03), rot_deg=(shin_angle, 0, 0), uv_key="player_steel_light", bevel=0.006)
+        shin.add_strut((0, 0, 0), ankle_rel, width=0.22, thickness=0.20, uv_key="dark_steel", bevel=0.014)
+        # Inner piston brace anchored firmly inside knee drum & lower shin pillar
+        shin.add_piston((0, 0.04, -0.16), (0, -0.28, -0.60), r_outer=0.050, r_rod=0.032)
 
-        shin.add_drum_joint(ankle_rel, radius=0.14, width=0.30, outer_uv="dark_steel_deep", cap_uv="player_steel_base")
+        # Knee armor cowl hugging the front rim of knee drum (width 0.32 < drum 0.38 -> zero side clip, zero air gap)
+        shin.add_box((0.32, 0.12, 0.22), loc=(0, -0.21, 0.10), rot_deg=(shin_angle + 12, 0, 0), uv_key="player_steel_light", bevel=0.014, taper_top=0.80)
+        # Mounting bracket uniting knee cowl to shin pillar
+        shin.add_box((0.24, 0.14, 0.12), loc=(0, -0.14, 0.02), rot_deg=(shin_angle, 0, 0), uv_key="dark_steel_deep", bevel=0.008)
+
+        # 4 firmly embedded, crisply spaced reactive shin plates
+        for idx, t in enumerate((0.25, 0.42, 0.59, 0.76)):
+            cy, cz = -0.44 * t, -0.72 * t
+            py, pz = cy + ny * 0.125, cz + nz * 0.125
+            uv_plate = "player_steel_base" if idx % 2 == 0 else "player_steel_shadow"
+            w_plate = 0.32 - idx * 0.02
+            shin.add_box((w_plate, 0.09, 0.102), loc=(0, py, pz), rot_deg=(shin_angle, 0, 0), uv_key=uv_plate, bevel=0.010)
+            by, bz = cy + ny * 0.178, cz + nz * 0.178
+            for bx in (-0.075, 0.075):
+                shin.add_box((0.095, 0.045, 0.072), loc=(bx, by, bz), rot_deg=(shin_angle, 0, 0), uv_key="player_steel_light", bevel=0.005)
+
+        shin.add_drum_joint(ankle_rel, radius=0.14, width=0.32, outer_uv="dark_steel_deep", cap_uv="player_steel_base")
         shin.add_box((0.38, 0.42, 0.14), loc=(0, -0.46, -0.79), uv_key="dark_steel", bevel=0.015, taper_top=0.80)
         for ts in (-1, 1):
             shin.add_box((0.16, 0.28, 0.11), loc=(ts * 0.15, -0.70, -0.805), rot_deg=(0, 0, ts * 14), uv_key="player_steel_base", bevel=0.01, taper_y=0.65)
@@ -492,71 +508,90 @@ def build_walker_arachnid(col):
 
 
 def build_walker_colossus(col):
-    """Heavy 4-legged siege walker with towering knee shields & 3-toe claws. Feet Z=0.0, Socket Z=1.11."""
+    """Heavy 4-legged siege walker with clear external hips, grounded shields & anchored pistons. Feet Z=0.0, Socket Z=1.11."""
     name = "Hull_Walker_Colossus"
     clear_hierarchy(name)
 
     b = PartMeshBuilder(name)
-    b.add_box((1.84, 2.34, 0.42), loc=(0, 0.0, 0.82), uv_key="player_sand_base", bevel=0.025, taper_top=0.90)
-    b.add_box((1.52, 1.88, 0.16), loc=(0, -0.04, 1.02), uv_key="player_sand_light", bevel=0.02)
+    # Chassis width 1.40 (X=±0.70) gives 4.4 cm pure clearance to rotated hip drums at X=±1.06
+    b.add_box((1.40, 2.04, 0.40), loc=(0, 0.0, 0.82), uv_key="player_sand_base", bevel=0.024, taper_top=0.90)
+    b.add_box((1.22, 1.62, 0.16), loc=(0, -0.04, 1.02), uv_key="player_sand_light", bevel=0.02)
+    # Side shrouds strictly between front & rear legs
     for s in (-1, 1):
-        b.add_box((0.28, 1.62, 0.34), loc=(s * 0.96, 0.0, 0.84), rot_deg=(0, s * -16, 0), uv_key="player_sand_shadow", bevel=0.02)
-    b.add_box((1.44, 0.54, 0.38), loc=(0, -1.30, 0.78), rot_deg=(18, 0, 0), uv_key="player_steel_base", bevel=0.022, taper_y=0.76)
-    b.add_box((0.92, 0.14, 0.14), loc=(0, -1.56, 0.82), uv_key="accent_orange_gold", bevel=0.008)
-    b.add_box((1.46, 0.60, 0.40), loc=(0, 1.32, 0.84), uv_key="dark_steel", bevel=0.02)
+        b.add_box((0.22, 0.88, 0.30), loc=(s * 0.74, 0.0, 0.84), rot_deg=(0, s * -16, 0), uv_key="player_sand_shadow", bevel=0.016)
+    b.add_box((1.26, 0.48, 0.36), loc=(0, -1.18, 0.78), rot_deg=(18, 0, 0), uv_key="player_steel_base", bevel=0.020, taper_y=0.76)
+    b.add_box((0.82, 0.14, 0.14), loc=(0, -1.42, 0.82), uv_key="accent_orange_gold", bevel=0.008)
+    b.add_box((1.28, 0.52, 0.38), loc=(0, 1.20, 0.84), uv_key="dark_steel", bevel=0.02)
     for s in (-1, 1):
-        b.add_box((0.30, 0.12, 0.18), loc=(s * 0.40, 1.64, 0.86), uv_key="glow_orange", bevel=0.006)
+        b.add_box((0.26, 0.12, 0.18), loc=(s * 0.36, 1.48, 0.86), uv_key="glow_orange", bevel=0.006)
     b.add_cyl(0.70, 0.68, 0.08, segments=12, loc=(0, 0, 1.08), uv_key="dark_steel")
+
+    mounts = (
+        ("FL", (1.06, -0.92, 0.74), 40.0),
+        ("FR", (-1.06, -0.92, 0.74), -40.0),
+        ("RL", (1.06, 0.92, 0.74), 140.0),
+        ("RR", (-1.06, 0.92, 0.74), -140.0),
+    )
+    # Solid dark-steel hip axles running from inside the chassis straight into the center of each hip drum
+    for _, loc, _ in mounts:
+        sx = 1.0 if loc[0] > 0 else -1.0
+        b.add_strut((sx * 0.58, loc[1] * 0.88, 0.74), (loc[0], loc[1], 0.74), width=0.22, thickness=0.22, uv_key="dark_steel_deep", bevel=0.012)
     root = b.build(col)
 
     add_socket("Socket_Turret", (0.0, 0.0, 1.11), root, col)
 
-    mounts = (
-        ("FL", (0.82, -0.84, 0.76), 40.0),
-        ("FR", (-0.82, -0.84, 0.76), -40.0),
-        ("RL", (0.82, 0.84, 0.76), 140.0),
-        ("RR", (-0.82, 0.84, 0.76), -140.0),
-    )
     for suffix, loc, rot_z in mounts:
-        knee_rel = (0.0, -0.62, 0.10)  # World Z = 0.86
+        knee_rel = (0.0, -0.64, 0.10)  # World Z = 0.84
 
         leg = PartMeshBuilder(f"Leg_{suffix}")
-        leg.add_drum_joint((0, 0, 0), radius=0.26, width=0.38, outer_uv="dark_steel_deep", cap_uv="player_steel_base")
-        leg.add_box((0.46, 0.44, 0.34), loc=(0, -0.06, 0.06), uv_key="dark_steel", bevel=0.02)
-        leg.add_strut((0, 0, 0), knee_rel, width=0.40, thickness=0.34, uv_key="player_sand_shadow", bevel=0.02)
-        leg.add_box((0.46, 0.56, 0.18), loc=(0, -0.32, 0.22), rot_deg=(-12, 0, 0), uv_key="player_sand_light", bevel=0.016)
-        for sx in (-0.20, 0.20):
-            leg.add_piston((sx, -0.04, -0.14), (sx, -0.52, -0.08), r_outer=0.06, r_rod=0.038)
-        leg.add_drum_joint(knee_rel, radius=0.26, width=0.46, outer_uv="dark_steel", cap_uv="player_steel_shadow", hub_uv="accent_bronze")
+        leg.add_drum_joint((0, 0, 0), radius=0.23, width=0.44, outer_uv="dark_steel_deep", cap_uv="player_steel_base")
+        leg.add_strut((0, 0, 0), knee_rel, width=0.30, thickness=0.28, uv_key="player_sand_shadow", bevel=0.016)
+        leg.add_box((0.36, 0.28, 0.12), loc=(0, -0.31, 0.21), rot_deg=(-10, 0, 0), uv_key="player_sand_light", bevel=0.014)
+        # Under-femur twin pistons tucked cleanly under femur & anchored directly inside hip and knee drums
+        for sx in (-0.11, 0.11):
+            leg.add_piston((sx, -0.14, -0.14), (sx, -0.50, -0.07), r_outer=0.048, r_rod=0.030)
+        leg.add_drum_joint(knee_rel, radius=0.24, width=0.48, outer_uv="dark_steel", cap_uv="player_steel_shadow", hub_uv="accent_bronze")
         leg_obj = leg.build(col, parent=root, loc=loc, rot_deg=(0, 0, rot_z))
 
-        # Shin parented at knee_rel (world Z = 0.86 -> ground at local Z = -0.86)
+        # Shin parented at knee_rel (world Z = 0.84 -> ground at local Z = -0.84)
         shin = PartMeshBuilder(f"Shin_{suffix}")
-        ankle_rel = (0.0, -0.26, -0.70)  # World Z = 0.16
-        shin_angle = -math.degrees(math.atan2(0.26, 0.70))
+        ankle_rel = (0.0, -0.26, -0.68)  # World Z = 0.16
+        shin_len = math.hypot(0.26, 0.68)
+        ny, nz = -0.68 / shin_len, 0.26 / shin_len
+        shin_angle = -math.degrees(math.atan2(0.26, 0.68))
 
-        shin.add_strut((0, 0, 0), ankle_rel, width=0.36, thickness=0.34, uv_key="dark_steel", bevel=0.018)
-        shin.add_box((0.54, 0.26, 0.42), loc=(0, -0.20, 0.18), rot_deg=(shin_angle + 22, 0, 0), uv_key="player_sand_light", bevel=0.022, taper_top=0.76)
-        shin.add_box((0.42, 0.12, 0.28), loc=(0, -0.32, 0.22), rot_deg=(shin_angle + 22, 0, 0), uv_key="player_steel_base", bevel=0.014)
-        shin.add_box((0.52, 0.28, 0.62), loc=(0, -0.26, -0.32), rot_deg=(shin_angle, 0, 0), uv_key="player_sand_base", bevel=0.02)
-        shin.add_box((0.36, 0.12, 0.44), loc=(0, -0.38, -0.34), rot_deg=(shin_angle, 0, 0), uv_key="player_sand_light", bevel=0.014)
+        shin.add_strut((0, 0, 0), ankle_rel, width=0.28, thickness=0.28, uv_key="dark_steel", bevel=0.016)
+
+        # Towering knee shield hugging front rim of knee drum (width 0.40 < drum 0.48 -> zero side clip, zero air gap)
+        shin.add_box((0.40, 0.14, 0.34), loc=(0, -0.25, 0.11), rot_deg=(shin_angle + 14, 0, 0), uv_key="player_sand_light", bevel=0.016, taper_top=0.78)
+        shin.add_box((0.28, 0.06, 0.22), loc=(0, -0.335, 0.12), rot_deg=(shin_angle + 14, 0, 0), uv_key="player_steel_base", bevel=0.008)
+
+        # Front armored greave firmly embedded into shin pillar (t=0.54)
+        cy, cz = -0.26 * 0.54, -0.68 * 0.54
+        gy, gz = cy + ny * 0.175, cz + nz * 0.175
+        shin.add_box((0.40, 0.14, 0.34), loc=(0, gy, gz), rot_deg=(shin_angle, 0, 0), uv_key="player_sand_base", bevel=0.014)
+        ay, az = cy + ny * 0.255, cz + nz * 0.255
+        shin.add_box((0.28, 0.06, 0.22), loc=(0, ay, az), rot_deg=(shin_angle, 0, 0), uv_key="player_sand_light", bevel=0.008)
+
+        # Side shin guards embedded into sides of shin pillar strictly behind the front greave
         for sx in (-1, 1):
-            shin.add_box((0.12, 0.34, 0.46), loc=(sx * 0.24, -0.14, -0.32), rot_deg=(shin_angle, 0, 0), uv_key="player_sand_shadow", bevel=0.012)
-        for sx in (-0.13, 0.13):
-            shin.add_piston((sx, 0.18, -0.06), (sx, -0.06, -0.62), r_outer=0.07, r_rod=0.045)
+            shin.add_box((0.07, 0.18, 0.30), loc=(sx * 0.16, cy, cz), rot_deg=(shin_angle, 0, 0), uv_key="player_sand_shadow", bevel=0.008)
 
-        shin.add_drum_joint(ankle_rel, radius=0.18, width=0.40, outer_uv="dark_steel_deep", cap_uv="player_steel_base")
-        shin.add_box((0.48, 0.48, 0.14), loc=(0, -0.26, -0.79), uv_key="dark_steel", bevel=0.018, taper_top=0.82)
-        shin.add_box((0.20, 0.38, 0.12), loc=(0, -0.58, -0.80), uv_key="player_sand_base", bevel=0.014, taper_y=0.70)
-        shin.add_box((0.15, 0.22, 0.08), loc=(0, -0.54, -0.71), rot_deg=(15, 0, 0), uv_key="player_sand_light", bevel=0.01)
+        # Twin rear hydraulic pistons anchored solidly inside knee and ankle drums
+        for sx in (-0.10, 0.10):
+            shin.add_piston((sx, 0.08, -0.18), (sx, -0.14, -0.58), r_outer=0.052, r_rod=0.034)
+
+        shin.add_drum_joint(ankle_rel, radius=0.16, width=0.44, outer_uv="dark_steel_deep", cap_uv="player_steel_base")
+        shin.add_box((0.48, 0.48, 0.14), loc=(0, -0.26, -0.77), uv_key="dark_steel", bevel=0.018, taper_top=0.82)
+        shin.add_box((0.20, 0.38, 0.12), loc=(0, -0.58, -0.78), uv_key="player_sand_base", bevel=0.014, taper_y=0.70)
+        shin.add_box((0.15, 0.22, 0.08), loc=(0, -0.54, -0.69), rot_deg=(15, 0, 0), uv_key="player_sand_light", bevel=0.01)
         for ts in (-1, 1):
-            shin.add_box((0.19, 0.36, 0.12), loc=(ts * 0.25, -0.52, -0.80), rot_deg=(0, 0, ts * 24), uv_key="player_sand_shadow", bevel=0.014, taper_y=0.68)
-            shin.add_box((0.14, 0.20, 0.07), loc=(ts * 0.24, -0.49, -0.71), rot_deg=(15, 0, ts * 24), uv_key="player_steel_base", bevel=0.008)
-        shin.add_box((0.32, 0.32, 0.12), loc=(0, 0.04, -0.80), uv_key="player_steel_shadow", bevel=0.014, taper_top=0.80)
+            shin.add_box((0.19, 0.36, 0.12), loc=(ts * 0.25, -0.52, -0.78), rot_deg=(0, 0, ts * 24), uv_key="player_sand_shadow", bevel=0.014, taper_y=0.68)
+            shin.add_box((0.14, 0.20, 0.07), loc=(ts * 0.24, -0.49, -0.69), rot_deg=(15, 0, ts * 24), uv_key="player_steel_base", bevel=0.008)
+        shin.add_box((0.32, 0.32, 0.12), loc=(0, 0.04, -0.78), uv_key="player_steel_shadow", bevel=0.014, taper_top=0.80)
         shin.build(col, parent=leg_obj, loc=knee_rel)
 
     return root
-
 
 # ============================================================================
 # HOVER HULLS (3) — INDUSTRIAL / ASSAULT SCI-FI REDESIGN

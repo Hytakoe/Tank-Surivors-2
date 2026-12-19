@@ -787,6 +787,43 @@ namespace Game.Core
                 "МИФ: Кинетический контур — в движении копит энергощит до 25% макс. HP",
                 "MYTH: Kinetic Circuit — moving charges an absorbing shield up to 25% Max HP",
                 "MİT: Kinetik Devre — hareket halinde maks. HP'nin %25'ine kadar kalkan şarj eder"
+            },
+
+            // 3 новые тактические башни: TwinSync / PulseCore / Orbital
+            ["turret_twinsync_title"] = new[] { "Эхо-синхронизатор", "Echo Synchronizer", "Yankı Senkronizatörü" },
+            ["turret_twinsync_desc"] = new[] {
+                "После каждого выстрела через 0,12с выпускает бесплатный эхо-выстрел (50% урона) в текущем направлении ствола",
+                "After every primary shot fires a free echo shot (50% damage) 0.12s later along the current barrel direction",
+                "Her ana atıştan 0.12sn sonra namlu yönünde ücretsiz yankı atışı (%50 hasar) yapar"
+            },
+            ["turret_twinsync_mythic"] = new[] {
+                "МИФ: Перегрузка эха — каждый 3-й эхо-выстрел наносит 100% урона и гарантированный крит",
+                "MYTH: Echo Overload — every 3rd echo shot deals 100% damage and is a guaranteed crit",
+                "MİT: Yankı Aşırı Yükü — her 3. yankı atışı %100 hasar ve kesin kritik vurur"
+            },
+
+            ["turret_pulsecore_title"] = new[] { "Реактивный контур", "Reactive Circuit", "Reaktif Devre" },
+            ["turret_pulsecore_desc"] = new[] {
+                "Копит заряд от выстрелов и попаданий. На 100% выпускает ударную волну с уроном и сильным отталкиванием",
+                "Charges from shots and incoming hits. At 100% unleashes a shockwave with AoE damage and strong knockback",
+                "Atışlardan ve alınan hasardan şarj olur. %100'de alan hasarı ve güçlü itme veren şok dalgası yayar"
+            },
+            ["turret_pulsecore_mythic"] = new[] {
+                "МИФ: Защитный сброс — волна уничтожает вражеские снаряды в радиусе и даёт +30% скорострельности на 2с",
+                "MYTH: Defensive Discharge — shockwave destroys enemy projectiles in radius and grants +30% Fire Rate for 2s",
+                "MİT: Savunma Boşaltımı — şok dalgası menzildeki düşman mermilerini yok eder ve 2sn +%30 Atış Hızı verir"
+            },
+
+            ["turret_orbital_title"] = new[] { "Орбитальный маяк", "Orbital Beacon", "Yörünge İşareti" },
+            ["turret_orbital_desc"] = new[] {
+                "Регулярно вызывает орбитальный луч по плотной группе врагов или боссу, игнорируя стены и препятствия",
+                "Periodically calls down an orbital beam on the densest enemy cluster or boss, ignoring walls and cover",
+                "Düzenli olarak en yoğun düşman grubuna veya bossa duvarları yok sayan yörünge ışını indirir"
+            },
+            ["turret_orbital_mythic"] = new[] {
+                "МИФ: Двойная калибровка — через 0,55с падает второй залп, оставляя выжженную DoT-зону на 3,5с",
+                "MYTH: Double Calibration — a second strike lands 0.55s later, leaving a scorched DoT zone for 3.5s",
+                "MİT: Çift Kalibrasyon — 0.55sn sonra ikinci ışın iner ve 3.5sn süreli hasar bölgesi bırakır"
             }
         };
     }

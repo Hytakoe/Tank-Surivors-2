@@ -147,6 +147,7 @@ namespace Game.Core
         private LevelConfigData _activeChallengeLevelOverride;
         private LevelConfigData _currentRunLevel;
         private string _lastRunChallengeId;
+        private int _runGenerationId;
         private System.Action<int> _cachedOnDroneShardPickedUp;
 
         public event System.Action<IReadOnlyList<UpgradeCardData>> OnShowLevelUpCards;
@@ -290,6 +291,7 @@ namespace Game.Core
             DroneController.InitReferences(TankAssembler, PlayerHealth, TankAim);
             PlayerHealth.SetDroneController(DroneController);
             PlayerHealth.OnTankDestroyed += HandlePlayerDestroyed;
+            PlayerHealth.OnTankDamaged += HandlePlayerTankDamaged;
 
             // Кинематический Rigidbody и триггер-коллайдер для срабатывания OnTriggerEnter на DestructibleProp
             var rb = GetOrAdd<Rigidbody>(playerTankRoot.gameObject);
@@ -419,7 +421,9 @@ namespace Game.Core
                 PlayerHealth?.SetHealingDisabled(_activeChallengeDef.DisableHealing);
             }
 
+            _runGenerationId++;
             boot.Pools.ReleaseAllActive();
+            EnemyProjectile3D.ClearActiveRegistry();
             _trackDustPool.ReleaseAll();
             _hitSparkPool.ReleaseAll();
             CombatTargetRegistry.ClearAll();
@@ -659,11 +663,14 @@ namespace Game.Core
 
         private void CleanupRunEntities()
         {
+            _runGenerationId++;
             ClearActiveChallengeState(clearLastRunChallenge: true);
             Dialogues?.Cancel();
             Waves.ClearAllEnemies();
             if (biomeStreamer != null) biomeStreamer.ClearWorld();
             GameBootstrapper.Instance?.Pools?.ReleaseAllActive();
+            EnemyProjectile3D.ClearActiveRegistry();
+            Mythic?.ResetTacticalTurretState();
             _trackDustPool.ReleaseAll();
             _hitSparkPool.ReleaseAll();
             CombatTargetRegistry.ClearAll();
@@ -790,6 +797,31 @@ namespace Game.Core
                 ExecuteCircularNova,
                 RebuildStats,
                 dt);
+            Mythic.TickTacticalTurrets(
+                boot.EnemyGrid,
+                Waves.ActiveBoss,
+                dt,
+                out bool turretStatDirty,
+                out bool triggerPulseDischarge,
+                out bool triggerOrbitalStrike,
+                out bool orbitalIsFollowUp,
+                out Vector3 orbitalTargetPos);
+
+            if (turretStatDirty)
+            {
+                RebuildStats();
+            }
+
+            if (triggerPulseDischarge)
+            {
+                ExecutePulseCoreDischarge(TankAssembler.TurretData);
+            }
+
+            if (triggerOrbitalStrike)
+            {
+                ExecuteTacticalOrbitalBeacon(TankAssembler.TurretData, orbitalTargetPos, orbitalIsFollowUp);
+            }
+
             DroneController?.TickDrone(dt);
 
             // 4. Враги и Босс
@@ -839,7 +871,8 @@ namespace Game.Core
                 challengeDmgMult,
                 challengeDisableHeal,
                 Mythic != null ? Mythic.StriderFireRateCharge01 : 0f,
-                Mythic != null && Mythic.IsSiegeAnchorActive);
+                Mythic != null && Mythic.IsSiegeAnchorActive,
+                Mythic != null ? Mythic.PulseDefuseFireRateBonus : 0f);
 
             PlayerHealth?.SyncMaxHpAndArmor(Stats.Get(StatType.MaxHp), Stats.Get(StatType.Armor));
         }
@@ -1025,6 +1058,146 @@ namespace Game.Core
                 if (found != null) return found;
             }
             return catalog.defaultHull;
+        }
+
+        private void HandlePlayerTankDamaged()
+        {
+            Mythic?.NotifyPlayerTookDamage();
+        }
+
+        private void ExecutePulseCoreDischarge(TankTurretData turret)
+        {
+            if (turret == null || playerTankRoot == null) return;
+            var boot = GameBootstrapper.Instance;
+            if (boot == null) return;
+
+            Vector3 center = playerTankRoot.position;
+            float radius = Mathf.Max(2.5f, turret.pulseRadius);
+            float dmg = Stats.Get(StatType.Damage) * Mathf.Max(0.5f, turret.pulseDamageMultiplier);
+            float knockback = Mathf.Max(0f, turret.pulseKnockbackDistance);
+
+            ExecuteKnockbackWavePulse(
+                center,
+                radius,
+                dmg,
+                knockback,
+                new Color(0.20f, 0.92f, 1.0f, 1f),
+                0.34f,
+                0.24f);
+
+            TankAssembler?.TacticalTurretAnimator?.TriggerPulseDischargeFlash();
+
+            // Мифический бонус PulseCore («Защитный сброс»): уничтожает вражеские снаряды в радиусе и ускоряет стрельбу
+            if (turret.mythicAbility == MythicAbilityId.TurretPulseCoreDefuse)
+            {
+                EnemyProjectile3D.DestroyInRadius(center, radius, boot.Pools, explosionPrefab);
+                if (Mythic != null)
+                {
+                    Mythic.ActivatePulseDefuseBuff(Mathf.Max(0.5f, turret.mythicDefuseBuffDuration));
+                    RebuildStats();
+                }
+            }
+        }
+
+        private void ExecuteTacticalOrbitalBeacon(TankTurretData turret, Vector3 targetPos, bool isFollowUp)
+        {
+            if (turret == null) return;
+            var boot = GameBootstrapper.Instance;
+            if (boot == null || boot.Pools == null || telegraphPrefab == null) return;
+
+            int runGen = _runGenerationId;
+            float radius = Mathf.Max(1.8f, turret.orbitalRadius);
+            float telegraphDur = isFollowUp
+                ? Mathf.Clamp(turret.orbitalTelegraphDuration * 0.5f, 0.25f, 0.5f)
+                : Mathf.Max(0.25f, turret.orbitalTelegraphDuration);
+            float dmg = Stats.Get(StatType.Damage) * Mathf.Max(1f, turret.orbitalDamageMultiplier);
+            bool isMythicDouble = turret.mythicAbility == MythicAbilityId.TurretOrbitalDoubleStrike;
+            float secondDelay = Mathf.Max(0.2f, turret.mythicSecondStrikeDelay);
+            float scorchDur = Mathf.Max(1.0f, turret.mythicScorchDuration);
+            float scorchTick = Mathf.Max(0.2f, turret.mythicScorchTickInterval);
+            float scorchDmg = Stats.Get(StatType.Damage) * Mathf.Max(0.1f, turret.mythicScorchDamageMultiplier);
+
+            // Дружественный циан/янтарный телеграф (явно отличается от красного вражеского телеграфа)
+            Color beaconColor = isFollowUp
+                ? new Color(1.0f, 0.68f, 0.16f, 1f)
+                : new Color(0.18f, 0.88f, 1.0f, 1f);
+
+            TelegraphZone3D tz = boot.Pools.Get<TelegraphZone3D>(telegraphPrefab, targetPos, Quaternion.identity);
+            tz?.Show(boot.Pools, targetPos, radius, telegraphDur, beaconColor, pos =>
+            {
+                var curBoot = GameBootstrapper.Instance;
+                if (curBoot == null || runGen != _runGenerationId || curBoot.CurrentState != AppState.Playing) return;
+
+                PoolService pools = curBoot.Pools;
+                SpatialHashGridXZ grid = curBoot.EnemyGrid;
+                if (grid != null)
+                {
+                    int count = grid.QueryRadiusNonAlloc(pos.x, pos.z, radius, _abilityHitBuffer);
+                    for (int i = 0; i < count; i++)
+                    {
+                        ICombatTarget t = CombatTargetRegistry.Get(_abilityHitBuffer[i]);
+                        if (t != null && t.IsTargetAlive)
+                        {
+                            t.ApplyDamage(dmg, true);
+                            PlayerDroneController3D.NotifyWeaponDamageDealt(t, dmg, true);
+                        }
+                    }
+                }
+
+                // Вертикальный орбитальный луч с неба (пулированный RailBeam3D)
+                if (railBeamPrefab != null && pools != null)
+                {
+                    RailBeam3D beam = pools.Get<RailBeam3D>(railBeamPrefab, pos, Quaternion.identity);
+                    if (beam != null)
+                    {
+                        Vector3 skyStart = new Vector3(pos.x, 26f, pos.z);
+                        Vector3 groundEnd = new Vector3(pos.x, 0.05f, pos.z);
+                        beam.Fire(pools, skyStart, groundEnd, beaconColor, radius * 0.42f, 0.38f);
+                    }
+                }
+
+                if (explosionPrefab != null && pools != null)
+                {
+                    Explosion3D fx = pools.Get<Explosion3D>(explosionPrefab, new Vector3(pos.x, 0.45f, pos.z), Quaternion.identity);
+                    if (fx != null) fx.Play(pools, radius * 1.15f, beaconColor, 0.32f);
+                }
+
+                if (shockwaveRingPrefab != null && pools != null)
+                {
+                    ShockwaveRingVfx3D ring = pools.Get<ShockwaveRingVfx3D>(shockwaveRingPrefab, new Vector3(pos.x, 0.14f, pos.z), Quaternion.Euler(90f, 0f, 0f));
+                    if (ring != null) ring.Play(pools, 0.8f, radius * 2.1f, beaconColor, 0.36f);
+                }
+
+                // Мифический бонус Orbital («Двойная калибровка»): второй залп + выжженная DoT-зона
+                if (isMythicDouble)
+                {
+                    if (!isFollowUp)
+                    {
+                        Mythic?.ScheduleOrbitalFollowUp(pos, secondDelay);
+                    }
+
+                    if (pools != null && telegraphPrefab != null)
+                    {
+                        Vector3 scorchPos = new Vector3(pos.x, 0.045f, pos.z);
+                        TelegraphZone3D scorch = pools.Get<TelegraphZone3D>(telegraphPrefab, scorchPos, Quaternion.identity);
+                        if (scorch != null)
+                        {
+                            scorch.ShowPlayerIonZone(
+                                pools,
+                                grid,
+                                scorchPos,
+                                radius * 0.92f,
+                                scorchDur,
+                                scorchDmg,
+                                scorchTick,
+                                new Color(1.0f, 0.50f, 0.12f, 1f));
+                        }
+                    }
+                }
+
+                cameraRig?.AddTrauma(isFollowUp ? 0.36f : 0.42f);
+                curBoot.Audio?.PlayExplosion();
+            });
         }
 
         private void ExecuteOrbitalCannonStrike(Vector3 targetPos, float dmg)
@@ -1729,7 +1902,11 @@ namespace Game.Core
             Waves.OnEndlessBossTriggered -= HandleEndlessBossTriggered;
             Waves.OnFinalBossDefeated -= HandleFinalBossDefeated;
             Waves.OnFinalBossTimedOut -= HandleFinalBossTimedOut;
-            if (PlayerHealth != null) PlayerHealth.OnTankDestroyed -= HandlePlayerDestroyed;
+            if (PlayerHealth != null)
+            {
+                PlayerHealth.OnTankDestroyed -= HandlePlayerDestroyed;
+                PlayerHealth.OnTankDamaged -= HandlePlayerTankDamaged;
+            }
         }
 
         private void SpawnEquippedDroneForRun()
@@ -2230,6 +2407,54 @@ namespace Game.Core
                 GameBootstrapper.Instance?.Platform?.SaveProgress(true);
             }
             DebugEquipHullById(catalog != null && catalog.defaultHull != null ? catalog.defaultHull.partId : "");
+        }
+
+        [ContextMenu("Turrets/Equip Turret_TwinSync (Mythic Test)")]
+        private void ContextEquipTwinSyncMythic() => DebugEquipTurretById("Turret_TwinSync_Mythic");
+
+        [ContextMenu("Turrets/Equip Turret_TwinSync (Rare Test)")]
+        private void ContextEquipTwinSyncRare() => DebugEquipTurretById("Turret_TwinSync_Rare");
+
+        [ContextMenu("Turrets/Equip Turret_PulseCore (Mythic Test)")]
+        private void ContextEquipPulseCoreMythic() => DebugEquipTurretById("Turret_PulseCore_Mythic");
+
+        [ContextMenu("Turrets/Equip Turret_PulseCore (Rare Test)")]
+        private void ContextEquipPulseCoreRare() => DebugEquipTurretById("Turret_PulseCore_Rare");
+
+        [ContextMenu("Turrets/Equip Turret_Orbital (Mythic Test)")]
+        private void ContextEquipOrbitalMythic() => DebugEquipTurretById("Turret_Orbital_Mythic");
+
+        [ContextMenu("Turrets/Equip Turret_Orbital (Rare Test)")]
+        private void ContextEquipOrbitalRare() => DebugEquipTurretById("Turret_Orbital_Rare");
+
+        [ContextMenu("Turrets/Reset Equipped Turret to Default (Test)")]
+        private void ContextResetTurretToDefault() => DebugEquipTurretById(catalog != null && catalog.defaultTurret != null ? catalog.defaultTurret.partId : "");
+
+        private void DebugEquipTurretById(string turretId)
+        {
+            if (catalog == null) return;
+            TankTurretData turret = string.IsNullOrEmpty(turretId)
+                ? catalog.defaultTurret
+                : catalog.FindTurretByIdOrArchetype(turretId);
+            if (turret == null)
+            {
+                Debug.LogWarning($"[Debug] Turret '{turretId}' not found in catalog. Run Tools/TS2/Setup New Turrets Catalog first.");
+                return;
+            }
+
+            if (hangarPodium != null)
+            {
+                hangarPodium.PreviewEquippedTurret(turret, Skins);
+            }
+
+            if (TankAssembler != null && playerTankRoot != null && playerTankRoot.gameObject.activeSelf)
+            {
+                TankAssembler.Assemble(TankAssembler.HullData ?? catalog.defaultHull, turret, TankAssembler.WeaponData ?? catalog.defaultWeapon, Skins.ActiveSkin, Skins.CustomColor);
+                Mythic?.RefreshEquippedMythics();
+                RebuildStats();
+                EventBus.Publish(new PartsUpdatedEvent());
+            }
+            Debug.Log($"[Debug] Equipped turret: {turret.partId} ({turret.branch} / {turret.tacticalBehavior}, mythic={turret.mythicAbility})");
         }
 
         private void DebugEquipHullById(string hullId)

@@ -38,7 +38,8 @@ namespace Game.Tank
             float challengeDamageMult = 1f,
             bool challengeDisableHealing = false,
             float striderFireRateCharge01 = 0f,
-            bool isColossusSiegeActive = false)
+            bool isColossusSiegeActive = false,
+            float pulseDefuseFireRateBonus = 0f)
         {
             Array.Clear(_flat, 0, StatCount);
             Array.Clear(_percent, 0, StatCount);
@@ -131,6 +132,12 @@ namespace Game.Tank
             if (isColossusSiegeActive)
             {
                 _final[(int)StatType.Damage] *= 1.25f;
+            }
+
+            // Башня PulseCore Mythic («Защитный сброс»): временный бонус скорострельности
+            if (pulseDefuseFireRateBonus > 0.001f)
+            {
+                _final[(int)StatType.FireRate] *= 1f + pulseDefuseFireRateBonus;
             }
 
             if (turret != null)

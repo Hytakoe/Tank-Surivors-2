@@ -28,8 +28,13 @@ namespace Game.Tank
         private const float MantaRepulsorCooldownSec = 4.0f;
         private const float MantaTurnDotThreshold = 0.10f;
         private const float MantaDirMemorySec = 0.65f;
+        private const float OrbitalSearchRadius = 28f;
+        private const float OrbitalInitialDelaySec = 2.2f;
+        private const float OrbitalRetryEmptySec = 0.5f;
 
         private readonly int[] _sensorBuffer = new int[12];
+        private readonly int[] _orbitalSampleIds = new int[48];
+        private readonly int[] _orbitalNeighborIds = new int[24];
 
         private ModularTankAssembler _assembler;
         private float _mineTimer;
@@ -53,6 +58,16 @@ namespace Game.Tank
         private float _cooldownTotal = 10f;
         private MythicAbilityId _activeWeaponMythic = MythicAbilityId.None;
 
+        // Состояния 3 тактических башен (TwinSync / PulseCore / Orbital)
+        private TacticalTurretBehavior _trackedTurretBehavior = TacticalTurretBehavior.None;
+        private float _pulseCharge;
+        private bool _pendingPulseDischarge;
+        private float _pulseFireRateBuffTimer;
+        private float _orbitalTimer;
+        private bool _pendingOrbitalSecondStrike;
+        private float _orbitalSecondStrikeTimer;
+        private Vector3 _orbitalLastTargetPos;
+
         public bool HasActiveWeaponMythic => _activeWeaponMythic != MythicAbilityId.None;
         public float CooldownRemaining => IsBuffActive ? _cooldownTotal : Mathf.Max(0f, _cooldownEndTime - Time.time);
         public float CooldownTotal => _cooldownTotal;
@@ -63,6 +78,11 @@ namespace Game.Tank
         public float StriderFireRateCharge01 => _striderCharge01;
         public bool IsSiegeAnchorActive { get; private set; }
         public float SiegeCrouchOffsetY => _siegeCrouchOffsetY;
+        public float PulseCharge01 => Mathf.Clamp01(_pulseCharge / 100f);
+        public float PulseDefuseFireRateBonus =>
+            (_pulseFireRateBuffTimer > 0f && _assembler != null && _assembler.TurretData != null)
+                ? Mathf.Max(0f, _assembler.TurretData.mythicDefuseFireRateBonus)
+                : 0f;
 
         public bool ShouldFireBackward =>
             _assembler != null && _assembler.TurretData != null && _assembler.TurretData.mythicAbility == MythicAbilityId.TurretStandardBackfire;
@@ -86,6 +106,18 @@ namespace Game.Tank
             _auxFireTimer = 0.2f;
             _fortressAuraTimer = 0.4f;
             ResetHullPassiveState();
+            ResetTacticalTurretState();
+        }
+
+        public void ResetTacticalTurretState()
+        {
+            _pulseCharge = 0f;
+            _pendingPulseDischarge = false;
+            _pulseFireRateBuffTimer = 0f;
+            _orbitalTimer = OrbitalInitialDelaySec;
+            _pendingOrbitalSecondStrike = false;
+            _orbitalSecondStrikeTimer = 0f;
+            _orbitalLastTargetPos = Vector3.zero;
         }
 
         public void ResetHullPassiveState()
@@ -121,6 +153,232 @@ namespace Game.Tank
                 _trackedHullMythic = nextHull;
                 ResetHullPassiveState();
             }
+
+            TacticalTurretBehavior nextTurretBehavior = _assembler.TurretData != null
+                ? _assembler.TurretData.tacticalBehavior
+                : TacticalTurretBehavior.None;
+            if (nextTurretBehavior != _trackedTurretBehavior)
+            {
+                _trackedTurretBehavior = nextTurretBehavior;
+                ResetTacticalTurretState();
+            }
+        }
+
+        public void NotifyPrimaryShotFired()
+        {
+            if (_assembler == null || _assembler.TurretData == null) return;
+            TankTurretData turret = _assembler.TurretData;
+            if (turret.tacticalBehavior != TacticalTurretBehavior.PulseCore) return;
+            AddPulseCharge(turret.pulseChargePerShot);
+        }
+
+        public void NotifyPlayerTookDamage()
+        {
+            if (_assembler == null || _assembler.TurretData == null) return;
+            TankTurretData turret = _assembler.TurretData;
+            if (turret.tacticalBehavior != TacticalTurretBehavior.PulseCore) return;
+            AddPulseCharge(turret.pulseChargePerHit);
+        }
+
+        private void AddPulseCharge(float amount)
+        {
+            if (amount <= 0f) return;
+            _pulseCharge = Mathf.Min(100f, _pulseCharge + amount);
+            if (_pulseCharge >= 100f)
+            {
+                _pendingPulseDischarge = true;
+            }
+        }
+
+        public void ActivatePulseDefuseBuff(float durationSeconds)
+        {
+            _pulseFireRateBuffTimer = Mathf.Max(_pulseFireRateBuffTimer, durationSeconds);
+        }
+
+        public void ScheduleOrbitalFollowUp(Vector3 fallbackPos, float delaySeconds)
+        {
+            _pendingOrbitalSecondStrike = true;
+            _orbitalSecondStrikeTimer = Mathf.Max(0.1f, delaySeconds);
+            _orbitalLastTargetPos = fallbackPos;
+        }
+
+        /// <summary>
+        /// Zero-Allocation тик тактических башен PulseCore и Orbital.
+        /// TwinSync обрабатывается в очереди выстрелов внутри TankAimAndWeapon3D.
+        /// </summary>
+        public void TickTacticalTurrets(
+            SpatialHashGridXZ enemyGrid,
+            BossController3D activeBoss,
+            float dt,
+            out bool requestStatRebuild,
+            out bool triggerPulseDischarge,
+            out bool triggerOrbitalStrike,
+            out bool orbitalIsFollowUp,
+            out Vector3 orbitalTargetPos)
+        {
+            requestStatRebuild = false;
+            triggerPulseDischarge = false;
+            triggerOrbitalStrike = false;
+            orbitalIsFollowUp = false;
+            orbitalTargetPos = Vector3.zero;
+
+            if (_assembler == null || dt <= 0f) return;
+
+            TankTurretData turret = _assembler.TurretData;
+            TacticalTurretBehavior behavior = turret != null ? turret.tacticalBehavior : TacticalTurretBehavior.None;
+            if (behavior != _trackedTurretBehavior)
+            {
+                bool hadBuff = _pulseFireRateBuffTimer > 0f;
+                _trackedTurretBehavior = behavior;
+                ResetTacticalTurretState();
+                if (hadBuff) requestStatRebuild = true;
+            }
+
+            if (_pulseFireRateBuffTimer > 0f)
+            {
+                _pulseFireRateBuffTimer -= dt;
+                if (_pulseFireRateBuffTimer <= 0f)
+                {
+                    _pulseFireRateBuffTimer = 0f;
+                    requestStatRebuild = true;
+                }
+            }
+
+            if (turret == null) return;
+
+            if (behavior == TacticalTurretBehavior.PulseCore && _pendingPulseDischarge)
+            {
+                _pendingPulseDischarge = false;
+                _pulseCharge = 0f;
+                triggerPulseDischarge = true;
+            }
+
+            if (behavior == TacticalTurretBehavior.Orbital)
+            {
+                if (_pendingOrbitalSecondStrike)
+                {
+                    _orbitalSecondStrikeTimer -= dt;
+                    if (_orbitalSecondStrikeTimer <= 0f)
+                    {
+                        _pendingOrbitalSecondStrike = false;
+                        Vector3 followUpPos = _orbitalLastTargetPos;
+                        if (enemyGrid != null && enemyGrid.TryFindNearest(
+                                _orbitalLastTargetPos.x,
+                                _orbitalLastTargetPos.z,
+                                6.5f,
+                                out int nearId,
+                                out Vector3 nearPos))
+                        {
+                            ICombatTarget t = CombatTargetRegistry.Get(nearId);
+                            if (t != null && t.IsTargetAlive && (t is HoverEnemyController3D || t is BossController3D))
+                            {
+                                followUpPos = nearPos;
+                            }
+                        }
+                        triggerOrbitalStrike = true;
+                        orbitalIsFollowUp = true;
+                        orbitalTargetPos = followUpPos;
+                        return;
+                    }
+                }
+
+                _orbitalTimer -= dt;
+                if (_orbitalTimer <= 0f)
+                {
+                    float clusterRadius = Mathf.Max(2.2f, turret.orbitalRadius);
+                    if (TryFindBestOrbitalTarget(enemyGrid, activeBoss, transform.position, clusterRadius, out orbitalTargetPos))
+                    {
+                        _orbitalTimer = Mathf.Max(2.0f, turret.orbitalIntervalSeconds);
+                        triggerOrbitalStrike = true;
+                        orbitalIsFollowUp = false;
+                    }
+                    else
+                    {
+                        _orbitalTimer = OrbitalRetryEmptySec;
+                    }
+                }
+            }
+        }
+
+        private bool TryFindBestOrbitalTarget(
+            SpatialHashGridXZ enemyGrid,
+            BossController3D activeBoss,
+            Vector3 playerPos,
+            float clusterRadius,
+            out Vector3 targetPos)
+        {
+            targetPos = Vector3.zero;
+            bool bossAlive = activeBoss != null && activeBoss.IsTargetAlive;
+            if (enemyGrid == null || enemyGrid.Count == 0)
+            {
+                if (bossAlive)
+                {
+                    targetPos = activeBoss.TargetPosition;
+                    return true;
+                }
+                return false;
+            }
+
+            int candCount = enemyGrid.QueryRadiusNonAlloc(playerPos.x, playerPos.z, OrbitalSearchRadius, _orbitalSampleIds);
+            int aliveRegularCount = 0;
+            int bestScore = -1;
+            Vector3 bestPos = Vector3.zero;
+            int evalLimit = candCount < 16 ? candCount : 16;
+
+            for (int i = 0; i < candCount; i++)
+            {
+                ICombatTarget t = CombatTargetRegistry.Get(_orbitalSampleIds[i]);
+                if (t != null && t.IsTargetAlive && t is HoverEnemyController3D)
+                {
+                    aliveRegularCount++;
+                }
+            }
+
+            // Если обычных врагов мало и жив босс — бьём прямо в босса
+            if (aliveRegularCount < 3 && bossAlive)
+            {
+                targetPos = activeBoss.TargetPosition;
+                return true;
+            }
+
+            for (int i = 0; i < evalLimit; i++)
+            {
+                ICombatTarget centerTarget = CombatTargetRegistry.Get(_orbitalSampleIds[i]);
+                if (centerTarget == null || !centerTarget.IsTargetAlive) continue;
+                bool isRegular = centerTarget is HoverEnemyController3D;
+                bool isBoss = centerTarget is BossController3D;
+                if (!isRegular && !isBoss) continue;
+
+                Vector3 cPos = centerTarget.TargetPosition;
+                int neighborCount = enemyGrid.QueryRadiusNonAlloc(cPos.x, cPos.z, clusterRadius, _orbitalNeighborIds);
+                int score = 0;
+                for (int n = 0; n < neighborCount; n++)
+                {
+                    ICombatTarget nt = CombatTargetRegistry.Get(_orbitalNeighborIds[n]);
+                    if (nt == null || !nt.IsTargetAlive) continue;
+                    if (nt is BossController3D) score += 4;
+                    else if (nt is HoverEnemyController3D) score += 1;
+                }
+
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    bestPos = cPos;
+                }
+            }
+
+            if (bestScore > 0)
+            {
+                targetPos = bestPos;
+                return true;
+            }
+
+            if (bossAlive)
+            {
+                targetPos = activeBoss.TargetPosition;
+                return true;
+            }
+            return false;
         }
 
         /// <summary>

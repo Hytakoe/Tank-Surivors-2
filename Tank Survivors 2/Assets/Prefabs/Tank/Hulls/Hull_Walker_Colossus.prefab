@@ -77,15 +77,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 22641fb484cb23c45a601a3560896150, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Game.Tank.WalkerLegAnimator3D
-  cycleSpeedRadPerSec: 10.5
-  strideAngleDeg: 22
-  liftAngleDeg: 16
-  kneeBendDeg: 20
-  bodyBobAmplitudeY: 0.055
-  idleBreathAmplitudeY: 0.014
-  idleBreathSpeed: 2
-  idleLegFlexDeg: 1.25
-  blendSmoothSpeed: 9
+  baseStrideLengthMeters: 0.95
+  strideAngleDeg: 24
+  liftAngleDeg: 18
+  kneeBendDeg: 14
+  stanceSquashDeg: 3.5
+  bodyBobAmplitudeY: 0.045
+  bodyRollAmplitudeDeg: 1.6
+  idleBreathAmplitudeY: 0.012
+  idleBreathSpeed: 1.8
+  idleLegFlexDeg: 1.1
+  blendSmoothSpeed: 11
 --- !u!1001 &2124345760564946870
 PrefabInstance:
   m_ObjectHideFlags: 0

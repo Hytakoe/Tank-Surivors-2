@@ -68,6 +68,14 @@ namespace Game.Data
         HitscanRailBeam = 4
     }
 
+    public enum TacticalTurretBehavior
+    {
+        None = 0,
+        TwinSync = 1,
+        PulseCore = 2,
+        Orbital = 3
+    }
+
     public enum MythicAbilityId
     {
         None = 0,
@@ -93,7 +101,10 @@ namespace Game.Data
         HullWalkerColossusSiege,
         HullHoverDartIonTrail,
         HullHoverMantaRepulsor,
-        HullHoverAegisKineticShield
+        HullHoverAegisKineticShield,
+        TurretTwinSyncOverload,
+        TurretPulseCoreDefuse,
+        TurretOrbitalDoubleStrike
     }
 
     public enum SkinUnlockType

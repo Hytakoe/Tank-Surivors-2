@@ -283,12 +283,31 @@ namespace Game.Meta
         {
             if (previewAssembler == null || _catalog == null) return;
             TankHullData hull = ResolveStartHull(_catalog);
+            TankTurretData turret = ResolveStartTurret(_catalog);
             previewAssembler.Assemble(
                 hull,
-                _catalog.defaultTurret,
+                turret,
                 _catalog.defaultWeapon,
                 skins != null ? skins.DisplayedSkin : null,
                 skins != null ? (Color?)skins.DisplayedCustomColor : null);
+        }
+
+        public void PreviewEquippedTurret(TankTurretData turret, SkinLoadoutService skins)
+        {
+            if (previewAssembler == null || _catalog == null) return;
+            TankHullData hull = ResolveStartHull(_catalog);
+            previewAssembler.Assemble(
+                hull,
+                turret != null ? turret : _catalog.defaultTurret,
+                _catalog.defaultWeapon,
+                skins != null ? skins.DisplayedSkin : null,
+                skins != null ? (Color?)skins.DisplayedCustomColor : null);
+        }
+
+        private static TankTurretData ResolveStartTurret(GameCatalogDatabase catalog)
+        {
+            if (catalog == null) return null;
+            return catalog.defaultTurret;
         }
 
         private static TankHullData ResolveStartHull(GameCatalogDatabase catalog)
@@ -339,6 +358,8 @@ namespace Game.Meta
                     previewAssembler.HullRoot.localPosition = new Vector3(0f, hoverY, 0f);
                     previewAssembler.HullRoot.localRotation = Quaternion.Euler(0f, 0f, swayRoll);
                 }
+
+                previewAssembler.TacticalTurretAnimator?.TickHangarIdle(dt);
             }
 
             Transform pivot = turntablePivot != null ? turntablePivot : (previewAssembler != null ? previewAssembler.transform : transform);
