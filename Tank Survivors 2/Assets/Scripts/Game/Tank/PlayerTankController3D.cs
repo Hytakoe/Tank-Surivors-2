@@ -12,6 +12,7 @@ namespace Game.Tank
 
         private ModularTankAssembler _assembler;
         private TankMovement3D _movement;
+        private PlayerDroneController3D _droneController;
         private float _hp = 100f;
         private float _maxHp = 100f;
         private float _armor;
@@ -51,6 +52,11 @@ namespace Game.Tank
         public void SetHealingDisabled(bool disabled)
         {
             _healingDisabled = disabled;
+        }
+
+        public void SetDroneController(PlayerDroneController3D droneController)
+        {
+            _droneController = droneController;
         }
 
         public void ApplySlow(float multiplier, float duration)
@@ -111,7 +117,31 @@ namespace Game.Tank
 
         public void TakeDamage(float rawDamage)
         {
-            if (IsDead || _invulnTimer > 0f || rawDamage <= 0f) return;
+            TakeDamageInternal(rawDamage, hasSourcePos: false, sourceWorldPos: Vector3.zero);
+        }
+
+        /// <summary>
+        /// Наносит урон с учётом позиции источника (сначала фронтальный щит Новы ур. 5, затем круговая сфера Новы).
+        /// Возвращает true, если урон прошёл по HP танка; false — если полностью поглощён щитом или проигнорирован.
+        /// </summary>
+        public bool TakeDamage(float rawDamage, Vector3? damageSourceWorldPos)
+        {
+            return TakeDamageInternal(
+                rawDamage,
+                hasSourcePos: damageSourceWorldPos.HasValue,
+                sourceWorldPos: damageSourceWorldPos.GetValueOrDefault());
+        }
+
+        private bool TakeDamageInternal(float rawDamage, bool hasSourcePos, Vector3 sourceWorldPos)
+        {
+            if (IsDead || _invulnTimer > 0f || rawDamage <= 0f) return false;
+
+            if (_droneController == null) _droneController = PlayerDroneController3D.ActiveInstance;
+            if (_droneController != null && _droneController.TryBlockIncomingDamage(hasSourcePos, sourceWorldPos, out bool grantPostHitInvuln))
+            {
+                if (grantPostHitInvuln) _invulnTimer = 0.22f;
+                return false;
+            }
 
             float reduced = rawDamage * (1f - _armor);
             _hp = Mathf.Max(0f, _hp - reduced);
@@ -128,6 +158,7 @@ namespace Game.Tank
                 IsDead = true;
                 OnTankDestroyed?.Invoke();
             }
+            return true;
         }
 
         public float Heal(float amount)
@@ -149,6 +180,7 @@ namespace Game.Tank
             _currentHullPitch = 0f;
             _movement?.ClearSlow();
             _assembler?.SetHitFlash(false);
+            _droneController?.NotifyPlayerRevived();
             PublishHp();
         }
 

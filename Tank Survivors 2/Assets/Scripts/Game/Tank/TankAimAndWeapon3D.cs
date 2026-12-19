@@ -94,7 +94,7 @@ namespace Game.Tank
             SpatialHashGridXZ enemyGrid,
             bool isMobile,
             System.Action<Vector3, Vector3, float, bool, int, float, float, Vector3> onSpawnProjectile,
-            System.Action<Vector3, Vector3, float> onFireRailBeam,
+            System.Action<Vector3, Vector3, float, bool> onFireRailBeam,
             float dt)
         {
             if (_assembler == null) return;
@@ -277,7 +277,7 @@ namespace Game.Tank
             RunStatsCalculator stats,
             MythicAbilityController3D mythic,
             System.Action<Vector3, Vector3, float, bool, int, float, float, Vector3> onSpawnProjectile,
-            System.Action<Vector3, Vector3, float> onFireRailBeam)
+            System.Action<Vector3, Vector3, float, bool> onFireRailBeam)
         {
             TankWeaponData weapon = _assembler.WeaponData;
             WeaponFireMode mode = weapon != null ? weapon.fireMode : WeaponFireMode.SingleProjectile;
@@ -301,7 +301,7 @@ namespace Game.Tank
                 TriggerRecoil(recoilDist, isLeft, false);
                 TriggerMuzzleFlash(isLeft, false);
                 TriggerShotFeel(weapon, mode, baseDir);
-                onFireRailBeam?.Invoke(muzzlePos, baseDir, finalDmg * 1.15f);
+                onFireRailBeam?.Invoke(muzzlePos, baseDir, finalDmg * 1.15f, isCrit);
                 GameBootstrapper.Instance?.Audio?.PlayShoot(mode);
                 return;
             }

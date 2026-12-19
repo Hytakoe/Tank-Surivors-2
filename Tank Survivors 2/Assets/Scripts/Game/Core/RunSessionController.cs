@@ -75,6 +75,7 @@ namespace Game.Core
         public TankMovement3D TankMovement { get; private set; }
         public TankAimAndWeapon3D TankAim { get; private set; }
         public PlayerTankController3D PlayerHealth { get; private set; }
+        public PlayerDroneController3D DroneController { get; private set; }
         public MythicAbilityController3D Mythic { get; private set; }
         public WaveDirector Waves { get; } = new WaveDirector();
 
@@ -281,9 +282,12 @@ namespace Game.Core
             TankMovement = GetOrAdd<TankMovement3D>(playerTankRoot.gameObject);
             TankAim = GetOrAdd<TankAimAndWeapon3D>(playerTankRoot.gameObject);
             PlayerHealth = GetOrAdd<PlayerTankController3D>(playerTankRoot.gameObject);
+            DroneController = GetOrAdd<PlayerDroneController3D>(playerTankRoot.gameObject);
             Mythic = GetOrAdd<MythicAbilityController3D>(playerTankRoot.gameObject);
 
             TankAim.Init(TankAssembler, cameraRig != null ? cameraRig.CameraComponent : null, PlayerHealth, cameraRig);
+            DroneController.InitReferences(TankAssembler, PlayerHealth, TankAim);
+            PlayerHealth.SetDroneController(DroneController);
             PlayerHealth.OnTankDestroyed += HandlePlayerDestroyed;
 
             // Кинематический Rigidbody и триггер-коллайдер для срабатывания OnTriggerEnter на DestructibleProp
@@ -463,6 +467,7 @@ namespace Game.Core
             Mythic.ResetCooldowns();
             RebuildStats();
             PlayerHealth.Init(TankAssembler, Stats.Get(StatType.MaxHp));
+            SpawnEquippedDroneForRun();
 
             if (biomeStreamer != null && lvl.biome != null)
             {
@@ -660,6 +665,7 @@ namespace Game.Core
             _trackDustPool.ReleaseAll();
             _hitSparkPool.ReleaseAll();
             CombatTargetRegistry.ClearAll();
+            DroneController?.Deactivate();
             EventBus.Publish(new BossStateEvent { IsActive = false });
             if (playerTankRoot != null) playerTankRoot.gameObject.SetActive(false);
         }
@@ -716,6 +722,7 @@ namespace Game.Core
                 ExecuteCircularNova,
                 RebuildStats,
                 dt);
+            DroneController?.TickDrone(dt);
 
             // 4. Враги и Босс
             if (boot.CurrentState == AppState.Playing && PlayerHealth != null && !PlayerHealth.IsDead)
@@ -781,14 +788,14 @@ namespace Game.Core
             if (p != null) p.Launch(pools, grid, explosionPrefab, velocity, dmg, crit, pierce, blast, scaleMult, _obstacleMask, muzzleCheckOrigin, _hitSparkPool);
         }
 
-        private void FirePlayerRailBeam(Vector3 origin, Vector3 dir, float dmg)
+        private void FirePlayerRailBeam(Vector3 origin, Vector3 dir, float dmg, bool isCrit)
         {
             var pools = GameBootstrapper.Instance.Pools;
             var grid = GameBootstrapper.Instance.EnemyGrid;
             dir.y = 0f;
             dir.Normalize();
 
-            HitTargetsAlongRay(grid, origin - dir * 1.5f, dir, 29.5f, 0.9f, dmg, true, false);
+            HitTargetsAlongRay(grid, origin - dir * 1.5f, dir, 29.5f, 0.9f, dmg, isCrit, false);
 
             if (railBeamPrefab != null && pools != null)
             {
@@ -839,6 +846,7 @@ namespace Game.Core
                     Vector3 hitPos = start + dir * Mathf.Max(0f, proj);
                     hitPos.y = Mathf.Max(0.75f, t.TargetPosition.y + 0.6f);
                     t.ApplyDamage(dmg, isCrit);
+                    PlayerDroneController3D.NotifyWeaponDamageDealt(t, dmg, isCrit);
                     _hitSparkPool.SpawnColoredHit(hitPos, dir, sparkPrimary, sparkSecondary, sparkCount, sparkIntensity);
                 }
             }
@@ -862,7 +870,11 @@ namespace Game.Core
             for (int i = 0; i < count; i++)
             {
                 ICombatTarget t = CombatTargetRegistry.Get(_abilityHitBuffer[i]);
-                if (t != null && t.IsTargetAlive) t.ApplyDamage(dmg, false);
+                if (t != null && t.IsTargetAlive)
+                {
+                    t.ApplyDamage(dmg, false);
+                    PlayerDroneController3D.NotifyWeaponDamageDealt(t, dmg, false);
+                }
             }
         }
 
@@ -879,7 +891,11 @@ namespace Game.Core
                 for (int i = 0; i < count; i++)
                 {
                     ICombatTarget t = CombatTargetRegistry.Get(_abilityHitBuffer[i]);
-                    if (t != null && t.IsTargetAlive) t.ApplyDamage(dmg, true);
+                    if (t != null && t.IsTargetAlive)
+                    {
+                        t.ApplyDamage(dmg, true);
+                        PlayerDroneController3D.NotifyWeaponDamageDealt(t, dmg, true);
+                    }
                 }
                 if (explosionPrefab != null)
                 {
@@ -1563,6 +1579,42 @@ namespace Game.Core
             Waves.OnFinalBossDefeated -= HandleFinalBossDefeated;
             Waves.OnFinalBossTimedOut -= HandleFinalBossTimedOut;
             if (PlayerHealth != null) PlayerHealth.OnTankDestroyed -= HandlePlayerDestroyed;
+        }
+
+        private void SpawnEquippedDroneForRun()
+        {
+            if (DroneController == null) return;
+            bool dronesUnlocked = (FeatureUnlocks != null && FeatureUnlocks.AreDronesUnlocked) ||
+                                  (YG2.saves != null && YG2.saves.dronesUnlocked);
+            DroneService droneService = Drones;
+            if (!dronesUnlocked || droneService == null)
+            {
+                DroneController.Deactivate();
+                return;
+            }
+
+            droneService.SyncFromSaves(saveIfChanged: false);
+            DroneData equipped = droneService.GetEquippedDrone();
+            if (equipped == null)
+            {
+                DroneController.Deactivate();
+                return;
+            }
+
+            DroneProgressEntry progress = droneService.GetProgress(equipped.id);
+            int level = progress != null ? progress.level : 1;
+            int mastery = progress != null ? progress.masteryLevel : 0;
+            var boot = GameBootstrapper.Instance;
+            DroneController.ActivateForRun(
+                catalog,
+                equipped,
+                level,
+                mastery,
+                boot != null ? boot.Pools : null,
+                boot != null ? boot.EnemyGrid : null,
+                explosionPrefab,
+                projectilePlayerPrefab,
+                _hitSparkPool);
         }
 
         private static T GetOrAdd<T>(GameObject go) where T : Component

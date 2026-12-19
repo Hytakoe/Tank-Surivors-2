@@ -146,7 +146,7 @@ namespace Game.Combat
             if (dx * dx + dz * dz <= hitR * hitR && _tickTimer <= 0f)
             {
                 _tickTimer = _tickInterval;
-                _player.TakeDamage(_tickDamage);
+                _player.TakeDamage(_tickDamage, null);
             }
         }
 

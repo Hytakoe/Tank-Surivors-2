@@ -26,7 +26,9 @@
 - `Game/Tank/TankMovement3D.cs` — обработка ввода движения (клавиатура/джойстик) и физика перемещения танка.
 
 ## Player / Tank
-- `Game/Tank/PlayerTankController3D.cs` — главный контроллер танка игрока: здоровье, урон, подбор лута и интеграция модулей.
+- `Game/Tank/PlayerTankController3D.cs` — главный контроллер танка игрока: здоровье, урон (с учётом позиции источника для щитов Новы), подбор лута и интеграция модулей.
+- `Game/Tank/PlayerDroneController3D.cs` — боевой контроллер 5 дронов-помощников (Мира, Кира, Айрис, Нова, Вольта): спавн, орбита/подлёт, уровни 1..5 и способности танка ур. 5 с масштабированием mastery 0..5.
+- `Game/Tank/DroneCombatVfxRig.cs` — переиспользуемый Zero-Allocation набор VFX дронов (луч хила, конус огня, пул крио-снарядов, Fresnel-сфера и фронтальная дуга щита, пул молний).
 - `Game/Tank/ModularTankAssembler.cs` — сборка 3D-модели танка из корпуса, башни, орудия и скина.
 - `Game/Tank/TankAimAndWeapon3D.cs` — наведение башни на ближайшую цель и автоматическая стрельба.
 - `Game/Tank/RunStatsCalculator.cs` — расчёт итоговых характеристик танка с учётом деталей, мета-апгрейдов и карточек.
@@ -35,8 +37,9 @@
 
 ## Enemies
 - `Game/Enemies/WaveDirector.cs` — спавн волн врагов, масштабирование сложности и запуск боссов.
-- `Game/Enemies/HoverEnemyController3D.cs` — логика движения, атаки и получения урона обычных врагов.
-- `Game/Enemies/EnemyHitFlash.cs` — визуальная вспышка материала врага при получении урона.
+- `Game/Enemies/HoverEnemyController3D.cs` — логика движения, атаки, статусов (`Burn`, `Slow`, `Freeze`, `ShockStun`) и получения урона обычных врагов.
+- `Game/Enemies/EnemyStatusState.cs` — интерфейс `IStatusEffectTarget` и Zero-Allocation структура статусов врагов/боссов с полным сбросом в пуле.
+- `Game/Enemies/EnemyHitFlash.cs` — визуальная вспышка материала врага при получении урона и tint статусов через `MaterialPropertyBlock`.
 - `Game/Enemies/EnemyDamageStateVfx.cs` — визуальная индикация повреждений (дым/искры/огонь/крен при <65% и <30% HP) без изменения цвета врага и с очисткой в пуле.
 - `Game/Enemies/Bosses/BossController3D.cs` — поведение босса, фазы боя и специальные атаки.
 - `Game/Enemies/Bosses/BossCoreWeakpoint3D.cs` — логика уязвимых точек (weakpoints) босса.
@@ -70,6 +73,7 @@
 - `Game/UI/Modals/TutorialOverlayView.cs` — оверлей обучения.
 
 ## Upgrades / Inventory / Meta
+- `Game/Meta/DroneService.cs` — мета-сервис боевых дронов: синхронизация, разблокировка, экипировка, прокачка уровней 1..5 и mastery 0..5 за Осколки.
 - `Game/Meta/HangarUpgradeService.cs` — покупка и прокачка мета-улучшений в ангаре.
 - `Game/Meta/LevelProgressionService.cs` — прогрессия уровней, разблокировка локаций и наград.
 - `Game/Meta/FeatureUnlockService.cs` — единый реестр (`GameFeatureId`) и сервис поэтапной разблокировки возможностей, хуков дронов и уведомлений.

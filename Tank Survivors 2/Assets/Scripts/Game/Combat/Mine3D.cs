@@ -116,6 +116,7 @@ namespace Game.Combat
                 if (t != null && t.IsTargetAlive)
                 {
                     t.ApplyDamage(_damage, false);
+                    PlayerDroneController3D.NotifyWeaponDamageDealt(t, _damage, false);
                 }
             }
 
@@ -142,7 +143,7 @@ namespace Game.Combat
                 float hitR = _blastRadius + _player.HullRadius * 0.4f;
                 if (dx * dx + dz * dz <= hitR * hitR)
                 {
-                    _player.TakeDamage(_damage);
+                    _player.TakeDamage(_damage, p);
                 }
             }
 

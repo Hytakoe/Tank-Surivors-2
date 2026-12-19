@@ -3878,3 +3878,273 @@ Imported 'GUID: 0c379f96b03165142bd2496a5781c217' -> (Import Result ID: '8c541d8
 Refreshing native plugins compatible for Editor in 2.48 ms, found 4 plugins.
 Asset Pipeline Refresh (id=7a821a14b48ace14190ceedc40a41ae7): Total: 0.056 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
 Asset Pipeline Refresh (id=f1972c739b5497947999d1fbc8ca69b0): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+<color=#ffffff>Gameplay Start</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\GameplayAPI.cs: 23</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.YG2:GameplayStart (bool) (at Assets/PluginYourGames/Scripts/Basic/GameplayAPI.cs:23)
+Game.Platform.YandexPlatformService:EvaluateGameplayMarkup () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:298)
+Game.Platform.YandexPlatformService:SetGameplayState (bool,bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:290)
+Game.Core.GameBootstrapper:SetAppState (Game.Core.AppState) (at Assets/Scripts/Game/Core/GameBootstrapper.cs:107)
+Game.Core.RunSessionController/<>c__DisplayClass219_0:<BeginOperationInternal>b__1 () (at Assets/Scripts/Game/Core/RunSessionController.cs:510)
+Game.Dialogue.DialogueDirector:TryPlaySequence (Game.Data.DialogueSequenceData,bool,System.Action) (at Assets/Scripts/Game/Dialogue/DialogueDirector.cs:75)
+Game.Core.RunSessionController:BeginOperationInternal () (at Assets/Scripts/Game/Core/RunSessionController.cs:506)
+Game.Core.RunSessionController:<StartSelectedOperation>b__215_0 () (at Assets/Scripts/Game/Core/RunSessionController.cs:330)
+Game.Platform.YandexPlatformService:ShowInterstitialAtLogicalPause (System.Action) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:398)
+Game.Core.RunSessionController:StartSelectedOperation () (at Assets/Scripts/Game/Core/RunSessionController.cs:330)
+Game.UI.Hangar.HangarScreenView/<>c:<BuildMainDock>b__97_0 () (at Assets/Scripts/Game/UI/Hangar/HangarScreenView.cs:525)
+UnityEngine.Events.InvokableCall:Invoke ()
+UnityEngine.Events.UnityEvent:Invoke ()
+UnityEngine.UI.Button:Press () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:71)
+UnityEngine.UI.Button:OnPointerClick (UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:115)
+UnityEngine.EventSystems.ExecuteEvents:Execute (UnityEngine.EventSystems.IPointerClickHandler,UnityEngine.EventSystems.BaseEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:57)
+UnityEngine.EventSystems.ExecuteEvents:Execute<UnityEngine.EventSystems.IPointerClickHandler> (UnityEngine.GameObject,UnityEngine.EventSystems.BaseEventData,UnityEngine.EventSystems.ExecuteEvents/EventFunction`1<UnityEngine.EventSystems.IPointerClickHandler>) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:272)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointerButton (UnityEngine.InputSystem.UI.PointerModel/ButtonState&,UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:727)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointer (UnityEngine.InputSystem.UI.PointerModel&) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:486)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:Process () (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:2405)
+UnityEngine.EventSystems.EventSystem:Update () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/EventSystem.cs:516)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Gameplay Stop</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\GameplayAPI.cs: 36</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.YG2:GameplayStop (bool) (at Assets/PluginYourGames/Scripts/Basic/GameplayAPI.cs:36)
+Game.Platform.YandexPlatformService:EvaluateGameplayMarkup () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:302)
+Game.Platform.YandexPlatformService:SetGameplayState (bool,bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:290)
+Game.Core.GameBootstrapper:SetAppState (Game.Core.AppState) (at Assets/Scripts/Game/Core/GameBootstrapper.cs:107)
+Game.Core.RunSessionController:Update () (at Assets/Scripts/Game/Core/RunSessionController.cs:677)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+Asset Pipeline Refresh (id=98f1f56b0ab4ad24e862e5b5a9d96f16): Total: 0.009 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=3949a99e765f6c3449f6b701026a4034): Total: 0.003 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=aa59cdcff1805b84aa6484a93e03a476): Total: 0.003 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=ef09ef2af1b6f204bb3f1f50fe54eea0): Total: 0.003 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=8d24406651f2b4242a88dd2bd28206a3): Total: 0.004 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+GPU Resident Drawer disposed.
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Temp/__Backupscenes/0.backup'
+	Deserialize:            2.259 ms
+	Integration:            247.820 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.010 ms
+	Total Operation Time:   250.092 ms
+Unloading 57 unused Assets / (488.8 KB). Loaded Objects now: 11227.
+Memory consumption went from 0.80 GB to 0.80 GB.
+Total: 32.001500 ms (FindLiveObjects: 0.570100 ms CreateObjectMapping: 1.858900 ms MarkObjects: 29.443100 ms  DeleteObjects: 0.128100 ms)
+
+[Licensing::Client] Successfully resolved entitlement details
+GPU Resident Drawer created.
+GPU Resident Drawer disposed.
+Reloading assemblies for play mode.
+Reloading assemblies after forced synchronous recompile.
+Begin MonoManager ReloadAssembly
+Pipeline Server stopped
+Symbol file LoadedFromMemory is not a mono symbol file
+Refreshing native plugins compatible for Editor in 2.74 ms, found 4 plugins.
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Start HTTP server: port:7800
+Refreshing native plugins compatible for Editor in 3.05 ms, found 4 plugins.
+Pipeline: Descriptor written to H:\UnityProjects\Tank Survivors 2\Tank Survivors 2\Library\Pipeline\.unity-pipeline-port
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  2.102 seconds
+Domain Reload Profiling: 3188ms
+	BeginReloadAssembly (763ms)
+		DisableScriptedObjects (72ms)
+		CreateAndSetChildDomain (445ms)
+	RebuildCommonClasses (10ms)
+	RebuildNativeTypeToScriptingClass (14ms)
+	initialDomainReloadingComplete (104ms)
+	LoadAllAssembliesAndSetupDomain (193ms)
+		LoadAssemblies (170ms)
+		AnalyzeDomain (22ms)
+			TypeCache.Refresh (8ms)
+			ResolveRequiredComponents (10ms)
+	FinalizeReload (2103ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (3ms)
+			BeforeProcessingInitializeOnLoad (88ms)
+			ProcessInitializeOnLoadAttributes (787ms)
+			ProcessInitializeOnLoadMethodAttributes (142ms)
+			AfterProcessingInitializeOnLoad (12ms)
+		AwakeInstancesAfterBackupRestoration (422ms)
+Importing 'GUID: 0c379f96b03165142bd2496a5781c217 - Path: Assets/Settings/Build Profiles/Web - Desktop - Release.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 0c379f96b03165142bd2496a5781c217' -> (Import Result ID: '8c541d87e70e56b1d108329b867b4b6b') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=992637608b86b84628758a9ae7461378 DependenciesID=21f3132cf8e7239626fdefd12c4123c0 StaticDependenciesID=f64cbe835b7b83184bcb3d7e26790500 
+Refreshing native plugins compatible for Editor in 3.61 ms, found 4 plugins.
+
+Asset Pipeline Refresh (id=ceab89079b0bc234ba4ca7ee729ce27c): Total: 3.505 seconds - Initiated by StopAssetImportingV2(ForceSynchronousImport | ForceDomainReload)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=1 ms, native=2276 ms
+		Asset DB Callback time: managed=57 ms, native=10 ms
+		Scripting: domain reloads=1, domain reload time=1156 ms, compile time=1 ms, other=0 ms
+		Project Asset Count: scripts=1781, non-scripts=3069
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 2.074ms
+	ApplyChangesToAssetFolders: 0.314ms
+	Scan: 10.527ms
+	Collect global state as custom dependencies: 4.354ms
+	ProcessAssetsWithTransientArtifactChanges: 0.159ms
+	CategorizeAssets: 55.462ms
+	CompileScripts: 1.306ms
+	ImportOutOfDateAssets: 2167.576ms (2121.798ms without children)
+		ImportManagerImport: 6.102ms (1.059ms without children)
+		CollectScriptTypesHashes: 0.939ms
+		ReloadNativeAssets: 4.533ms
+		UnloadImportedAssets: 0.431ms
+		ReloadImportedAssets: 0.221ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.692ms
+		ImportSchedulerStart: 33.821ms
+	PostProcessAllAssets: 58.270ms
+		XRBuildSystem.XRAssetImported 0.370ms
+		MonoPostProcessAllAssets: 57.550ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 10.685ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 6.526ms
+			AssetPostprocessor.OnPostprocessAllAssets 4.484ms
+			SyncVS.PostprocessSyncProject 2.939ms
+			SpriteSlicePostprocessor.OnPostprocessAllAssets 2.932ms
+			ShaderGraphAssetPostProcessor.OnPostprocessAllAssets 2.356ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 2.009ms
+			AssetChangedListener.OnPostprocessAllAssets 1.696ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 1.575ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 1.355ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 1.209ms
+			MaterialPostprocessor.OnPostprocessAllAssets 0.965ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 0.928ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.889ms
+			SpriteEditorTexturePostprocessor.OnPostprocessAllAssets 0.856ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.804ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.475ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.448ms
+			ShaderReflectionAssetPostProcessor.OnPostprocessAllAssets 0.400ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 0.353ms
+			InputActionJsonNameModifierAssetProcessor.OnPostprocessAllAssets 0.353ms
+			UVCSAssetPostprocessor.OnPostprocessAllAssets 0.322ms
+			SampleDependencyImporterPostProcessor.OnPostprocessAllAssets 0.286ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 0.273ms
+			PostProcessor.OnPostprocessAllAssets 0.256ms
+			AssetEvents.OnPostprocessAllAssets 0.251ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.250ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 0.248ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.211ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.205ms
+			SamplePostprocessor.OnPostprocessAllAssets 0.202ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.182ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.148ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.114ms
+			AssetReloadNotifier.OnPostprocessAllAssets 0.109ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.099ms
+	PostAssetChangesProfiler: 9.700ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.183ms
+	PersistCurrentRevisions: 0.132ms
+	GenerateScriptTypeHashes: 3.978ms
+	GenerateScriptTypeSerializationHashes: 6.604ms
+	Untracked: 1189.776ms
+
+Loaded scene 'Temp/__Backupscenes/0.backup'
+	Deserialize:            2.559 ms
+	Integration:            663.460 ms
+	Integration of assets:  0.003 ms
+	Thread Wait Time:       0.016 ms
+	Total Operation Time:   666.038 ms
+GPU Resident Drawer created.
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+Asset Pipeline Refresh (id=5ddb0be4985489240a1ca648b667f681): Total: 0.010 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+GPU Resident Drawer disposed.
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Temp/__Backupscenes/0.backup'
+	Deserialize:            1.952 ms
+	Integration:            216.064 ms
+	Integration of assets:  0.003 ms
+	Thread Wait Time:       0.010 ms
+	Total Operation Time:   218.029 ms
+Unloading 32 unused Assets / (10.6 MB). Loaded Objects now: 11229.
+Memory consumption went from 0.82 GB to 0.81 GB.
+Total: 25.816600 ms (FindLiveObjects: 0.594900 ms CreateObjectMapping: 1.871200 ms MarkObjects: 23.234400 ms  DeleteObjects: 0.114700 ms)
+
+GPU Resident Drawer created.
+Asset Pipeline Refresh (id=23df5f51a772b374ab622abe41f3743a): Total: 0.005 seconds - Initiated by RefreshV2(AllowForceSynchronousImport)
+GetVirtualKey: Could not map char: z (122) to any virtual key
+GetVirtualKey: Could not map char: y (121) to any virtual key
+GetVirtualKey: Could not map char: x (120) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: v (118) to any virtual key
+GetVirtualKey: Could not map char: V (86) to any virtual key
+GetVirtualKey: Could not map char: d (100) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: d (100) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: r (114) to any virtual key
+GetVirtualKey: Could not map char: i (105) to any virtual key
+GetVirtualKey: Could not map char: l (108) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: k (107) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: r (114) to any virtual key
+GetVirtualKey: Could not map char: P (80) to any virtual key
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: g (103) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: o (111) to any virtual key
+GetVirtualKey: Could not map char: s (115) to any virtual key
+GetVirtualKey: Could not map char: s (115) to any virtual key
+GetVirtualKey: Could not map char: b (98) to any virtual key
+GetVirtualKey: Could not map char: b (98) to any virtual key
+GetVirtualKey: Could not map char: m (109) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: u (117) to any virtual key
+Importing 'GUID: b32bfd0535f653c4ab39bfcfcadfb404 - Path: Assets/Resources/Configs/Drones/Drone_Iris.asset' with importer (NativeFormatImporter)
+Imported 'GUID: b32bfd0535f653c4ab39bfcfcadfb404' -> (Import Result ID: '5d15720ce33dea75a08ed62f8731752d') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=86c594222aa2fa362c505612fe334815 DependenciesID=5376d2959388d1b284910a5f81d43a76 StaticDependenciesID=c856ae597fb331d9dce205b39b3f0615 
+Importing 'GUID: 36619d7c1e6ba3f489fdb93c0415cd1d - Path: Assets/Resources/Configs/Drones/Drone_Mira.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 36619d7c1e6ba3f489fdb93c0415cd1d' -> (Import Result ID: 'c0f5de2493564095e67eaac63d377f89') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=ce8fe441799f16fa19a371e0593dbd00 DependenciesID=79e48837908bd70a4130bb18a04f3498 StaticDependenciesID=195d70bd130ea7e0cd81d5e47c995c31 
+Importing 'GUID: fb8cfc18be79a6b408c92172b9f0c873 - Path: Assets/Resources/Configs/Drones/Drone_Kira.asset' with importer (NativeFormatImporter)
+Imported 'GUID: fb8cfc18be79a6b408c92172b9f0c873' -> (Import Result ID: '22e54d2b239fd104b02ab100f7168411') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=3bba51ab0770a2246dfd2a85c2780978 DependenciesID=343e3debb8d0d52882ba65bdc7afa71a StaticDependenciesID=418f850fb58e8ed616767761a2c5e133 
+Importing 'GUID: 3c324b893c37c0241bd056a8c3c88fd0 - Path: Assets/Resources/Configs/GameCatalogDatabase.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 3c324b893c37c0241bd056a8c3c88fd0' -> (Import Result ID: 'a001b8c3fd36d86ea7960356b86bcea6') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=8c9e4086431e5e7d9f2e76272cfc3f9a DependenciesID=b45161330638f2cc8934ba828dd6bcf2 StaticDependenciesID=a269e152f570ae3d2c519562c65def33 
+Importing 'GUID: 1eca3e5486dd4a245a2c9125343101c7 - Path: Assets/Resources/Configs/Drones/Drone_Volta.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 1eca3e5486dd4a245a2c9125343101c7' -> (Import Result ID: 'bc88dc256a35c4dfbe59d3592a972633') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=510d52e834f615463a96c730d4d7fc70 DependenciesID=47313783dd080e7c90d95ae7828fb889 StaticDependenciesID=effb7564369841effbe1b6d2251c227d 
+Importing 'GUID: 6eaf32088976aa441a25c15e939cc781 - Path: Assets/Resources/Configs/Drones/Drone_Nova.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 6eaf32088976aa441a25c15e939cc781' -> (Import Result ID: '75306e97722065a57c3d27d013179918') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=f3bf6322c7a2adf5b756d1b833ea1324 DependenciesID=a24d8aa56f43fd3aab5930e61d5f52b5 StaticDependenciesID=43569232ee33db53ff42c3ab28b12f23 
+Refreshing native plugins compatible for Editor in 2.99 ms, found 4 plugins.
+Asset Pipeline Refresh (id=1f32750d1cede664ba4069b688c08fbc): Total: 0.074 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=27dbce17ebb61b6489fe7d74a82f91a5): Total: 0.010 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+[SetupDronesCatalog] Created/updated 5 drone assets and linked to Assets/Resources/Configs/GameCatalogDatabase.asset.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.EditorTools.DronesCatalogSetupEditor:SetupDronesCatalog () (at Assets/Editor/DronesCatalogSetupEditor.cs:54)
+
+(Filename: Assets/Editor/DronesCatalogSetupEditor.cs Line: 54)
+

@@ -143,8 +143,13 @@ namespace Game.Combat
                 float dz = p.z - me.z;
                 if (dx * dx + dz * dz <= PlayerHitRadius * PlayerHitRadius)
                 {
-                    _player.TakeDamage(_damage);
-                    if (_applySlow)
+                    Vector3 fromPrev = prevPos - p;
+                    fromPrev.y = 0f;
+                    Vector3 sourcePos = fromPrev.sqrMagnitude > 0.12f
+                        ? prevPos
+                        : (_velocity.sqrMagnitude > 0.001f ? p - _velocity.normalized * 2.5f : me);
+                    bool dealt = _player.TakeDamage(_damage, sourcePos);
+                    if (dealt && _applySlow)
                     {
                         _player.ApplySlow(_slowMultiplier, _slowDuration);
                     }
