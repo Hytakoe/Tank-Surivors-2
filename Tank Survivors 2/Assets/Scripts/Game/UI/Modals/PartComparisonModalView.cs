@@ -289,13 +289,18 @@ namespace Game.UI.Modals
                 bool worse;
                 string newValText;
                 string curValText;
+                bool newIsLabel = false;
+                bool curIsLabel = false;
 
                 if (anyRail && (t == StatType.ProjectileSpeed || t == StatType.Pierce))
                 {
-                    // Рельсовая пушка: мгновенный луч (бесконечная скорость) и бесконечное пробитие.
-                    // Символ ∞ (U+221E) присутствует в TMP_AtariFont (CreateDigitsText).
-                    newValText = newIsRail ? "\u221E" : (hasN ? FormatStat(t, nv) : "0");
-                    curValText = curIsRail ? "\u221E" : (hasC ? FormatStat(t, cv) : "0");
+                    // Рельсовая пушка: мгновенный луч (бесконечная скорость) и сквозное пробитие.
+                    // Используем локализованное короткое обозначение вместо символа ∞, чтобы гарантировать поддержку глифов в TMP.
+                    string railLabel = LocalizationService.T(t == StatType.ProjectileSpeed ? "stat_val_instant" : "stat_val_pierce_all");
+                    newValText = newIsRail ? railLabel : (hasN ? FormatStat(t, nv) : "0");
+                    curValText = curIsRail ? railLabel : (hasC ? FormatStat(t, cv) : "0");
+                    newIsLabel = newIsRail;
+                    curIsLabel = curIsRail;
                     better = newIsRail && !curIsRail;
                     worse = !newIsRail && curIsRail;
                 }
@@ -323,7 +328,10 @@ namespace Game.UI.Modals
                 }
 
                 Color newValColor = better ? UIThemeConfig.HpGreen : (worse ? UIThemeConfig.DangerRed : UIThemeConfig.TextPrimary);
-                var newValTmp = UIThemeConfig.CreateDigitsText(rRt, "NewVal", newValText, 20f, newValColor, TextAlignmentOptions.Right);
+                var newValTmp = newIsLabel
+                    ? UIThemeConfig.CreateText(rRt, "NewVal", newValText, 19f, newValColor, TextAlignmentOptions.Right, true, FontStyles.Bold)
+                    : UIThemeConfig.CreateDigitsText(rRt, "NewVal", newValText, 20f, newValColor, TextAlignmentOptions.Right);
+                newValTmp.textWrappingMode = TextWrappingModes.NoWrap;
                 newValTmp.rectTransform.anchorMin = new Vector2(0f, 0f);
                 newValTmp.rectTransform.anchorMax = new Vector2(0.28f, 1f);
                 newValTmp.rectTransform.offsetMin = Vector2.zero;
@@ -344,7 +352,10 @@ namespace Game.UI.Modals
                 nameTmp.rectTransform.offsetMin = Vector2.zero;
                 nameTmp.rectTransform.offsetMax = Vector2.zero;
 
-                var curValTmp = UIThemeConfig.CreateDigitsText(rRt, "CurVal", curValText, 19f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left);
+                var curValTmp = curIsLabel
+                    ? UIThemeConfig.CreateText(rRt, "CurVal", curValText, 18f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, true, FontStyles.Bold)
+                    : UIThemeConfig.CreateDigitsText(rRt, "CurVal", curValText, 19f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left);
+                curValTmp.textWrappingMode = TextWrappingModes.NoWrap;
                 curValTmp.rectTransform.anchorMin = new Vector2(0.71f, 0f);
                 curValTmp.rectTransform.anchorMax = new Vector2(1f, 1f);
                 curValTmp.rectTransform.offsetMin = new Vector2(8f, 0f);

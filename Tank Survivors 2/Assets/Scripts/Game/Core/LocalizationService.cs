@@ -135,6 +135,8 @@ namespace Game.Core
             ["stat_TurnSpeed"] = new[] { "Поворот башни", "Turret Speed", "Kule Hızı" },
             ["stat_BlastRadius"] = new[] { "Радиус взрыва", "Blast Radius", "Patlama Alanı" },
             ["stat_ScrapGain"] = new[] { "Добыча лома", "Scrap Gain", "Hurda Kazancı" },
+            ["stat_val_instant"] = new[] { "МГН.", "INST", "ANLIK" },
+            ["stat_val_pierce_all"] = new[] { "ВСЕ", "ALL", "TÜM" },
 
             // Ангар и табы
             ["tab_operations"] = new[] { "ВЫСАДКА", "OPERATIONS", "OPERASYONLAR" },
