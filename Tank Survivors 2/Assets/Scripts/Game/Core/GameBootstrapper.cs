@@ -23,6 +23,7 @@ namespace Game.Core
         public PoolService Pools => poolService;
         public AudioService Audio => audioService;
         public DroneService Drones { get; private set; }
+        public SkillTreeService SkillTree { get; private set; }
         public SpatialHashGridXZ EnemyGrid { get; } = new SpatialHashGridXZ(4f);
         public AppState CurrentState { get; private set; } = AppState.Boot;
 
@@ -55,6 +56,8 @@ namespace Game.Core
 
         private void OnDestroy()
         {
+            SkillTree?.Dispose();
+            SkillTree = null;
             Drones?.Dispose();
             Drones = null;
             if (platformService != null)
@@ -76,6 +79,7 @@ namespace Game.Core
             LocalizationService.Initialize(platformService);
             audioService.Initialize(platformService);
             EnsureDroneServiceInitialized(null);
+            EnsureSkillTreeServiceInitialized(null);
             SetAppState(AppState.HangarHub);
             OnBootServicesReady?.Invoke();
             platformService.NotifyGameReady();
@@ -88,6 +92,15 @@ namespace Game.Core
                 ? catalog
                 : Resources.Load<GameCatalogDatabase>("Configs/GameCatalogDatabase");
             Drones = new DroneService(resolved, platformService);
+        }
+
+        public void EnsureSkillTreeServiceInitialized(GameCatalogDatabase catalog)
+        {
+            if (SkillTree != null) return;
+            GameCatalogDatabase resolved = catalog != null
+                ? catalog
+                : Resources.Load<GameCatalogDatabase>("Configs/GameCatalogDatabase");
+            SkillTree = new SkillTreeService(resolved, platformService);
         }
 
         public void SetAppState(AppState newState)

@@ -186,4 +186,19 @@ namespace Game.Core
         public int Level;
         public int MasteryLevel;
     }
+
+    public struct SkillTreeNodeUnlockedEvent
+    {
+        public string PartId;
+    }
+
+    public struct SkillTreeRarityBoostChangedEvent
+    {
+        public string PartId;
+        public int Level;
+    }
+
+    public struct SkillTreeStateChangedEvent
+    {
+    }
 }

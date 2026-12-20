@@ -70,6 +70,7 @@ namespace Game.Core
         public YandexShopService YandexShop { get; private set; }
         public DialogueDirector Dialogues { get; private set; }
         public DroneService Drones => GameBootstrapper.Instance != null ? GameBootstrapper.Instance.Drones : null;
+        public SkillTreeService SkillTree => GameBootstrapper.Instance != null ? GameBootstrapper.Instance.SkillTree : null;
         public RunStatsCalculator Stats { get; } = new RunStatsCalculator();
 
         public ModularTankAssembler TankAssembler { get; private set; }
@@ -117,6 +118,9 @@ namespace Game.Core
         private readonly List<int> _pickedCardStacks = new List<int>(24);
         private readonly List<UpgradeCardData> _currentCardChoices = new List<UpgradeCardData>(3);
         private readonly List<TankPartData> _partPoolBuffer = new List<TankPartData>(64);
+        private readonly List<string> _runUnlockedHullIds = new List<string>(16);
+        private readonly List<string> _runUnlockedTurretIds = new List<string>(12);
+        private readonly List<string> _runUnlockedWeaponIds = new List<string>(24);
         private readonly List<RuntimeDialogueLine> _dialogueLinesBuffer = new List<RuntimeDialogueLine>(6);
         private readonly HashSet<string> _shownEndlessBossIdsThisRun = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
         private readonly int[] _abilityHitBuffer = new int[64];
@@ -216,6 +220,8 @@ namespace Game.Core
             Dialogues ??= new DialogueDirector(boot.Platform);
             boot.EnsureDroneServiceInitialized(catalog);
             Drones?.SyncFromSaves(saveIfChanged: true);
+            boot.EnsureSkillTreeServiceInitialized(catalog);
+            SkillTree?.SyncFromSaves(saveIfChanged: true);
             Skins.RefreshFromSaves();
             if (boot.YandexPlatform != null)
             {
@@ -441,6 +447,7 @@ namespace Game.Core
             _pickedCards.Clear();
             _pickedCardStacks.Clear();
             _shownEndlessBossIdsThisRun.Clear();
+            RefreshRunLootPools();
             RunTime = 0f;
             RunLevel = 1;
             CurrentXp = 0f;
@@ -1793,23 +1800,143 @@ namespace Game.Core
             }
         }
 
+        private void RefreshRunLootPools()
+        {
+            SkillTreeService tree = SkillTree;
+            if (tree == null)
+            {
+                _runUnlockedHullIds.Clear();
+                _runUnlockedTurretIds.Clear();
+                _runUnlockedWeaponIds.Clear();
+                return;
+            }
+            tree.SyncFromSaves(saveIfChanged: false);
+            tree.FillUnlockedArchetypesNonAlloc(PartSlotType.Hull, _runUnlockedHullIds);
+            tree.FillUnlockedArchetypesNonAlloc(PartSlotType.Turret, _runUnlockedTurretIds);
+            tree.FillUnlockedArchetypesNonAlloc(PartSlotType.Weapon, _runUnlockedWeaponIds);
+        }
+
         private TankPartData RollPartForDrop(bool guaranteeHigh)
         {
             if (catalog == null) return null;
-            Rarity r = RollRarity(guaranteeHigh);
-            if (_hasActiveChallenge && _activeChallengeDef.HasMaxPartRarityLimit && r > _activeChallengeDef.MaxPartRarity)
-            {
-                r = _activeChallengeDef.MaxPartRarity;
-            }
-            _partPoolBuffer.Clear();
 
+            bool hasRarityCap = _hasActiveChallenge && _activeChallengeDef.HasMaxPartRarityLimit;
+            Rarity maxAllowed = hasRarityCap ? _activeChallengeDef.MaxPartRarity : Rarity.Mythic;
+
+            SkillTreeService tree = SkillTree;
             int slotRoll = Random.Range(0, 3);
+
+            if (tree != null)
+            {
+                List<string> unlockedArchs = slotRoll switch
+                {
+                    0 => _runUnlockedHullIds,
+                    1 => _runUnlockedTurretIds,
+                    _ => _runUnlockedWeaponIds
+                };
+
+                if (unlockedArchs.Count == 0)
+                {
+                    RefreshRunLootPools();
+                }
+
+                if (unlockedArchs.Count > 0)
+                {
+                    string chosenArch = unlockedArchs[Random.Range(0, unlockedArchs.Count)];
+                    Rarity rolledRarity = RollRarityForPart(chosenArch, guaranteeHigh);
+                    if (rolledRarity > maxAllowed) rolledRarity = maxAllowed;
+
+                    TankPartData exact = tree.GetExactPartForRarity(chosenArch, rolledRarity);
+                    if (exact != null && tree.IsPartUnlocked(exact.partId))
+                    {
+                        return exact;
+                    }
+
+                    // Если у выбранного архетипа нет ассета этой редкости (напр., новые корпуса имеют только Mythic),
+                    // не выдаём бесплатный Mythic на низком ролле: берём ближайший <= rolledRarity или другую открытую деталь этой редкости.
+                    TankPartData lower = tree.GetBestAvailablePartAtOrBelow(chosenArch, rolledRarity);
+                    if (lower != null && tree.IsPartUnlocked(lower.partId))
+                    {
+                        return lower;
+                    }
+
+                    _partPoolBuffer.Clear();
+                    if (slotRoll == 0) CollectUnlockedPartsOfRarity(catalog.hulls, rolledRarity, tree);
+                    else if (slotRoll == 1) CollectUnlockedPartsOfRarity(catalog.turrets, rolledRarity, tree);
+                    else CollectUnlockedPartsOfRarity(catalog.weapons, rolledRarity, tree);
+
+                    if (_partPoolBuffer.Count > 0)
+                    {
+                        return _partPoolBuffer[Random.Range(0, _partPoolBuffer.Count)];
+                    }
+
+                    // Безопасный fallback: любая открытая деталь слота не выше maxAllowed
+                    _partPoolBuffer.Clear();
+                    if (slotRoll == 0) CollectUnlockedPartsUpToRarity(catalog.hulls, maxAllowed, tree);
+                    else if (slotRoll == 1) CollectUnlockedPartsUpToRarity(catalog.turrets, maxAllowed, tree);
+                    else CollectUnlockedPartsUpToRarity(catalog.weapons, maxAllowed, tree);
+
+                    if (_partPoolBuffer.Count > 0)
+                    {
+                        return _partPoolBuffer[Random.Range(0, _partPoolBuffer.Count)];
+                    }
+                }
+
+                // Крайний fallback на базовые детали (Tracked / StandardTurret / Kinetic)
+                _partPoolBuffer.Clear();
+                CollectBaseBranchPartsUpToRarity(catalog.weapons, maxAllowed);
+                if (_partPoolBuffer.Count > 0) return _partPoolBuffer[Random.Range(0, _partPoolBuffer.Count)];
+                return catalog.defaultWeapon;
+            }
+
+            // Fallback если SkillTreeService отсутствует
+            Rarity r = RollRarity(guaranteeHigh);
+            if (r > maxAllowed) r = maxAllowed;
+            _partPoolBuffer.Clear();
             if (slotRoll == 0) CollectPartsOfRarity(catalog.hulls, r);
             else if (slotRoll == 1) CollectPartsOfRarity(catalog.turrets, r);
             else CollectPartsOfRarity(catalog.weapons, r);
-
             if (_partPoolBuffer.Count == 0) CollectPartsOfRarity(catalog.weapons, Rarity.Common);
-            return _partPoolBuffer.Count > 0 ? _partPoolBuffer[Random.Range(0, _partPoolBuffer.Count)] : null;
+            return _partPoolBuffer.Count > 0 ? _partPoolBuffer[Random.Range(0, _partPoolBuffer.Count)] : catalog.defaultWeapon;
+        }
+
+        private void CollectUnlockedPartsOfRarity<T>(List<T> source, Rarity r, SkillTreeService tree) where T : TankPartData
+        {
+            if (source == null) return;
+            for (int i = 0; i < source.Count; i++)
+            {
+                T part = source[i];
+                if (part != null && part.rarity == r && tree.IsPartUnlocked(part.partId))
+                {
+                    _partPoolBuffer.Add(part);
+                }
+            }
+        }
+
+        private void CollectUnlockedPartsUpToRarity<T>(List<T> source, Rarity maxAllowed, SkillTreeService tree) where T : TankPartData
+        {
+            if (source == null) return;
+            for (int i = 0; i < source.Count; i++)
+            {
+                T part = source[i];
+                if (part != null && part.rarity <= maxAllowed && tree.IsPartUnlocked(part.partId))
+                {
+                    _partPoolBuffer.Add(part);
+                }
+            }
+        }
+
+        private void CollectBaseBranchPartsUpToRarity<T>(List<T> source, Rarity maxAllowed) where T : TankPartData
+        {
+            if (source == null) return;
+            for (int i = 0; i < source.Count; i++)
+            {
+                T part = source[i];
+                if (part != null && part.rarity <= maxAllowed && SkillTreeService.IsBaseBranch(part.branch))
+                {
+                    _partPoolBuffer.Add(part);
+                }
+            }
         }
 
         private void CollectPartsOfRarity<T>(List<T> source, Rarity r) where T : TankPartData
@@ -1819,6 +1946,56 @@ namespace Game.Core
             {
                 if (source[i] != null && source[i].rarity == r) _partPoolBuffer.Add(source[i]);
             }
+        }
+
+        private Rarity RollRarityForPart(string partId, bool guaranteedHigh)
+        {
+            SkillTreeService tree = SkillTree;
+            float highMult = tree != null ? tree.GetHighRarityWeightMultiplier(partId) : 1f;
+            if (highMult <= 1.0001f)
+            {
+                return RollRarity(guaranteedHigh);
+            }
+
+            if (guaranteedHigh)
+            {
+                // На гарантированно высоком дропе (босс/мини-босс) бонус повышает веса Legendary и Mythic без 100% гарантии Mythic.
+                float legMult = 1f + (highMult - 1f) * 0.5f;
+                float wE = 0.55f;
+                float wL = 0.29f * legMult;
+                float wM = 0.16f * highMult;
+                float total = wE + wL + wM;
+                float roll = Random.value * total;
+                if (roll < wM) return Rarity.Mythic;
+                if (roll < wM + wL) return Rarity.Legendary;
+                return Rarity.Epic;
+            }
+
+            float timeBoost = Mathf.Clamp01(RunTime / 900f) * 0.25f;
+            float bM = 0.02f + timeBoost * 0.15f;
+            float bL = (0.09f + timeBoost * 0.25f) - bM;
+            float bE = (0.22f + timeBoost * 0.35f) - (bM + bL);
+            float bR = Mathf.Max(0.01f, 0.46f - (bM + bL + bE));
+            float bU = 0.28f;
+            float bC = 0.26f;
+
+            float boostM = bM * highMult;
+            float boostL = bL * highMult;
+            float boostE = bE * highMult;
+            float boostR = bR * highMult;
+            float sum = bC + bU + boostR + boostE + boostL + boostM;
+
+            float r = Random.value * sum;
+            if (r < boostM) return Rarity.Mythic;
+            r -= boostM;
+            if (r < boostL) return Rarity.Legendary;
+            r -= boostL;
+            if (r < boostE) return Rarity.Epic;
+            r -= boostE;
+            if (r < boostR) return Rarity.Rare;
+            r -= boostR;
+            if (r < bU) return Rarity.Uncommon;
+            return Rarity.Common;
         }
 
         private Rarity RollRarity(bool guaranteedHigh)
@@ -1911,12 +2088,14 @@ namespace Game.Core
         {
             FeatureUnlocks?.RefreshFromSaves();
             Drones?.SyncFromSaves(saveIfChanged: false);
+            SkillTree?.SyncFromSaves(saveIfChanged: false);
             SpecialChallenges?.RefreshFromSaves();
             Achievements?.RefreshFromSaves();
             Achievements?.PerformRetroSync(saveIfChanged: false, emitToasts: false);
             YandexShop?.SyncLegacyOwnershipWithSaves();
             EventBus.Publish(new ChallengeStateChangedEvent());
             EventBus.Publish(new AchievementStateChangedEvent());
+            EventBus.Publish(new SkillTreeStateChangedEvent());
         }
 
         private void OnApplicationPause(bool paused)
@@ -2088,10 +2267,42 @@ namespace Game.Core
             var boot = GameBootstrapper.Instance;
             if (boot == null || boot.CurrentState != AppState.HangarHub) return;
             if (Dialogues == null || Dialogues.IsPlaying) return;
-            if (YG2.saves == null || !YG2.saves.dronesUnlocked || YG2.saves.hasCompletedDroneHangarTutorial) return;
 
-            Drones?.SyncFromSaves(saveIfChanged: true);
-            Dialogues.TryPlayDroneHangarTutorialDialogue(FeatureUnlocks);
+            if (YG2.saves != null && YG2.saves.dronesUnlocked && !YG2.saves.hasCompletedDroneHangarTutorial)
+            {
+                Drones?.SyncFromSaves(saveIfChanged: true);
+                Dialogues.TryPlayDroneHangarTutorialDialogue(FeatureUnlocks, () => TryStartSkillTreeTutorialIfNeeded());
+                return;
+            }
+
+            TryStartSkillTreeTutorialIfNeeded();
+        }
+
+        public bool TryStartSkillTreeTutorialIfNeeded(System.Action onCompleted = null)
+        {
+            var boot = GameBootstrapper.Instance;
+            if (boot == null || boot.CurrentState != AppState.HangarHub)
+            {
+                onCompleted?.Invoke();
+                return false;
+            }
+            if (Dialogues == null || Dialogues.IsPlaying)
+            {
+                onCompleted?.Invoke();
+                return false;
+            }
+            if (FeatureUnlocks == null || !FeatureUnlocks.IsUnlocked(GameFeatureId.SkillTree))
+            {
+                onCompleted?.Invoke();
+                return false;
+            }
+            if (YG2.saves == null || YG2.saves.hasSeenSkillTreeTutorial)
+            {
+                onCompleted?.Invoke();
+                return false;
+            }
+
+            return Dialogues.TryPlaySkillTreeTutorialDialogue(FeatureUnlocks, onCompleted);
         }
 
 #if UNITY_EDITOR
@@ -2128,6 +2339,44 @@ namespace Game.Core
         {
             FeatureUnlocks?.DebugSimulateMission1Completed();
             Debug.Log("[FeatureUnlocks] Mission 1 completion simulated. EndlessMode & SpecialChallenges unlocked.");
+        }
+
+        [ContextMenu("Skill Tree/Simulate Mission 2 Completed (Test)")]
+        private void ContextSimulateMission2Completed()
+        {
+            if (YG2.saves == null) return;
+            if (YG2.saves.completedLevelIds == null) YG2.saves.completedLevelIds = new List<string>();
+            if (catalog != null && catalog.levels != null)
+            {
+                for (int i = 0; i < catalog.levels.Count; i++)
+                {
+                    LevelConfigData lvl = catalog.levels[i];
+                    if (lvl != null && !lvl.isEndlessMode && lvl.levelIndex <= 1 && !string.IsNullOrEmpty(lvl.levelId))
+                    {
+                        if (!YG2.saves.completedLevelIds.Contains(lvl.levelId))
+                            YG2.saves.completedLevelIds.Add(lvl.levelId);
+                    }
+                }
+            }
+            if (YG2.saves.highestUnlockedLevelIndex < 2) YG2.saves.highestUnlockedLevelIndex = 2;
+            YG2.saves.endlessModeUnlocked = true;
+            FeatureUnlocks?.EvaluateUnlocks(saveIfPersistedFlagsChanged: false, emitEventsOnNewUnlocks: true);
+            GameBootstrapper.Instance?.Platform?.SaveProgress(true);
+            Debug.Log("[SkillTree] Mission 2 completion simulated. SkillTree unlocked = " + (FeatureUnlocks?.IsSkillTreeUnlocked ?? false));
+        }
+
+        [ContextMenu("Skill Tree/Unlock All Nodes (Test)")]
+        private void ContextSkillTreeUnlockAll()
+        {
+            SkillTree?.DebugUnlockAllNodes();
+            Debug.Log("[SkillTree] All experimental nodes unlocked for test.");
+        }
+
+        [ContextMenu("Skill Tree/Reset All Nodes & Tutorial (Test)")]
+        private void ContextSkillTreeResetAll()
+        {
+            SkillTree?.DebugResetAllNodes();
+            Debug.Log("[SkillTree] All nodes and tutorial flag reset.");
         }
 
         [ContextMenu("Feature Unlocks/Reset Unlock Notifications (Test)")]

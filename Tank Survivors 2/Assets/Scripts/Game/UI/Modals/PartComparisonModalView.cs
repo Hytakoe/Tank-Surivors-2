@@ -267,10 +267,10 @@ namespace Game.UI.Modals
 
             TankWeaponData newWeapon = newPart as TankWeaponData;
             TankWeaponData curWeapon = curPart as TankWeaponData;
-            bool newIsRail = newWeapon != null && newWeapon.fireMode == WeaponFireMode.HitscanRailBeam;
-            bool curIsRail = curWeapon != null && curWeapon.fireMode == WeaponFireMode.HitscanRailBeam;
             bool newIsLaser = newWeapon != null && IsLaserWeapon(newWeapon);
             bool curIsLaser = curWeapon != null && IsLaserWeapon(curWeapon);
+            bool newIsRail = newWeapon != null && newWeapon.fireMode == WeaponFireMode.HitscanRailBeam && !newIsLaser;
+            bool curIsRail = curWeapon != null && curWeapon.fireMode == WeaponFireMode.HitscanRailBeam && !curIsLaser;
             bool newIsInstant = newIsRail || newIsLaser;
             bool curIsInstant = curIsRail || curIsLaser;
             bool anyRail = newIsRail || curIsRail;

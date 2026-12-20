@@ -7,10 +7,10 @@
         false,
         false
     ],
-    "idSave": 2206,
+    "idSave": 2219,
     "schemaVersion": 1,
-    "scrapBalance": 10290,
-    "droneShards": 155,
+    "scrapBalance": 10050,
+    "droneShards": 109,
     "metaUpgradeIds": [
         "meta_armor_hull",
         "meta_ordnance",
@@ -69,13 +69,13 @@
     ],
     "endlessModeUnlocked": true,
     "tutorialCompleted": true,
-    "shownFeatureUnlockMask": 44,
+    "shownFeatureUnlockMask": 108,
     "completedChallengeIds": [],
     "claimedChallengeRewardIds": [],
     "hasVisitedChallengesScreen": true,
     "totalEnemiesKilled": 1690,
     "totalBossesKilled": 6,
-    "totalDecorDestroyed": 257,
+    "totalDecorDestroyed": 259,
     "totalScrapCollected": 2181,
     "bestEndlessSeconds": 122,
     "totalMissionVictories": 2,
@@ -163,6 +163,14 @@
             "masteryLevel": 5
         }
     ],
+    "skillTreeNodes": [
+        {
+            "partId": "barrel_laser_beam",
+            "unlocked": true,
+            "rarityBoostLevel": 5
+        }
+    ],
+    "hasSeenSkillTreeTutorial": true,
     "bestScore": 39870,
     "bestSurvivalTime": 1203.3499755859375,
     "bestKills": 1444,

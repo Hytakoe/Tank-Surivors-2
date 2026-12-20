@@ -300,6 +300,58 @@ namespace Game.Dialogue
             return TryPlayRuntimeSequence(null, _droneDialogueBuffer, false, onCompleted);
         }
 
+        public bool TryPlaySkillTreeTutorialDialogue(FeatureUnlockService unlocks, Action onCompleted = null)
+        {
+            if (YG2.saves == null || YG2.saves.hasSeenSkillTreeTutorial || IsPlaying)
+            {
+                onCompleted?.Invoke();
+                return false;
+            }
+            if (unlocks != null && !unlocks.IsUnlocked(GameFeatureId.SkillTree))
+            {
+                onCompleted?.Invoke();
+                return false;
+            }
+
+            if (unlocks != null)
+            {
+                unlocks.MarkSkillTreeTutorialSeen();
+            }
+            else
+            {
+                YG2.saves.hasSeenSkillTreeTutorial = true;
+                _platform?.SaveProgress(true);
+            }
+
+            _droneDialogueBuffer.Clear();
+            _droneDialogueBuffer.Add(new RuntimeDialogueLine
+            {
+                SpeakerNameLocKey = "speaker_commander_name",
+                SpeakerRoleLocKey = "speaker_commander_role",
+                TextLocKey = "skill_tree_tut_line1",
+                PortraitKey = DialoguePortraitProvider.CommanderNeutral,
+                AccentColor = DefaultCyan
+            });
+            _droneDialogueBuffer.Add(new RuntimeDialogueLine
+            {
+                SpeakerNameLocKey = "speaker_engineer_name",
+                SpeakerRoleLocKey = "speaker_engineer_role",
+                TextLocKey = "skill_tree_tut_line2",
+                PortraitKey = DialoguePortraitProvider.EngineerNeutral,
+                AccentColor = DefaultGold
+            });
+            _droneDialogueBuffer.Add(new RuntimeDialogueLine
+            {
+                SpeakerNameLocKey = "speaker_engineer_name",
+                SpeakerRoleLocKey = "speaker_engineer_role",
+                TextLocKey = "skill_tree_tut_line3",
+                PortraitKey = DialoguePortraitProvider.EngineerHappy,
+                AccentColor = DefaultGreen
+            });
+
+            return TryPlayRuntimeSequence(null, _droneDialogueBuffer, false, onCompleted);
+        }
+
         private void EmitCurrentLine()
         {
             if (!_usingRuntimeLines && _activeSequence != null)

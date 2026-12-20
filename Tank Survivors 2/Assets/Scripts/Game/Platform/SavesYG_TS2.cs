@@ -12,6 +12,14 @@ namespace YG
         public int masteryLevel = 0;
     }
 
+    [Serializable]
+    public class SkillTreeNodeProgress
+    {
+        public string partId = "";
+        public bool unlocked = false;
+        public int rarityBoostLevel = 0;
+    }
+
     /// <summary>
     /// Расширение облачных и локальных сохранений YG2 для Tank Survivors 2.
     /// </summary>
@@ -78,6 +86,10 @@ namespace YG
         // Прогресс и экипировка боевых дронов (JsonUtility-совместимый формат)
         public string equippedDroneId = "";
         public List<DroneProgressEntry> droneProgress = new List<DroneProgressEntry>();
+
+        // Дерево навыков / Технологий (JsonUtility-совместимый формат)
+        public List<SkillTreeNodeProgress> skillTreeNodes = new List<SkillTreeNodeProgress>();
+        public bool hasSeenSkillTreeTutorial = false;
 
         // Рекорды и статистика
         public int bestScore = 0;

@@ -142,8 +142,8 @@ namespace Game.Meta
             new FeatureDefinition(
                 GameFeatureId.SkillTree,
                 FeatureUnlockRuleType.CompletedStoryMission,
-                requiredStoryMissionNumber: 2, // Задел под Этап 5 (можно поменять на нужную сюжетную миссию)
-                isImplementedInUi: false,
+                requiredStoryMissionNumber: 2,
+                isImplementedInUi: true,
                 showUnlockNotification: true,
                 nameKey: "feature_skill_tree_name",
                 descriptionKey: "feature_skill_tree_desc",
@@ -173,7 +173,11 @@ namespace Game.Meta
         public bool HasCompletedDroneHangarTutorial =>
             YG2.saves != null && YG2.saves.hasCompletedDroneHangarTutorial;
 
+        public bool HasSeenSkillTreeTutorial =>
+            YG2.saves != null && YG2.saves.hasSeenSkillTreeTutorial;
+
         public bool AreDronesUnlocked => IsUnlocked(GameFeatureId.Drones);
+        public bool IsSkillTreeUnlocked => IsUnlocked(GameFeatureId.SkillTree);
 
         public FeatureUnlockService(GameCatalogDatabase catalog, IPlatformService platform)
         {
@@ -380,6 +384,13 @@ namespace Game.Meta
             _platform?.SaveProgress(true);
         }
 
+        public void MarkSkillTreeTutorialSeen()
+        {
+            if (YG2.saves == null || YG2.saves.hasSeenSkillTreeTutorial) return;
+            YG2.saves.hasSeenSkillTreeTutorial = true;
+            _platform?.SaveProgress(true);
+        }
+
         // ------------------------------------------------------------------
         // Внутренняя логика оценки правил
         // ------------------------------------------------------------------
@@ -468,6 +479,7 @@ namespace Game.Meta
             YG2.saves.hasPickedUpFirstDroneShard = false;
             YG2.saves.hasSeenDroneShardDialogue = false;
             YG2.saves.hasCompletedDroneHangarTutorial = false;
+            YG2.saves.hasSeenSkillTreeTutorial = false;
             YG2.saves.highestUnlockedLevelIndex = 0;
             if (YG2.saves.completedLevelIds != null)
             {
