@@ -108,6 +108,7 @@ namespace Game.Tank
         private int _currentTargetId = -1;
 
         public bool IsDroneActive => _isActive && _droneData != null;
+        public DroneData ActiveDroneData => _droneData;
         public DroneType ActiveDroneType => _droneType;
         public int ActiveLevel => _level;
         public int ActiveMasteryLevel => _masteryLevel;

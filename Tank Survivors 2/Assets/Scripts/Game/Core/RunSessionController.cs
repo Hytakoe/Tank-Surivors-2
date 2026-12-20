@@ -2034,13 +2034,61 @@ namespace Game.Core
             {
                 IsNewRecord = true;
                 YG2.saves.bestScore = Score;
-                string extraData = Game.Platform.LeaderboardExtraDataHelper.Encode(YG2.saves.equippedTitleId);
+
+                var build = CaptureCurrentRunLeaderboardBuild();
+                string extraData = Game.Platform.LeaderboardExtraDataHelper.Encode(in build);
                 GameBootstrapper.Instance?.Platform?.SubmitLeaderboardScore(Game.Platform.LeaderboardExtraDataHelper.MainLeaderboardName, Score, extraData);
             }
             if (RunTime > YG2.saves.bestSurvivalTime) YG2.saves.bestSurvivalTime = RunTime;
             if (Kills > YG2.saves.bestKills) YG2.saves.bestKills = Kills;
             if (RunLevel > YG2.saves.bestRunLevel) YG2.saves.bestRunLevel = RunLevel;
             GameBootstrapper.Instance?.Platform?.SaveProgress(true);
+        }
+
+        private Game.Platform.LeaderboardBuildData CaptureCurrentRunLeaderboardBuild()
+        {
+            TankHullData hull = TankAssembler != null ? TankAssembler.HullData : null;
+            TankTurretData turret = TankAssembler != null ? TankAssembler.TurretData : null;
+            TankWeaponData weapon = TankAssembler != null ? TankAssembler.WeaponData : null;
+            TankSkinData activeSkin = Skins != null ? Skins.ActiveSkin : null;
+
+            string customHex = string.Empty;
+            if (activeSkin != null && activeSkin.isCustomColor && Skins != null)
+            {
+                customHex = ColorUtility.ToHtmlStringRGB(Skins.CustomColor);
+            }
+
+            string droneId = string.Empty;
+            if (DroneController != null && DroneController.IsDroneActive && DroneController.ActiveDroneData != null)
+            {
+                droneId = DroneController.ActiveDroneData.id;
+            }
+            else if (Drones != null)
+            {
+                bool dronesAllowed = FeatureUnlocks == null || FeatureUnlocks.AreDronesUnlocked;
+                if (dronesAllowed)
+                {
+                    DroneData eq = Drones.GetEquippedDrone();
+                    if (eq != null) droneId = eq.id;
+                }
+            }
+
+            return new Game.Platform.LeaderboardBuildData
+            {
+                Version = Game.Platform.LeaderboardExtraDataHelper.CurrentVersion,
+                HasBuild = hull != null || turret != null || weapon != null,
+                TitleId = YG2.saves != null ? YG2.saves.equippedTitleId : string.Empty,
+                FrameId = YG2.saves != null ? YG2.saves.selectedLeaderboardFrameId : string.Empty,
+                SkinId = activeSkin != null ? activeSkin.skinId : string.Empty,
+                CustomColorHex = customHex,
+                DroneId = droneId,
+                HullId = hull != null ? hull.partId : string.Empty,
+                HullRarity = hull != null ? (int)hull.rarity : 0,
+                TurretId = turret != null ? turret.partId : string.Empty,
+                TurretRarity = turret != null ? (int)turret.rarity : 0,
+                WeaponId = weapon != null ? weapon.partId : string.Empty,
+                WeaponRarity = weapon != null ? (int)weapon.rarity : 0
+            };
         }
 
         private void OnSkinChanged(SkinChangedEvent evt)

@@ -58,6 +58,9 @@ namespace Game.Tank
         private bool _hasCustomColorOverride;
         private Color _customColorOverride = Color.white;
         private Color _resolvedBaseTint = Color.white;
+        private Rarity? _hullRarityOverride;
+        private Rarity? _turretRarityOverride;
+        private Rarity? _weaponRarityOverride;
 
         public TankHullData HullData { get; private set; }
         public TankTurretData TurretData { get; private set; }
@@ -288,14 +291,27 @@ namespace Game.Tank
             RefreshAllBaseTints(false);
         }
 
+        public void SetRarityOverrides(Rarity? hullRarity, Rarity? turretRarity, Rarity? weaponRarity)
+        {
+            _hullRarityOverride = hullRarity;
+            _turretRarityOverride = turretRarity;
+            _weaponRarityOverride = weaponRarity;
+            EnsureMpb();
+            RefreshAllBaseTints(false);
+        }
+
+        private Rarity GetEffectiveHullRarity() => _hullRarityOverride ?? (HullData != null ? HullData.rarity : Rarity.Common);
+        private Rarity GetEffectiveTurretRarity() => _turretRarityOverride ?? (TurretData != null ? TurretData.rarity : Rarity.Common);
+        private Rarity GetEffectiveWeaponRarity() => _weaponRarityOverride ?? (WeaponData != null ? WeaponData.rarity : Rarity.Common);
+
         public void SetHitFlash(bool active)
         {
             EnsureMpb();
             Color col = active ? Color.white : _resolvedBaseTint;
-            ApplyTintToRenderers(_hullBaseRenderers, col, HullData != null ? HullData.rarity : Rarity.Common, active);
-            ApplyTintToRenderers(_turretBaseRenderers, col, TurretData != null ? TurretData.rarity : Rarity.Common, active);
+            ApplyTintToRenderers(_hullBaseRenderers, col, GetEffectiveHullRarity(), active);
+            ApplyTintToRenderers(_turretBaseRenderers, col, GetEffectiveTurretRarity(), active);
             SyncTacticalTurretSkinState(col, active);
-            ApplyTintToRenderers(_weaponBaseRenderers, col, WeaponData != null ? WeaponData.rarity : Rarity.Common, active);
+            ApplyTintToRenderers(_weaponBaseRenderers, col, GetEffectiveWeaponRarity(), active);
             if (_auxTurretInstance != null)
             {
                 ApplyTintToRenderers(_auxBaseRenderers, col, Rarity.Mythic, active);
@@ -314,10 +330,10 @@ namespace Game.Tank
                 : Color.white;
 
             Color col = flash ? Color.white : _resolvedBaseTint;
-            ApplyTintToRenderers(_hullBaseRenderers, col, HullData != null ? HullData.rarity : Rarity.Common, flash);
-            ApplyTintToRenderers(_turretBaseRenderers, col, TurretData != null ? TurretData.rarity : Rarity.Common, flash);
+            ApplyTintToRenderers(_hullBaseRenderers, col, GetEffectiveHullRarity(), flash);
+            ApplyTintToRenderers(_turretBaseRenderers, col, GetEffectiveTurretRarity(), flash);
             SyncTacticalTurretSkinState(col, flash);
-            ApplyTintToRenderers(_weaponBaseRenderers, col, WeaponData != null ? WeaponData.rarity : Rarity.Common, flash);
+            ApplyTintToRenderers(_weaponBaseRenderers, col, GetEffectiveWeaponRarity(), flash);
             if (_auxTurretInstance != null)
             {
                 ApplyTintToRenderers(_auxBaseRenderers, col, Rarity.Mythic, flash);
@@ -688,7 +704,7 @@ namespace Game.Tank
         private void SyncTacticalTurretSkinState(Color baseTint, bool flash)
         {
             if (TacticalTurretAnimator == null) return;
-            Rarity rarity = TurretData != null ? TurretData.rarity : Rarity.Common;
+            Rarity rarity = GetEffectiveTurretRarity();
             Color emission = flash ? Color.white * 2.2f : RarityStyles.GetEmissionHdrColor(rarity);
             float skinBlend = ComputeSkinBlend(baseTint, flash);
             TacticalTurretAnimator.SyncSkinState(baseTint, emission, skinBlend, flash);

@@ -25,6 +25,8 @@ namespace Game.Platform
         public int Score;
         public string ExtraData;
         public string TitleId;
+        public string FrameId;
+        public LeaderboardBuildData Build;
         public string UniqueId;
         public bool IsCurrentPlayer;
     }

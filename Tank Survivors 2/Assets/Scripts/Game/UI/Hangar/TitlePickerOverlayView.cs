@@ -209,17 +209,18 @@ namespace Game.UI.Hangar
             Color border = isEquipped ? UIThemeConfig.HpGreen : (string.IsNullOrEmpty(titleId) ? UIThemeConfig.BorderSubtle : accent);
             var row = UIThemeConfig.CreatePanel(_contentRt, "TitleRow_" + (string.IsNullOrEmpty(titleId) ? "none" : titleId), isEquipped ? EquippedBg : NormalBg, border, true, true);
             var le = row.gameObject.AddComponent<LayoutElement>();
-            le.preferredHeight = 56f;
-            le.minHeight = 56f;
+            le.preferredHeight = 64f;
+            le.minHeight = 64f;
             _rows.Add(row.gameObject);
 
             if (!string.IsNullOrEmpty(titleId)) UIThemeConfig.CreateRarityStrip(row.transform, accent, 6f, 3f);
 
-            var lbl = UIThemeConfig.CreateText(row.transform, "Name", displayText, 19f, accent, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            var lbl = UIThemeConfig.CreateText(row.transform, "Name", displayText, 19f, accent, TextAlignmentOptions.MidlineLeft, true, FontStyles.Bold);
             lbl.enableAutoSizing = true;
-            lbl.fontSizeMin = 13f;
+            lbl.fontSizeMin = 12f;
             lbl.fontSizeMax = 19f;
-            lbl.textWrappingMode = TextWrappingModes.NoWrap;
+            lbl.textWrappingMode = TextWrappingModes.Normal;
+            lbl.maxVisibleLines = 2;
             lbl.rectTransform.anchorMin = new Vector2(0f, 0f);
             lbl.rectTransform.anchorMax = new Vector2(0.70f, 1f);
             lbl.rectTransform.offsetMin = new Vector2(18f, 4f);

@@ -72,6 +72,9 @@ namespace Game.Platform
         private bool _dirtyPendingCloudSave;
         private bool _lastObservedAuth;
         private bool _hasObservedAuth;
+        private string _lastSubmittedLeaderboardName = string.Empty;
+        private string _lastSubmittedExtraData = string.Empty;
+        private int _lastSubmittedScore;
 
         public bool IsInitialized => _isInitialized;
         public bool IsMobile => YG2.envir != null && (YG2.envir.isMobile || YG2.envir.isTablet);
@@ -273,6 +276,7 @@ namespace Game.Platform
             if (YG2.saves.achievementClaimedTiers == null) YG2.saves.achievementClaimedTiers = new List<int>();
             if (YG2.saves.unlockedTitleIds == null) YG2.saves.unlockedTitleIds = new List<string>();
             if (YG2.saves.equippedTitleId == null) YG2.saves.equippedTitleId = string.Empty;
+            if (YG2.saves.selectedLeaderboardFrameId == null) YG2.saves.selectedLeaderboardFrameId = string.Empty;
         }
 
         public void NotifyGameReady()
@@ -702,6 +706,49 @@ namespace Game.Platform
         public void SubmitLeaderboardScore(string leaderboardName, int score, string extraData)
         {
             if (string.IsNullOrEmpty(leaderboardName) || score <= 0) return;
+
+            _lastSubmittedLeaderboardName = leaderboardName;
+            _lastSubmittedExtraData = extraData ?? string.Empty;
+            _lastSubmittedScore = score;
+
+            // Обновляем локальную запись в кэше без сброса кэша и без лишних запросов getEntries()
+            if (_lbCache.TryGetValue(leaderboardName, out CachedLeaderboard cached) && cached.HasValue)
+            {
+                LeaderboardExtraDataHelper.TryParse(_lastSubmittedExtraData, out LeaderboardBuildData submittedBuild);
+                string liveTitle = YG2.saves != null ? YG2.saves.equippedTitleId : submittedBuild.TitleId;
+                string liveFrame = YG2.saves != null ? YG2.saves.selectedLeaderboardFrameId : submittedBuild.FrameId;
+                submittedBuild.TitleId = liveTitle;
+                submittedBuild.FrameId = liveFrame;
+
+                if (cached.HasValue && cached.Snapshot.HasCurrentPlayer)
+                {
+                    var cur = cached.Snapshot.CurrentPlayer;
+                    if (score >= cur.Score) cur.Score = score;
+                    cur.ExtraData = _lastSubmittedExtraData;
+                    cur.TitleId = liveTitle;
+                    cur.FrameId = liveFrame;
+                    cur.Build = submittedBuild;
+                    cached.Snapshot.CurrentPlayer = cur;
+                }
+
+                if (cached.Snapshot.TopPlayers != null)
+                {
+                    for (int i = 0; i < cached.Snapshot.TopPlayers.Length; i++)
+                    {
+                        if (!cached.Snapshot.TopPlayers[i].IsCurrentPlayer) continue;
+                        var entry = cached.Snapshot.TopPlayers[i];
+                        if (score >= entry.Score) entry.Score = score;
+                        entry.ExtraData = _lastSubmittedExtraData;
+                        entry.TitleId = liveTitle;
+                        entry.FrameId = liveFrame;
+                        entry.Build = submittedBuild;
+                        cached.Snapshot.TopPlayers[i] = entry;
+                    }
+                }
+
+                _lbCache[leaderboardName] = cached;
+            }
+
             if (!string.IsNullOrEmpty(extraData))
             {
                 YG2.SetLeaderboard(leaderboardName, score, extraData);
@@ -786,6 +833,7 @@ namespace Game.Platform
             LeaderboardSnapshot snap = new LeaderboardSnapshot();
             string localPlayerId = ReadPlayerIdSafe();
             string localEquippedTitle = YG2.saves != null ? YG2.saves.equippedTitleId : string.Empty;
+            string localSelectedFrame = YG2.saves != null ? YG2.saves.selectedLeaderboardFrameId : string.Empty;
 
             if (data != null && data.players != null)
             {
@@ -803,7 +851,7 @@ namespace Game.Platform
 
                     string extra = ReadExtraData(p);
                     string uid = ReadUniqueId(p);
-                    LeaderboardExtraDataHelper.TryParseTitleId(extra, out string parsedTitle);
+                    LeaderboardExtraDataHelper.TryParse(extra, out LeaderboardBuildData parsedBuild);
                     bool isLocal =
                         (!string.IsNullOrEmpty(localPlayerId) && !string.IsNullOrEmpty(uid) && string.Equals(uid, localPlayerId, StringComparison.Ordinal)) ||
                         (currentRank > 0 && p.rank == currentRank && p.score == currentScore);
@@ -814,7 +862,9 @@ namespace Game.Platform
                         PlayerName = string.IsNullOrEmpty(p.name) || p.name == "no data" ? "-" : p.name,
                         Score = p.score,
                         ExtraData = extra,
-                        TitleId = isLocal ? localEquippedTitle : parsedTitle,
+                        TitleId = isLocal ? localEquippedTitle : parsedBuild.TitleId,
+                        FrameId = isLocal ? localSelectedFrame : parsedBuild.FrameId,
+                        Build = parsedBuild,
                         UniqueId = uid,
                         IsCurrentPlayer = isLocal
                     });
@@ -824,6 +874,7 @@ namespace Game.Platform
                 if (data.currentPlayer != null && data.currentPlayer.rank > 0)
                 {
                     string curExtra = ReadCurrentPlayerExtraData(data.currentPlayer);
+                    LeaderboardExtraDataHelper.TryParse(curExtra, out LeaderboardBuildData curParsedBuild);
                     snap.HasCurrentPlayer = true;
                     snap.CurrentPlayer = new LeaderboardEntryInfo
                     {
@@ -832,6 +883,8 @@ namespace Game.Platform
                         Score = data.currentPlayer.score,
                         ExtraData = curExtra,
                         TitleId = localEquippedTitle,
+                        FrameId = localSelectedFrame,
+                        Build = curParsedBuild,
                         UniqueId = localPlayerId,
                         IsCurrentPlayer = true
                     };
@@ -842,8 +895,298 @@ namespace Game.Platform
                 snap.TopPlayers = Array.Empty<LeaderboardEntryInfo>();
             }
 
+#if UNITY_EDITOR
+            InjectEditorMockLeaderboardIfEmpty(ref snap, localEquippedTitle, localSelectedFrame);
+#endif
+
             return snap;
         }
+
+#if UNITY_EDITOR
+        private void InjectEditorMockLeaderboardIfEmpty(ref LeaderboardSnapshot snap, string localTitle, string localFrame)
+        {
+            // В редакторе без реальных extraData v2 добавляем 3 тестовые записи (2 v2 + 1 legacy v1)
+            bool hasAnyV2 = false;
+            if (snap.TopPlayers != null)
+            {
+                for (int i = 0; i < snap.TopPlayers.Length; i++)
+                {
+                    if (snap.TopPlayers[i].Build.HasBuild)
+                    {
+                        hasAnyV2 = true;
+                        break;
+                    }
+                }
+            }
+            if (hasAnyV2) return;
+
+            var catalog = Game.Core.RunSessionController.Instance != null ? Game.Core.RunSessionController.Instance.Catalog : null;
+            if (catalog == null) return;
+
+            var walkerHull = FindMockHull(catalog, Game.Data.HullLocomotionType.Walker, Game.Data.Rarity.Legendary);
+            var hoverHull = FindMockHull(catalog, Game.Data.HullLocomotionType.Hover, Game.Data.Rarity.Mythic);
+            var tacticalTurret = FindMockTurret(catalog, true, Game.Data.Rarity.Epic);
+            var stdTurret = FindMockTurret(catalog, false, Game.Data.Rarity.Legendary);
+            var laserWeapon = FindMockWeapon(catalog, Game.Data.PartBranch.Laser, Game.Data.Rarity.Mythic);
+            var rocketWeapon = FindMockWeapon(catalog, Game.Data.PartBranch.Rocket, Game.Data.Rarity.Legendary);
+
+            string voltaId = FindMockDroneId(catalog, Game.Data.DroneType.Storm, "volta");
+            string kiraId = FindMockDroneId(catalog, Game.Data.DroneType.Flamer, "kira");
+            string architectFrame = FindMockSecretSkinId(catalog, "architect", 0);
+            string ruslanFrame = FindMockSecretSkinId(catalog, "ruslan", 1);
+            string customSkinId = FindMockCustomSkinId(catalog);
+
+            var mock1Build = new LeaderboardBuildData
+            {
+                Version = LeaderboardExtraDataHelper.CurrentVersion,
+                HasBuild = true,
+                TitleId = "title_titan_slayer",
+                FrameId = architectFrame,
+                SkinId = !string.IsNullOrEmpty(architectFrame) ? architectFrame : "skin_default",
+                CustomColorHex = string.Empty,
+                DroneId = voltaId,
+                HullId = walkerHull != null ? walkerHull.partId : string.Empty,
+                HullRarity = walkerHull != null ? (int)walkerHull.rarity : (int)Game.Data.Rarity.Legendary,
+                TurretId = tacticalTurret != null ? tacticalTurret.partId : string.Empty,
+                TurretRarity = tacticalTurret != null ? (int)tacticalTurret.rarity : (int)Game.Data.Rarity.Epic,
+                WeaponId = laserWeapon != null ? laserWeapon.partId : string.Empty,
+                WeaponRarity = laserWeapon != null ? (int)laserWeapon.rarity : (int)Game.Data.Rarity.Mythic
+            };
+            string mock1Extra = LeaderboardExtraDataHelper.Encode(in mock1Build);
+
+            var mock2Build = new LeaderboardBuildData
+            {
+                Version = LeaderboardExtraDataHelper.CurrentVersion,
+                HasBuild = true,
+                TitleId = "title_veteran",
+                FrameId = ruslanFrame,
+                SkinId = !string.IsNullOrEmpty(customSkinId) ? customSkinId : (!string.IsNullOrEmpty(ruslanFrame) ? ruslanFrame : "skin_default"),
+                CustomColorHex = !string.IsNullOrEmpty(customSkinId) ? "FF44AA" : string.Empty,
+                DroneId = kiraId,
+                HullId = hoverHull != null ? hoverHull.partId : string.Empty,
+                HullRarity = hoverHull != null ? (int)hoverHull.rarity : (int)Game.Data.Rarity.Mythic,
+                TurretId = stdTurret != null ? stdTurret.partId : string.Empty,
+                TurretRarity = stdTurret != null ? (int)stdTurret.rarity : (int)Game.Data.Rarity.Legendary,
+                WeaponId = rocketWeapon != null ? rocketWeapon.partId : string.Empty,
+                WeaponRarity = rocketWeapon != null ? (int)rocketWeapon.rarity : (int)Game.Data.Rarity.Legendary
+            };
+            string mock2Extra = LeaderboardExtraDataHelper.Encode(in mock2Build);
+
+            string mock3LegacyExtra = LeaderboardExtraDataHelper.Encode("title_recruit");
+            LeaderboardExtraDataHelper.TryParse(mock3LegacyExtra, out LeaderboardBuildData mock3Parsed);
+
+            var list = new List<LeaderboardEntryInfo>(6);
+            list.Add(new LeaderboardEntryInfo
+            {
+                Rank = 1,
+                PlayerName = "Architect_Mock",
+                Score = 48520,
+                ExtraData = mock1Extra,
+                TitleId = mock1Build.TitleId,
+                FrameId = mock1Build.FrameId,
+                Build = mock1Build,
+                UniqueId = "mock_v2_architect",
+                IsCurrentPlayer = false
+            });
+            list.Add(new LeaderboardEntryInfo
+            {
+                Rank = 2,
+                PlayerName = "HoverAce_Mock",
+                Score = 36140,
+                ExtraData = mock2Extra,
+                TitleId = mock2Build.TitleId,
+                FrameId = mock2Build.FrameId,
+                Build = mock2Build,
+                UniqueId = "mock_v2_hover",
+                IsCurrentPlayer = false
+            });
+            list.Add(new LeaderboardEntryInfo
+            {
+                Rank = 3,
+                PlayerName = "LegacyTank_v1",
+                Score = 19400,
+                ExtraData = mock3LegacyExtra,
+                TitleId = mock3Parsed.TitleId,
+                FrameId = string.Empty,
+                Build = mock3Parsed,
+                UniqueId = "mock_v1_legacy",
+                IsCurrentPlayer = false
+            });
+
+            int localBest = YG2.saves != null ? YG2.saves.bestScore : 0;
+            if (localBest > 0 || snap.HasCurrentPlayer)
+            {
+                int score = snap.HasCurrentPlayer ? Mathf.Max(localBest, snap.CurrentPlayer.Score) : localBest;
+                bool hasSubmittedBuild = !string.IsNullOrEmpty(_lastSubmittedExtraData) &&
+                                         LeaderboardExtraDataHelper.TryParse(_lastSubmittedExtraData, out LeaderboardBuildData submittedBuild) &&
+                                         submittedBuild.HasBuild;
+                LeaderboardBuildData localBuild;
+                string localExtra;
+
+                if (hasSubmittedBuild)
+                {
+                    LeaderboardExtraDataHelper.TryParse(_lastSubmittedExtraData, out localBuild);
+                    localBuild.TitleId = localTitle;
+                    localBuild.FrameId = localFrame;
+                    localExtra = _lastSubmittedExtraData;
+                    if (_lastSubmittedScore > score) score = _lastSubmittedScore;
+                }
+                else
+                {
+                    localBuild = new LeaderboardBuildData
+                    {
+                        Version = LeaderboardExtraDataHelper.CurrentVersion,
+                        HasBuild = catalog.defaultHull != null || catalog.defaultTurret != null || catalog.defaultWeapon != null,
+                        TitleId = localTitle,
+                        FrameId = localFrame,
+                        SkinId = YG2.saves != null ? YG2.saves.equippedSkinId : "skin_default",
+                        CustomColorHex = YG2.saves != null ? LeaderboardExtraDataHelper.NormalizeHexColor(YG2.saves.customSkinColorHex) : string.Empty,
+                        DroneId = YG2.saves != null ? YG2.saves.equippedDroneId : string.Empty,
+                        HullId = YG2.saves != null && !string.IsNullOrEmpty(YG2.saves.equippedHullId)
+                            ? YG2.saves.equippedHullId
+                            : (catalog.defaultHull != null ? catalog.defaultHull.partId : string.Empty),
+                        HullRarity = 0,
+                        TurretId = catalog.defaultTurret != null ? catalog.defaultTurret.partId : string.Empty,
+                        TurretRarity = 0,
+                        WeaponId = catalog.defaultWeapon != null ? catalog.defaultWeapon.partId : string.Empty,
+                        WeaponRarity = 0
+                    };
+                    localExtra = LeaderboardExtraDataHelper.Encode(in localBuild);
+                }
+
+                var localEntry = new LeaderboardEntryInfo
+                {
+                    Rank = 4,
+                    PlayerName = string.IsNullOrEmpty(PlayerName) ? "You" : PlayerName,
+                    Score = score,
+                    ExtraData = localExtra,
+                    TitleId = localTitle,
+                    FrameId = localFrame,
+                    Build = localBuild,
+                    UniqueId = "mock_local_player",
+                    IsCurrentPlayer = true
+                };
+                list.Add(localEntry);
+                snap.HasCurrentPlayer = true;
+                snap.CurrentPlayer = localEntry;
+            }
+
+            if (snap.TopPlayers != null)
+            {
+                for (int i = 0; i < snap.TopPlayers.Length; i++)
+                {
+                    if (snap.TopPlayers[i].IsCurrentPlayer && list.Count > 3) continue;
+                    var existing = snap.TopPlayers[i];
+                    existing.Rank = list.Count + 1;
+                    list.Add(existing);
+                }
+            }
+
+            list.Sort((a, b) => b.Score.CompareTo(a.Score));
+            for (int i = 0; i < list.Count; i++)
+            {
+                var item = list[i];
+                item.Rank = i + 1;
+                list[i] = item;
+                if (item.IsCurrentPlayer)
+                {
+                    snap.HasCurrentPlayer = true;
+                    snap.CurrentPlayer = item;
+                }
+            }
+            snap.TopPlayers = list.ToArray();
+        }
+
+        private static Game.Data.TankHullData FindMockHull(Game.Data.GameCatalogDatabase catalog, Game.Data.HullLocomotionType loco, Game.Data.Rarity preferredRarity)
+        {
+            if (catalog.hulls == null) return catalog.defaultHull;
+            Game.Data.TankHullData fallback = null;
+            for (int i = 0; i < catalog.hulls.Count; i++)
+            {
+                var h = catalog.hulls[i];
+                if (h == null || h.locomotionType != loco) continue;
+                if (h.rarity == preferredRarity) return h;
+                if (fallback == null || h.rarity > fallback.rarity) fallback = h;
+            }
+            return fallback != null ? fallback : catalog.defaultHull;
+        }
+
+        private static Game.Data.TankTurretData FindMockTurret(Game.Data.GameCatalogDatabase catalog, bool tactical, Game.Data.Rarity preferredRarity)
+        {
+            if (catalog.turrets == null) return catalog.defaultTurret;
+            Game.Data.TankTurretData fallback = null;
+            for (int i = 0; i < catalog.turrets.Count; i++)
+            {
+                var t = catalog.turrets[i];
+                if (t == null) continue;
+                bool isTactical = t.tacticalBehavior != Game.Data.TacticalTurretBehavior.None || t.branch == Game.Data.PartBranch.TacticalTurret;
+                if (isTactical != tactical) continue;
+                if (t.rarity == preferredRarity) return t;
+                if (fallback == null || t.rarity > fallback.rarity) fallback = t;
+            }
+            return fallback != null ? fallback : catalog.defaultTurret;
+        }
+
+        private static Game.Data.TankWeaponData FindMockWeapon(Game.Data.GameCatalogDatabase catalog, Game.Data.PartBranch branch, Game.Data.Rarity preferredRarity)
+        {
+            if (catalog.weapons == null) return catalog.defaultWeapon;
+            Game.Data.TankWeaponData fallback = null;
+            for (int i = 0; i < catalog.weapons.Count; i++)
+            {
+                var w = catalog.weapons[i];
+                if (w == null || w.branch != branch) continue;
+                if (w.rarity == preferredRarity) return w;
+                if (fallback == null || w.rarity > fallback.rarity) fallback = w;
+            }
+            return fallback != null ? fallback : catalog.defaultWeapon;
+        }
+
+        private static string FindMockDroneId(Game.Data.GameCatalogDatabase catalog, Game.Data.DroneType type, string nameHint)
+        {
+            if (catalog.drones == null) return string.Empty;
+            for (int i = 0; i < catalog.drones.Count; i++)
+            {
+                var d = catalog.drones[i];
+                if (d == null) continue;
+                if (!string.IsNullOrEmpty(d.id) && d.id.IndexOf(nameHint, StringComparison.OrdinalIgnoreCase) >= 0)
+                    return d.id;
+            }
+            for (int i = 0; i < catalog.drones.Count; i++)
+            {
+                var d = catalog.drones[i];
+                if (d != null && d.droneType == type) return d.id;
+            }
+            return string.Empty;
+        }
+
+        private static string FindMockSecretSkinId(Game.Data.GameCatalogDatabase catalog, string nameHint, int fallbackIndex)
+        {
+            if (catalog.skins == null) return string.Empty;
+            int secretCounter = 0;
+            string indexedFallback = string.Empty;
+            for (int i = 0; i < catalog.skins.Count; i++)
+            {
+                var s = catalog.skins[i];
+                if (s == null || s.unlockType != Game.Data.SkinUnlockType.SecretCode) continue;
+                if (!string.IsNullOrEmpty(s.skinId) && s.skinId.IndexOf(nameHint, StringComparison.OrdinalIgnoreCase) >= 0)
+                    return s.skinId;
+                if (secretCounter == fallbackIndex) indexedFallback = s.skinId;
+                secretCounter++;
+            }
+            return indexedFallback;
+        }
+
+        private static string FindMockCustomSkinId(Game.Data.GameCatalogDatabase catalog)
+        {
+            if (catalog.skins == null) return string.Empty;
+            for (int i = 0; i < catalog.skins.Count; i++)
+            {
+                var s = catalog.skins[i];
+                if (s != null && s.isCustomColor) return s.skinId;
+            }
+            return string.Empty;
+        }
+#endif
 
         private static string ReadExtraData(LBPlayerData p)
         {

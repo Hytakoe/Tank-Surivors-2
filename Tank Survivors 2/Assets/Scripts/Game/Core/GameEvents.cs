@@ -165,6 +165,11 @@ namespace Game.Core
         public string TitleId;
     }
 
+    public struct LeaderboardFrameChangedEvent
+    {
+        public string FrameId;
+    }
+
     public struct DroneStateChangedEvent
     {
         public string DroneId;

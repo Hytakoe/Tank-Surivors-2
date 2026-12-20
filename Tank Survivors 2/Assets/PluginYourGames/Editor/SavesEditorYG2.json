@@ -7,10 +7,10 @@
         false,
         false
     ],
-    "idSave": 2219,
+    "idSave": 2627,
     "schemaVersion": 1,
-    "scrapBalance": 10050,
-    "droneShards": 109,
+    "scrapBalance": 14650,
+    "droneShards": 116,
     "metaUpgradeIds": [
         "meta_armor_hull",
         "meta_ordnance",
@@ -48,6 +48,7 @@
         "Skin_3D_Shogun"
     ],
     "customSkinColorHex": "#FFE34D",
+    "selectedLeaderboardFrameId": "Skin_3D_Architect",
     "ownedPermanentProductIds": [
         "skin_royal"
     ],
@@ -73,16 +74,18 @@
     "completedChallengeIds": [],
     "claimedChallengeRewardIds": [],
     "hasVisitedChallengesScreen": true,
-    "totalEnemiesKilled": 1690,
-    "totalBossesKilled": 6,
-    "totalDecorDestroyed": 259,
-    "totalScrapCollected": 2181,
-    "bestEndlessSeconds": 122,
+    "totalEnemiesKilled": 3293,
+    "totalBossesKilled": 8,
+    "totalDecorDestroyed": 326,
+    "totalScrapCollected": 5631,
+    "bestEndlessSeconds": 619,
     "totalMissionVictories": 2,
     "achievementIds": [
         "ach_kills",
         "ach_bosses",
         "ach_decor",
+        "ach_scrap",
+        "ach_endless",
         "ach_mission1",
         "ach_mythic_one",
         "ach_mythic_full",
@@ -94,7 +97,9 @@
     "achievementUnlockedTiers": [
         2,
         1,
+        2,
         1,
+        2,
         1,
         1,
         1,
@@ -106,7 +111,9 @@
     "achievementClaimedTiers": [
         2,
         1,
+        2,
         1,
+        2,
         1,
         1,
         1,
@@ -171,9 +178,9 @@
         }
     ],
     "hasSeenSkillTreeTutorial": true,
-    "bestScore": 39870,
+    "bestScore": 63680,
     "bestSurvivalTime": 1203.3499755859375,
-    "bestKills": 1444,
+    "bestKills": 1603,
     "bestRunLevel": 52,
     "manualLanguageCode": "ru",
     "masterVolume": 1.0,

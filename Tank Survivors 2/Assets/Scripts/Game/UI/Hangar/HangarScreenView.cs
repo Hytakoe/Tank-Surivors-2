@@ -44,6 +44,7 @@ namespace Game.UI.Hangar
         private DronesModalView _dronesModal;
         private SkillTreeModalView _skillTreeModal;
         private FeatureUnlockBannerView _featureUnlockBanner;
+        private LeaderboardPreviewPanelView _lbPreviewPanel;
         private TMP_Text _freeSupplyBtnLabel;
         private UnityEngine.UI.Button _authTopBtn;
         private TMP_Text _authTopBtnLabel;
@@ -83,6 +84,34 @@ namespace Game.UI.Hangar
             public TMP_Text PillLabel;
         }
         private readonly List<LocalLbTitleTagRef> _localLbTitleRefs = new List<LocalLbTitleTagRef>(2);
+
+        private struct LbRowVisualRef
+        {
+            public Game.Platform.LeaderboardEntryInfo Entry;
+            public Image Bg;
+            public BeveledBorder Border;
+            public TMP_Text NameText;
+            public bool IsTopRank;
+            public int RowIndex;
+        }
+
+        private struct LbFramePillRef
+        {
+            public string FrameId;
+            public Image Bg;
+            public BeveledBorder Border;
+            public TMP_Text Label;
+            public Color AccentColor;
+        }
+
+        private readonly List<LbRowVisualRef> _lbRowVisualRefs = new List<LbRowVisualRef>(12);
+        private readonly List<LbFramePillRef> _lbFramePillRefs = new List<LbFramePillRef>(8);
+        private readonly List<TankSkinData> _lbSecretFramesScratch = new List<TankSkinData>(8);
+        private readonly List<TankSkinData> _lbAllSecretFramesScratch = new List<TankSkinData>(8);
+        private Image _lbStatusCardBg;
+        private BeveledBorder _lbStatusCardBorder;
+        private int _selectedLbRowIndex = -1;
+        private string _selectedLbUniqueId = string.Empty;
 
         private GameObject _settingsModal;
         private TMP_Text _settingsTitle;
@@ -150,6 +179,7 @@ namespace Game.UI.Hangar
             BuildDronesModal();
             BuildSkillTreeModal();
             BuildFeatureUnlockBanner();
+            BuildLeaderboardPreviewPanel();
 
             _isBuilt = true;
             EventBus.Subscribe<ScrapChangedEvent>(OnScrapChanged);
@@ -160,6 +190,7 @@ namespace Game.UI.Hangar
             EventBus.Subscribe<ChallengeStateChangedEvent>(OnChallengeStateChanged);
             EventBus.Subscribe<AchievementStateChangedEvent>(OnAchievementStateChanged);
             EventBus.Subscribe<EquippedTitleChangedEvent>(OnEquippedTitleChanged);
+            EventBus.Subscribe<LeaderboardFrameChangedEvent>(OnLeaderboardFrameChanged);
             EventBus.Subscribe<FeatureUnlockedEvent>(OnFeatureUnlocked);
             EventBus.Subscribe<SkinChangedEvent>(OnSkinChanged);
 
@@ -186,6 +217,7 @@ namespace Game.UI.Hangar
         {
             UnsubscribePlatformEvents();
             RunSessionController.Instance?.Skins?.ClearPreview();
+            _lbPreviewPanel?.Hide();
         }
 
         private void OnDestroy()
@@ -198,6 +230,7 @@ namespace Game.UI.Hangar
             EventBus.Unsubscribe<ChallengeStateChangedEvent>(OnChallengeStateChanged);
             EventBus.Unsubscribe<AchievementStateChangedEvent>(OnAchievementStateChanged);
             EventBus.Unsubscribe<EquippedTitleChangedEvent>(OnEquippedTitleChanged);
+            EventBus.Unsubscribe<LeaderboardFrameChangedEvent>(OnLeaderboardFrameChanged);
             EventBus.Unsubscribe<FeatureUnlockedEvent>(OnFeatureUnlocked);
             EventBus.Unsubscribe<SkinChangedEvent>(OnSkinChanged);
             UnsubscribeDialogueAutoDaily();
@@ -1163,6 +1196,21 @@ namespace Game.UI.Hangar
             _skillTreeModal.Build(transform);
         }
 
+        private void BuildLeaderboardPreviewPanel()
+        {
+            var go = new GameObject("LeaderboardPreviewPanel", typeof(RectTransform));
+            go.transform.SetParent(transform, false);
+            _lbPreviewPanel = go.AddComponent<LeaderboardPreviewPanelView>();
+            _lbPreviewPanel.Build(transform);
+            // Размещаем сразу над HangarDockPanel, но ПОД всеми модалками (настройки, достижения, дроны и т.д.)
+            if (_dockPanel != null)
+            {
+                int idx = _dockPanel.GetSiblingIndex() + 1;
+                go.transform.SetSiblingIndex(idx);
+                _lbPreviewPanel.SetBaseSiblingIndex(idx);
+            }
+        }
+
         public void OpenSkillTreeModal()
         {
             var unlocks = RunSessionController.Instance?.FeatureUnlocks;
@@ -1388,6 +1436,12 @@ namespace Game.UI.Hangar
             _dronesModal?.ApplyResponsiveLayout(isPortrait);
             _skillTreeModal?.ApplyResponsiveLayout(isPortrait);
             _featureUnlockBanner?.ApplyResponsiveLayout(isPortrait);
+            _lbPreviewPanel?.ApplyResponsiveLayout(isPortrait, IsMobilePlatform());
+        }
+
+        private static bool IsMobilePlatform()
+        {
+            return GameBootstrapper.Instance != null && GameBootstrapper.Instance.Platform != null && GameBootstrapper.Instance.Platform.IsMobile;
         }
 
         public void RefreshLocalization()
@@ -1401,6 +1455,7 @@ namespace Game.UI.Hangar
             if (_dronesModal != null && _dronesModal.gameObject.activeSelf) _dronesModal.RefreshLocalization();
             if (_skillTreeModal != null && _skillTreeModal.gameObject.activeSelf) _skillTreeModal.RefreshLocalization();
             if (_featureUnlockBanner != null && _featureUnlockBanner.IsShowing) _featureUnlockBanner.RefreshLocalization();
+            if (_lbPreviewPanel != null && _lbPreviewPanel.IsShowing) _lbPreviewPanel.RefreshLocalization();
         }
 
         private void OnSubmitSecretCode()
@@ -1462,6 +1517,10 @@ namespace Game.UI.Hangar
                 tab != HangarTab.Skins && tab != HangarTab.Shop)
             {
                 RunSessionController.Instance?.Skins?.ClearPreview();
+            }
+            if (_activeTab == HangarTab.Leaderboard && tab != HangarTab.Leaderboard)
+            {
+                _lbPreviewPanel?.Hide();
             }
             _activeTab = tab;
             RefreshHeaderAndTabs();
@@ -1618,6 +1677,10 @@ namespace Game.UI.Hangar
             _spawnedRows.Clear();
             _activeCustomSkinRowSwatch = null;
             _localLbTitleRefs.Clear();
+            _lbRowVisualRefs.Clear();
+            _lbFramePillRefs.Clear();
+            _lbStatusCardBg = null;
+            _lbStatusCardBorder = null;
 
             var run = RunSessionController.Instance;
             if (run == null || run.Catalog == null) return;
@@ -2203,7 +2266,18 @@ namespace Game.UI.Hangar
         private void BuildLeaderboardTab()
         {
             _localLbTitleRefs.Clear();
+            _lbRowVisualRefs.Clear();
+            _lbFramePillRefs.Clear();
+
+            var run = RunSessionController.Instance;
+            var skins = run != null ? run.Skins : null;
+            string localFrameId = skins != null ? skins.SelectedLeaderboardFrameId : (YG2.saves != null ? YG2.saves.selectedLeaderboardFrameId : string.Empty);
+
             var loadingCard = CreateRowCard(78f, UIThemeConfig.TacticalCyan);
+            _lbStatusCardBg = loadingCard;
+            _lbStatusCardBorder = loadingCard.GetComponent<BeveledBorder>();
+            ApplyLeaderboardCardFrameVisual(loadingCard, _lbStatusCardBorder, localFrameId, skins, UIThemeConfig.TacticalCyan, false);
+
             var status = UIThemeConfig.CreateText(loadingCard.transform, "Status", LocalizationService.T("lb_loading"), 18f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
             status.enableAutoSizing = true;
             status.fontSizeMin = 12f;
@@ -2248,6 +2322,22 @@ namespace Game.UI.Hangar
                 });
             }
 
+            // Компактный блок ручного выбора цветной рамки лидерборда за открытые секретные скины
+            BuildLeaderboardFrameSelectorCard(skins);
+
+            // Компактная подсказка по клику на строку
+            var hintCard = UIThemeConfig.CreateRect(_contentParent, "LbInspectHint");
+            var hintLe = hintCard.gameObject.AddComponent<LayoutElement>();
+            hintLe.preferredHeight = 24f;
+            hintLe.minHeight = 24f;
+            _spawnedRows.Add(hintCard.gameObject);
+            var hintTxt = UIThemeConfig.CreateText(hintCard, "Text", LocalizationService.T("lb_tap_to_inspect"), 13f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, false);
+            hintTxt.textWrappingMode = TextWrappingModes.NoWrap;
+            hintTxt.enableAutoSizing = true;
+            hintTxt.fontSizeMin = 10f;
+            hintTxt.fontSizeMax = 13f;
+            UIThemeConfig.StretchFull(hintTxt.rectTransform, 6f, 0f, 6f, 0f);
+
             GameBootstrapper.Instance?.Platform?.FetchLeaderboard(Game.Platform.LeaderboardExtraDataHelper.MainLeaderboardName, snap =>
             {
                 if (this == null || _activeTab != HangarTab.Leaderboard || status == null) return;
@@ -2263,17 +2353,43 @@ namespace Game.UI.Hangar
                 }
 
                 string liveLocalTitle = YG2.saves != null ? YG2.saves.equippedTitleId : string.Empty;
+                string liveLocalFrame = skins != null ? skins.SelectedLeaderboardFrameId : (YG2.saves != null ? YG2.saves.selectedLeaderboardFrameId : string.Empty);
                 if (_localLbTitleRefs.Count > 0) ApplyLeaderboardTitleTag(_localLbTitleRefs[0], liveLocalTitle);
+                if (_lbStatusCardBg != null) ApplyLeaderboardCardFrameVisual(_lbStatusCardBg, _lbStatusCardBorder, liveLocalFrame, skins, UIThemeConfig.TacticalCyan, false);
 
-                if (snap.TopPlayers == null) return;
+                if (snap.TopPlayers == null || snap.TopPlayers.Length == 0)
+                {
+                    _lbPreviewPanel?.Hide();
+                    return;
+                }
+
+                int autoSelectIdx = -1;
                 for (int i = 0; i < snap.TopPlayers.Length; i++)
                 {
                     var entry = snap.TopPlayers[i];
-                    string shownTitleId = entry.IsCurrentPlayer ? liveLocalTitle : entry.TitleId;
-                    Color rowOutline = i == 0
+                    if (entry.IsCurrentPlayer)
+                    {
+                        entry.TitleId = liveLocalTitle;
+                        entry.FrameId = liveLocalFrame;
+                    }
+
+                    string shownTitleId = entry.TitleId;
+                    string shownFrameId = entry.FrameId;
+                    Color baseOutline = i == 0
                         ? UIThemeConfig.ActionAmber
                         : (entry.IsCurrentPlayer ? UIThemeConfig.TacticalCyan : UIThemeConfig.BorderSubtle);
-                    var row = CreateRowCard(60f, rowOutline);
+
+                    var row = CreateRowCard(64f, baseOutline);
+                    row.raycastTarget = true;
+                    var rowBorder = row.GetComponent<BeveledBorder>();
+
+                    if (!string.IsNullOrEmpty(_selectedLbUniqueId) && string.Equals(entry.UniqueId, _selectedLbUniqueId, System.StringComparison.Ordinal))
+                    {
+                        autoSelectIdx = i;
+                    }
+
+                    bool isSelected = i == _selectedLbRowIndex;
+                    ApplyLeaderboardCardFrameVisual(row, rowBorder, shownFrameId, skins, baseOutline, isSelected);
 
                     var nameT = UIThemeConfig.CreateText(row.transform, "Name", $"#{entry.Rank}   {entry.PlayerName}", 18f, entry.IsCurrentPlayer ? UIThemeConfig.TacticalCyan : UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
                     nameT.textWrappingMode = TextWrappingModes.NoWrap;
@@ -2281,7 +2397,7 @@ namespace Game.UI.Hangar
                     nameT.fontSizeMin = 12f;
                     nameT.fontSizeMax = 18f;
                     nameT.rectTransform.anchorMin = new Vector2(0f, 0.44f);
-                    nameT.rectTransform.anchorMax = new Vector2(0.72f, 0.96f);
+                    nameT.rectTransform.anchorMax = new Vector2(0.70f, 0.96f);
                     nameT.rectTransform.offsetMin = new Vector2(16f, 0f);
                     nameT.rectTransform.offsetMax = new Vector2(-4f, 0f);
 
@@ -2294,14 +2410,304 @@ namespace Game.UI.Hangar
                     ttRt.offsetMax = new Vector2(-6f, -1f);
                     if (entry.IsCurrentPlayer) _localLbTitleRefs.Add(titleTag);
 
+                    if (entry.Build.HasBuild)
+                    {
+                        var v2Pill = UIThemeConfig.CreatePanel(row.transform, "BuildBadge", new Color(0.055f, 0.647f, 0.914f, 0.22f), UIThemeConfig.TacticalCyan, false, true);
+                        var bRt = v2Pill.rectTransform;
+                        bRt.anchorMin = new Vector2(0.70f, 0.5f);
+                        bRt.anchorMax = new Vector2(0.70f, 0.5f);
+                        bRt.pivot = new Vector2(1f, 0.5f);
+                        bRt.anchoredPosition = new Vector2(-4f, -10f);
+                        bRt.sizeDelta = new Vector2(38f, 20f);
+                        var bLbl = UIThemeConfig.CreateDigitsText(bRt, "Txt", LocalizationService.T("lb_v2_badge"), 10f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center);
+                        UIThemeConfig.StretchFull(bLbl.rectTransform);
+                    }
+
                     var scoreT = UIThemeConfig.CreateDigitsText(row.transform, "Score", entry.Score.ToString(), 20f, UIThemeConfig.ScrapGold, TextAlignmentOptions.Right);
-                    scoreT.rectTransform.anchorMin = new Vector2(0.72f, 0f);
+                    scoreT.rectTransform.anchorMin = new Vector2(0.71f, 0f);
                     scoreT.rectTransform.anchorMax = new Vector2(1f, 1f);
                     scoreT.rectTransform.offsetMin = Vector2.zero;
                     scoreT.rectTransform.offsetMax = new Vector2(-16f, 0f);
+
+                    var visualRef = new LbRowVisualRef
+                    {
+                        Entry = entry,
+                        Bg = row,
+                        Border = rowBorder,
+                        NameText = nameT,
+                        IsTopRank = i == 0,
+                        RowIndex = i
+                    };
+                    _lbRowVisualRefs.Add(visualRef);
+
+                    int capturedIdx = i;
+                    var rowBtn = row.gameObject.AddComponent<UnityEngine.UI.Button>();
+                    rowBtn.targetGraphic = row;
+                    var rowColors = rowBtn.colors;
+                    rowColors.normalColor = Color.white;
+                    rowColors.highlightedColor = new Color(1.06f, 1.06f, 1.06f, 1f);
+                    rowColors.pressedColor = new Color(0.92f, 0.94f, 0.98f, 1f);
+                    rowColors.selectedColor = Color.white;
+                    rowBtn.colors = rowColors;
+                    rowBtn.onClick.AddListener(() =>
+                    {
+                        GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                        SelectLeaderboardRow(capturedIdx, openPreview: true);
+                    });
                 }
+
                 if (_contentParent != null) LayoutRebuilder.ForceRebuildLayoutImmediate(_contentParent);
+
+                // На широком десктоп-экране сразу показываем 3D-сборку выбранной (или #1) строки справа;
+                // на узком/мобильном — не перекрываем список, пока игрок сам не нажмёт на строку.
+                bool isPortraitNow = Screen.width < Screen.height;
+                bool isMobileNow = IsMobilePlatform();
+                bool autoOpenPreview = !isPortraitNow && !(isMobileNow && Screen.width < 1100);
+                if (autoOpenPreview && _lbRowVisualRefs.Count > 0)
+                {
+                    int targetIdx = autoSelectIdx >= 0 ? autoSelectIdx : 0;
+                    SelectLeaderboardRow(targetIdx, openPreview: true);
+                }
             }, 10);
+        }
+
+        private void BuildLeaderboardFrameSelectorCard(Game.Cosmetics.SkinLoadoutService skins)
+        {
+            var card = CreateRowCard(96f, UIThemeConfig.BorderSubtle);
+
+            var title = UIThemeConfig.CreateText(card.transform, "FrameSelectorTitle", LocalizationService.T("lb_frame_label"), 14f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            title.textWrappingMode = TextWrappingModes.NoWrap;
+            title.rectTransform.anchorMin = new Vector2(0f, 0.62f);
+            title.rectTransform.anchorMax = new Vector2(1f, 0.96f);
+            title.rectTransform.offsetMin = new Vector2(14f, 0f);
+            title.rectTransform.offsetMax = new Vector2(-14f, 0f);
+
+            var scrollGo = new GameObject("FramePillsScroll", typeof(RectTransform), typeof(ScrollRect));
+            scrollGo.transform.SetParent(card.transform, false);
+            var sRt = scrollGo.GetComponent<RectTransform>();
+            sRt.anchorMin = new Vector2(0f, 0.08f);
+            sRt.anchorMax = new Vector2(1f, 0.60f);
+            sRt.offsetMin = new Vector2(12f, 0f);
+            sRt.offsetMax = new Vector2(-12f, 0f);
+
+            var vpGo = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(RectMask2D));
+            vpGo.transform.SetParent(scrollGo.transform, false);
+            var vpImg = vpGo.GetComponent<Image>();
+            vpImg.color = new Color(1f, 1f, 1f, 0.001f);
+            vpImg.raycastTarget = true;
+            var vpRt = vpGo.GetComponent<RectTransform>();
+            UIThemeConfig.StretchFull(vpRt);
+
+            var contentGo = new GameObject("Content", typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(ContentSizeFitter));
+            contentGo.transform.SetParent(vpGo.transform, false);
+            var cRt = contentGo.GetComponent<RectTransform>();
+            cRt.anchorMin = new Vector2(0f, 0f);
+            cRt.anchorMax = new Vector2(0f, 1f);
+            cRt.pivot = new Vector2(0f, 0.5f);
+            cRt.offsetMin = Vector2.zero;
+            cRt.offsetMax = Vector2.zero;
+
+            var hl = contentGo.GetComponent<HorizontalLayoutGroup>();
+            hl.spacing = 8f;
+            hl.padding = new RectOffset(2, 2, 2, 2);
+            hl.childControlWidth = false;
+            hl.childControlHeight = true;
+            hl.childForceExpandWidth = false;
+            hl.childForceExpandHeight = true;
+            contentGo.GetComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var sr = scrollGo.GetComponent<ScrollRect>();
+            sr.viewport = vpRt;
+            sr.content = cRt;
+            sr.horizontal = true;
+            sr.vertical = false;
+            sr.movementType = ScrollRect.MovementType.Clamped;
+            sr.inertia = true;
+            sr.decelerationRate = 0.135f;
+            sr.scrollSensitivity = UIThemeConfig.DefaultScrollSensitivity;
+
+            string activeFrameId = skins != null ? skins.SelectedLeaderboardFrameId : string.Empty;
+
+            // Кнопка "Без рамки"
+            CreateLeaderboardFramePill(cRt, string.Empty, LocalizationService.T("lb_frame_none"), UIThemeConfig.BorderSubtle, string.IsNullOrEmpty(activeFrameId), skins, isLocked: false);
+
+            int lockedSecretCount = 0;
+            if (skins != null)
+            {
+                skins.GetAllSecretFrameSkins(_lbAllSecretFramesScratch);
+                skins.GetUnlockedSecretFrameSkins(_lbSecretFramesScratch);
+                lockedSecretCount = Mathf.Max(0, _lbAllSecretFramesScratch.Count - _lbSecretFramesScratch.Count);
+
+                for (int i = 0; i < _lbSecretFramesScratch.Count; i++)
+                {
+                    TankSkinData skin = _lbSecretFramesScratch[i];
+                    if (skin == null) continue;
+                    Color accent = Game.Cosmetics.SkinLoadoutService.GetFrameAccentColor(skin);
+                    bool selected = string.Equals(activeFrameId, skin.skinId, System.StringComparison.Ordinal);
+                    CreateLeaderboardFramePill(cRt, skin.skinId, skin.title.Get(), accent, selected, skins, isLocked: false);
+                }
+            }
+
+            if (lockedSecretCount > 0)
+            {
+                CreateLeaderboardFramePill(cRt, null, LocalizationService.T("lb_frame_secret_locked"), UIThemeConfig.BorderSubtle, false, skins, isLocked: true);
+            }
+        }
+
+        private void CreateLeaderboardFramePill(
+            Transform parent,
+            string frameId,
+            string caption,
+            Color accentColor,
+            bool isSelected,
+            Game.Cosmetics.SkinLoadoutService skins,
+            bool isLocked)
+        {
+            float pillWidth = isLocked ? 168f : Mathf.Clamp(72f + caption.Length * 9.5f, 118f, 200f);
+            Color bgCol = isLocked
+                ? UIThemeConfig.SurfaceDark
+                : (isSelected ? Color.Lerp(UIThemeConfig.SurfaceElevated, accentColor, 0.28f) : UIThemeConfig.SurfaceElevated);
+            Color borderCol = isLocked
+                ? UIThemeConfig.BorderSubtle
+                : (isSelected ? accentColor : new Color(accentColor.r, accentColor.g, accentColor.b, 0.55f));
+
+            var pill = UIThemeConfig.CreatePanel(parent, "FramePill_" + (isLocked ? "locked" : (string.IsNullOrEmpty(frameId) ? "none" : frameId)), bgCol, borderCol, !isLocked, true);
+            var border = pill.GetComponent<BeveledBorder>();
+            var le = pill.gameObject.AddComponent<LayoutElement>();
+            le.preferredWidth = pillWidth;
+            le.minWidth = pillWidth;
+
+            float textLeft = 10f;
+            if (isLocked && UIThemeConfig.Assets.LockIcon != null)
+            {
+                var lockImg = UIThemeConfig.CreateIconImage(pill.transform, "Lock", UIThemeConfig.Assets.LockIcon, UIThemeConfig.TextSecondary, new Vector2(16f, 16f));
+                lockImg.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+                lockImg.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+                lockImg.rectTransform.pivot = new Vector2(0f, 0.5f);
+                lockImg.rectTransform.anchoredPosition = new Vector2(8f, 0f);
+                textLeft = 28f;
+            }
+            else if (!isLocked && !string.IsNullOrEmpty(frameId))
+            {
+                var swatch = UIThemeConfig.CreatePanel(pill.transform, "Swatch", accentColor, Color.white, false, true);
+                var swRt = swatch.rectTransform;
+                swRt.anchorMin = new Vector2(0f, 0.5f);
+                swRt.anchorMax = new Vector2(0f, 0.5f);
+                swRt.pivot = new Vector2(0f, 0.5f);
+                swRt.anchoredPosition = new Vector2(8f, 0f);
+                swRt.sizeDelta = new Vector2(14f, 14f);
+                textLeft = 30f;
+            }
+
+            var lbl = UIThemeConfig.CreateText(pill.transform, "Label", caption, 13f, isLocked ? UIThemeConfig.TextDisabled : (isSelected ? Color.white : UIThemeConfig.TextPrimary), TextAlignmentOptions.Center, true, FontStyles.Bold);
+            lbl.textWrappingMode = TextWrappingModes.Normal;
+            lbl.maxVisibleLines = 2;
+            lbl.enableAutoSizing = true;
+            lbl.fontSizeMin = 9.5f;
+            lbl.fontSizeMax = 13f;
+            lbl.rectTransform.anchorMin = new Vector2(0f, 0f);
+            lbl.rectTransform.anchorMax = new Vector2(1f, 1f);
+            lbl.rectTransform.offsetMin = new Vector2(textLeft, 3f);
+            lbl.rectTransform.offsetMax = new Vector2(-8f, -3f);
+
+            if (isLocked) return;
+
+            _lbFramePillRefs.Add(new LbFramePillRef
+            {
+                FrameId = frameId ?? string.Empty,
+                Bg = pill,
+                Border = border,
+                Label = lbl,
+                AccentColor = accentColor
+            });
+
+            var btn = pill.gameObject.AddComponent<UnityEngine.UI.Button>();
+            btn.targetGraphic = pill;
+            string capturedId = frameId ?? string.Empty;
+            string capturedName = caption;
+            Color capturedAccent = accentColor;
+            btn.onClick.AddListener(() =>
+            {
+                if (skins == null) return;
+                GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                if (skins.EquipLeaderboardFrame(capturedId, saveImmediately: true))
+                {
+                    string toastMsg = string.IsNullOrEmpty(capturedId)
+                        ? LocalizationService.T("lb_frame_cleared_toast")
+                        : LocalizationService.Format("lb_frame_equipped_toast", capturedName);
+                    EventBus.Publish(new ToastEvent
+                    {
+                        Message = toastMsg,
+                        AccentColor = string.IsNullOrEmpty(capturedId) ? UIThemeConfig.TacticalCyan : capturedAccent
+                    });
+                }
+            });
+        }
+
+        private void SelectLeaderboardRow(int rowIndex, bool openPreview)
+        {
+            if (rowIndex < 0 || rowIndex >= _lbRowVisualRefs.Count) return;
+
+            _selectedLbRowIndex = rowIndex;
+            var selectedRef = _lbRowVisualRefs[rowIndex];
+            _selectedLbUniqueId = selectedRef.Entry.UniqueId ?? string.Empty;
+
+            var run = RunSessionController.Instance;
+            var skins = run != null ? run.Skins : null;
+
+            RefreshAllLeaderboardRowVisuals(skins);
+
+            if (openPreview && _lbPreviewPanel != null && run != null)
+            {
+                _lbPreviewPanel.ShowEntry(in selectedRef.Entry, run.Catalog, skins, Screen.width < Screen.height, IsMobilePlatform());
+            }
+        }
+
+        private void RefreshAllLeaderboardRowVisuals(Game.Cosmetics.SkinLoadoutService skins)
+        {
+            string liveLocalFrame = skins != null ? skins.SelectedLeaderboardFrameId : (YG2.saves != null ? YG2.saves.selectedLeaderboardFrameId : string.Empty);
+            for (int i = 0; i < _lbRowVisualRefs.Count; i++)
+            {
+                var r = _lbRowVisualRefs[i];
+                if (r.Entry.IsCurrentPlayer)
+                {
+                    r.Entry.FrameId = liveLocalFrame;
+                    _lbRowVisualRefs[i] = r;
+                }
+                Color baseOutline = r.IsTopRank
+                    ? UIThemeConfig.ActionAmber
+                    : (r.Entry.IsCurrentPlayer ? UIThemeConfig.TacticalCyan : UIThemeConfig.BorderSubtle);
+                ApplyLeaderboardCardFrameVisual(r.Bg, r.Border, r.Entry.FrameId, skins, baseOutline, i == _selectedLbRowIndex);
+            }
+        }
+
+        private static void ApplyLeaderboardCardFrameVisual(
+            Image bg,
+            BeveledBorder border,
+            string frameId,
+            Game.Cosmetics.SkinLoadoutService skins,
+            Color fallbackOutline,
+            bool isSelected)
+        {
+            if (bg == null) return;
+
+            TankSkinData frameSkin = (skins != null && !string.IsNullOrEmpty(frameId))
+                ? skins.ResolveLeaderboardFrameSkin(frameId)
+                : null;
+
+            if (frameSkin != null)
+            {
+                Color accent = Game.Cosmetics.SkinLoadoutService.GetFrameAccentColor(frameSkin);
+                if (border != null) border.effectColor = isSelected ? Color.Lerp(accent, Color.white, 0.25f) : accent;
+                bg.color = Color.Lerp(UIThemeConfig.SurfaceCard, accent, isSelected ? 0.26f : 0.16f);
+            }
+            else
+            {
+                if (border != null) border.effectColor = isSelected ? UIThemeConfig.TacticalCyan : fallbackOutline;
+                bg.color = isSelected
+                    ? Color.Lerp(UIThemeConfig.SurfaceCard, UIThemeConfig.TacticalCyan, 0.16f)
+                    : UIThemeConfig.SurfaceCard;
+            }
         }
 
         private static LocalLbTitleTagRef CreateLeaderboardTitleTag(Transform parent, string titleId, float width, float height)
@@ -2575,6 +2981,52 @@ namespace Game.UI.Hangar
             for (int i = 0; i < _localLbTitleRefs.Count; i++)
             {
                 ApplyLeaderboardTitleTag(_localLbTitleRefs[i], e.TitleId);
+            }
+            if (_lbPreviewPanel != null && _lbPreviewPanel.IsShowing && _lbPreviewPanel.IsInspectingCurrentPlayer)
+            {
+                _lbPreviewPanel.UpdateCurrentEntryTitle(e.TitleId);
+            }
+        }
+
+        private void OnLeaderboardFrameChanged(LeaderboardFrameChangedEvent e)
+        {
+            // Обновляем локальную рамку в уже загруженном лидерборде и превью без запросов getEntries()
+            if (_activeTab != HangarTab.Leaderboard) return;
+            var skins = RunSessionController.Instance != null ? RunSessionController.Instance.Skins : null;
+            string frameId = e.FrameId ?? string.Empty;
+
+            for (int i = 0; i < _lbFramePillRefs.Count; i++)
+            {
+                var p = _lbFramePillRefs[i];
+                bool selected = string.Equals(p.FrameId, frameId, System.StringComparison.Ordinal);
+                if (p.Bg != null)
+                {
+                    p.Bg.color = selected
+                        ? Color.Lerp(UIThemeConfig.SurfaceElevated, p.AccentColor, 0.28f)
+                        : UIThemeConfig.SurfaceElevated;
+                }
+                if (p.Border != null)
+                {
+                    p.Border.effectColor = selected
+                        ? p.AccentColor
+                        : new Color(p.AccentColor.r, p.AccentColor.g, p.AccentColor.b, 0.55f);
+                }
+                if (p.Label != null)
+                {
+                    p.Label.color = selected ? Color.white : UIThemeConfig.TextPrimary;
+                }
+            }
+
+            if (_lbStatusCardBg != null)
+            {
+                ApplyLeaderboardCardFrameVisual(_lbStatusCardBg, _lbStatusCardBorder, frameId, skins, UIThemeConfig.TacticalCyan, false);
+            }
+
+            RefreshAllLeaderboardRowVisuals(skins);
+
+            if (_lbPreviewPanel != null && _lbPreviewPanel.IsShowing && _lbPreviewPanel.IsInspectingCurrentPlayer)
+            {
+                _lbPreviewPanel.UpdateCurrentEntryFrame(frameId);
             }
         }
 

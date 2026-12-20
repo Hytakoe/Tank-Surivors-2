@@ -44,6 +44,7 @@ namespace YG
         public string equippedSkinId = "skin_default";
         public List<string> ownedSkinIds = new List<string> { "skin_default" };
         public string customSkinColorHex = "#00D8FF";
+        public string selectedLeaderboardFrameId = "";
         public List<string> ownedPermanentProductIds = new List<string>();
         public bool hasDoubleScrapMultiplier = false;
         public List<string> processedPurchaseTokens = new List<string>();
