@@ -13,7 +13,12 @@ namespace Game.Combat
 
         private const float MaxLifetime = 5.5f;
         private const float PlayerHitRadius = 1.15f;
+        private const int ActiveRegistryCapacity = 256;
 
+        private static readonly EnemyProjectile3D[] ActiveRegistry = new EnemyProjectile3D[ActiveRegistryCapacity];
+        private static int _activeCount;
+
+        private int _activeRegistryIndex = -1;
         private PoolService _pools;
         private PlayerTankController3D _player;
         private Renderer _renderer;
@@ -64,6 +69,7 @@ namespace Game.Combat
 
             ResetModifiers();
             SetTint(false, Color.white);
+            RegisterActive();
 
             if (_velocity.sqrMagnitude > 0.01f)
             {
@@ -109,8 +115,96 @@ namespace Game.Combat
         public void CancelImmediate()
         {
             ResetModifiers();
-            if (!gameObject.activeSelf) return;
+            if (!gameObject.activeSelf)
+            {
+                UnregisterActive();
+                return;
+            }
             ReleaseSelf();
+        }
+
+        /// <summary>
+        /// Безмусорно уничтожает все активные вражеские снаряды в заданном XZ-радиусе,
+        /// корректно возвращая их в пул. Используется мифическим бонусом PulseCore («Защитный сброс»).
+        /// </summary>
+        public static int DestroyInRadius(Vector3 center, float radius, PoolService pools = null, GameObject popFxPrefab = null)
+        {
+            float rSq = radius * radius;
+            int destroyed = 0;
+            for (int i = _activeCount - 1; i >= 0; i--)
+            {
+                EnemyProjectile3D proj = ActiveRegistry[i];
+                if (proj == null || !proj.gameObject.activeSelf)
+                {
+                    if (proj != null) proj.UnregisterActive();
+                    else RemoveRegistrySlotAt(i);
+                    continue;
+                }
+
+                Vector3 pos = proj.transform.position;
+                float dx = pos.x - center.x;
+                float dz = pos.z - center.z;
+                if (dx * dx + dz * dz <= rSq)
+                {
+                    if (pools != null && popFxPrefab != null)
+                    {
+                        Explosion3D fx = pools.Get<Explosion3D>(popFxPrefab, pos, Quaternion.identity);
+                        if (fx != null) fx.Play(pools, 0.42f, new Color(0.32f, 0.94f, 1f), 0.14f);
+                    }
+                    proj.CancelImmediate();
+                    destroyed++;
+                }
+            }
+            return destroyed;
+        }
+
+        public static void ClearActiveRegistry()
+        {
+            for (int i = 0; i < _activeCount; i++)
+            {
+                if (ActiveRegistry[i] != null)
+                {
+                    ActiveRegistry[i]._activeRegistryIndex = -1;
+                    ActiveRegistry[i] = null;
+                }
+            }
+            _activeCount = 0;
+        }
+
+        private void RegisterActive()
+        {
+            if (_activeRegistryIndex >= 0) return;
+            if (_activeCount >= ActiveRegistryCapacity) return;
+            _activeRegistryIndex = _activeCount;
+            ActiveRegistry[_activeCount++] = this;
+        }
+
+        private void UnregisterActive()
+        {
+            int idx = _activeRegistryIndex;
+            if (idx < 0 || idx >= _activeCount)
+            {
+                _activeRegistryIndex = -1;
+                return;
+            }
+            RemoveRegistrySlotAt(idx);
+        }
+
+        private static void RemoveRegistrySlotAt(int idx)
+        {
+            int lastIdx = _activeCount - 1;
+            EnemyProjectile3D removed = ActiveRegistry[idx];
+            if (removed != null) removed._activeRegistryIndex = -1;
+
+            if (idx < lastIdx)
+            {
+                EnemyProjectile3D swapped = ActiveRegistry[lastIdx];
+                ActiveRegistry[idx] = swapped;
+                if (swapped != null) swapped._activeRegistryIndex = idx;
+            }
+
+            ActiveRegistry[lastIdx] = null;
+            _activeCount = lastIdx;
         }
 
         private void Update()
@@ -143,8 +237,13 @@ namespace Game.Combat
                 float dz = p.z - me.z;
                 if (dx * dx + dz * dz <= PlayerHitRadius * PlayerHitRadius)
                 {
-                    _player.TakeDamage(_damage);
-                    if (_applySlow)
+                    Vector3 fromPrev = prevPos - p;
+                    fromPrev.y = 0f;
+                    Vector3 sourcePos = fromPrev.sqrMagnitude > 0.12f
+                        ? prevPos
+                        : (_velocity.sqrMagnitude > 0.001f ? p - _velocity.normalized * 2.5f : me);
+                    bool dealt = _player.TakeDamage(_damage, sourcePos);
+                    if (dealt && _applySlow)
                     {
                         _player.ApplySlow(_slowMultiplier, _slowDuration);
                     }
@@ -237,12 +336,14 @@ namespace Game.Combat
 
         private void ReleaseSelf()
         {
+            UnregisterActive();
             if (_pools != null) _pools.Release(gameObject);
             else gameObject.SetActive(false);
         }
 
         private void OnDisable()
         {
+            UnregisterActive();
             ResetModifiers();
             if (_renderer != null)
             {

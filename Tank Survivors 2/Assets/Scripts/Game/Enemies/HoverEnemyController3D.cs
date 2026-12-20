@@ -23,7 +23,7 @@ namespace Game.Enemies
     /// - Поддержка 5 уникальных биомных механик (Bombardier, CrystalSniper, CryoInterceptor, AcidSprayer, PrismGuard)
     /// - Полное сохранение SRP Batcher (SetPropertyBlock(null) вне вспышки урона).
     /// </summary>
-    public sealed class HoverEnemyController3D : MonoBehaviour, ICombatTarget
+    public sealed class HoverEnemyController3D : MonoBehaviour, ICombatTarget, IStatusEffectTarget
     {
         [SerializeField] private Transform rotatingRingTransform;
 
@@ -80,6 +80,8 @@ namespace Game.Enemies
         private float _ringAngleDeg;
         private float _ringScaleFactor = 1f;
 
+        private EnemyStatusState _status;
+        private float _shockJitterPhase;
         private float _deathElapsed;
         private float _deathDuration;
         private float _deathStartY;
@@ -101,6 +103,91 @@ namespace Game.Enemies
         public Vector3 TargetPosition => transform.position;
         public float TargetHitRadius => _data != null ? _data.hitRadius : 0.9f;
         public EnemyArchetypeData Data => _data;
+        public bool IsBossTarget => false;
+
+        public void ApplyBurn(float dps, float duration)
+        {
+            if (!_isAlive || _isDead) return;
+            _status.ApplyBurn(dps, duration);
+            _status.ForceRefreshVisualType(out bool changed);
+            if (changed) SyncStatusVisualTint();
+        }
+
+        public void ApplySlow(float speedMultiplier, float duration)
+        {
+            if (!_isAlive || _isDead) return;
+            _status.ApplySlow(speedMultiplier, duration);
+            _status.ForceRefreshVisualType(out bool changed);
+            if (changed) SyncStatusVisualTint();
+        }
+
+        public void ApplyFreeze(float duration)
+        {
+            if (!_isAlive || _isDead) return;
+            bool isMiniBoss = _data != null && _data.isMiniBoss;
+            _status.ApplyFreeze(duration, isBoss: false, isMiniBoss: isMiniBoss);
+            if (_status.IsFrozen && _isSniperAiming)
+            {
+                CancelActiveTelegraph();
+                _isSniperAiming = false;
+                _shotTimer = Mathf.Max(_shotTimer, 0.45f);
+            }
+            _status.ForceRefreshVisualType(out bool changed);
+            if (changed) SyncStatusVisualTint();
+        }
+
+        public void ApplyShockStun(float duration)
+        {
+            if (!_isAlive || _isDead) return;
+            _status.ApplyShockStun(duration, isBoss: false);
+            if (_status.IsShockStunned && _isSniperAiming)
+            {
+                CancelActiveTelegraph();
+                _isSniperAiming = false;
+                _shotTimer = Mathf.Max(_shotTimer, 0.45f);
+            }
+            _status.ForceRefreshVisualType(out bool changed);
+            if (changed) SyncStatusVisualTint();
+        }
+
+        public void ApplyVulnerability(float bonusPercent, float duration)
+        {
+            if (!_isAlive || _isDead) return;
+            bool wasVuln = _status.IsVulnerable;
+            _status.ApplyVulnerability(bonusPercent, duration);
+            if (!wasVuln && _status.IsVulnerable)
+            {
+                _hitFlash?.SetVulnerabilityTint(new Color(0.82f, 0.36f, 1f, 1f), 1.3f);
+            }
+        }
+
+        public void ApplyKnockback(Vector3 worldDirectionXZ, float distance)
+        {
+            if (!_isAlive || _isDead || distance <= 0.001f) return;
+            worldDirectionXZ.y = 0f;
+            float sqrMag = worldDirectionXZ.sqrMagnitude;
+            if (sqrMag < 0.0001f) return;
+            worldDirectionXZ /= Mathf.Sqrt(sqrMag);
+
+            bool isMiniBoss = _data != null && _data.isMiniBoss;
+            float effectiveDist = isMiniBoss ? distance * 0.30f : distance;
+            Vector3 nextPos = transform.position + worldDirectionXZ * effectiveDist;
+            ObstacleCollisionHelper.PushOutOfObstacles(ref nextPos, TargetHitRadius * 0.85f, _obstacleMask);
+            nextPos.y = _data != null ? _data.hoverMinY : transform.position.y;
+            transform.position = nextPos;
+        }
+
+        private void SyncStatusVisualTint()
+        {
+            if (_status.TryGetVisualTint(out Color col, out float intensity))
+            {
+                _hitFlash?.SetStatusTint(col, intensity, overrideVulnerability: true);
+            }
+            else
+            {
+                _hitFlash?.ClearStatusTint();
+            }
+        }
 
         private void Awake()
         {
@@ -217,10 +304,27 @@ namespace Game.Enemies
 
             _hitFlash?.TickFlash(dt);
 
-            EnemySpecialBehavior behavior = _data.specialBehavior;
-            if (behavior == EnemySpecialBehavior.PrismGuard)
+            _status.Tick(dt, out float burnDmg, out bool statusVisualChanged);
+            if (!_status.IsVulnerable)
             {
-                TickPrismGuardShieldAndRing(dt);
+                _hitFlash?.ClearVulnerabilityTint();
+            }
+            if (statusVisualChanged)
+            {
+                SyncStatusVisualTint();
+            }
+            if (burnDmg > 0f)
+            {
+                HitSparkPool3D sparks = RunSessionController.Instance != null ? RunSessionController.Instance.HitSparkPool : null;
+                sparks?.SpawnColoredHit(
+                    transform.position + Vector3.up * 0.65f,
+                    Vector3.down,
+                    new Color(1f, 0.46f, 0.08f, 1f),
+                    new Color(1f, 0.82f, 0.22f, 1f),
+                    2,
+                    0.72f);
+                ApplyDamage(burnDmg, false);
+                if (!_isAlive || _isDead) return;
             }
 
             Vector3 myPos = transform.position;
@@ -231,8 +335,40 @@ namespace Game.Enemies
             Vector3 moveDir = dist > 0.01f ? toPlayer / dist : Vector3.forward;
             Vector3 right = new Vector3(-moveDir.z, 0f, moveDir.x);
 
-            float effectiveSpeed = _data.moveSpeed * _speedMult;
             float minPlayerDist = _player.HullRadius + TargetHitRadius;
+            if (_status.IsHardControlActive)
+            {
+                // Полная остановка от Freeze / ShockStun: сохраняем только выталкивание при наезде игрока.
+                Vector3 fromPlayerStun = myPos - playerPos;
+                fromPlayerStun.y = 0f;
+                float stunDist = fromPlayerStun.magnitude;
+                if (stunDist < minPlayerDist)
+                {
+                    Vector3 pushDir = stunDist > 0.001f ? fromPlayerStun / stunDist : -moveDir;
+                    float targetDist = Mathf.Lerp(stunDist, minPlayerDist, 1f - Mathf.Exp(-14f * dt));
+                    Vector3 pushed = new Vector3(playerPos.x + pushDir.x * targetDist, myPos.y, playerPos.z + pushDir.z * targetDist);
+                    ObstacleCollisionHelper.PushOutOfObstacles(ref pushed, TargetHitRadius * 0.85f, _obstacleMask);
+                    pushed.y = _data.hoverMinY;
+                    transform.position = pushed;
+                }
+                if (_visualRoot != null && _status.IsShockStunned)
+                {
+                    _shockJitterPhase += dt * 46f;
+                    if (_shockJitterPhase > 62.83185f) _shockJitterPhase -= 62.83185f;
+                    float jx = Mathf.Sin(_shockJitterPhase) * 0.045f;
+                    float jz = Mathf.Cos(_shockJitterPhase * 1.3f) * 0.045f;
+                    _visualRoot.localPosition = new Vector3(jx, 0f, jz);
+                }
+                return;
+            }
+
+            EnemySpecialBehavior behavior = _data.specialBehavior;
+            if (behavior == EnemySpecialBehavior.PrismGuard)
+            {
+                TickPrismGuardShieldAndRing(dt);
+            }
+
+            float effectiveSpeed = _data.moveSpeed * _speedMult * _status.EffectiveSpeedMultiplier;
             bool atPlayerContact = dist <= minPlayerDist;
             bool holdRange = _data.isRanged && dist <= _data.preferredRange;
             Vector3 desiredVel;
@@ -397,7 +533,7 @@ namespace Game.Enemies
             if (dist <= contactDist && _contactTimer <= 0f)
             {
                 _contactTimer = _data.contactCooldown;
-                _player.TakeDamage(_data.contactDamage * _damageMult);
+                _player.TakeDamage(_data.contactDamage * _damageMult, transform.position);
             }
 
             // Стрельба и спец-атаки биомных архетипов
@@ -418,6 +554,11 @@ namespace Game.Enemies
                     _shieldActive = false;
                     _shieldTimer = Mathf.Max(0.8f, _data.shieldRechargeDuration);
                 }
+            }
+
+            if (_status.IsVulnerable)
+            {
+                amount *= _status.VulnerabilityMultiplier;
             }
 
             _hp -= amount;
@@ -463,6 +604,8 @@ namespace Game.Enemies
 
             // 1. Мгновенное отключение логики, телеграфов, коллайдеров и регистрации цели
             CancelActiveTelegraph();
+            _status.Reset();
+            _hitFlash?.ClearStatusTint();
             _isSniperAiming = false;
             _isDashing = false;
             _isAlive = false;
@@ -670,6 +813,8 @@ namespace Game.Enemies
         private void ResetSpecialState()
         {
             CancelActiveTelegraph();
+            _status.Reset();
+            _shockJitterPhase = 0f;
             _specialCooldownTimer = 0f;
             _specialStateTimer = 0f;
             _isSniperAiming = false;
@@ -993,7 +1138,7 @@ namespace Game.Enemies
                     float hitWidth = 0.35f + _player.HullRadius * 0.75f;
                     if (perp.sqrMagnitude <= hitWidth * hitWidth)
                     {
-                        _player.TakeDamage(_data.shotDamage * _damageMult);
+                        _player.TakeDamage(_data.shotDamage * _damageMult, muzzle);
                     }
                 }
             }

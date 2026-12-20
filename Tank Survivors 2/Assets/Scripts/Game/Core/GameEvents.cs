@@ -164,4 +164,46 @@ namespace Game.Core
     {
         public string TitleId;
     }
+
+    public struct LeaderboardFrameChangedEvent
+    {
+        public string FrameId;
+    }
+
+    public struct DroneStateChangedEvent
+    {
+        public string DroneId;
+    }
+
+    public struct DroneEquippedChangedEvent
+    {
+        public string DroneId;
+    }
+
+    public struct DroneUnlockedEvent
+    {
+        public string DroneId;
+    }
+
+    public struct DroneUpgradedEvent
+    {
+        public string DroneId;
+        public int Level;
+        public int MasteryLevel;
+    }
+
+    public struct SkillTreeNodeUnlockedEvent
+    {
+        public string PartId;
+    }
+
+    public struct SkillTreeRarityBoostChangedEvent
+    {
+        public string PartId;
+        public int Level;
+    }
+
+    public struct SkillTreeStateChangedEvent
+    {
+    }
 }

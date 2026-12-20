@@ -1,0 +1,137 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6302ae183dbd84846b6407ade6ff4974, type: 3}
+  m_Name: Drone_Mira
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.DroneData
+  id: drone_mira
+  droneType: 0
+  unlockType: 0
+  unlockShardCost: 0
+  displayName:
+    ru: "\u041C\u0438\u0440\u0430"
+    en: Mira
+    tr: Mira
+  roleTitle:
+    ru: "\u041C\u0435\u0434-\u0434\u0440\u043E\u043D \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438"
+    en: Support Med-Drone
+    tr: "Destek \u0130yile\u015Ftirme Dronu"
+  description:
+    ru: "\u041F\u043E\u0441\u0442\u043E\u044F\u043D\u043D\u043E \u0441\u043A\u0430\u043D\u0438\u0440\u0443\u0435\u0442
+      \u043A\u043E\u0440\u043F\u0443\u0441 \u0442\u0430\u043D\u043A\u0430 \u0438
+      \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u0430\u0432\u043B\u0438\u0432\u0430\u0435\u0442
+      \u043F\u0440\u043E\u0447\u043D\u043E\u0441\u0442\u044C \u0432 \u043A\u0440\u0438\u0442\u0438\u0447\u0435\u0441\u043A\u0438\u0435
+      \u043C\u043E\u043C\u0435\u043D\u0442\u044B."
+    en: Continuously scans your tank hull and repairs armor during critical moments.
+    tr: "Tank g\xF6vdesini s\xFCrekli tarar ve kritik anlarda z\u0131rh\u0131 onar\u0131r."
+  abilityName:
+    ru: "\u0410\u0432\u0430\u0440\u0438\u0439\u043D\u0430\u044F \u0440\u0435\u0433\u0435\u043D\u0435\u0440\u0430\u0446\u0438\u044F"
+    en: Emergency Regeneration
+    tr: Acil Yenilenme
+  abilityDescription:
+    ru: "\u041D\u0430 5-\u043C \u0443\u0440\u043E\u0432\u043D\u0435 \u0443\u0441\u0438\u043B\u0438\u0432\u0430\u0435\u0442
+      \u043F\u0430\u0441\u0441\u0438\u0432\u043D\u0443\u044E \u0440\u0435\u0433\u0435\u043D\u0435\u0440\u0430\u0446\u0438\u044E
+      \u0442\u0430\u043D\u043A\u0430 \u0438 \u0437\u0430\u043F\u0443\u0441\u043A\u0430\u0435\u0442
+      \u0438\u043C\u043F\u0443\u043B\u044C\u0441 \u0440\u0435\u043C\u043E\u043D\u0442\u0430
+      \u043F\u0440\u0438 \u043D\u0438\u0437\u043A\u043E\u043C HP."
+    en: At level 5 boosts tank passive regen and triggers a repair pulse at low HP.
+    tr: "5. seviyede tank\u0131n pasif yenilenmesini art\u0131r\u0131r ve d\xFC\u015F\xFCk
+      HP'de onar\u0131m darbesi tetikler."
+  modelPrefab: {fileID: 919132149155446097, guid: fff44157bfa773547b283aa9dfb6dcda, type: 3}
+  portraitResourcePath: Portraits/Drones/Drone_Mira_Portrait
+  fullArtResourcePath: Portraits/Drones/Drone_Mira_Full
+  accentColor: {r: 0.55, g: 0.95, b: 0.25, a: 1}
+  maxLevel: 5
+  maxAbilityMasteryLevel: 5
+  levelUpgradeShardCosts: 060000000c000000140000001e000000
+  masteryUpgradeShardCosts: 0a000000120000001c0000002800000037000000
+  droneEffectPowerByLevel:
+  - 4
+  - 6.5
+  - 9.5
+  - 13
+  - 18
+  tankAbilityPowerByMastery:
+  - 1
+  - 1.25
+  - 1.55
+  - 1.9
+  - 2.3
+  - 2.8
+  victoryLines:
+  - ru: "\u041C\u044B \u0441\u043F\u0440\u0430\u0432\u0438\u043B\u0438\u0441\u044C!
+      \u041F\u0440\u043E\u0441\u0442\u0438, \u044F \u0442\u0440\u0438\u0436\u0434\u044B
+      \u043F\u0440\u043E\u0432\u0435\u0440\u0438\u043B\u0430 \u0431\u0440\u043E\u043D\u044E...
+      \u0432\u0440\u043E\u0434\u0435 \u043D\u0438 \u043E\u0434\u043D\u043E\u0439
+      \u0442\u0440\u0435\u0449\u0438\u043D\u044B."
+    en: We made it! Sorry, I checked the armor three times... not a single crack,
+      I think.
+    tr: "Ba\u015Fard\u0131k! Kusura bakma, z\u0131rh\u0131 \xFC\xE7 kez kontrol ettim...
+      tek bir \xE7atlak bile yok san\u0131r\u0131m."
+  - ru: "\u041F\u0443\u043B\u044C\u0441 \u0440\u0435\u0430\u043A\u0442\u043E\u0440\u0430
+      \u0432 \u043D\u043E\u0440\u043C\u0435! \u0412 \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0439
+      \u0440\u0430\u0437, \u043F\u043E\u0436\u0430\u043B\u0443\u0439\u0441\u0442\u0430,
+      \u043D\u0435 \u043F\u0440\u044B\u0433\u0430\u0439 \u043F\u0440\u044F\u043C\u043E
+      \u043F\u043E\u0434 \u0437\u0430\u043B\u043F, \u043B\u0430\u0434\u043D\u043E?"
+    en: Reactor pulse is steady! Next time, please don't drive straight into a volley,
+      okay?
+    tr: "Reakt\xF6r nabz\u0131 stabil! Bir dahaki sefere l\xFCtfen do\u011Frudan
+      yayl\u0131m ate\u015Fine girme, olur mu?"
+  - ru: "\u041E\u0442\u043B\u0438\u0447\u043D\u0430\u044F \u0440\u0430\u0431\u043E\u0442\u0430,
+      \u043A\u043E\u043C\u0430\u043D\u0434\u0438\u0440! \u042F \u0443\u0436\u0435
+      \u043F\u043E\u0434\u0433\u043E\u0442\u043E\u0432\u0438\u043B\u0430 \u0437\u0430\u043F\u0430\u0441\u043D\u043E\u0439
+      \u0440\u0435\u043C\u043A\u043E\u043C\u043F\u043B\u0435\u043A\u0442 \u043D\u0430
+      \u0432\u0441\u044F\u043A\u0438\u0439 \u0441\u043B\u0443\u0447\u0430\u0439."
+    en: Great work, commander! I already packed a spare repair kit just in case.
+    tr: "Harika i\u015F, komutan! Her ihtimale kar\u015F\u0131 yedek tamir kitini
+      \u015Fimdiden haz\u0131rlad\u0131m."
+  - ru: "\u0412\u0441\u0435 \u043F\u043E\u043A\u0430\u0437\u0430\u0442\u0435\u043B\u0438
+      \u0438\u0434\u0435\u0430\u043B\u044C\u043D\u044B... \u041D\u0443, \u043F\u043E\u0447\u0442\u0438.
+      \u041C\u043D\u0435 \u043F\u0440\u043E\u0441\u0442\u043E \u043D\u0443\u0436\u043D\u043E
+      \u0435\u0449\u0451 \u0440\u0430\u0437 \u0432\u0441\u0451 \u043E\u0442\u043A\u0430\u043B\u0438\u0431\u0440\u043E\u0432\u0430\u0442\u044C."
+    en: All readings are perfect... Well, almost. I just need to recalibrate everything
+      once more.
+    tr: "T\xFCm de\u011Ferler m\xFCkemmel... Yani neredeyse. Her \u015Feyi bir kez
+      daha kalibre etmem gerek."
+  defeatLines:
+  - ru: "\u041D\u0435\u0442, \u043D\u0435\u0442, \u044F \u043D\u0435 \u0443\u0441\u043F\u0435\u043B\u0430
+      \u0437\u0430\u043B\u0430\u0442\u0430\u0442\u044C \u043F\u0440\u043E\u0431\u043E\u0438\u043D\u0443...
+      \u0412 \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0439 \u0440\u0430\u0437
+      \u044F \u0441\u0440\u0430\u0431\u043E\u0442\u0430\u044E \u0442\u043E\u0447\u043D\u0435\u0435,
+      \u043E\u0431\u0435\u0449\u0430\u044E!"
+    en: No, no, I couldn't patch the breach in time... I'll do better next time,
+      I promise!
+    tr: "Hay\u0131r, deli\u011Fi zaman\u0131nda kapatamad\u0131m... Bir dahaki sefere
+      daha iyi olaca\u011F\u0131m, s\xF6z!"
+  - ru: "\u041F\u0440\u043E\u0441\u0442\u0438... \u0415\u0441\u043B\u0438 \u0431\u044B
+      \u044F \u0443\u0432\u0435\u043B\u0438\u0447\u0438\u043B\u0430 \u043C\u043E\u0449\u043D\u043E\u0441\u0442\u044C
+      \u0440\u0435\u043C\u043E\u043D\u0442\u0430 \u0435\u0449\u0451 \u043D\u0430
+      \u0434\u0432\u0430 \u043F\u0440\u043E\u0446\u0435\u043D\u0442\u0430, \u043C\u044B
+      \u0431\u044B \u0432\u044B\u0441\u0442\u043E\u044F\u043B\u0438."
+    en: I'm sorry... If I had boosted repair output by just two percent, we would
+      have held.
+    tr: "\xDCzg\xFCn\xFCm... Onar\u0131m g\xFCc\xFCn\xFC y\xFCzde iki art\u0131rsayd\u0131m
+      dayanabilirdik."
+  - ru: "\u0421\u0440\u043E\u0447\u043D\u0430\u044F \u044D\u0432\u0430\u043A\u0443\u0430\u0446\u0438\u044F!
+      \u042F \u0443\u0436\u0435 \u043F\u0435\u0440\u0435\u0441\u0447\u0438\u0442\u044B\u0432\u0430\u044E
+      \u0441\u0445\u0435\u043C\u0443 \u0437\u0430\u0449\u0438\u0442\u044B, \u0447\u0442\u043E\u0431\u044B
+      \u044D\u0442\u043E \u043D\u0435 \u043F\u043E\u0432\u0442\u043E\u0440\u0438\u043B\u043E\u0441\u044C."
+    en: Emergency evac! I'm already recalculating our defense matrix so this won't
+      happen again.
+    tr: "Acil tahliye! Bunun tekrarlanmamas\u0131 i\xE7in savunma \u015Femas\u0131n\u0131
+      \u015Fimdiden yeniden hesapl\u0131yorum."
+  - ru: "\u0422\u044F\u0436\u0451\u043B\u044B\u0435 \u043F\u043E\u0432\u0440\u0435\u0436\u0434\u0435\u043D\u0438\u044F...
+      \u041F\u043E\u0436\u0430\u043B\u0443\u0439\u0441\u0442\u0430, \u0434\u0430\u0439
+      \u043C\u043D\u0435 \u043F\u0430\u0440\u0443 \u043C\u0438\u043D\u0443\u0442
+      \u0432 \u0430\u043D\u0433\u0430\u0440\u0435 \u0432\u0441\u0451 \u0438\u0441\u043F\u0440\u0430\u0432\u0438\u0442\u044C."
+    en: Heavy damage... Please give me a few minutes in the hangar to fix everything.
+    tr: "A\u011F\u0131r hasar... L\xFCtfen hangarda her \u015Feyi d\xFCzeltmem i\xE7in
+      bana birka\xE7 dakika ver."

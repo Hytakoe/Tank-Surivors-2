@@ -15,6 +15,8 @@ namespace Game.Combat
         private GameObject _prefab;
         private Transform _container;
 
+        public bool IsEmissionEnabled { get; set; } = true;
+
         public void Prewarm(GameObject prefab, Transform parentRoot, int count)
         {
             if (prefab == null) return;
@@ -45,7 +47,7 @@ namespace Game.Combat
             float duration,
             Color color)
         {
-            if (_prefab == null) return;
+            if (!IsEmissionEnabled || _prefab == null) return;
 
             TrackDustVfx3D item = null;
             while (_inactive.Count > 0 && item == null)
@@ -63,6 +65,11 @@ namespace Game.Combat
             _active.Add(item);
             item.gameObject.SetActive(true);
             item.Play(this, worldPos, yawDeg, startScale, endScale, duration, color);
+        }
+
+        public void SpawnStepPuff(Vector3 worldPos, float startScale, float endScale, float duration, Color color)
+        {
+            Spawn(worldPos, Random.Range(0f, 360f), startScale, endScale, duration, color);
         }
 
         public void Release(TrackDustVfx3D item)

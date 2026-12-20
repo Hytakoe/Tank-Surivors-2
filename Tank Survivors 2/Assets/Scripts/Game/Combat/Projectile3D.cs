@@ -1,5 +1,6 @@
 using Game.Core;
 using Game.Enemies.Bosses;
+using Game.Tank;
 using Game.World;
 using UnityEngine;
 
@@ -227,6 +228,7 @@ namespace Game.Combat
                 }
 
                 _hitSparks?.SpawnHit(hitPos, _velocity, _isCrit);
+                PlayerDroneController3D.NotifyWeaponDamageDealt(target, _damage, _isCrit);
 
                 if (_blastRadius > 0f)
                 {
@@ -324,6 +326,7 @@ namespace Game.Combat
                 ICombatTarget t = CombatTargetRegistry.Get(id);
                 if (t == null || !t.IsTargetAlive) continue;
                 t.ApplyDamage(_damage, _isCrit);
+                PlayerDroneController3D.NotifyWeaponDamageDealt(t, _damage, _isCrit);
             }
 
             if (_explosionPrefab != null && _pools != null)

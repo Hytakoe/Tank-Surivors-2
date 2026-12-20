@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6518ff4f804f97640bbff88e9ec4bb9d, type: 3}
+  m_Name: Barrel_Plasma_Arc_Legendary
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.TankWeaponData
+  partId: Barrel_Plasma_Arc_Legendary
+  archetypeId: barrel_plasma_arc
+  rarity: 4
+  branch: 6
+  title:
+    ru: "\u0412\u043E\u043B\u043D\u043E\u0432\u043E\u0439 \u0438\u0437\u043B\u0443\u0447\u0430\u0442\u0435\u043B\u044C"
+    en: Arc Emitter
+    tr: "Ark Yay\u0131c\u0131"
+  description:
+    ru: "+93% \u0443\u0440\u043E\u043D\n\u0428\u0438\u0440\u043E\u043A\u0430\u044F
+      \u043F\u0440\u043E\u0431\u0438\u0432\u0430\u044E\u0449\u0430\u044F \u0434\u0443\u0433\u0430
+      \u043F\u043B\u0430\u0437\u043C\u044B"
+    en: '+93% Damage
+
+      Wide piercing horizontal plasma wave'
+    tr: "+93% Hasar\nDelip ge\xE7en geni\u015F yatay plazma dalgas\u0131"
+  icon: {fileID: 21300000, guid: 1eb374b707fe1624db247e4b429ae9da, type: 3}
+  prefab3D: {fileID: 2766076123314704656, guid: d0a1bfb10772fd94988326f6baa2f040, type: 3}
+  accentTint: {r: 0.82, g: 0.9, b: 1, a: 1}
+  mods:
+  - type: 4
+    value: 0.93
+    isPercent: 1
+  - type: 5
+    value: -0.1
+    isPercent: 1
+  - type: 14
+    value: 0.57
+    isPercent: 0
+  mythicAbility: 0
+  fireMode: 0
+  fireArchetype: 3
+  spreadAngleDeg: 14
+  recoilDistance: 0.16
+  rotarySpinSpeed: 720
+  activeCooldown: 10
+  activeDuration: 10
+  projectilePrefabOverride: {fileID: 0}
+  allowBarrelSkin3DOverlays: 0
+  barrelSkinOverlayScale: 1

@@ -135,6 +135,8 @@ namespace Game.Core
             ["stat_TurnSpeed"] = new[] { "Поворот башни", "Turret Speed", "Kule Hızı" },
             ["stat_BlastRadius"] = new[] { "Радиус взрыва", "Blast Radius", "Patlama Alanı" },
             ["stat_ScrapGain"] = new[] { "Добыча лома", "Scrap Gain", "Hurda Kazancı" },
+            ["stat_val_instant"] = new[] { "МГН.", "INST", "ANLIK" },
+            ["stat_val_pierce_all"] = new[] { "ВСЕ", "ALL", "TÜM" },
 
             // Ангар и табы
             ["tab_operations"] = new[] { "ВЫСАДКА", "OPERATIONS", "OPERASYONLAR" },
@@ -373,6 +375,24 @@ namespace Game.Core
             ["lb_your_best"] = new[] { "Ваш рекорд: {0}", "Your best: {0}", "En iyi skorun: {0}" },
             ["lb_your_rank"] = new[] { "Место #{0}  /  {1}", "Rank #{0}  /  {1}", "Sıra #{0}  /  {1}" },
             ["lb_guest_hint"] = new[] { "Войдите в аккаунт, чтобы сохранять рекорды в таблице лидеров.", "Sign in to save your scores on the leaderboard.", "Skorlarını sıralamada kaydetmek için giriş yap." },
+            ["lb_frame_label"] = new[] { "Рамка лидерборда", "Leaderboard Frame", "Sıralama Çerçevesi" },
+            ["lb_frame_none"] = new[] { "Без рамки", "No frame", "Çerçevesiz" },
+            ["lb_frame_secret_locked"] = new[] { "Секретная рамка", "Secret Frame", "Gizli Çerçeve" },
+            ["lb_frame_equipped_toast"] = new[] { "Рамка установлена: {0}", "Frame equipped: {0}", "Çerçeve seçildi: {0}" },
+            ["lb_frame_cleared_toast"] = new[] { "Рамка лидерборда снята", "Leaderboard frame cleared", "Sıralama çerçevesi kaldırıldı" },
+            ["lb_build_title"] = new[] { "СБОРКА ЗАБЕГА", "RUN BUILD", "KOŞU KURULUMU" },
+            ["lb_legacy_build"] = new[] { "Сборка из старой версии", "Build from older version", "Eski sürüm kurulumu" },
+            ["lb_drag_hint"] = new[] { "Перетащите для вращения", "Drag to rotate", "Döndürmek için sürükle" },
+            ["lb_slot_hull"] = new[] { "Корпус", "Hull", "Gövde" },
+            ["lb_slot_turret"] = new[] { "Башня", "Turret", "Kule" },
+            ["lb_slot_weapon"] = new[] { "Оружие", "Weapon", "Silah" },
+            ["lb_slot_skin"] = new[] { "Скин", "Skin", "Kaplama" },
+            ["lb_slot_drone"] = new[] { "Дрон", "Drone", "Dron" },
+            ["lb_no_drone"] = new[] { "Без дрона", "No drone", "Dron yok" },
+            ["lb_unknown_part"] = new[] { "Неизвестный модуль", "Unknown module", "Bilinmeyen modül" },
+            ["lb_default_skin"] = new[] { "Стандартный", "Default", "Varsayılan" },
+            ["lb_tap_to_inspect"] = new[] { "Нажмите на строку, чтобы осмотреть танк", "Tap a row to inspect tank", "Tankı incelemek için satıra dokun" },
+            ["lb_v2_badge"] = new[] { "3D", "3D", "3D" },
 
             // Уведомления
             ["toast_saved"] = new[] { "Прогресс сохранён", "Progress saved", "İlerleme kaydedildi" },
@@ -474,8 +494,8 @@ namespace Game.Core
             ["feature_achievements_desc"] = new[] { "Выполняйте боевые задачи и получайте награды.", "Complete combat milestones to earn rewards.", "Ödül kazanmak için savaş hedeflerini tamamla." },
             ["feature_drones_name"] = new[] { "Боевые дроны", "Combat Drones", "Savaş Dronları" },
             ["feature_drones_desc"] = new[] { "Собирайте и улучшайте дронов из Осколков.", "Craft and upgrade combat drones using Shards.", "Parçalarla savaş dronları üret ve geliştir." },
-            ["feature_skill_tree_name"] = new[] { "Дерево навыков", "Skill Tree", "Yetenek Ağacı" },
-            ["feature_skill_tree_desc"] = new[] { "Открывайте постоянные таланты для усиления танка.", "Unlock permanent talents to power up your tank.", "Tankını güçlendirmek için kalıcı yetenekler aç." },
+            ["feature_skill_tree_name"] = new[] { "Дерево технологий", "Tech Tree", "Teknoloji Ağacı" },
+            ["feature_skill_tree_desc"] = new[] { "Открывайте новые ветки деталей за Лом и повышайте шанс редкого дропа за Осколки.", "Unlock new part branches for Scrap and boost high-rarity drop odds with Shards.", "Hurda ile yeni parça dalları aç ve Parça ile yüksek nadirlik şansını artır." },
             ["feature_lock_default"] = new[] { "Условие пока не выполнено", "Unlock requirement not met", "Açma koşulu henüz tamamlanmadı" },
             ["feature_lock_complete_mission_1"] = new[] { "Пройдите 1-ю миссию", "Complete Mission 1", "1. Görevi tamamla" },
             ["feature_lock_complete_mission_n"] = new[] { "Пройдите {0}-ю миссию", "Complete Mission {0}", "{0}. Görevi tamamla" },
@@ -614,7 +634,460 @@ namespace Game.Core
             ["title_arena_legend"] = new[] { "Легенда полигона", "Arena Legend", "Arena Efsanesi" },
             ["title_midnight_rider"] = new[] { "Ночной гонщик", "Midnight Rider", "Gece Yarışçısı" },
             ["title_architect"] = new[] { "Архитектор", "Architect", "Mimar" },
-            ["title_victoria"] = new[] { "Виктория", "Victoria", "Victoria" }
+            ["title_victoria"] = new[] { "Виктория", "Victoria", "Victoria" },
+
+            // Система дронов-помощников (пикапы, диалог осколка, обучение в ангаре)
+            ["toast_drone_shard_picked"] = new[] { "Осколок дрона: +{0}", "Drone Shard: +{0}", "Dron Parçası: +{0}" },
+
+            ["drone_shard_dlg_line1"] = new[] {
+                "Постойте! Это редкий энергетический Осколок из ядра босса. Такие нужны для сборки и прокачки боевых дронов-помощников!",
+                "Hold on! That is a rare energy Shard from the boss core. We use these to assemble and upgrade combat helper drones!",
+                "Dur! Bu boss çekirdeğinden çıkan nadir bir enerji Parçası. Savaş destek dronlarını kurmak ve geliştirmek için kullanıyoruz!"
+            },
+            ["drone_shard_dlg_line2"] = new[] {
+                "Отсек дронов в Ангаре разблокирован. После боя обязательно загляните туда, чтобы активировать поддержку.",
+                "The Drone Bay in the Hangar is now unlocked. Be sure to check it out after this battle to deploy drone support.",
+                "Hangardaki Dron Bölmesi artık açık. Destek dronunu devreye almak için savaştan sonra mutlaka uğra."
+            },
+            ["drone_shard_dlg_line3"] = new[] {
+                "Не пропускайте Осколки с мини-боссов и финальных боссов — каждый приближает нас к новому дрону!",
+                "Do not miss Shards dropped by mini-bosses and sector bosses — every piece brings a new drone closer!",
+                "Mini-boss ve sektör bosslarından düşen Parçaları kaçırma — her biri yeni bir drona yaklaştırır!"
+            },
+
+            ["drone_hangar_tut_line1"] = new[] {
+                "Добро пожаловать в отсек дронов! Стартовый мед-дрон Мира уже активирован и готов к вылету вместе с вашим танком.",
+                "Welcome to the Drone Bay! Your starter repair drone Mira is already unlocked and ready to fly alongside your tank.",
+                "Dron Bölmesine hoş geldin! Başlangıç tamir dronu Mira hazır ve tankınla birlikte uçmaya bekliyor."
+            },
+            ["drone_hangar_tut_line2"] = new[] {
+                "Осколки, добытые с боссов, тратятся на разблокировку новых дронов и их усиление до 5-го уровня.",
+                "Shards looted from bosses are spent to unlock new drones and upgrade them up to level 5.",
+                "Bosslardan toplanan Parçalar yeni dronları açmak ve onları 5. seviyeye kadar geliştirmek için kullanılır."
+            },
+            ["drone_hangar_tut_line3"] = new[] {
+                "На 5-м уровне каждый дрон открывает уникальное усиление для танка, которое можно прокачивать дальше за Осколки!",
+                "At level 5, every drone unlocks a unique tank ability bonus that you can upgrade even further with Shards!",
+                "5. seviyede her dron, Parçalarla daha da geliştirebileceğin özel bir tank yeteneği açar!"
+            },
+
+            // UI экрана дронов в Ангаре и итогов боя
+            ["drones_btn"] = new[] { "ДРОНЫ", "DRONES", "DRONLAR" },
+            ["drones_modal_title"] = new[] { "ОТСЕК ДРОНОВ", "DRONE BAY", "DRON BÖLMESİ" },
+            ["drones_status_equipped"] = new[] { "ВЫБРАН", "EQUIPPED", "SEÇİLİ" },
+            ["drones_status_unlocked_lvl"] = new[] { "Ур. {0}", "Lvl {0}", "Sev. {0}" },
+            ["drones_status_locked"] = new[] { "ЗАКРЫТ", "LOCKED", "KİLİTLİ" },
+            ["drones_equip_btn"] = new[] { "ВЫБРАТЬ", "EQUIP", "SEÇ" },
+            ["drones_equipped_btn"] = new[] { "ЭКИПИРОВАН", "EQUIPPED", "SEÇİLİ" },
+            ["drones_unlock_btn"] = new[] { "ОТКРЫТЬ ({0})", "UNLOCK ({0})", "AÇ ({0})" },
+            ["drones_upgrade_btn"] = new[] { "УЛУЧШИТЬ (Ур. {0} → {1})  [{2}]", "UPGRADE (Lvl {0} → {1})  [{2}]", "GELİŞTİR (Sev. {0} → {1})  [{2}]" },
+            ["drones_mastery_btn"] = new[] { "УСИЛИТЬ СПОСОБНОСТЬ (М. {0} → {1})  [{2}]", "BOOST ABILITY (M. {0} → {1})  [{2}]", "YETENEK ARTIR (U. {0} → {1})  [{2}]" },
+            ["drones_daily_reward_lock"] = new[] { "Награда за 7-й день ежедневного входа", "Day 7 Daily Login Reward", "7. Gün Giriş Ödülü" },
+            ["drones_daily_reward_btn"] = new[] { "ЕЖЕДНЕВНЫЕ НАГРАДЫ", "DAILY REWARDS", "GÜNLÜK ÖDÜLLER" },
+            ["drones_max_badge"] = new[] { "МАКСИМУМ", "MAX", "MAKS." },
+            ["drones_level_header"] = new[] { "Уровень дрона: {0} / {1}", "Drone Level: {0} / {1}", "Dron Seviyesi: {0} / {1}" },
+            ["drones_stats_header"] = new[] { "ХАРАКТЕРИСТИКИ", "STATS", "ÖZELLİKLER" },
+            ["drones_ability_header"] = new[] { "УСИЛЕНИЕ ТАНКА (Ур. 5)", "TANK BONUS (Lvl 5)", "TANK BONUSU (Sev. 5)" },
+            ["drones_mastery_label"] = new[] { "Мастерство: {0} / {1}", "Mastery: {0} / {1}", "Ustalık: {0} / {1}" },
+            ["drones_ability_locked_hint"] = new[] { "Откроется на 5-м уровне дрона", "Unlocks at Drone Level 5", "Dron 5. seviyede açılır" },
+            ["drones_shards_short"] = new[] { "Осколки: {0}", "Shards: {0}", "Parça: {0}" },
+            ["drones_not_enough_shards"] = new[] { "Недостаточно Осколков", "Not enough Shards", "Yetersiz Parça" },
+            ["drones_result_shards"] = new[] { "Осколки: +{0}", "Shards: +{0}", "Parça: +{0}" },
+
+            // Численные характеристики дронов
+            ["drone_stat_mira_heal"] = new[] { "Лечение: {0:0.#} HP/с", "Repair: {0:0.#} HP/s", "Onarım: {0:0.#} HP/sn" },
+            ["drone_stat_mira_heal_next"] = new[] { "Лечение: {0:0.#} → {1:0.#} HP/с", "Repair: {0:0.#} → {1:0.#} HP/s", "Onarım: {0:0.#} → {1:0.#} HP/sn" },
+            ["drone_stat_mira_mastery"] = new[] { "Вампиризм: {0:0.#}% (лимит {1:0} HP/с)", "Lifesteal: {0:0.#}% (cap {1:0} HP/s)", "Can Çalma: %{0:0.#} (limit {1:0} HP/sn)" },
+            ["drone_stat_mira_mastery_next"] = new[] { "Вампиризм: {0:0.#}% → {1:0.#}% (лимит {2:0} → {3:0} HP/с)", "Lifesteal: {0:0.#}% → {1:0.#}% (cap {2:0} → {3:0} HP/s)", "Can Çalma: %{0:0.#} → %{1:0.#} (limit {2:0} → {3:0} HP/sn)" },
+
+            ["drone_stat_kira_dmg"] = new[] { "Урон: {0:0.#} | Ожог: {1:0} DPS | КД: {2:0.00}с", "Damage: {0:0.#} | Burn: {1:0} DPS | CD: {2:0.00}s", "Hasar: {0:0.#} | Yanma: {1:0} DPS | BS: {2:0.00}sn" },
+            ["drone_stat_kira_dmg_next"] = new[] { "Урон: {0:0.#} → {1:0.#} | Ожог: {2:0} → {3:0} DPS | КД: {4:0.00} → {5:0.00}с", "Damage: {0:0.#} → {1:0.#} | Burn: {2:0} → {3:0} DPS | CD: {4:0.00} → {5:0.00}s", "Hasar: {0:0.#} → {1:0.#} | Yanma: {2:0} → {3:0} DPS | BS: {4:0.00} → {5:0.00}sn" },
+            ["drone_stat_kira_mastery"] = new[] { "Поджог снарядов: {0:0} DPS ({1:0.#}с)", "Ignite Shots: {0:0} DPS ({1:0.#}s)", "Ateşli Mermi: {0:0} DPS ({1:0.#}sn)" },
+            ["drone_stat_kira_mastery_next"] = new[] { "Поджог снарядов: {0:0} → {1:0} DPS ({2:0.#} → {3:0.#}с)", "Ignite Shots: {0:0} → {1:0} DPS ({2:0.#} → {3:0.#}s)", "Ateşli Mermi: {0:0} → {1:0} DPS ({2:0.#} → {3:0.#}sn)" },
+
+            ["drone_stat_iris_dmg"] = new[] { "Урон: {0:0.#} | Заморозка: {1:0.#}с | КД: {2:0.0}с", "Damage: {0:0.#} | Freeze: {1:0.#}s | CD: {2:0.0}s", "Hasar: {0:0.#} | Donma: {1:0.#}sn | BS: {2:0.0}sn" },
+            ["drone_stat_iris_dmg_next"] = new[] { "Урон: {0:0.#} → {1:0.#} | Заморозка: {2:0.#} → {3:0.#}с | КД: {4:0.0} → {5:0.0}с", "Damage: {0:0.#} → {1:0.#} | Freeze: {2:0.#} → {3:0.#}s | CD: {4:0.0} → {5:0.0}s", "Hasar: {0:0.#} → {1:0.#} | Donma: {2:0.#} → {3:0.#}sn | BS: {4:0.0} → {5:0.0}sn" },
+            ["drone_stat_iris_mastery"] = new[] { "Замедление снарядов: -{0:0}% ({1:0.#}с)", "Slowing Shots: -{0:0}% ({1:0.#}s)", "Yavaşlatma: -%{0:0} ({1:0.#}sn)" },
+            ["drone_stat_iris_mastery_next"] = new[] { "Замедление снарядов: -{0:0}% → -{1:0}% ({2:0.#} → {3:0.#}с)", "Slowing Shots: -{0:0}% → -{1:0}% ({2:0.#} → {3:0.#}s)", "Yavaşlatma: -%{0:0} → -%{1:0} ({2:0.#} → {3:0.#}sn)" },
+
+            ["drone_stat_nova_shield"] = new[] { "Перезарядка сферы: {0:0.#}с", "Shield Recharge: {0:0.#}s", "Kalkan Yenileme: {0:0.#}sn" },
+            ["drone_stat_nova_shield_next"] = new[] { "Перезарядка сферы: {0:0.#} → {1:0.#}с", "Shield Recharge: {0:0.#} → {1:0.#}s", "Kalkan Yenileme: {0:0.#} → {1:0.#}sn" },
+            ["drone_stat_nova_mastery"] = new[] { "Фронтальный щит дула: {0:0} град.", "Frontal Muzzle Shield: {0:0} deg", "Ön Namlu Kalkanı: {0:0} derece" },
+            ["drone_stat_nova_mastery_next"] = new[] { "Фронтальный щит дула: {0:0} → {1:0} град.", "Frontal Muzzle Shield: {0:0} → {1:0} deg", "Ön Namlu Kalkanı: {0:0} → {1:0} derece" },
+
+            ["drone_stat_volta_chain"] = new[] { "Урон: {0:0.#} | Цепи: {1} цели | КД: {2:0.00}с", "Damage: {0:0.#} | Chain: {1} targets | CD: {2:0.00}s", "Hasar: {0:0.#} | Zincir: {1} hedef | BS: {2:0.00}sn" },
+            ["drone_stat_volta_chain_next"] = new[] { "Урон: {0:0.#} → {1:0.#} | Цепи: {2} → {3} цели | КД: {4:0.00} → {5:0.00}с", "Damage: {0:0.#} → {1:0.#} | Chain: {2} → {3} targets | CD: {4:0.00} → {5:0.00}s", "Hasar: {0:0.#} → {1:0.#} | Zincir: {2} → {3} hedef | BS: {4:0.00} → {5:0.00}sn" },
+            ["drone_stat_volta_mastery"] = new[] { "Цепная молния от крита: {0} цели", "Crit Chain Lightning: {0} targets", "Kritik Zincir Yıldırım: {0} hedef" },
+            ["drone_stat_volta_mastery_next"] = new[] { "Цепная молния от крита: {0} → {1} цели", "Crit Chain Lightning: {0} → {1} targets", "Kritik Zincir Yıldırım: {0} → {1} hedef" },
+
+            // Ветки деталей и типы шасси (Дерево навыков / технологий)
+            ["branch_Tracked"] = new[] { "Гусеничные основы", "Tracked Hulls", "Paletli Gövdeler" },
+            ["branch_Walker"] = new[] { "Шагоходы", "Walkers", "Yürüyenler" },
+            ["branch_Hover"] = new[] { "Ховеры", "Hovers", "Hoverler" },
+            ["branch_StandardTurret"] = new[] { "Танковые башни", "Standard Turrets", "Standart Kuleler" },
+            ["branch_TacticalTurret"] = new[] { "Тактические башни", "Tactical Turrets", "Taktik Kuleler" },
+            ["locomotion_Tracked"] = new[] { "Гусеницы", "Tracked", "Paletli" },
+            ["locomotion_Walker"] = new[] { "Шагоход", "Walker", "Yürüyen" },
+            ["locomotion_Hover"] = new[] { "Ховер", "Hover", "Hover" },
+
+            // 6 новых корпусов: 3 Шагохода + 3 Ховера
+            ["hull_walker_strider_title"] = new[] { "Страйдер", "Strider", "Strider" },
+            ["hull_walker_strider_desc"] = new[] {
+                "+65 прочность, +28% скорость, +8% броня, +2,5 регенерация, +8% скорострельность",
+                "+65 HP, +28% Speed, +8% Armor, +2.5 Regen, +8% Fire Rate",
+                "+65 Can, +28% Hız, +8% Zırh, +2.5 Yenilenme, +8% Atış Hızı"
+            },
+            ["hull_walker_strider_mythic"] = new[] {
+                "МИФ: Кинетический шаг — в движении скорострельность плавно растёт до +20%",
+                "MYTH: Kinetic Stride — moving ramps weapon fire rate up to +20%",
+                "MİT: Kinetik Adım — hareket halinde atış hızı kademeli olarak +20% artar"
+            },
+
+            ["hull_walker_arachnid_title"] = new[] { "Арахнид", "Arachnid", "Arachnid" },
+            ["hull_walker_arachnid_desc"] = new[] {
+                "+150 прочность, +18% броня, +14% скорость, +4,5 регенерация, +1 магнит",
+                "+150 HP, +18% Armor, +14% Speed, +4.5 Regen, +1 Magnet",
+                "+150 Can, +18% Zırh, +14% Hız, +4.5 Yenilenme, +1 Mıknatıs"
+            },
+            ["hull_walker_arachnid_mythic"] = new[] {
+                "МИФ: Сейсмоудар — каждые 4,5с удар по земле вокруг танка (урон и отталкивание)",
+                "MYTH: Seismic Slam — every 4.5s slams nearby enemies (AoE damage and knockback)",
+                "MİT: Sismik Darbe — 4.5sn'de bir yakındaki düşmanlara alan hasarı ve itme"
+            },
+
+            ["hull_walker_colossus_title"] = new[] { "Колосс", "Colossus", "Colossus" },
+            ["hull_walker_colossus_desc"] = new[] {
+                "+460 прочность, +38% броня, -8% скорость, +9 регенерация",
+                "+460 HP, +38% Armor, -8% Speed, +9 Regen",
+                "+460 Can, +38% Zırh, -8% Hız, +9 Yenilenme"
+            },
+            ["hull_walker_colossus_mythic"] = new[] {
+                "МИФ: Осадная опора — стоя >0,8с: -25% входящего урона и +25% урона оружия",
+                "MYTH: Siege Anchor — standing still >0.8s: -25% damage taken and +25% weapon damage",
+                "MİT: Kuşatma Çapası — 0.8sn sabit durunca: -25% alınan hasar ve +25% silah hasarı"
+            },
+
+            ["hull_hover_dart_title"] = new[] { "Дарт", "Dart", "Dart" },
+            ["hull_hover_dart_desc"] = new[] {
+                "+35 прочность, +48% скорость, +2 регенерация, +1,5 магнит",
+                "+35 HP, +48% Speed, +2 Regen, +1.5 Magnet",
+                "+35 Can, +48% Hız, +2 Yenilenme, +1.5 Mıknatıs"
+            },
+            ["hull_hover_dart_mythic"] = new[] {
+                "МИФ: Ионный след — на высокой скорости оставляет энергозоны с периодическим уроном",
+                "MYTH: Ion Trail — at high speed leaves energy zones that damage pursuers over time",
+                "MİT: İyon İzi — yüksek hızda takip edenlere süreli hasar veren enerji alanları bırakır"
+            },
+
+            ["hull_hover_manta_title"] = new[] { "Манта", "Manta", "Manta" },
+            ["hull_hover_manta_desc"] = new[] {
+                "+120 прочность, +22% скорость, +12% броня, +4 регенерация, +4 магнит",
+                "+120 HP, +22% Speed, +12% Armor, +4 Regen, +4 Magnet",
+                "+120 Can, +22% Hız, +12% Zırh, +4 Yenilenme, +4 Mıknatıs"
+            },
+            ["hull_hover_manta_mythic"] = new[] {
+                "МИФ: Репульсорный рывок — резкий разворот выпускает ударную волну (КД 4с)",
+                "MYTH: Repulsor Dash — sharp turn emits a knockback shockwave (4s CD)",
+                "MİT: İtici Atılım — keskin dönüşte itici şok dalgası yayar (4sn BS)"
+            },
+
+            ["hull_hover_aegis_title"] = new[] { "Эгида", "Aegis", "Aegis" },
+            ["hull_hover_aegis_desc"] = new[] {
+                "+340 прочность, +32% броня, +6% скорость, +7 регенерация",
+                "+340 HP, +32% Armor, +6% Speed, +7 Regen",
+                "+340 Can, +32% Zırh, +6% Hız, +7 Yenilenme"
+            },
+            ["hull_hover_aegis_mythic"] = new[] {
+                "МИФ: Кинетический контур — в движении копит энергощит до 25% макс. HP",
+                "MYTH: Kinetic Circuit — moving charges an absorbing shield up to 25% Max HP",
+                "MİT: Kinetik Devre — hareket halinde maks. HP'nin %25'ine kadar kalkan şarj eder"
+            },
+
+            // 3 новые тактические башни: TwinSync / PulseCore / Orbital
+            ["turret_twinsync_title"] = new[] { "Эхо-синхронизатор", "Echo Synchronizer", "Yankı Senkronizatörü" },
+            ["turret_twinsync_desc"] = new[] {
+                "После каждого выстрела через 0,12с выпускает бесплатный эхо-выстрел (50% урона) в текущем направлении ствола",
+                "After every primary shot fires a free echo shot (50% damage) 0.12s later along the current barrel direction",
+                "Her ana atıştan 0.12sn sonra namlu yönünde ücretsiz yankı atışı (%50 hasar) yapar"
+            },
+            ["turret_twinsync_mythic"] = new[] {
+                "МИФ: Перегрузка эха — каждый 3-й эхо-выстрел наносит 100% урона и гарантированный крит",
+                "MYTH: Echo Overload — every 3rd echo shot deals 100% damage and is a guaranteed crit",
+                "MİT: Yankı Aşırı Yükü — her 3. yankı atışı %100 hasar ve kesin kritik vurur"
+            },
+
+            ["turret_pulsecore_title"] = new[] { "Реактивный контур", "Reactive Circuit", "Reaktif Devre" },
+            ["turret_pulsecore_desc"] = new[] {
+                "Копит заряд от выстрелов и попаданий. На 100% выпускает ударную волну с уроном и сильным отталкиванием",
+                "Charges from shots and incoming hits. At 100% unleashes a shockwave with AoE damage and strong knockback",
+                "Atışlardan ve alınan hasardan şarj olur. %100'de alan hasarı ve güçlü itme veren şok dalgası yayar"
+            },
+            ["turret_pulsecore_mythic"] = new[] {
+                "МИФ: Защитный сброс — волна уничтожает вражеские снаряды в радиусе и даёт +30% скорострельности на 2с",
+                "MYTH: Defensive Discharge — shockwave destroys enemy projectiles in radius and grants +30% Fire Rate for 2s",
+                "MİT: Savunma Boşaltımı — şok dalgası menzildeki düşman mermilerini yok eder ve 2sn +%30 Atış Hızı verir"
+            },
+
+            ["turret_orbital_title"] = new[] { "Орбитальный маяк", "Orbital Beacon", "Yörünge İşareti" },
+            ["turret_orbital_desc"] = new[] {
+                "Регулярно вызывает орбитальный луч по плотной группе врагов или боссу, игнорируя стены и препятствия",
+                "Periodically calls down an orbital beam on the densest enemy cluster or boss, ignoring walls and cover",
+                "Düzenli olarak en yoğun düşman grubuna veya bossa duvarları yok sayan yörünge ışını indirir"
+            },
+            ["turret_orbital_mythic"] = new[] {
+                "МИФ: Двойная калибровка — через 0,55с падает второй залп, оставляя выжженную DoT-зону на 3,5с",
+                "MYTH: Double Calibration — a second strike lands 0.55s later, leaving a scorched DoT zone for 3.5s",
+                "MİT: Çift Kalibrasyon — 0.55sn sonra ikinci ışın iner ve 3.5sn süreli hasar bölgesi bırakır"
+            },
+
+            // Ветки орудий (для будущего UI Дерева навыков и карточек)
+            ["branch_Kinetic"] = new[] { "Кинетическое оружие", "Kinetic Weapons", "Kinetik Silahlar" },
+            ["branch_Plasma"] = new[] { "Плазменное оружие", "Plasma Weapons", "Plazma Silahları" },
+            ["branch_Rocket"] = new[] { "Ракетное оружие", "Rocket Weapons", "Roket Silahları" },
+            ["branch_Laser"] = new[] { "Лазерное оружие", "Laser Weapons", "Lazer Silahları" },
+
+            // 9 новых орудий: Плазма / Ракеты / Лазеры
+            ["weapon_plasma_pulse_title"] = new[] { "Импульсный бластер", "Pulse Blaster", "Darbe Blasterı" },
+            ["weapon_plasma_pulse_desc"] = new[] {
+                "Скоростная стрельба циан-сгустками плазмы из двух стволов",
+                "Rapid-fire twin-alternating cyan plasma bolts",
+                "Çift namlulu hızlı camgöbeği plazma atışları"
+            },
+            ["weapon_plasma_pulse_mythic"] = new[] {
+                "МИФ: Перегрузка — каждый 5-й выстрел выпускает большой нестабильный шар со взрывом по области",
+                "MYTH: Overload — every 5th shot fires an enlarged unstable plasma sphere with AoE blast",
+                "MİT: Aşırı Yük — her 5. atış alan etkili büyük dengesiz plazma küresi fırlatır"
+            },
+
+            ["weapon_plasma_mortar_title"] = new[] { "Плазма-мортира", "Plasma Mortar", "Plazma Havanı" },
+            ["weapon_plasma_mortar_desc"] = new[] {
+                "Крупный медленный лайм-шар плазмы с высоким уроном и большим взрывом",
+                "Slow, heavy lime plasma orb with high damage and wide blast radius",
+                "Yüksek hasarlı ve geniş patlamalı ağır yeşil plazma küresi"
+            },
+            ["weapon_plasma_mortar_mythic"] = new[] {
+                "МИФ: Расплавленная зона — взрыв оставляет на 3с плазменную лужу с DoT-уроном каждые 0,4с",
+                "MYTH: Molten Zone — blast leaves a glowing plasma pool for 3s dealing DoT every 0.4s",
+                "MİT: Eriyik Alan — patlama 3sn boyunca her 0.4sn hasar veren plazma göleti bırakır"
+            },
+
+            ["weapon_plasma_arc_title"] = new[] { "Волновой излучатель", "Arc Emitter", "Ark Yayıcı" },
+            ["weapon_plasma_arc_desc"] = new[] {
+                "Широкая горизонтальная дуга плазмы, пробивающая толпу врагов насквозь",
+                "Wide horizontal plasma wave piercing straight through enemy groups",
+                "Düşman gruplarını delip geçen geniş yatay plazma dalgası"
+            },
+            ["weapon_plasma_arc_mythic"] = new[] {
+                "МИФ: Пробой брони — задетые враги получают +25% входящего урона на 3с",
+                "MYTH: Armor Break — hit enemies take +25% incoming damage from all sources for 3s",
+                "MİT: Zırh Kırma — isabet alan düşmanlar 3sn +%25 hasar alır"
+            },
+
+            ["weapon_rocket_swarm_title"] = new[] { "Кассетный рой", "Swarm Pod", "Sürü Podu" },
+            ["weapon_rocket_swarm_desc"] = new[] {
+                "Веер из 3–4 самонаводящихся микроракет по разным ближайшим целям",
+                "Fan volley of 3–4 homing micro-rockets locking onto different nearby targets",
+                "Farklı yakın hedeflere kilitlenen 3–4 güdümlü mikro roket salvosu"
+            },
+            ["weapon_rocket_swarm_mythic"] = new[] {
+                "МИФ: Рой — гибель врага от ракеты выпускает 2 дополнительные мини-ракеты (глубина 1)",
+                "MYTH: Swarm — enemy killed by a rocket spawns 2 homing mini-rockets (depth limit 1)",
+                "MİT: Sürü — roketle ölen düşmandan 2 güdümlü mini roket fırlar (derinlik 1)"
+            },
+
+            ["weapon_rocket_hunter_title"] = new[] { "Охотник", "Hunter Launcher", "Avcı Fırlatıcı" },
+            ["weapon_rocket_hunter_desc"] = new[] {
+                "Тяжёлые самонаводящиеся ракеты с приоритетом Босса, мини-босса и целей с макс. HP",
+                "Heavy homing rockets prioritizing Boss, mini-boss, or highest HP enemy in range",
+                "Boss, mini-boss veya en yüksek HP'li hedefe kilitlenen ağır güdümlü roketler"
+            },
+            ["weapon_rocket_hunter_mythic"] = new[] {
+                "МИФ: Кластерная боеголовка — взрыв разбрасывает 3 мини-заряда с детонацией через 0,25с",
+                "MYTH: Cluster Warhead — explosion scatters 3 bomblets that detonate 0.25s later",
+                "MİT: Parçalı Başlık — patlama 0.25sn sonra patlayan 3 mini bomba saçar"
+            },
+
+            ["weapon_rocket_salvo_title"] = new[] { "Реактивный залп", "Salvo Barrage", "Salvo Yaylımı" },
+            ["weapon_rocket_salvo_desc"] = new[] {
+                "Быстрый веер из 4 неуправляемых ракет с мощным отталкиванием врагов",
+                "Fast fan of 4 unguided rockets delivering explosive damage and strong knockback",
+                "Güçlü itme ve patlama hasarı veren 4 güdümsüz roketlik hızlı yaylım"
+            },
+            ["weapon_rocket_salvo_mythic"] = new[] {
+                "МИФ: Выжженная земля — расширенный радиус взрыва и статус горения на 3с",
+                "MYTH: Scorched Earth — larger blast radius and applies Burn for 3s",
+                "MİT: Yanmış Toprak — daha geniş patlama alanı ve 3sn yanma etkisi"
+            },
+
+            ["weapon_laser_beam_title"] = new[] { "Термический луч", "Thermal Beam", "Termal Işın" },
+            ["weapon_laser_beam_desc"] = new[] {
+                "Непрерывный луч с разогревом от 1,0x до 2,2x DPS за 3с на одной цели",
+                "Continuous beam ramping DPS from 1.0x to 2.2x over 3s on the same target",
+                "Aynı hedefte 3sn içinde hasarı 1.0x'ten 2.2x'e çıkaran sürekli ışın"
+            },
+            ["weapon_laser_beam_mythic"] = new[] {
+                "МИФ: Прожиг — на макс. разогреве луч пробивает цель насквозь до конца дальности",
+                "MYTH: Melt-Through — at max heat the beam pierces through targets to full range",
+                "MİT: Delip Geçme — tam ısıda ışın hedefleri son menzile kadar delip geçer"
+            },
+
+            ["weapon_laser_burst_title"] = new[] { "Импульсный лазер", "Burst Laser", "Seri Lazer" },
+            ["weapon_laser_burst_desc"] = new[] {
+                "Мгновенные очереди из 3 маджента-импульсов с повышенным шансом крита",
+                "Instant 3-pulse magenta laser bursts with elevated critical hit chance",
+                "Yüksek kritik şanslı anlık 3'lü mor lazer serisi"
+            },
+            ["weapon_laser_burst_mythic"] = new[] {
+                "МИФ: Зеркальный рикошет — каждый крит-импульс рикошетит в 1–2 ближайших врагов",
+                "MYTH: Mirror Ricochet — every crit pulse reflects to 1–2 nearby enemies",
+                "MİT: Ayna Sekmesi — her kritik darbe yakındaki 1–2 düşmana seker"
+            },
+
+            ["weapon_laser_prism_title"] = new[] { "Призматическая пушка", "Prism Cannon", "Prizma Topu" },
+            ["weapon_laser_prism_desc"] = new[] {
+                "Циан-белый луч, расщепляющийся от цели на 2 тонких вторичных луча",
+                "Cyan-white beam that automatically splits from the target to 2 nearby enemies",
+                "Hedeften yakındaki 2 düşmana bölünen camgöbeği-beyaz ışın"
+            },
+            ["weapon_laser_prism_mythic"] = new[] {
+                "МИФ: Фотонная вспышка — гибель врага от луча вызывает световую вспышку с AoE-уроном",
+                "MYTH: Photon Flash — killing an enemy with the beam triggers an AoE light flash",
+                "MİT: Foton Parlaması — ışınla ölen düşman alan hasarı veren ışık patlaması yaratır"
+            },
+
+            // Дерево навыков / Технологий (SkillTreeService + SkillTreeModalView + обучение)
+            ["skill_tree_btn"] = new[] { "ТЕХНОЛОГИИ", "TECH TREE", "TEKNOLOJİ" },
+            ["skill_tree_title"] = new[] { "ДЕРЕВО ТЕХНОЛОГИЙ", "TECH TREE", "TEKNOLOJİ AĞACI" },
+            ["skill_tree_tab_hulls"] = new[] { "КОРПУСА", "HULLS", "GÖVDELER" },
+            ["skill_tree_tab_turrets"] = new[] { "БАШНИ", "TURRETS", "KULELER" },
+            ["skill_tree_tab_weapons"] = new[] { "ОРУЖИЕ", "WEAPONS", "SİLAHLAR" },
+            ["skill_tree_base_badge"] = new[] { "БАЗОВАЯ ВЕТКА", "BASE BRANCH", "TEMEL DAL" },
+            ["skill_tree_unlocked_default"] = new[] { "ОТКРЫТО ПО УМОЛЧАНИЮ", "UNLOCKED BY DEFAULT", "VARSAYILAN AÇIK" },
+            ["skill_tree_status_unlocked"] = new[] { "ОТКРЫТА", "UNLOCKED", "AÇIK" },
+            ["skill_tree_status_available"] = new[] { "ДОСТУПНА", "AVAILABLE", "HAZIR" },
+            ["skill_tree_status_locked"] = new[] { "ЗАКРЫТА", "LOCKED", "KİLİTLİ" },
+            ["skill_tree_scrap_cost_short"] = new[] { "{0} Лома", "{0} Scrap", "{0} Hurda" },
+            ["skill_tree_unlock_btn"] = new[] { "ОТКРЫТЬ ЗА {0} ЛОМА", "UNLOCK FOR {0} SCRAP", "{0} HURDA İLE AÇ" },
+            ["skill_tree_unlock_parent_hint"] = new[] { "Сначала откройте: {0}", "Unlock first: {0}", "Önce aç: {0}" },
+            ["skill_tree_rarity_header"] = new[] { "ПАРАМЕТРЫ ПО РЕДКОСТИ", "STATS BY RARITY", "NADİRLİĞE GÖRE ÖZELLİKLER" },
+            ["skill_tree_rarity_scaled_note"] = new[] { "Предпросмотр. В бою выпадает только Мифический вариант.", "Preview stats. Only the Mythic tier drops in combat.", "Önizleme. Savaşta yalnızca Mitik seviye düşer." },
+            ["skill_tree_mythic_header"] = new[] { "МИФИЧЕСКИЙ БОНУС", "MYTHIC BONUS", "MİTİK BONUS" },
+            ["skill_tree_mythic_none"] = new[] { "Без особого мифического эффекта", "No special mythic bonus", "Özel mitik bonus yok" },
+            ["skill_tree_boost_label"] = new[] { "Шанс редкого дропа: Ур. {0}/5 (+{1}%)", "High-rarity drop chance: Lvl {0}/5 (+{1}%)", "Nadir düşme şansı: Sev. {0}/5 (+{1}%)" },
+            ["skill_tree_boost_btn"] = new[] { "УЛУЧШИТЬ ЗА {0} ОСКОЛКОВ", "UPGRADE FOR {0} SHARDS", "{0} PARÇA İLE GELİŞTİR" },
+            ["skill_tree_boost_max"] = new[] { "МАКС. (+100% К ШАНСУ)", "MAX (+100% BONUS)", "MAKS. (+100% BONUS)" },
+            ["skill_tree_boost_locked_hint"] = new[] { "Откройте деталь, чтобы усиливать шанс редкости", "Unlock module to boost rarity drop chance", "Nadirlik şansını artırmak için parçayı aç" },
+            ["skill_tree_unlocked_toast"] = new[] { "Чертеж открыт: {0}!", "Blueprint unlocked: {0}!", "Plan açıldı: {0}!" },
+            ["skill_tree_boosted_toast"] = new[] { "{0}: шанс редкого дропа Ур. {1}/5", "{0}: rarity boost Lvl {1}/5", "{0}: nadirlik artışı Sev. {1}/5" },
+            ["skill_tree_stat_base_hp"] = new[] { "Базовая прочность", "Base HP", "Temel Can" },
+            ["skill_tree_stat_base_speed"] = new[] { "Базовая скорость", "Base Speed", "Temel Hız" },
+            ["skill_tree_stat_base_turn"] = new[] { "Базовый поворот", "Base Turn Speed", "Temel Dönüş" },
+            ["skill_tree_stat_echo_dmg"] = new[] { "Урон эхо-выстрела", "Echo Shot Damage", "Yankı Hasarı" },
+            ["skill_tree_stat_pulse_dmg"] = new[] { "Урон импульса", "Pulse Wave Damage", "Dalga Hasarı" },
+            ["skill_tree_stat_pulse_rad"] = new[] { "Радиус импульса", "Pulse Wave Radius", "Dalga Alanı" },
+            ["skill_tree_stat_orbital_cd"] = new[] { "Интервал маяка", "Orbital Interval", "Yörünge Süresi" },
+            ["skill_tree_stat_orbital_dmg"] = new[] { "Урон маяка", "Orbital Strike", "Yörünge Hasarı" },
+            ["skill_tree_select_hint"] = new[] { "Выберите узел в дереве", "Select a node in the tree", "Ağaçtan bir parça seç" },
+            ["rarity_short_Common"] = new[] { "Обыч.", "COM", "STD" },
+            ["rarity_short_Uncommon"] = new[] { "Необ.", "UNC", "OLA" },
+            ["rarity_short_Rare"] = new[] { "Редк.", "RAR", "NAD" },
+            ["rarity_short_Epic"] = new[] { "Эпич.", "EPI", "EPK" },
+            ["rarity_short_Legendary"] = new[] { "Лег.", "LEG", "EFS" },
+            ["rarity_short_Mythic"] = new[] { "Миф.", "MYT", "MİT" },
+
+            // Диалоговое обучение при открытии Дерева технологий
+            ["skill_tree_tut_line1"] = new[] {
+                "Отличные новости! Штаб открыл доступ к экспериментальным чертежам в Дереве технологий.",
+                "Good news! Command has granted access to experimental blueprints in the Tech Tree.",
+                "Harika haber! Komutanlık Teknoloji Ağacındaki deneysel planlara erişim açtı."
+            },
+            ["skill_tree_tut_line2"] = new[] {
+                "За техно-лом можно открывать новые ветки деталей - шагоходы, ховеры, тактические башни, плазму, ракеты и лазеры. Они сразу появятся в боевом дропе!",
+                "Spend tech scrap to unlock new branches - walkers, hovers, tactical turrets, plasma, rockets and lasers. They immediately enter your combat loot pool!",
+                "Tekno hurda ile yeni dallar aç - yürüyenler, hoverler, taktik kuleler, plazma, roket ve lazer. Hemen savaş ganimetine eklenirler!"
+            },
+            ["skill_tree_tut_line3"] = new[] {
+                "А за Осколки можно повышать шанс выпадения высокой редкости любимых деталей. Загляните в инспектор, чтобы изучить их статы и мифические бонусы!",
+                "And spend Shards to boost high-rarity drop chances for your favorite modules. Check the inspector to compare stats and mythic bonuses!",
+                "Parçalarla da sevdiğin modüllerin yüksek nadirlik şansını artırabilirsin. Özellikleri ve mitik bonusları incelemek için sağ panele bak!"
+            },
+
+            // Названия и точные описания всех 34 мифических бонусов (MythicAbilityId)
+            ["mythic_title_HullStandardOverload"] = new[] { "Перегрузка", "Overload", "Aşırı Yük" },
+            ["mythic_desc_HullStandardOverload"] = new[] { "Пассив: все характеристики танка увеличены в x1.5.", "Passive: all tank stats are multiplied by x1.5.", "Pasif: tüm tank özellikleri x1.5 olur." },
+            ["mythic_title_HullLightMomentum"] = new[] { "Импульс движения", "Kinetic Momentum", "Hareket İvmesi" },
+            ["mythic_desc_HullLightMomentum"] = new[] { "Пассив: в движении +25% к скорости и +45% к скорострельности.", "Passive: while moving, +25% Move Speed and +45% Fire Rate.", "Pasif: hareket halinde +%25 Hız ve +%45 Atış Hızı." },
+            ["mythic_title_HullScoutAuxTurret"] = new[] { "Вспомогательная турель", "Aux Auto-Turret", "Ek Otomatik Taret" },
+            ["mythic_desc_HullScoutAuxTurret"] = new[] { "Пассив: дополнительная турель сама наводится и стреляет по врагам.", "Passive: deploys an auxiliary auto-aiming turret alongside your main gun.", "Pasif: düşmanlara otomatik nişan alıp ateş eden ek taret." },
+            ["mythic_title_HullHeavyMineDropper"] = new[] { "Минный укладчик", "Mine Dropper", "Mayın Döşeyici" },
+            ["mythic_desc_HullHeavyMineDropper"] = new[] { "Пассив: каждые 4с сбрасывает мину с уроном x5 от урона танка.", "Passive: drops a landmine every 4s dealing x5 tank damage.", "Pasif: her 4sn tank hasarının x5 katı mayın bırakır." },
+            ["mythic_title_HullFortressThorns"] = new[] { "Аура шипов", "Thorns Aura", "Diken Aurası" },
+            ["mythic_desc_HullFortressThorns"] = new[] { "Пассив: каждые 0.45с бьёт врагов в радиусе 4.2м уроном x1.4.", "Passive: pulses every 0.45s hitting nearby foes (4.2m) for x1.4 damage.", "Pasif: her 0.45sn yakındaki düşmanlara (4.2m) x1.4 hasar verir." },
+
+            ["mythic_title_TurretStandardBackfire"] = new[] { "Тыловой огонь", "Rear Cannon", "Arka Top" },
+            ["mythic_desc_TurretStandardBackfire"] = new[] { "Пассив: одновременно ведёт дополнительный огонь назад.", "Passive: fires a synchronized rear shot behind the tank.", "Pasif: aynı anda tankın arkasına da ateş eder." },
+            ["mythic_title_TurretFastGyro"] = new[] { "Сверхгироскоп", "Hyper Gyro", "Hiper Jiroskop" },
+            ["mythic_desc_TurretFastGyro"] = new[] { "Пассив: скорость поворота башни увеличена в x11.", "Passive: multiplies turret turn speed by x11.", "Pasif: kule dönüş hızını x11 artırır." },
+            ["mythic_title_TurretSniperAlwaysCrit"] = new[] { "Абсолютный крит", "Guaranteed Crit", "Kesin Kritik" },
+            ["mythic_desc_TurretSniperAlwaysCrit"] = new[] { "Пассив: шанс крита 100%, крит. урон +200%.", "Passive: 100% Crit Chance and +200% Crit Damage.", "Pasif: %100 Kritik Şans ve +%200 Kritik Hasar." },
+            ["mythic_title_TurretCommandXpBoost"] = new[] { "Тактический штаб", "Command Matrix", "Komuta Matrisi" },
+            ["mythic_desc_TurretCommandXpBoost"] = new[] { "Пассив: получаемый опыт увеличен в x2.5 (+150%).", "Passive: multiplies XP gain by x2.5 (+150%).", "Pasif: kazanılan XP'yi x2.5 (+%150) artırır." },
+            ["mythic_title_TurretStormRapid"] = new[] { "Шторм огня", "Storm Overclock", "Fırtına Aşırı Yükü" },
+            ["mythic_desc_TurretStormRapid"] = new[] { "Пассив: скорострельность увеличена в x2.5 (+150%).", "Passive: multiplies Fire Rate by x2.5 (+150%).", "Pasif: Atış Hızını x2.5 (+%150) artırır." },
+
+            ["mythic_title_WeaponStandardGiant"] = new[] { "Гигантский снаряд", "Giant Shell", "Dev Mermi" },
+            ["mythic_desc_WeaponStandardGiant"] = new[] { "Актив [Q]: урон x2 и увеличенные снаряды на 10с (КД 10с).", "Active [Q]: x2 Damage and giant shells for 10s (10s CD).", "Aktif [Q]: 10sn x2 Hasar ve dev mermiler (10sn BS)." },
+            ["mythic_title_WeaponApHyperPierce"] = new[] { "Гиперпробитие", "Hyper Pierce", "Hiper Delme" },
+            ["mythic_desc_WeaponApHyperPierce"] = new[] { "Актив [Q]: скорость снаряда x4 и +5 пробития на 10с (КД 10с).", "Active [Q]: x4 projectile speed and +5 Pierce for 10s (10s CD).", "Aktif [Q]: 10sn x4 mermi hızı ve +5 Delme (10sn BS)." },
+            ["mythic_title_WeaponCannonOrbitalStrike"] = new[] { "Артудар", "Artillery Strike", "Topçu Atışı" },
+            ["mythic_desc_WeaponCannonOrbitalStrike"] = new[] { "Актив [Q]: удар в радиусе 4.8м с уроном x50 по ближайшей цели (КД 30с).", "Active [Q]: calls a 4.8m blast on the nearest foe for x50 damage (30s CD).", "Aktif [Q]: en yakın hedefe 4.8m alana x50 hasar (30sn BS)." },
+            ["mythic_title_WeaponDuplexDoubleSalvo"] = new[] { "Двойной залп", "Double Salvo", "Çift Yaylım" },
+            ["mythic_desc_WeaponDuplexDoubleSalvo"] = new[] { "Актив [Q]: количество снарядов x2 на 10с (КД 10с).", "Active [Q]: doubles projectile count (x2) for 10s (10s CD).", "Aktif [Q]: 10sn mermi sayısını x2 yapar (10sn BS)." },
+            ["mythic_title_WeaponMgOverdrive"] = new[] { "Перегрев ствола", "Rotary Overdrive", "Namlu Aşırı Hızı" },
+            ["mythic_desc_WeaponMgOverdrive"] = new[] { "Актив [Q]: скорострельность x4 на 10с (КД 15с).", "Active [Q]: multiplies Fire Rate by x4 for 10s (15s CD).", "Aktif [Q]: 10sn Atış Hızını x4 yapar (15sn BS)." },
+            ["mythic_title_WeaponRailLaserBeam"] = new[] { "Лучевой пробой", "Rail Beam", "Ray Işını" },
+            ["mythic_desc_WeaponRailLaserBeam"] = new[] { "Актив [Q]: мгновенный луч x10 урона, пробивает всех на линии (КД 10с).", "Active [Q]: instant x10 damage beam piercing every target in line (10s CD).", "Aktif [Q]: hattaki tüm hedefleri delen x10 hasarlı ışın (10sn BS)." },
+            ["mythic_title_WeaponShotgunNova"] = new[] { "Круговая нова", "Circular Nova", "Dairesel Nova" },
+            ["mythic_desc_WeaponShotgunNova"] = new[] { "Актив [Q]: круговой крит-залп (24 снаряда через 15 град., КД 15с).", "Active [Q]: fires a 360-degree crit nova (24 shells, 15s CD).", "Aktif [Q]: 360 derece kritik nova (24 mermi, 15sn BS)." },
+
+            ["mythic_title_HullWalkerStriderStride"] = new[] { "Кинетический шаг", "Kinetic Stride", "Kinetik Adım" },
+            ["mythic_desc_HullWalkerStriderStride"] = new[] { "В движении скорострельность плавно растёт до +20%.", "While moving, weapon Fire Rate ramps smoothly up to +20%.", "Hareket halinde atış hızı kademeli olarak +%20 artar." },
+            ["mythic_title_HullWalkerArachnidSeismic"] = new[] { "Сейсмоудар", "Seismic Slam", "Sismik Darbe" },
+            ["mythic_desc_HullWalkerArachnidSeismic"] = new[] { "Каждые 4.5с удар по земле вокруг танка (урон и отталкивание).", "Every 4.5s slams the ground around the tank (AoE damage and knockback).", "4.5sn'de bir tank çevresine alan hasarı ve itme uygular." },
+            ["mythic_title_HullWalkerColossusSiege"] = new[] { "Осадная опора", "Siege Anchor", "Kuşatma Çapası" },
+            ["mythic_desc_HullWalkerColossusSiege"] = new[] { "Стоя на месте >0.8с: -25% входящего урона и +25% урона оружия.", "Standing still >0.8s: -25% damage taken and +25% weapon damage.", "0.8sn sabit durunca: -%25 alınan hasar ve +%25 silah hasarı." },
+            ["mythic_title_HullHoverDartIonTrail"] = new[] { "Ионный след", "Ion Trail", "İyon İzi" },
+            ["mythic_desc_HullHoverDartIonTrail"] = new[] { "На высокой скорости оставляет энергозоны с периодическим уроном.", "At high speed leaves energy zones dealing DoT to pursuers.", "Yüksek hızda takip edenlere süreli hasar veren enerji alanları bırakır." },
+            ["mythic_title_HullHoverMantaRepulsor"] = new[] { "Репульсорный рывок", "Repulsor Dash", "İtici Atılım" },
+            ["mythic_desc_HullHoverMantaRepulsor"] = new[] { "Резкий разворот выпускает ударную волну с отталкиванием (КД 4с).", "Sharp turn emits a knockback shockwave (4s CD).", "Keskin dönüşte itici şok dalgası yayar (4sn BS)." },
+            ["mythic_title_HullHoverAegisKineticShield"] = new[] { "Кинетический контур", "Kinetic Circuit", "Kinetik Devre" },
+            ["mythic_desc_HullHoverAegisKineticShield"] = new[] { "В движении заряжает поглощающий щит до 25% макс. HP.", "Moving charges an absorbing energy shield up to 25% Max HP.", "Hareket halinde maks. HP'nin %25'ine kadar kalkan şarj eder." },
+
+            ["mythic_title_TurretTwinSyncOverload"] = new[] { "Перегрузка эха", "Echo Overload", "Yankı Aşırı Yükü" },
+            ["mythic_desc_TurretTwinSyncOverload"] = new[] { "Каждый 3-й эхо-выстрел наносит 100% урона и гарантированный крит.", "Every 3rd echo shot deals 100% damage and is a guaranteed crit.", "Her 3. yankı atışı %100 hasar ve kesin kritik vurur." },
+            ["mythic_title_TurretPulseCoreDefuse"] = new[] { "Защитный сброс", "Defensive Discharge", "Savunma Boşaltımı" },
+            ["mythic_desc_TurretPulseCoreDefuse"] = new[] { "Волна уничтожает вражеские снаряды и даёт +30% скорострельности на 2с.", "Shockwave clears enemy projectiles and grants +30% Fire Rate for 2s.", "Şok dalgası düşman mermilerini yok eder ve 2sn +%30 Atış Hızı verir." },
+            ["mythic_title_TurretOrbitalDoubleStrike"] = new[] { "Двойная калибровка", "Double Calibration", "Çift Kalibrasyon" },
+            ["mythic_desc_TurretOrbitalDoubleStrike"] = new[] { "Через 0.55с падает второй луч, оставляя выжженную DoT-зону на 3.5с.", "A second beam strikes 0.55s later, leaving a scorched DoT zone for 3.5s.", "0.55sn sonra ikinci ışın iner ve 3.5sn yanma alanı bırakır." },
+
+            ["mythic_title_WeaponPlasmaPulseOverload"] = new[] { "Перегрузка", "Overload", "Aşırı Yük" },
+            ["mythic_desc_WeaponPlasmaPulseOverload"] = new[] { "Каждый 5-й выстрел выпускает большой нестабильный шар со взрывом по области.", "Every 5th shot fires an enlarged unstable plasma sphere with AoE blast.", "Her 5. atış alan etkili büyük dengesiz plazma küresi fırlatır." },
+            ["mythic_title_WeaponPlasmaMortarMoltenZone"] = new[] { "Расплавленная зона", "Molten Zone", "Eriyik Alan" },
+            ["mythic_desc_WeaponPlasmaMortarMoltenZone"] = new[] { "Взрыв оставляет на 3с плазменную лужу с DoT-уроном каждые 0.4с.", "Blast leaves a glowing plasma pool for 3s dealing DoT every 0.4s.", "Patlama 3sn boyunca her 0.4sn hasar veren plazma göleti bırakır." },
+            ["mythic_title_WeaponPlasmaArcArmorBreak"] = new[] { "Пробой брони", "Armor Break", "Zırh Kırma" },
+            ["mythic_desc_WeaponPlasmaArcArmorBreak"] = new[] { "Задетые враги получают +25% входящего урона из всех источников на 3с.", "Hit enemies take +25% incoming damage from all sources for 3s.", "İsabet alan düşmanlar 3sn boyunca +%25 hasar alır." },
+            ["mythic_title_WeaponRocketSwarmCascade"] = new[] { "Каскадный рой", "Swarm Cascade", "Sürü Kaskadı" },
+            ["mythic_desc_WeaponRocketSwarmCascade"] = new[] { "Гибель врага от ракеты выпускает 2 дополнительные самонаводящиеся мини-ракеты.", "Enemies killed by a rocket spawn 2 homing mini-rockets (depth 1).", "Roketle ölen düşmandan 2 güdümlü mini roket fırlar." },
+            ["mythic_title_WeaponRocketHunterCluster"] = new[] { "Кластерная боеголовка", "Cluster Warhead", "Parçalı Başlık" },
+            ["mythic_desc_WeaponRocketHunterCluster"] = new[] { "Взрыв разбрасывает 3 мини-заряда с детонацией через 0.25с.", "Explosion scatters 3 bomblets that detonate 0.25s later.", "Patlama 0.25sn sonra patlayan 3 mini bomba saçar." },
+            ["mythic_title_WeaponRocketSalvoScorchedEarth"] = new[] { "Выжженная земля", "Scorched Earth", "Yanmış Toprak" },
+            ["mythic_desc_WeaponRocketSalvoScorchedEarth"] = new[] { "Расширенный радиус взрыва и статус горения на 3с.", "Wider blast radius and inflicts Burn for 3s.", "Daha geniş patlama alanı ve 3sn yanma etkisi." },
+            ["mythic_title_WeaponLaserBeamMeltThrough"] = new[] { "Прожиг", "Melt-Through", "Delip Geçme" },
+            ["mythic_desc_WeaponLaserBeamMeltThrough"] = new[] { "На макс. разогреве луч пробивает цель насквозь до конца дальности.", "At max heat the beam pierces through targets to full range.", "Tam ısıda ışın hedefleri son menzile kadar delip geçer." },
+            ["mythic_title_WeaponLaserBurstMirrorRicochet"] = new[] { "Зеркальный рикошет", "Mirror Ricochet", "Ayna Sekmesi" },
+            ["mythic_desc_WeaponLaserBurstMirrorRicochet"] = new[] { "Каждый крит-импульс рикошетит в 1-2 ближайших врагов.", "Every crit pulse reflects onto 1-2 nearby enemies.", "Her kritik darbe yakındaki 1-2 düşmana seker." },
+            ["mythic_title_WeaponLaserPrismPhotonFlash"] = new[] { "Фотонная вспышка", "Photon Flash", "Foton Parlaması" },
+            ["mythic_desc_WeaponLaserPrismPhotonFlash"] = new[] { "Гибель врага от луча вызывает световую вспышку с AoE-уроном.", "Killing an enemy with the beam triggers an AoE light flash.", "Işınla ölen düşman alan hasarı veren ışık patlaması yaratır." }
         };
     }
 }

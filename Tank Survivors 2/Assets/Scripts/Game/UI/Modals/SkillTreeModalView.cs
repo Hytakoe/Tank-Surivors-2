@@ -1,0 +1,1747 @@
+using System;
+using System.Collections.Generic;
+using Game.Core;
+using Game.Data;
+using Game.Meta;
+using Game.UI.Common;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using YG;
+
+namespace Game.UI.Modals
+{
+    /// <summary>
+    /// Процедурное модальное окно «Дерево технологий» (SkillTree):
+    /// - Вкладки категорий: Корпуса / Башни / Оружие.
+    /// - Левая/верхняя область: структура веток с соединительными линиями, базовой группой и цепочками по 3 узла.
+    /// - Правая/нижняя область: инспектор детали, переключатель 6 редкостей, таблица статов, мифический бонус и кнопки действий.
+    /// Zero-Allocation (нет Update), адаптация под mobile/portrait и соотношение сторон <= 2:1.
+    /// </summary>
+    public sealed class SkillTreeModalView : MonoBehaviour
+    {
+        private static readonly PartSlotType[] SlotOrder =
+        {
+            PartSlotType.Hull,
+            PartSlotType.Turret,
+            PartSlotType.Weapon
+        };
+
+        private static readonly string[] CategoryTabKeys =
+        {
+            "skill_tree_tab_hulls",
+            "skill_tree_tab_turrets",
+            "skill_tree_tab_weapons"
+        };
+
+        private static readonly Rarity[] AllRarities =
+        {
+            Rarity.Common,
+            Rarity.Uncommon,
+            Rarity.Rare,
+            Rarity.Epic,
+            Rarity.Legendary,
+            Rarity.Mythic
+        };
+
+        private static readonly Color ShardsAccent = new Color(0.56f, 0.42f, 1f, 1f);
+        private static readonly Color ShardsPillBg = new Color(0.14f, 0.11f, 0.24f, 0.96f);
+        private static readonly Color ConnectorLockedColor = new Color(0.24f, 0.31f, 0.42f, 0.95f);
+
+        private sealed class TreeNodeCardRef
+        {
+            public string ArchetypeId;
+            public PartBranch Branch;
+            public Image Bg;
+            public BeveledBorder Border;
+            public Image BranchStrip;
+            public Image BranchTagBg;
+            public TMP_Text BranchTagLabel;
+            public TMP_Text TitleLabel;
+            public TMP_Text StatusLabel;
+            public GameObject LockIconObj;
+            public Image[] Pips;
+        }
+
+        private sealed class ConnectorRef
+        {
+            public string TargetArchetypeId;
+            public PartBranch Branch;
+            public Image Line;
+        }
+
+        // Основные контейнеры
+        private RectTransform _panelRt;
+        private RectTransform _headerRt;
+        private RectTransform _tabsRowRt;
+        private RectTransform _currenciesRt;
+        private RectTransform _bodyRt;
+        private RectTransform _treeAreaRt;
+        private ScrollRect _treeScrollRect;
+        private RectTransform _treeContentRt;
+        private RectTransform _inspectorAreaRt;
+
+        // Верхняя панель
+        private TMP_Text _titleLabel;
+        private TMP_Text _scrapLabel;
+        private TMP_Text _shardsLabel;
+        private readonly Button[] _catTabBtns = new Button[3];
+        private readonly Image[] _catTabBgs = new Image[3];
+        private readonly TMP_Text[] _catTabLabels = new TMP_Text[3];
+
+        // Инспектор (собирается в BuildInspector)
+        private Image _inspBorderBg;
+        private BeveledBorder _inspBorder;
+        private GameObject _inspEmptyHintObj;
+        private TMP_Text _inspEmptyHintLabel;
+        private GameObject _inspContentObj;
+        private TMP_Text _inspTitleLabel;
+        private Image _inspBranchPillBg;
+        private BeveledBorder _inspBranchPillBorder;
+        private TMP_Text _inspBranchPillLabel;
+        private TMP_Text _inspDescLabel;
+        private TMP_Text _inspRarityHeaderLabel;
+        private readonly Button[] _rarityBtns = new Button[6];
+        private readonly Image[] _rarityBgs = new Image[6];
+        private readonly BeveledBorder[] _rarityBorders = new BeveledBorder[6];
+        private readonly TMP_Text[] _rarityLabels = new TMP_Text[6];
+        private TMP_Text _inspSelectedRarityLabel;
+        private TMP_Text _inspScaledNoteLabel;
+        private ScrollRect _inspStatsScrollRect;
+        private RectTransform _inspStatsContentRt;
+        private Image _mythicBoxBg;
+        private BeveledBorder _mythicBoxBorder;
+        private TMP_Text _mythicHeaderLabel;
+        private TMP_Text _mythicTitleLabel;
+        private TMP_Text _mythicDescLabel;
+        private GameObject _unlockActionObj;
+        private Button _unlockBtn;
+        private Image _unlockBtnBg;
+        private TMP_Text _unlockBtnLabel;
+        private TMP_Text _unlockHintLabel;
+        private GameObject _parentHintObj;
+        private TMP_Text _parentHintLabel;
+        private GameObject _boostActionObj;
+        private TMP_Text _boostStatusLabel;
+        private readonly Image[] _boostPips = new Image[5];
+        private Button _boostBtn;
+        private Image _boostBtnBg;
+        private TMP_Text _boostBtnLabel;
+        private GameObject _boostMaxBadgeObj;
+        private TMP_Text _boostMaxBadgeLabel;
+
+        // Кэш динамических объектов
+        private readonly List<GameObject> _treeObjects = new List<GameObject>(64);
+        private readonly List<TreeNodeCardRef> _nodeCards = new List<TreeNodeCardRef>(24);
+        private readonly List<ConnectorRef> _connectors = new List<ConnectorRef>(24);
+        private readonly List<GameObject> _statRows = new List<GameObject>(16);
+        private readonly Dictionary<StatType, float> _statAggMap = new Dictionary<StatType, float>(16);
+        private readonly List<SkillTreeNodeInfo> _baseNodesBuf = new List<SkillTreeNodeInfo>(10);
+        private readonly List<SkillTreeNodeInfo> _branchNodesBuf = new List<SkillTreeNodeInfo>(4);
+
+        private PartSlotType _activeSlot = PartSlotType.Hull;
+        private string _selectedArchetypeId = string.Empty;
+        private Rarity _selectedRarity = Rarity.Common;
+        private bool _isBuilt;
+        private bool _isPortrait;
+        private bool _subscribed;
+
+        public bool IsShowing => gameObject.activeSelf;
+
+        public void Build(Transform parent)
+        {
+            if (_isBuilt) return;
+            _isBuilt = true;
+
+            if (transform.parent != parent) transform.SetParent(parent, false);
+            var rootRt = GetComponent<RectTransform>();
+            if (rootRt == null) rootRt = gameObject.AddComponent<RectTransform>();
+            UIThemeConfig.StretchFull(rootRt);
+
+            var backdrop = GetComponent<Image>();
+            if (backdrop == null) backdrop = gameObject.AddComponent<Image>();
+            backdrop.color = UIThemeConfig.ModalBackdrop;
+            backdrop.raycastTarget = true;
+
+            var panel = UIThemeConfig.CreatePanel(transform, "Panel", UIThemeConfig.SurfaceDark, UIThemeConfig.TacticalCyan, true);
+            _panelRt = panel.rectTransform;
+
+            BuildHeader();
+
+            _bodyRt = UIThemeConfig.CreateRect(_panelRt, "Body");
+
+            BuildTreeArea();
+            BuildInspectorArea();
+
+            SubscribeEvents();
+            ApplyResponsiveLayout(Screen.width < Screen.height);
+            gameObject.SetActive(false);
+        }
+
+        private void OnDestroy()
+        {
+            UnsubscribeEvents();
+        }
+
+        private void SubscribeEvents()
+        {
+            if (_subscribed) return;
+            _subscribed = true;
+            EventBus.Subscribe<ScrapChangedEvent>(OnScrapChanged);
+            EventBus.Subscribe<DroneShardsChangedEvent>(OnShardsChanged);
+            EventBus.Subscribe<SkillTreeStateChangedEvent>(OnSkillTreeChanged);
+        }
+
+        private void UnsubscribeEvents()
+        {
+            if (!_subscribed) return;
+            _subscribed = false;
+            EventBus.Unsubscribe<ScrapChangedEvent>(OnScrapChanged);
+            EventBus.Unsubscribe<DroneShardsChangedEvent>(OnShardsChanged);
+            EventBus.Unsubscribe<SkillTreeStateChangedEvent>(OnSkillTreeChanged);
+        }
+
+        private void OnScrapChanged(ScrapChangedEvent e)
+        {
+            if (gameObject.activeSelf) RefreshAllVisible();
+        }
+
+        private void OnShardsChanged(DroneShardsChangedEvent e)
+        {
+            if (gameObject.activeSelf) RefreshAllVisible();
+        }
+
+        private void OnSkillTreeChanged(SkillTreeStateChangedEvent e)
+        {
+            if (gameObject.activeSelf) RefreshAllVisible();
+        }
+
+        private void BuildHeader()
+        {
+            _headerRt = UIThemeConfig.CreateRect(_panelRt, "HeaderBar");
+
+            _titleLabel = UIThemeConfig.CreateText(_headerRt, "Title", "", 28f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _titleLabel.enableAutoSizing = true;
+            _titleLabel.fontSizeMin = 17f;
+            _titleLabel.fontSizeMax = 28f;
+            _titleLabel.textWrappingMode = TextWrappingModes.NoWrap;
+
+            _tabsRowRt = UIThemeConfig.CreateRect(_headerRt, "CategoryTabs");
+            var tabsHl = _tabsRowRt.gameObject.AddComponent<HorizontalLayoutGroup>();
+            tabsHl.spacing = 8f;
+            tabsHl.childControlWidth = true;
+            tabsHl.childControlHeight = true;
+            tabsHl.childForceExpandWidth = true;
+            tabsHl.childForceExpandHeight = true;
+
+            for (int i = 0; i < 3; i++)
+            {
+                PartSlotType slot = SlotOrder[i];
+                var btn = UIThemeConfig.CreateButton(_tabsRowRt, "CatTab_" + slot, "", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, 16f);
+                btn.label.enableAutoSizing = true;
+                btn.label.fontSizeMin = 11f;
+                btn.label.fontSizeMax = 16f;
+                btn.label.textWrappingMode = TextWrappingModes.NoWrap;
+                btn.button.onClick.AddListener(() =>
+                {
+                    GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                    SelectCategory(slot);
+                });
+                _catTabBtns[i] = btn.button;
+                _catTabBgs[i] = btn.bg;
+                _catTabLabels[i] = btn.label;
+            }
+
+            _currenciesRt = UIThemeConfig.CreateRect(_headerRt, "CurrenciesRow");
+            var curHl = _currenciesRt.gameObject.AddComponent<HorizontalLayoutGroup>();
+            curHl.spacing = 8f;
+            curHl.childAlignment = TextAnchor.MiddleRight;
+            curHl.childControlWidth = true;
+            curHl.childControlHeight = true;
+            curHl.childForceExpandWidth = false;
+            curHl.childForceExpandHeight = true;
+
+            var scrapPill = UIThemeConfig.CreatePanel(_currenciesRt, "ScrapPill", UIThemeConfig.ScrapBadgeBg, UIThemeConfig.ActionAmber, false, true);
+            var scLe = scrapPill.gameObject.AddComponent<LayoutElement>();
+            scLe.preferredWidth = 152f;
+            scLe.flexibleWidth = 0f;
+            _scrapLabel = UIThemeConfig.CreateText(scrapPill.transform, "ScrapVal", "0", 16f, UIThemeConfig.ScrapGold, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _scrapLabel.enableAutoSizing = true;
+            _scrapLabel.fontSizeMin = 11f;
+            _scrapLabel.fontSizeMax = 16f;
+            _scrapLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            UIThemeConfig.StretchFull(_scrapLabel.rectTransform, 8f, 2f, 8f, 2f);
+
+            var shardsPill = UIThemeConfig.CreatePanel(_currenciesRt, "ShardsPill", ShardsPillBg, ShardsAccent, false, true);
+            var shLe = shardsPill.gameObject.AddComponent<LayoutElement>();
+            shLe.preferredWidth = 136f;
+            shLe.flexibleWidth = 0f;
+            _shardsLabel = UIThemeConfig.CreateText(shardsPill.transform, "ShardsVal", "0", 16f, new Color(0.84f, 0.76f, 1f, 1f), TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _shardsLabel.enableAutoSizing = true;
+            _shardsLabel.fontSizeMin = 11f;
+            _shardsLabel.fontSizeMax = 16f;
+            _shardsLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            UIThemeConfig.StretchFull(_shardsLabel.rectTransform, 8f, 2f, 8f, 2f);
+
+            var xBtn = UIThemeConfig.CreateButton(_currenciesRt, "CloseXBtn", "X", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, 19f, UIThemeConfig.BorderSubtle);
+            var xLe = xBtn.button.gameObject.AddComponent<LayoutElement>();
+            xLe.preferredWidth = 46f;
+            xLe.flexibleWidth = 0f;
+            xBtn.button.onClick.AddListener(() =>
+            {
+                GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                Hide();
+            });
+        }
+
+        private void BuildTreeArea()
+        {
+            var treeBg = UIThemeConfig.CreatePanel(_bodyRt, "TreeScrollArea", new Color(0.055f, 0.082f, 0.142f, 0.78f), UIThemeConfig.BorderSubtle, true);
+            _treeAreaRt = treeBg.rectTransform;
+
+            _treeScrollRect = treeBg.gameObject.AddComponent<ScrollRect>();
+            UIThemeConfig.ConfigureScrollRect(_treeScrollRect, ScrollRect.MovementType.Elastic);
+
+            var vpGo = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(RectMask2D));
+            vpGo.transform.SetParent(treeBg.transform, false);
+            var vpImg = vpGo.GetComponent<Image>();
+            vpImg.color = new Color(1f, 1f, 1f, 0.001f);
+            vpImg.raycastTarget = true;
+            var vpRt = vpGo.GetComponent<RectTransform>();
+            UIThemeConfig.StretchFull(vpRt, 8f, 8f, 18f, 8f);
+            _treeScrollRect.viewport = vpRt;
+
+            var contentGo = new GameObject("Content", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+            contentGo.transform.SetParent(vpGo.transform, false);
+            _treeContentRt = contentGo.GetComponent<RectTransform>();
+            _treeContentRt.anchorMin = new Vector2(0f, 1f);
+            _treeContentRt.anchorMax = new Vector2(1f, 1f);
+            _treeContentRt.pivot = new Vector2(0.5f, 1f);
+            _treeContentRt.anchoredPosition = Vector2.zero;
+            _treeContentRt.sizeDelta = Vector2.zero;
+            _treeScrollRect.content = _treeContentRt;
+
+            var vl = contentGo.GetComponent<VerticalLayoutGroup>();
+            vl.spacing = 0f;
+            vl.padding = new RectOffset(6, 6, 8, 12);
+            vl.childControlWidth = true;
+            vl.childControlHeight = true;
+            vl.childForceExpandWidth = true;
+            vl.childForceExpandHeight = false;
+
+            var csf = contentGo.GetComponent<ContentSizeFitter>();
+            csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            UIThemeConfig.AttachVerticalScrollbar(_treeScrollRect, treeBg.transform, 8f, 4f, 8f, 8f, autoHide: true);
+        }
+
+        public void Show()
+        {
+            if (!_isBuilt) return;
+            transform.SetAsLastSibling();
+            gameObject.SetActive(true);
+            ApplyResponsiveLayout(Screen.width < Screen.height);
+            RebuildTreeForActiveSlot();
+            RefreshAllVisible();
+
+            // Диалоговое обучение при первом открытии Дерева технологий (если ещё не просмотрено)
+            RunSessionController.Instance?.TryStartSkillTreeTutorialIfNeeded();
+        }
+
+        public void Hide()
+        {
+            gameObject.SetActive(false);
+        }
+
+        public void RefreshLocalization()
+        {
+            if (!_isBuilt || !gameObject.activeSelf) return;
+            RebuildTreeForActiveSlot();
+            RefreshAllVisible();
+        }
+
+        public void ApplyResponsiveLayout(bool isPortrait)
+        {
+            bool wasPortrait = _isPortrait;
+            _isPortrait = isPortrait;
+            if (_panelRt == null || _headerRt == null || _bodyRt == null || _treeAreaRt == null || _inspectorAreaRt == null) return;
+
+            bool isMobile = YG2.envir != null && YG2.envir.isMobile;
+            float topMargin = isMobile ? 0.03f : 0.045f;
+            float botMargin = isMobile ? 0.055f : 0.045f; // запас снизу под стики-баннер
+            float sideMargin = isPortrait ? 0.02f : 0.025f;
+
+            _panelRt.anchorMin = new Vector2(sideMargin, botMargin);
+            _panelRt.anchorMax = new Vector2(1f - sideMargin, 1f - topMargin);
+            _panelRt.offsetMin = Vector2.zero;
+            _panelRt.offsetMax = Vector2.zero;
+            _panelRt.sizeDelta = Vector2.zero;
+
+            if (isPortrait)
+            {
+                _headerRt.anchorMin = new Vector2(0f, 1f);
+                _headerRt.anchorMax = new Vector2(1f, 1f);
+                _headerRt.pivot = new Vector2(0.5f, 1f);
+                _headerRt.offsetMin = new Vector2(12f, -110f);
+                _headerRt.offsetMax = new Vector2(-12f, -10f);
+
+                _titleLabel.rectTransform.anchorMin = new Vector2(0f, 0.54f);
+                _titleLabel.rectTransform.anchorMax = new Vector2(0.42f, 1f);
+                _titleLabel.rectTransform.offsetMin = Vector2.zero;
+                _titleLabel.rectTransform.offsetMax = Vector2.zero;
+
+                _currenciesRt.anchorMin = new Vector2(0.42f, 0.54f);
+                _currenciesRt.anchorMax = new Vector2(1f, 1f);
+                _currenciesRt.offsetMin = Vector2.zero;
+                _currenciesRt.offsetMax = Vector2.zero;
+
+                _tabsRowRt.anchorMin = new Vector2(0f, 0f);
+                _tabsRowRt.anchorMax = new Vector2(1f, 0.46f);
+                _tabsRowRt.offsetMin = Vector2.zero;
+                _tabsRowRt.offsetMax = Vector2.zero;
+
+                _bodyRt.anchorMin = Vector2.zero;
+                _bodyRt.anchorMax = Vector2.one;
+                _bodyRt.offsetMin = new Vector2(12f, 12f);
+                _bodyRt.offsetMax = new Vector2(-12f, -118f);
+
+                _treeAreaRt.anchorMin = new Vector2(0f, 0.50f);
+                _treeAreaRt.anchorMax = new Vector2(1f, 1f);
+                _treeAreaRt.offsetMin = Vector2.zero;
+                _treeAreaRt.offsetMax = Vector2.zero;
+
+                _inspectorAreaRt.anchorMin = new Vector2(0f, 0f);
+                _inspectorAreaRt.anchorMax = new Vector2(1f, 0.485f);
+                _inspectorAreaRt.offsetMin = Vector2.zero;
+                _inspectorAreaRt.offsetMax = Vector2.zero;
+            }
+            else
+            {
+                _headerRt.anchorMin = new Vector2(0f, 1f);
+                _headerRt.anchorMax = new Vector2(1f, 1f);
+                _headerRt.pivot = new Vector2(0.5f, 1f);
+                _headerRt.offsetMin = new Vector2(16f, -66f);
+                _headerRt.offsetMax = new Vector2(-16f, -12f);
+
+                _titleLabel.rectTransform.anchorMin = new Vector2(0f, 0f);
+                _titleLabel.rectTransform.anchorMax = new Vector2(0.24f, 1f);
+                _titleLabel.rectTransform.offsetMin = Vector2.zero;
+                _titleLabel.rectTransform.offsetMax = Vector2.zero;
+
+                _tabsRowRt.anchorMin = new Vector2(0.25f, 0.06f);
+                _tabsRowRt.anchorMax = new Vector2(0.62f, 0.94f);
+                _tabsRowRt.offsetMin = Vector2.zero;
+                _tabsRowRt.offsetMax = Vector2.zero;
+
+                _currenciesRt.anchorMin = new Vector2(0.63f, 0.06f);
+                _currenciesRt.anchorMax = new Vector2(1f, 0.94f);
+                _currenciesRt.offsetMin = Vector2.zero;
+                _currenciesRt.offsetMax = Vector2.zero;
+
+                _bodyRt.anchorMin = Vector2.zero;
+                _bodyRt.anchorMax = Vector2.one;
+                _bodyRt.offsetMin = new Vector2(16f, 14f);
+                _bodyRt.offsetMax = new Vector2(-16f, -74f);
+
+                _treeAreaRt.anchorMin = new Vector2(0f, 0f);
+                _treeAreaRt.anchorMax = new Vector2(0.59f, 1f);
+                _treeAreaRt.offsetMin = Vector2.zero;
+                _treeAreaRt.offsetMax = Vector2.zero;
+
+                _inspectorAreaRt.anchorMin = new Vector2(0.605f, 0f);
+                _inspectorAreaRt.anchorMax = new Vector2(1f, 1f);
+                _inspectorAreaRt.offsetMin = Vector2.zero;
+                _inspectorAreaRt.offsetMax = Vector2.zero;
+            }
+
+            if (gameObject.activeSelf && wasPortrait != isPortrait)
+            {
+                RebuildTreeForActiveSlot();
+                RefreshAllVisible();
+            }
+        }
+
+        private void SelectCategory(PartSlotType slot)
+        {
+            if (_activeSlot == slot && _nodeCards.Count > 0) return;
+            _activeSlot = slot;
+            _selectedArchetypeId = string.Empty;
+            RebuildTreeForActiveSlot();
+            RefreshAllVisible();
+        }
+
+        private void BuildInspectorArea()
+        {
+            var panel = UIThemeConfig.CreatePanel(_bodyRt, "InspectorPanel", UIThemeConfig.SurfaceCard, UIThemeConfig.BorderSubtle, true);
+            _inspBorderBg = panel;
+            _inspBorder = panel.GetComponent<BeveledBorder>();
+            _inspectorAreaRt = panel.rectTransform;
+
+            // Пустая подсказка, если ничего не выбрано
+            var emptyObj = new GameObject("EmptyHint", typeof(RectTransform));
+            emptyObj.transform.SetParent(_inspectorAreaRt, false);
+            UIThemeConfig.StretchFull(emptyObj.GetComponent<RectTransform>(), 16f, 16f, 16f, 16f);
+            _inspEmptyHintObj = emptyObj;
+            _inspEmptyHintLabel = UIThemeConfig.CreateText(emptyObj.transform, "Text", "", 20f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            UIThemeConfig.StretchFull(_inspEmptyHintLabel.rectTransform);
+
+            // Основной контейнер инспектора
+            var contentRt = UIThemeConfig.CreateRect(_inspectorAreaRt, "InspectorContent");
+            UIThemeConfig.StretchFull(contentRt, 14f, 12f, 14f, 12f);
+            _inspContentObj = contentRt.gameObject;
+
+            // 1. Шапка: название + плашка ветки (без 2D-иконки)
+            _inspTitleLabel = UIThemeConfig.CreateText(contentRt, "PartTitle", "", 24f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _inspTitleLabel.enableAutoSizing = true;
+            _inspTitleLabel.fontSizeMin = 15f;
+            _inspTitleLabel.fontSizeMax = 24f;
+            _inspTitleLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            _inspTitleLabel.rectTransform.anchorMin = new Vector2(0f, 1f);
+            _inspTitleLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
+            _inspTitleLabel.rectTransform.pivot = new Vector2(0.5f, 1f);
+            _inspTitleLabel.rectTransform.offsetMin = new Vector2(0f, -32f);
+            _inspTitleLabel.rectTransform.offsetMax = new Vector2(0f, 0f);
+
+            var branchPill = UIThemeConfig.CreatePanel(contentRt, "BranchPill", new Color(0.10f, 0.16f, 0.24f, 0.96f), UIThemeConfig.TacticalCyan, false, true);
+            _inspBranchPillBg = branchPill;
+            _inspBranchPillBorder = branchPill.GetComponent<BeveledBorder>();
+            var bpRt = branchPill.rectTransform;
+            bpRt.anchorMin = new Vector2(0f, 1f);
+            bpRt.anchorMax = new Vector2(0.62f, 1f);
+            bpRt.pivot = new Vector2(0f, 1f);
+            bpRt.offsetMin = new Vector2(0f, -60f);
+            bpRt.offsetMax = new Vector2(0f, -36f);
+            _inspBranchPillLabel = UIThemeConfig.CreateText(bpRt, "Label", "", 13f, Color.white, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _inspBranchPillLabel.enableAutoSizing = true;
+            _inspBranchPillLabel.fontSizeMin = 10f;
+            _inspBranchPillLabel.fontSizeMax = 13f;
+            _inspBranchPillLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            UIThemeConfig.StretchFull(_inspBranchPillLabel.rectTransform, 8f, 1f, 8f, 1f);
+
+            // 2. Краткое описание особенности
+            _inspDescLabel = UIThemeConfig.CreateText(contentRt, "Desc", "", 14f, UIThemeConfig.TextSecondary, TextAlignmentOptions.TopLeft, false);
+            _inspDescLabel.enableAutoSizing = true;
+            _inspDescLabel.fontSizeMin = 10f;
+            _inspDescLabel.fontSizeMax = 14f;
+            _inspDescLabel.rectTransform.anchorMin = new Vector2(0f, 1f);
+            _inspDescLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
+            _inspDescLabel.rectTransform.pivot = new Vector2(0.5f, 1f);
+            _inspDescLabel.rectTransform.offsetMin = new Vector2(0f, -104f);
+            _inspDescLabel.rectTransform.offsetMax = new Vector2(0f, -66f);
+
+            // 3. Переключатель 6 уровней редкости
+            _inspRarityHeaderLabel = UIThemeConfig.CreateText(contentRt, "RarityHeader", "", 13f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _inspRarityHeaderLabel.rectTransform.anchorMin = new Vector2(0f, 1f);
+            _inspRarityHeaderLabel.rectTransform.anchorMax = new Vector2(0.58f, 1f);
+            _inspRarityHeaderLabel.rectTransform.pivot = new Vector2(0f, 1f);
+            _inspRarityHeaderLabel.rectTransform.offsetMin = new Vector2(0f, -126f);
+            _inspRarityHeaderLabel.rectTransform.offsetMax = new Vector2(0f, -106f);
+
+            _inspSelectedRarityLabel = UIThemeConfig.CreateText(contentRt, "SelectedRarityName", "", 14f, Color.white, TextAlignmentOptions.Right, true, FontStyles.Bold);
+            _inspSelectedRarityLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            _inspSelectedRarityLabel.rectTransform.anchorMin = new Vector2(0.58f, 1f);
+            _inspSelectedRarityLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
+            _inspSelectedRarityLabel.rectTransform.pivot = new Vector2(1f, 1f);
+            _inspSelectedRarityLabel.rectTransform.offsetMin = new Vector2(0f, -126f);
+            _inspSelectedRarityLabel.rectTransform.offsetMax = new Vector2(0f, -106f);
+
+            var rRow = UIThemeConfig.CreateRect(contentRt, "RarityButtonsRow");
+            rRow.anchorMin = new Vector2(0f, 1f);
+            rRow.anchorMax = new Vector2(1f, 1f);
+            rRow.pivot = new Vector2(0.5f, 1f);
+            rRow.offsetMin = new Vector2(0f, -162f);
+            rRow.offsetMax = new Vector2(0f, -128f);
+            var rHl = rRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            rHl.spacing = 4f;
+            rHl.childControlWidth = true;
+            rHl.childControlHeight = true;
+            rHl.childForceExpandWidth = true;
+            rHl.childForceExpandHeight = true;
+
+            for (int i = 0; i < 6; i++)
+            {
+                Rarity rar = AllRarities[i];
+                Color col = RarityStyles.GetUiColor(rar);
+                var rb = UIThemeConfig.CreateButton(rRow, "Rarity_" + rar, "", UIThemeConfig.SurfaceElevated, col, 13f, col);
+                rb.label.enableAutoSizing = true;
+                rb.label.fontSizeMin = 9f;
+                rb.label.fontSizeMax = 13f;
+                rb.label.textWrappingMode = TextWrappingModes.NoWrap;
+                rb.label.rectTransform.offsetMin = new Vector2(2f, 2f);
+                rb.label.rectTransform.offsetMax = new Vector2(-2f, -2f);
+                rb.button.onClick.AddListener(() =>
+                {
+                    GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                    _selectedRarity = rar;
+                    RefreshInspector();
+                });
+                _rarityBtns[i] = rb.button;
+                _rarityBgs[i] = rb.bg;
+                _rarityBorders[i] = rb.button.GetComponent<BeveledBorder>();
+                _rarityLabels[i] = rb.label;
+            }
+
+            _inspScaledNoteLabel = UIThemeConfig.CreateText(contentRt, "ScaledNote", "", 11f, UIThemeConfig.ScrapGold, TextAlignmentOptions.Left, false);
+            _inspScaledNoteLabel.enableAutoSizing = true;
+            _inspScaledNoteLabel.fontSizeMin = 9f;
+            _inspScaledNoteLabel.fontSizeMax = 12f;
+            _inspScaledNoteLabel.rectTransform.anchorMin = new Vector2(0f, 1f);
+            _inspScaledNoteLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
+            _inspScaledNoteLabel.rectTransform.pivot = new Vector2(0.5f, 1f);
+            _inspScaledNoteLabel.rectTransform.offsetMin = new Vector2(0f, -182f);
+            _inspScaledNoteLabel.rectTransform.offsetMax = new Vector2(0f, -164f);
+
+            // 4. Таблица статов со скроллом (растягивается между редкостями и мифик-блоком)
+            var statsBox = UIThemeConfig.CreatePanel(contentRt, "StatsScrollBox", new Color(0.065f, 0.095f, 0.155f, 0.92f), UIThemeConfig.BorderSubtle, true);
+            var sbRt = statsBox.rectTransform;
+            sbRt.anchorMin = Vector2.zero;
+            sbRt.anchorMax = Vector2.one;
+            sbRt.offsetMin = new Vector2(0f, 198f);
+            sbRt.offsetMax = new Vector2(0f, -184f);
+
+            _inspStatsScrollRect = statsBox.gameObject.AddComponent<ScrollRect>();
+            UIThemeConfig.ConfigureScrollRect(_inspStatsScrollRect, ScrollRect.MovementType.Clamped);
+
+            var svp = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(RectMask2D));
+            svp.transform.SetParent(statsBox.transform, false);
+            svp.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.001f);
+            var svpRt = svp.GetComponent<RectTransform>();
+            UIThemeConfig.StretchFull(svpRt, 10f, 6f, 18f, 6f);
+            _inspStatsScrollRect.viewport = svpRt;
+
+            var sc = new GameObject("Content", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+            sc.transform.SetParent(svp.transform, false);
+            _inspStatsContentRt = sc.GetComponent<RectTransform>();
+            _inspStatsContentRt.anchorMin = new Vector2(0f, 1f);
+            _inspStatsContentRt.anchorMax = new Vector2(1f, 1f);
+            _inspStatsContentRt.pivot = new Vector2(0.5f, 1f);
+            _inspStatsContentRt.anchoredPosition = Vector2.zero;
+            _inspStatsContentRt.sizeDelta = Vector2.zero;
+            _inspStatsScrollRect.content = _inspStatsContentRt;
+
+            var sVl = sc.GetComponent<VerticalLayoutGroup>();
+            sVl.spacing = 4f;
+            sVl.padding = new RectOffset(0, 0, 2, 4);
+            sVl.childControlWidth = true;
+            sVl.childControlHeight = false;
+            sVl.childForceExpandWidth = true;
+            sVl.childForceExpandHeight = false;
+
+            var sCsf = sc.GetComponent<ContentSizeFitter>();
+            sCsf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            UIThemeConfig.AttachVerticalScrollbar(_inspStatsScrollRect, statsBox.transform, 6f, 3f, 6f, 6f, autoHide: true);
+
+            // 5. Выделенный блок «Мифический бонус» (виден ВСЕГДА!)
+            Color mythicCol = RarityStyles.GetUiColor(Rarity.Mythic);
+            var mythBox = UIThemeConfig.CreatePanel(contentRt, "MythicBonusCard", UIThemeConfig.MythicFooterBg, mythicCol, false);
+            _mythicBoxBg = mythBox;
+            _mythicBoxBorder = mythBox.GetComponent<BeveledBorder>();
+            var mbRt = mythBox.rectTransform;
+            mbRt.anchorMin = new Vector2(0f, 0f);
+            mbRt.anchorMax = new Vector2(1f, 0f);
+            mbRt.pivot = new Vector2(0.5f, 0f);
+            mbRt.offsetMin = new Vector2(0f, 102f);
+            mbRt.offsetMax = new Vector2(0f, 190f);
+
+            var star = UIThemeConfig.CreateIconImage(mbRt, "Star", UIThemeConfig.Assets.StarBadgeIcon, mythicCol, new Vector2(22f, 22f));
+            star.rectTransform.anchorMin = new Vector2(0f, 1f);
+            star.rectTransform.anchorMax = new Vector2(0f, 1f);
+            star.rectTransform.pivot = new Vector2(0f, 1f);
+            star.rectTransform.anchoredPosition = new Vector2(10f, -8f);
+
+            _mythicHeaderLabel = UIThemeConfig.CreateText(mbRt, "MythicHeader", "", 13f, mythicCol, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _mythicHeaderLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            _mythicHeaderLabel.rectTransform.anchorMin = new Vector2(0f, 1f);
+            _mythicHeaderLabel.rectTransform.anchorMax = new Vector2(0.46f, 1f);
+            _mythicHeaderLabel.rectTransform.pivot = new Vector2(0f, 1f);
+            _mythicHeaderLabel.rectTransform.offsetMin = new Vector2(36f, -26f);
+            _mythicHeaderLabel.rectTransform.offsetMax = new Vector2(0f, -6f);
+
+            _mythicTitleLabel = UIThemeConfig.CreateText(mbRt, "MythicTitle", "", 15f, Color.white, TextAlignmentOptions.Right, true, FontStyles.Bold);
+            _mythicTitleLabel.enableAutoSizing = true;
+            _mythicTitleLabel.fontSizeMin = 11f;
+            _mythicTitleLabel.fontSizeMax = 15f;
+            _mythicTitleLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            _mythicTitleLabel.rectTransform.anchorMin = new Vector2(0.46f, 1f);
+            _mythicTitleLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
+            _mythicTitleLabel.rectTransform.pivot = new Vector2(1f, 1f);
+            _mythicTitleLabel.rectTransform.offsetMin = new Vector2(4f, -26f);
+            _mythicTitleLabel.rectTransform.offsetMax = new Vector2(-10f, -6f);
+
+            _mythicDescLabel = UIThemeConfig.CreateText(mbRt, "MythicDesc", "", 14f, new Color(1f, 0.90f, 0.92f, 1f), TextAlignmentOptions.TopLeft, false);
+            _mythicDescLabel.enableAutoSizing = true;
+            _mythicDescLabel.fontSizeMin = 10f;
+            _mythicDescLabel.fontSizeMax = 14f;
+            _mythicDescLabel.rectTransform.anchorMin = new Vector2(0f, 0f);
+            _mythicDescLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
+            _mythicDescLabel.rectTransform.offsetMin = new Vector2(10f, 6f);
+            _mythicDescLabel.rectTransform.offsetMax = new Vector2(-10f, -30f);
+
+            // 6. Нижний блок действий (Открыть за Лом / Подсказка родителя / Прокачка редкости за Осколки)
+            var footer = UIThemeConfig.CreateRect(contentRt, "ActionFooter");
+            footer.anchorMin = new Vector2(0f, 0f);
+            footer.anchorMax = new Vector2(1f, 0f);
+            footer.pivot = new Vector2(0.5f, 0f);
+            footer.offsetMin = new Vector2(0f, 0f);
+            footer.offsetMax = new Vector2(0f, 94f);
+
+            // 6a. Кнопка анлока
+            _unlockActionObj = new GameObject("UnlockAction", typeof(RectTransform));
+            _unlockActionObj.transform.SetParent(footer, false);
+            UIThemeConfig.StretchFull(_unlockActionObj.GetComponent<RectTransform>());
+            var uBtn = UIThemeConfig.CreateButton(_unlockActionObj.transform, "UnlockBtn", "", UIThemeConfig.HpGreen, Color.white, 19f, UIThemeConfig.ScrapGold);
+            var uRt = uBtn.button.GetComponent<RectTransform>();
+            uRt.anchorMin = new Vector2(0f, 0.04f);
+            uRt.anchorMax = new Vector2(1f, 0.66f);
+            uRt.offsetMin = Vector2.zero;
+            uRt.offsetMax = Vector2.zero;
+            _unlockBtn = uBtn.button;
+            _unlockBtnBg = uBtn.bg;
+            _unlockBtnLabel = uBtn.label;
+            _unlockBtnLabel.enableAutoSizing = true;
+            _unlockBtnLabel.fontSizeMin = 12f;
+            _unlockBtnLabel.fontSizeMax = 19f;
+            _unlockBtn.onClick.AddListener(OnUnlockClicked);
+            var uHint = UIThemeConfig.CreateText(_unlockActionObj.transform, "UnlockHint", "", 13f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center, false);
+            uHint.rectTransform.anchorMin = new Vector2(0f, 0.68f);
+            uHint.rectTransform.anchorMax = new Vector2(1f, 1f);
+            uHint.rectTransform.offsetMin = Vector2.zero;
+            uHint.rectTransform.offsetMax = Vector2.zero;
+            _unlockHintLabel = uHint;
+
+            // 6b. Подсказка, что закрыт родительский узел
+            var pHintPanel = UIThemeConfig.CreatePanel(footer, "ParentLockedHint", new Color(0.16f, 0.10f, 0.12f, 0.94f), UIThemeConfig.DangerRed, false);
+            _parentHintObj = pHintPanel.gameObject;
+            UIThemeConfig.StretchFull(pHintPanel.rectTransform, 0f, 6f, 0f, 6f);
+            if (UIThemeConfig.Assets.LockIcon != null)
+            {
+                var li = UIThemeConfig.CreateIconImage(pHintPanel.transform, "Lock", UIThemeConfig.Assets.LockIcon, UIThemeConfig.DangerRed, new Vector2(26f, 26f));
+                li.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+                li.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+                li.rectTransform.pivot = new Vector2(0f, 0.5f);
+                li.rectTransform.anchoredPosition = new Vector2(14f, 0f);
+            }
+            _parentHintLabel = UIThemeConfig.CreateText(pHintPanel.transform, "Text", "", 16f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _parentHintLabel.enableAutoSizing = true;
+            _parentHintLabel.fontSizeMin = 12f;
+            _parentHintLabel.fontSizeMax = 17f;
+            UIThemeConfig.StretchFull(_parentHintLabel.rectTransform, 48f, 6f, 12f, 6f);
+
+            // 6c. Прокачка шанса высокой редкости (0..5) за Осколки
+            _boostActionObj = new GameObject("BoostAction", typeof(RectTransform));
+            _boostActionObj.transform.SetParent(footer, false);
+            UIThemeConfig.StretchFull(_boostActionObj.GetComponent<RectTransform>());
+
+            _boostStatusLabel = UIThemeConfig.CreateText(_boostActionObj.transform, "BoostStatus", "", 14f, new Color(0.84f, 0.76f, 1f, 1f), TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _boostStatusLabel.enableAutoSizing = true;
+            _boostStatusLabel.fontSizeMin = 10f;
+            _boostStatusLabel.fontSizeMax = 14f;
+            _boostStatusLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            _boostStatusLabel.rectTransform.anchorMin = new Vector2(0f, 0.76f);
+            _boostStatusLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
+            _boostStatusLabel.rectTransform.offsetMin = Vector2.zero;
+            _boostStatusLabel.rectTransform.offsetMax = Vector2.zero;
+
+            var bPipsRow = UIThemeConfig.CreateRect(_boostActionObj.transform, "BoostPips");
+            bPipsRow.anchorMin = new Vector2(0f, 0.56f);
+            bPipsRow.anchorMax = new Vector2(1f, 0.74f);
+            bPipsRow.offsetMin = Vector2.zero;
+            bPipsRow.offsetMax = Vector2.zero;
+            var bHl = bPipsRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            bHl.spacing = 6f;
+            bHl.childControlWidth = true;
+            bHl.childControlHeight = true;
+            bHl.childForceExpandWidth = true;
+            bHl.childForceExpandHeight = true;
+            for (int i = 0; i < 5; i++)
+            {
+                _boostPips[i] = UIThemeConfig.CreatePanel(bPipsRow, "Pip_" + i, UIThemeConfig.SurfaceElevated, UIThemeConfig.BorderSubtle, false);
+            }
+
+            var boostBtn = UIThemeConfig.CreateButton(_boostActionObj.transform, "BoostBtn", "", ShardsAccent, Color.white, 17f, UIThemeConfig.ScrapGold);
+            var bbRt = boostBtn.button.GetComponent<RectTransform>();
+            bbRt.anchorMin = new Vector2(0f, 0f);
+            bbRt.anchorMax = new Vector2(1f, 0.50f);
+            bbRt.offsetMin = Vector2.zero;
+            bbRt.offsetMax = Vector2.zero;
+            _boostBtn = boostBtn.button;
+            _boostBtnBg = boostBtn.bg;
+            _boostBtnLabel = boostBtn.label;
+            _boostBtnLabel.enableAutoSizing = true;
+            _boostBtnLabel.fontSizeMin = 11f;
+            _boostBtnLabel.fontSizeMax = 17f;
+            _boostBtn.onClick.AddListener(OnUpgradeBoostClicked);
+
+            var maxBadge = UIThemeConfig.CreatePanel(_boostActionObj.transform, "BoostMaxBadge", new Color(0.10f, 0.34f, 0.20f, 0.96f), UIThemeConfig.HpGreen, false, true);
+            _boostMaxBadgeObj = maxBadge.gameObject;
+            var mbxRt = maxBadge.rectTransform;
+            mbxRt.anchorMin = new Vector2(0f, 0f);
+            mbxRt.anchorMax = new Vector2(1f, 0.50f);
+            mbxRt.offsetMin = Vector2.zero;
+            mbxRt.offsetMax = Vector2.zero;
+            _boostMaxBadgeLabel = UIThemeConfig.CreateText(mbxRt, "Label", "", 17f, UIThemeConfig.HpGreen, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _boostMaxBadgeLabel.enableAutoSizing = true;
+            _boostMaxBadgeLabel.fontSizeMin = 11f;
+            _boostMaxBadgeLabel.fontSizeMax = 17f;
+            UIThemeConfig.StretchFull(_boostMaxBadgeLabel.rectTransform, 8f, 2f, 8f, 2f);
+            _boostMaxBadgeObj.SetActive(false);
+        }
+
+        private void RebuildTreeForActiveSlot()
+        {
+            for (int i = 0; i < _treeObjects.Count; i++)
+            {
+                if (_treeObjects[i] != null)
+                {
+                    _treeObjects[i].SetActive(false);
+                    _treeObjects[i].transform.SetParent(null, false);
+                    Destroy(_treeObjects[i]);
+                }
+            }
+            _treeObjects.Clear();
+            _nodeCards.Clear();
+            _connectors.Clear();
+
+            var tree = RunSessionController.Instance?.SkillTree;
+            if (tree == null || _treeContentRt == null) return;
+
+            IReadOnlyList<SkillTreeNodeInfo> nodes = tree.GetNodesForSlot(_activeSlot);
+            _baseNodesBuf.Clear();
+            for (int i = 0; i < nodes.Count; i++)
+            {
+                if (nodes[i] != null && nodes[i].IsBaseBranch) _baseNodesBuf.Add(nodes[i]);
+            }
+
+            if (string.IsNullOrEmpty(_selectedArchetypeId) && nodes.Count > 0 && nodes[0] != null)
+            {
+                _selectedArchetypeId = nodes[0].ArchetypeId;
+            }
+
+            PartBranch baseBranch = _activeSlot switch
+            {
+                PartSlotType.Hull => PartBranch.Tracked,
+                PartSlotType.Turret => PartBranch.StandardTurret,
+                _ => PartBranch.Kinetic
+            };
+
+            // 1. Блок базовой ветки (открыты по умолчанию)
+            BuildBaseBranchSection(baseBranch, _baseNodesBuf);
+
+            // 2. Определяем новые ветки текущей категории
+            PartBranch[] expBranches = _activeSlot switch
+            {
+                PartSlotType.Hull => new[] { PartBranch.Walker, PartBranch.Hover },
+                PartSlotType.Turret => new[] { PartBranch.TacticalTurret },
+                _ => new[] { PartBranch.Plasma, PartBranch.Rocket, PartBranch.Laser }
+            };
+
+            // 3. Соединительная шина от базовой ветки к корням новых веток
+            BuildBranchConnectorBus(expBranches);
+
+            // 4. Колонки новых веток (цепочки 1 -> 2 -> 3)
+            var colsGo = new GameObject("ExperimentalBranchesRow", typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
+            colsGo.transform.SetParent(_treeContentRt, false);
+            _treeObjects.Add(colsGo);
+            var colsHl = colsGo.GetComponent<HorizontalLayoutGroup>();
+            colsHl.spacing = 12f;
+            colsHl.childAlignment = TextAnchor.UpperCenter;
+            colsHl.childControlWidth = true;
+            colsHl.childControlHeight = true;
+            colsHl.childForceExpandWidth = true;
+            colsHl.childForceExpandHeight = false;
+
+            float colHeight = 40f + 3f * 102f + 2f * 26f + 16f;
+            var colsLe = colsGo.GetComponent<LayoutElement>();
+            colsLe.preferredHeight = colHeight;
+            colsLe.minHeight = colHeight;
+
+            // Для башен (1 колонка) добавляем симметричные распорки, чтобы цепочка была аккуратно по центру
+            if (expBranches.Length == 1)
+            {
+                AddFlexSpacer(colsGo.transform, 0.25f);
+            }
+
+            for (int b = 0; b < expBranches.Length; b++)
+            {
+                PartBranch branch = expBranches[b];
+                _branchNodesBuf.Clear();
+                for (int i = 0; i < nodes.Count; i++)
+                {
+                    if (nodes[i] != null && !nodes[i].IsBaseBranch && nodes[i].Branch == branch)
+                    {
+                        _branchNodesBuf.Add(nodes[i]);
+                    }
+                }
+                BuildExperimentalBranchColumn(colsGo.transform, branch, _branchNodesBuf);
+            }
+
+            if (expBranches.Length == 1)
+            {
+                AddFlexSpacer(colsGo.transform, 0.25f);
+            }
+
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_treeContentRt);
+            Canvas.ForceUpdateCanvases();
+            if (_treeScrollRect != null)
+            {
+                _treeScrollRect.StopMovement();
+                _treeScrollRect.verticalNormalizedPosition = 1f;
+            }
+        }
+
+        private void BuildBaseBranchSection(PartBranch baseBranch, List<SkillTreeNodeInfo> baseNodes)
+        {
+            Color bCol = SkillTreeService.GetBranchColor(baseBranch);
+            var box = UIThemeConfig.CreatePanel(_treeContentRt, "BaseBranchBox", new Color(0.085f, 0.125f, 0.195f, 0.94f), bCol, false);
+            _treeObjects.Add(box.gameObject);
+
+            var vl = box.gameObject.AddComponent<VerticalLayoutGroup>();
+            vl.padding = new RectOffset(10, 10, 8, 10);
+            vl.spacing = 8f;
+            vl.childControlWidth = true;
+            vl.childControlHeight = true;
+            vl.childForceExpandWidth = true;
+            vl.childForceExpandHeight = false;
+
+            var csf = box.gameObject.AddComponent<ContentSizeFitter>();
+            csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            // Шапка базовой ветки
+            var header = UIThemeConfig.CreateRect(box.transform, "Header");
+            var hLe = header.gameObject.AddComponent<LayoutElement>();
+            hLe.preferredHeight = 28f;
+            hLe.minHeight = 28f;
+
+            var hTitle = UIThemeConfig.CreateText(header, "BranchTitle", LocalizationService.T(SkillTreeService.GetBranchLocalizationKey(baseBranch)), 17f, bCol, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            hTitle.textWrappingMode = TextWrappingModes.NoWrap;
+            hTitle.enableAutoSizing = true;
+            hTitle.fontSizeMin = 12f;
+            hTitle.fontSizeMax = 17f;
+            hTitle.rectTransform.anchorMin = new Vector2(0f, 0f);
+            hTitle.rectTransform.anchorMax = new Vector2(0.56f, 1f);
+            hTitle.rectTransform.offsetMin = new Vector2(2f, 0f);
+            hTitle.rectTransform.offsetMax = Vector2.zero;
+
+            var defPill = UIThemeConfig.CreatePanel(header, "DefaultBadge", new Color(0.08f, 0.28f, 0.20f, 0.96f), UIThemeConfig.HpGreen, false, true);
+            defPill.rectTransform.anchorMin = new Vector2(0.56f, 0.06f);
+            defPill.rectTransform.anchorMax = new Vector2(1f, 0.94f);
+            defPill.rectTransform.offsetMin = Vector2.zero;
+            defPill.rectTransform.offsetMax = Vector2.zero;
+            var defLbl = UIThemeConfig.CreateText(defPill.transform, "Label", LocalizationService.T("skill_tree_unlocked_default"), 11f, UIThemeConfig.HpGreen, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            defLbl.enableAutoSizing = true;
+            defLbl.fontSizeMin = 8f;
+            defLbl.fontSizeMax = 11f;
+            defLbl.textWrappingMode = TextWrappingModes.NoWrap;
+            UIThemeConfig.StretchFull(defLbl.rectTransform, 6f, 1f, 6f, 1f);
+
+            // Сетка карточек базовой ветки (2 колонки на портрете, 3 на десктопе)
+            int colCount = _isPortrait ? 2 : (baseNodes.Count >= 6 ? 3 : (baseNodes.Count == 5 ? 3 : 2));
+            var gridGo = new GameObject("BaseGrid", typeof(RectTransform), typeof(GridLayoutGroup), typeof(LayoutElement));
+            gridGo.transform.SetParent(box.transform, false);
+
+            float cardH = 82f;
+            float spY = 8f;
+            int rows = Mathf.CeilToInt(baseNodes.Count / (float)colCount);
+            float availW = Mathf.Max(280f, _treeAreaRt.rect.width - 54f);
+            if (availW < 300f) availW = _isPortrait ? 520f : 620f;
+            float cellW = (availW - (colCount - 1) * 8f) / colCount;
+
+            var grid = gridGo.GetComponent<GridLayoutGroup>();
+            grid.cellSize = new Vector2(Mathf.Max(130f, cellW), cardH);
+            grid.spacing = new Vector2(8f, spY);
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = colCount;
+            grid.childAlignment = TextAnchor.UpperCenter;
+
+            var gLe = gridGo.GetComponent<LayoutElement>();
+            float gH = rows * cardH + Mathf.Max(0, rows - 1) * spY;
+            gLe.preferredHeight = gH;
+            gLe.minHeight = gH;
+
+            for (int i = 0; i < baseNodes.Count; i++)
+            {
+                CreateNodeCard(gridGo.transform, baseNodes[i], cardH, isGridManaged: true);
+            }
+        }
+
+        private void BuildBranchConnectorBus(PartBranch[] branches)
+        {
+            var busGo = new GameObject("ConnectorBus", typeof(RectTransform), typeof(LayoutElement));
+            busGo.transform.SetParent(_treeContentRt, false);
+            _treeObjects.Add(busGo);
+            var busLe = busGo.GetComponent<LayoutElement>();
+            busLe.preferredHeight = 34f;
+            busLe.minHeight = 34f;
+            var busRt = busGo.GetComponent<RectTransform>();
+
+            // Вертикальный ствол от центра базовой ветки вниз
+            var trunk = CreateConnectorSegment(busRt, "Trunk", ConnectorLockedColor);
+            trunk.rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
+            trunk.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+            trunk.rectTransform.offsetMin = new Vector2(-2f, 0f);
+            trunk.rectTransform.offsetMax = new Vector2(2f, 0f);
+            trunk.color = SkillTreeService.GetBranchColor(_activeSlot == PartSlotType.Hull ? PartBranch.Tracked : (_activeSlot == PartSlotType.Turret ? PartBranch.StandardTurret : PartBranch.Kinetic));
+
+            if (branches.Length == 1)
+            {
+                var drop = CreateConnectorSegment(busRt, "Drop_0", ConnectorLockedColor);
+                drop.rectTransform.anchorMin = new Vector2(0.5f, 0f);
+                drop.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+                drop.rectTransform.offsetMin = new Vector2(-2f, 0f);
+                drop.rectTransform.offsetMax = new Vector2(2f, 0f);
+                _connectors.Add(new ConnectorRef { Branch = branches[0], TargetArchetypeId = string.Empty, Line = drop });
+                return;
+            }
+
+            // Горизонтальная шина между центрами первой и последней колонки
+            float firstCenter = 0.5f / branches.Length;
+            float lastCenter = 1f - firstCenter;
+            var rail = CreateConnectorSegment(busRt, "Rail", ConnectorLockedColor);
+            rail.rectTransform.anchorMin = new Vector2(firstCenter, 0.5f);
+            rail.rectTransform.anchorMax = new Vector2(lastCenter, 0.5f);
+            rail.rectTransform.offsetMin = new Vector2(-2f, -2f);
+            rail.rectTransform.offsetMax = new Vector2(2f, 2f);
+            rail.color = trunk.color;
+
+            for (int i = 0; i < branches.Length; i++)
+            {
+                float cx = (i + 0.5f) / branches.Length;
+                var drop = CreateConnectorSegment(busRt, "Drop_" + i, ConnectorLockedColor);
+                drop.rectTransform.anchorMin = new Vector2(cx, 0f);
+                drop.rectTransform.anchorMax = new Vector2(cx, 0.5f);
+                drop.rectTransform.offsetMin = new Vector2(-2f, 0f);
+                drop.rectTransform.offsetMax = new Vector2(2f, 2f);
+                _connectors.Add(new ConnectorRef { Branch = branches[i], TargetArchetypeId = string.Empty, Line = drop });
+            }
+        }
+
+        private void BuildExperimentalBranchColumn(Transform parent, PartBranch branch, List<SkillTreeNodeInfo> branchNodes)
+        {
+            Color bCol = SkillTreeService.GetBranchColor(branch);
+            var col = UIThemeConfig.CreatePanel(parent, "BranchCol_" + branch, new Color(0.075f, 0.105f, 0.165f, 0.88f), new Color(bCol.r, bCol.g, bCol.b, 0.55f), false);
+            var cLe = col.gameObject.AddComponent<LayoutElement>();
+            cLe.flexibleWidth = 1f;
+            cLe.minWidth = 120f;
+
+            var vl = col.gameObject.AddComponent<VerticalLayoutGroup>();
+            vl.padding = new RectOffset(8, 8, 8, 8);
+            vl.spacing = 0f;
+            vl.childAlignment = TextAnchor.UpperCenter;
+            vl.childControlWidth = true;
+            vl.childControlHeight = true;
+            vl.childForceExpandWidth = true;
+            vl.childForceExpandHeight = false;
+
+            var hdr = UIThemeConfig.CreatePanel(col.transform, "BranchHeader", new Color(bCol.r * 0.22f, bCol.g * 0.22f, bCol.b * 0.22f, 0.96f), bCol, false, true);
+            var hLe = hdr.gameObject.AddComponent<LayoutElement>();
+            hLe.preferredHeight = 32f;
+            hLe.minHeight = 32f;
+            var hLbl = UIThemeConfig.CreateText(hdr.transform, "Label", LocalizationService.T(SkillTreeService.GetBranchLocalizationKey(branch)), 14f, bCol, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            hLbl.enableAutoSizing = true;
+            hLbl.fontSizeMin = 10f;
+            hLbl.fontSizeMax = 14f;
+            hLbl.textWrappingMode = TextWrappingModes.NoWrap;
+            UIThemeConfig.StretchFull(hLbl.rectTransform, 6f, 2f, 6f, 2f);
+
+            var topGap = UIThemeConfig.CreateRect(col.transform, "TopGap");
+            topGap.gameObject.AddComponent<LayoutElement>().preferredHeight = 8f;
+
+            for (int i = 0; i < branchNodes.Count; i++)
+            {
+                if (i > 0)
+                {
+                    var segHost = new GameObject("Link_" + i, typeof(RectTransform), typeof(LayoutElement));
+                    segHost.transform.SetParent(col.transform, false);
+                    var sLe = segHost.GetComponent<LayoutElement>();
+                    sLe.preferredHeight = 26f;
+                    sLe.minHeight = 26f;
+                    var segRt = segHost.GetComponent<RectTransform>();
+
+                    var line = CreateConnectorSegment(segRt, "Line", ConnectorLockedColor);
+                    line.rectTransform.anchorMin = new Vector2(0.5f, 0f);
+                    line.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+                    line.rectTransform.offsetMin = new Vector2(-2f, 0f);
+                    line.rectTransform.offsetMax = new Vector2(2f, 0f);
+
+                    // Стрелочка-наконечник вниз
+                    if (UIThemeConfig.Assets.ArrowDownIcon != null)
+                    {
+                        var arr = UIThemeConfig.CreateIconImage(segRt, "Arrow", UIThemeConfig.Assets.ArrowDownIcon, ConnectorLockedColor, new Vector2(14f, 14f));
+                        arr.rectTransform.anchorMin = new Vector2(0.5f, 0f);
+                        arr.rectTransform.anchorMax = new Vector2(0.5f, 0f);
+                        arr.rectTransform.pivot = new Vector2(0.5f, 0f);
+                        arr.rectTransform.anchoredPosition = new Vector2(0f, -1f);
+                        _connectors.Add(new ConnectorRef { Branch = branch, TargetArchetypeId = branchNodes[i].ArchetypeId, Line = arr });
+                    }
+                    _connectors.Add(new ConnectorRef { Branch = branch, TargetArchetypeId = branchNodes[i].ArchetypeId, Line = line });
+                }
+
+                CreateNodeCard(col.transform, branchNodes[i], 100f, isGridManaged: false);
+            }
+        }
+
+        private void CreateNodeCard(Transform parent, SkillTreeNodeInfo node, float height, bool isGridManaged)
+        {
+            Color bCol = SkillTreeService.GetBranchColor(node.Branch);
+            var card = UIThemeConfig.CreatePanel(parent, "Node_" + node.ArchetypeId, UIThemeConfig.SurfaceCard, bCol, true);
+            if (!isGridManaged)
+            {
+                var le = card.gameObject.AddComponent<LayoutElement>();
+                le.preferredHeight = height;
+                le.minHeight = height;
+            }
+
+            var btn = card.gameObject.AddComponent<Button>();
+            btn.targetGraphic = card;
+            var colors = btn.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1.06f, 1.06f, 1.06f, 1f);
+            colors.pressedColor = new Color(0.88f, 0.91f, 0.96f, 1f);
+            colors.selectedColor = Color.white;
+            btn.colors = colors;
+
+            string capturedId = node.ArchetypeId;
+            btn.onClick.AddListener(() =>
+            {
+                GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                _selectedArchetypeId = capturedId;
+                RefreshNodeVisuals();
+                RefreshInspector();
+            });
+
+            var strip = UIThemeConfig.CreateRarityStrip(card.transform, bCol, 5f, 3f);
+
+            string title = node.RepresentativePart != null ? node.RepresentativePart.title.Get() : node.ArchetypeId;
+            var titleLbl = UIThemeConfig.CreateText(card.transform, "Title", title, 14f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            titleLbl.enableAutoSizing = true;
+            titleLbl.fontSizeMin = 10f;
+            titleLbl.fontSizeMax = 14f;
+            titleLbl.rectTransform.anchorMin = new Vector2(0f, 0.52f);
+            titleLbl.rectTransform.anchorMax = new Vector2(1f, 0.96f);
+            titleLbl.rectTransform.offsetMin = new Vector2(14f, 0f);
+            titleLbl.rectTransform.offsetMax = new Vector2(-8f, 0f);
+
+            // Цветовой тег ветки
+            var tagBg = UIThemeConfig.CreatePanel(card.transform, "BranchTag", new Color(bCol.r * 0.25f, bCol.g * 0.25f, bCol.b * 0.25f, 0.95f), null, false, true);
+            tagBg.rectTransform.anchorMin = new Vector2(0f, 0.25f);
+            tagBg.rectTransform.anchorMax = new Vector2(0.56f, 0.50f);
+            tagBg.rectTransform.offsetMin = new Vector2(12f, 0f);
+            tagBg.rectTransform.offsetMax = new Vector2(-2f, 0f);
+            var tagLbl = UIThemeConfig.CreateText(tagBg.transform, "TagText", LocalizationService.T(SkillTreeService.GetBranchLocalizationKey(node.Branch)), 9f, bCol, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            tagLbl.enableAutoSizing = true;
+            tagLbl.fontSizeMin = 7f;
+            tagLbl.fontSizeMax = 10f;
+            tagLbl.textWrappingMode = TextWrappingModes.NoWrap;
+            UIThemeConfig.StretchFull(tagLbl.rectTransform, 4f, 1f, 4f, 1f);
+
+            // Статус / цена
+            var statusLbl = UIThemeConfig.CreateText(card.transform, "Status", "", 11f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Right, true, FontStyles.Bold);
+            statusLbl.enableAutoSizing = true;
+            statusLbl.fontSizeMin = 8f;
+            statusLbl.fontSizeMax = 11f;
+            statusLbl.textWrappingMode = TextWrappingModes.NoWrap;
+            statusLbl.rectTransform.anchorMin = new Vector2(0.56f, 0.24f);
+            statusLbl.rectTransform.anchorMax = new Vector2(1f, 0.51f);
+            statusLbl.rectTransform.offsetMin = new Vector2(2f, 0f);
+            statusLbl.rectTransform.offsetMax = new Vector2(-8f, 0f);
+
+            GameObject lockObj = null;
+            if (UIThemeConfig.Assets.LockIcon != null)
+            {
+                var li = UIThemeConfig.CreateIconImage(card.transform, "LockBadge", UIThemeConfig.Assets.LockIcon, UIThemeConfig.DangerRed, new Vector2(16f, 16f));
+                li.rectTransform.anchorMin = new Vector2(1f, 1f);
+                li.rectTransform.anchorMax = new Vector2(1f, 1f);
+                li.rectTransform.pivot = new Vector2(1f, 1f);
+                li.rectTransform.anchoredPosition = new Vector2(-6f, -6f);
+                lockObj = li.gameObject;
+                lockObj.SetActive(false);
+            }
+
+            // 5 точек уровня прокачки шанса редкости (0..5)
+            var pipsRow = UIThemeConfig.CreateRect(card.transform, "Pips");
+            pipsRow.anchorMin = new Vector2(0f, 0.06f);
+            pipsRow.anchorMax = new Vector2(1f, 0.20f);
+            pipsRow.offsetMin = new Vector2(12f, 0f);
+            pipsRow.offsetMax = new Vector2(-10f, 0f);
+            var pHl = pipsRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            pHl.spacing = 4f;
+            pHl.childControlWidth = true;
+            pHl.childControlHeight = true;
+            pHl.childForceExpandWidth = true;
+            pHl.childForceExpandHeight = true;
+
+            var pips = new Image[5];
+            for (int p = 0; p < 5; p++)
+            {
+                pips[p] = UIThemeConfig.CreatePanel(pipsRow, "P" + p, UIThemeConfig.SurfaceElevated, null, false, true);
+            }
+
+            _nodeCards.Add(new TreeNodeCardRef
+            {
+                ArchetypeId = node.ArchetypeId,
+                Branch = node.Branch,
+                Bg = card,
+                Border = card.GetComponent<BeveledBorder>(),
+                BranchStrip = strip,
+                BranchTagBg = tagBg,
+                BranchTagLabel = tagLbl,
+                TitleLabel = titleLbl,
+                StatusLabel = statusLbl,
+                LockIconObj = lockObj,
+                Pips = pips
+            });
+        }
+
+        private static Image CreateConnectorSegment(Transform parent, string name, Color color)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var img = go.GetComponent<Image>();
+            img.color = color;
+            img.raycastTarget = false;
+            return img;
+        }
+
+        private static void AddFlexSpacer(Transform parent, float flexWidth)
+        {
+            var go = new GameObject("Spacer", typeof(RectTransform), typeof(LayoutElement));
+            go.transform.SetParent(parent, false);
+            var le = go.GetComponent<LayoutElement>();
+            le.flexibleWidth = flexWidth;
+            le.minWidth = 10f;
+        }
+
+        private void RefreshAllVisible()
+        {
+            var run = RunSessionController.Instance;
+            UIThemeConfig.SetDualText(_titleLabel, LocalizationService.T("skill_tree_title"));
+            long scrap = run?.HangarUpgrades?.ScrapBalance ?? (YG2.saves != null ? YG2.saves.scrapBalance : 0);
+            int shards = run?.HangarUpgrades?.DroneShardsBalance ?? (YG2.saves != null ? YG2.saves.droneShards : 0);
+            UIThemeConfig.SetDualText(_scrapLabel, LocalizationService.Format("scrap_currency", scrap));
+            UIThemeConfig.SetDualText(_shardsLabel, LocalizationService.Format("shards_currency", shards));
+
+            for (int i = 0; i < 3; i++)
+            {
+                bool active = SlotOrder[i] == _activeSlot;
+                UIThemeConfig.SetDualText(_catTabLabels[i], LocalizationService.T(CategoryTabKeys[i]));
+                _catTabBgs[i].color = active ? UIThemeConfig.TacticalCyan : UIThemeConfig.SurfaceElevated;
+                _catTabLabels[i].color = active ? Color.white : UIThemeConfig.TextPrimary;
+            }
+
+            RefreshNodeVisuals();
+            RefreshInspector();
+        }
+
+        private void RefreshNodeVisuals()
+        {
+            var tree = RunSessionController.Instance?.SkillTree;
+            if (tree == null) return;
+
+            for (int i = 0; i < _nodeCards.Count; i++)
+            {
+                TreeNodeCardRef r = _nodeCards[i];
+                SkillTreeNodeInfo info = tree.GetNodeInfo(r.ArchetypeId);
+                if (info == null) continue;
+
+                Color bCol = SkillTreeService.GetBranchColor(info.Branch);
+                bool unlocked = tree.IsPartUnlocked(info.ArchetypeId);
+                bool selected = string.Equals(info.ArchetypeId, _selectedArchetypeId, StringComparison.OrdinalIgnoreCase);
+                bool parentUnlocked = string.IsNullOrEmpty(info.ParentArchetypeId) || tree.IsPartUnlocked(info.ParentArchetypeId);
+                bool canUnlock = !unlocked && tree.CanUnlockPart(info.ArchetypeId);
+                int boostLvl = tree.GetRarityBoostLevel(info.ArchetypeId);
+
+                if (selected)
+                {
+                    r.Bg.color = new Color(0.17f, 0.23f, 0.35f, 0.99f);
+                    if (r.Border != null) r.Border.effectColor = UIThemeConfig.ScrapGold;
+                }
+                else if (unlocked)
+                {
+                    r.Bg.color = UIThemeConfig.SurfaceCard;
+                    if (r.Border != null) r.Border.effectColor = bCol;
+                }
+                else if (canUnlock)
+                {
+                    r.Bg.color = new Color(0.10f, 0.18f, 0.16f, 0.96f);
+                    if (r.Border != null) r.Border.effectColor = UIThemeConfig.HpGreen;
+                }
+                else if (parentUnlocked)
+                {
+                    r.Bg.color = new Color(0.10f, 0.13f, 0.19f, 0.94f);
+                    if (r.Border != null) r.Border.effectColor = new Color(bCol.r, bCol.g, bCol.b, 0.55f);
+                }
+                else
+                {
+                    r.Bg.color = new Color(0.07f, 0.09f, 0.13f, 0.90f);
+                    if (r.Border != null) r.Border.effectColor = ConnectorLockedColor;
+                }
+
+                r.BranchStrip.color = unlocked ? bCol : (parentUnlocked ? new Color(bCol.r, bCol.g, bCol.b, 0.65f) : ConnectorLockedColor);
+                r.TitleLabel.color = unlocked ? UIThemeConfig.TextPrimary : (parentUnlocked ? new Color(0.86f, 0.90f, 0.96f, 1f) : UIThemeConfig.TextSecondary);
+
+                if (r.LockIconObj != null) r.LockIconObj.SetActive(!unlocked);
+
+                if (unlocked)
+                {
+                    UIThemeConfig.SetDualText(r.StatusLabel, LocalizationService.T("skill_tree_status_unlocked"));
+                    r.StatusLabel.color = UIThemeConfig.HpGreen;
+                }
+                else if (parentUnlocked)
+                {
+                    UIThemeConfig.SetDualText(r.StatusLabel, LocalizationService.Format("skill_tree_scrap_cost_short", info.UnlockCostScrap));
+                    r.StatusLabel.color = canUnlock ? UIThemeConfig.ScrapGold : UIThemeConfig.ActionAmber;
+                }
+                else
+                {
+                    UIThemeConfig.SetDualText(r.StatusLabel, LocalizationService.T("skill_tree_status_locked"));
+                    r.StatusLabel.color = UIThemeConfig.TextDisabled;
+                }
+
+                for (int p = 0; p < r.Pips.Length; p++)
+                {
+                    bool filled = unlocked && p < boostLvl;
+                    r.Pips[p].color = filled
+                        ? (boostLvl >= SkillTreeService.MaxRarityBoostLevel ? UIThemeConfig.ScrapGold : ShardsAccent)
+                        : new Color(0.16f, 0.21f, 0.29f, 0.92f);
+                }
+            }
+
+            // Окраска соединительных линий
+            for (int i = 0; i < _connectors.Count; i++)
+            {
+                ConnectorRef c = _connectors[i];
+                if (c.Line == null) continue;
+                Color bCol = SkillTreeService.GetBranchColor(c.Branch);
+
+                bool lit;
+                if (string.IsNullOrEmpty(c.TargetArchetypeId))
+                {
+                    // Шина от базовой ветки к корню новой ветки подсвечивается, если хотя бы первый узел ветки открыт
+                    lit = IsAnyNodeUnlockedInBranch(tree, c.Branch);
+                }
+                else
+                {
+                    lit = tree.IsPartUnlocked(c.TargetArchetypeId);
+                }
+                c.Line.color = lit ? bCol : ConnectorLockedColor;
+            }
+        }
+
+        private bool IsAnyNodeUnlockedInBranch(SkillTreeService tree, PartBranch branch)
+        {
+            IReadOnlyList<SkillTreeNodeInfo> nodes = tree.GetNodesForSlot(_activeSlot);
+            for (int i = 0; i < nodes.Count; i++)
+            {
+                if (nodes[i] != null && nodes[i].Branch == branch && tree.IsPartUnlocked(nodes[i].ArchetypeId))
+                    return true;
+            }
+            return false;
+        }
+
+        private void RefreshInspector()
+        {
+            var tree = RunSessionController.Instance?.SkillTree;
+            SkillTreeNodeInfo info = (tree != null && !string.IsNullOrEmpty(_selectedArchetypeId))
+                ? tree.GetNodeInfo(_selectedArchetypeId)
+                : null;
+
+            bool hasNode = info != null && info.RepresentativePart != null;
+            _inspEmptyHintObj.SetActive(!hasNode);
+            _inspContentObj.SetActive(hasNode);
+            if (!hasNode)
+            {
+                UIThemeConfig.SetDualText(_inspEmptyHintLabel, LocalizationService.T("skill_tree_select_hint"));
+                return;
+            }
+
+            Color bCol = SkillTreeService.GetBranchColor(info.Branch);
+            Color rarCol = RarityStyles.GetUiColor(_selectedRarity);
+            TankPartData rep = info.RepresentativePart;
+
+            if (_inspBorder != null) _inspBorder.effectColor = bCol;
+
+            UIThemeConfig.SetDualText(_inspTitleLabel, rep.title.Get());
+            UIThemeConfig.SetDualText(_inspBranchPillLabel, LocalizationService.T(SkillTreeService.GetBranchLocalizationKey(info.Branch)));
+            _inspBranchPillBg.color = new Color(bCol.r * 0.24f, bCol.g * 0.24f, bCol.b * 0.24f, 0.96f);
+            if (_inspBranchPillBorder != null) _inspBranchPillBorder.effectColor = bCol;
+            _inspBranchPillLabel.color = bCol;
+
+            UIThemeConfig.SetDualText(_inspDescLabel, StripMythicAndFirstStatLine(rep.description.Get()));
+            UIThemeConfig.SetDualText(_inspRarityHeaderLabel, LocalizationService.T("skill_tree_rarity_header"));
+            UIThemeConfig.SetDualText(_inspSelectedRarityLabel, LocalizationService.T("rarity_" + _selectedRarity));
+            _inspSelectedRarityLabel.color = rarCol;
+
+            // Кнопки переключения 6 редкостей
+            for (int i = 0; i < 6; i++)
+            {
+                Rarity r = AllRarities[i];
+                Color c = RarityStyles.GetUiColor(r);
+                bool active = r == _selectedRarity;
+                UIThemeConfig.SetDualText(_rarityLabels[i], LocalizationService.T("rarity_short_" + r));
+                _rarityBgs[i].color = active ? c : new Color(c.r * 0.16f, c.g * 0.16f, c.b * 0.16f, 0.94f);
+                if (_rarityBorders[i] != null) _rarityBorders[i].effectColor = active ? Color.white : c;
+                float lum = c.r * 0.299f + c.g * 0.587f + c.b * 0.114f;
+                _rarityLabels[i].color = active ? (lum > 0.58f ? UIThemeConfig.TextOnLight : Color.white) : c;
+            }
+
+            // Получение реальных характеристик выбранной редкости
+            TankPartData previewPart = tree.GetPreviewPartAndScale(info.ArchetypeId, _selectedRarity, out float scaleRatio, out bool isExactAsset);
+            bool showScaledNote = !isExactAsset && previewPart != null;
+            _inspScaledNoteLabel.gameObject.SetActive(showScaledNote);
+            if (showScaledNote)
+            {
+                UIThemeConfig.SetDualText(_inspScaledNoteLabel, LocalizationService.T("skill_tree_rarity_scaled_note"));
+            }
+
+            BuildInspectorStatsRows(previewPart, scaleRatio, isExactAsset);
+
+            // Отдельный блок «Мифический бонус» (виден ВСЕГДА!)
+            UIThemeConfig.SetDualText(_mythicHeaderLabel, LocalizationService.T("skill_tree_mythic_header"));
+            ResolveMythicTexts(info, out string mythTitle, out string mythDesc);
+            UIThemeConfig.SetDualText(_mythicTitleLabel, mythTitle);
+            UIThemeConfig.SetDualText(_mythicDescLabel, mythDesc);
+
+            // Нижний блок действий
+            bool unlocked = tree.IsPartUnlocked(info.ArchetypeId);
+            string parentId = info.ParentArchetypeId;
+            bool parentUnlocked = string.IsNullOrEmpty(parentId) || tree.IsPartUnlocked(parentId);
+
+            _unlockActionObj.SetActive(!unlocked && parentUnlocked);
+            _parentHintObj.SetActive(!unlocked && !parentUnlocked);
+            _boostActionObj.SetActive(unlocked);
+
+            if (!unlocked && parentUnlocked)
+            {
+                int cost = info.UnlockCostScrap;
+                bool canUnlock = tree.CanUnlockPart(info.ArchetypeId);
+                _unlockBtn.interactable = canUnlock;
+                _unlockBtnBg.color = canUnlock ? UIThemeConfig.HpGreen : UIThemeConfig.SurfaceElevated;
+                _unlockBtnLabel.color = canUnlock ? Color.white : UIThemeConfig.TextDisabled;
+                UIThemeConfig.SetDualText(_unlockBtnLabel, LocalizationService.Format("skill_tree_unlock_btn", cost));
+                if (_unlockHintLabel != null)
+                {
+                    UIThemeConfig.SetDualText(_unlockHintLabel, LocalizationService.T("skill_tree_status_available"));
+                    _unlockHintLabel.color = canUnlock ? UIThemeConfig.HpGreen : UIThemeConfig.ActionAmber;
+                }
+            }
+            else if (!unlocked && !parentUnlocked)
+            {
+                SkillTreeNodeInfo pInfo = tree.GetNodeInfo(parentId);
+                string parentName = (pInfo != null && pInfo.RepresentativePart != null)
+                    ? pInfo.RepresentativePart.title.Get()
+                    : parentId;
+                UIThemeConfig.SetDualText(_parentHintLabel, LocalizationService.Format("skill_tree_unlock_parent_hint", parentName));
+            }
+            else
+            {
+                int lvl = tree.GetRarityBoostLevel(info.ArchetypeId);
+                int pctBonus = Mathf.RoundToInt(lvl * SkillTreeService.RarityBoostPerLevel * 100f);
+                UIThemeConfig.SetDualText(_boostStatusLabel, LocalizationService.Format("skill_tree_boost_label", lvl, pctBonus));
+
+                for (int i = 0; i < 5; i++)
+                {
+                    bool filled = i < lvl;
+                    _boostPips[i].color = filled
+                        ? (lvl >= SkillTreeService.MaxRarityBoostLevel ? UIThemeConfig.ScrapGold : ShardsAccent)
+                        : UIThemeConfig.SurfaceElevated;
+                }
+
+                bool isMax = lvl >= SkillTreeService.MaxRarityBoostLevel;
+                _boostBtn.gameObject.SetActive(!isMax);
+                _boostMaxBadgeObj.SetActive(isMax);
+                if (isMax)
+                {
+                    UIThemeConfig.SetDualText(_boostMaxBadgeLabel, LocalizationService.T("skill_tree_boost_max"));
+                }
+                else
+                {
+                    int shardCost = tree.GetRarityUpgradeCostShards(info.ArchetypeId);
+                    bool canUp = tree.CanUpgradeRarityBoost(info.ArchetypeId);
+                    _boostBtn.interactable = canUp;
+                    _boostBtnBg.color = canUp ? ShardsAccent : UIThemeConfig.SurfaceElevated;
+                    _boostBtnLabel.color = canUp ? Color.white : UIThemeConfig.TextDisabled;
+                    UIThemeConfig.SetDualText(_boostBtnLabel, LocalizationService.Format("skill_tree_boost_btn", shardCost));
+                }
+            }
+        }
+
+        private void BuildInspectorStatsRows(TankPartData part, float scaleRatio, bool isExactAsset)
+        {
+            for (int i = 0; i < _statRows.Count; i++)
+            {
+                if (_statRows[i] != null)
+                {
+                    _statRows[i].SetActive(false);
+                    _statRows[i].transform.SetParent(null, false);
+                    Destroy(_statRows[i]);
+                }
+            }
+            _statRows.Clear();
+            if (part == null || _inspStatsContentRt == null) return;
+
+            _statAggMap.Clear();
+            if (part.mods != null)
+            {
+                for (int i = 0; i < part.mods.Count; i++)
+                {
+                    StatModifier m = part.mods[i];
+                    float val = isExactAsset ? m.value : (m.value * scaleRatio);
+                    if (_statAggMap.TryGetValue(m.type, out float oldVal))
+                        _statAggMap[m.type] = oldVal + val;
+                    else
+                        _statAggMap[m.type] = val;
+                }
+            }
+
+            // Базовые параметры корпуса / башни из TankHullData / TankTurretData (как в RunStatsCalculator)
+            if (part is TankHullData hull)
+            {
+                AddStatRow(LocalizationService.T("skill_tree_stat_base_hp"), Mathf.RoundToInt(hull.baseMaxHp).ToString(), UIThemeConfig.TextSecondary, isLabelVal: false);
+                AddStatRow(LocalizationService.T("skill_tree_stat_base_speed"), hull.baseMoveSpeed.ToString("0.0"), UIThemeConfig.TextSecondary, isLabelVal: false);
+            }
+            else if (part is TankTurretData turret)
+            {
+                AddStatRow(LocalizationService.T("skill_tree_stat_base_turn"), Mathf.RoundToInt(turret.baseTurnSpeed).ToString(), UIThemeConfig.TextSecondary, isLabelVal: false);
+                if (turret.tacticalBehavior == TacticalTurretBehavior.TwinSync)
+                {
+                    AddStatRow(LocalizationService.T("skill_tree_stat_echo_dmg"), $"{Mathf.RoundToInt(turret.echoDamageMultiplier * 100f)}%", UIThemeConfig.TacticalCyan, isLabelVal: false);
+                }
+                else if (turret.tacticalBehavior == TacticalTurretBehavior.PulseCore)
+                {
+                    AddStatRow(LocalizationService.T("skill_tree_stat_pulse_rad"), $"{turret.pulseRadius:0.0}m", UIThemeConfig.TacticalCyan, isLabelVal: false);
+                    AddStatRow(LocalizationService.T("skill_tree_stat_pulse_dmg"), $"x{turret.pulseDamageMultiplier:0.0}", UIThemeConfig.TacticalCyan, isLabelVal: false);
+                }
+                else if (turret.tacticalBehavior == TacticalTurretBehavior.Orbital)
+                {
+                    AddStatRow(LocalizationService.T("skill_tree_stat_orbital_cd"), $"{turret.orbitalIntervalSeconds:0.0}s", UIThemeConfig.TacticalCyan, isLabelVal: false);
+                    AddStatRow(LocalizationService.T("skill_tree_stat_orbital_dmg"), $"x{turret.orbitalDamageMultiplier:0.0}", UIThemeConfig.TacticalCyan, isLabelVal: false);
+                }
+            }
+
+            TankWeaponData weapon = part as TankWeaponData;
+            bool isLaser = weapon != null && IsLaserWeapon(weapon);
+            bool isRail = weapon != null && weapon.fireMode == WeaponFireMode.HitscanRailBeam && !isLaser;
+            bool isInstant = isRail || isLaser;
+
+            Color rarCol = RarityStyles.GetUiColor(_selectedRarity);
+            foreach (StatType t in Enum.GetValues(typeof(StatType)))
+            {
+                bool hasMod = _statAggMap.TryGetValue(t, out float val);
+                bool isOverride = (isInstant && t == StatType.ProjectileSpeed)
+                                  || (isInstant && t == StatType.Pierce)
+                                  || (isInstant && t == StatType.Projectiles);
+                if (!hasMod && !isOverride) continue;
+
+                string valText;
+                bool isTextLabel = false;
+                Color valColor = rarCol;
+
+                if (isInstant && t == StatType.ProjectileSpeed)
+                {
+                    // Рельсовая пушка и лазеры — мгновенный луч (без символа ∞).
+                    valText = LocalizationService.T("stat_val_instant");
+                    isTextLabel = true;
+                }
+                else if (isRail && t == StatType.Pierce)
+                {
+                    valText = LocalizationService.T("stat_val_pierce_all");
+                    isTextLabel = true;
+                }
+                else if (isLaser && t == StatType.Pierce)
+                {
+                    // У лазеров по умолчанию нет пробития (модификаторы StatType.Pierce в NewWeaponsLaserRig не учитываются).
+                    valText = "0";
+                    valColor = UIThemeConfig.TextSecondary;
+                }
+                else if (weapon != null && t == StatType.Projectiles)
+                {
+                    int projCount = ResolveWeaponProjectileCount(weapon, val);
+                    valText = projCount.ToString();
+                }
+                else
+                {
+                    if (!isExactAsset && (t == StatType.MaxHp || t == StatType.Projectiles || t == StatType.Pierce))
+                        val = Mathf.Round(val);
+                    else if (t == StatType.MaxHp)
+                        val = Mathf.Round(val);
+
+                    valColor = val < -0.0001f ? UIThemeConfig.DangerRed : (val > 0.0001f ? rarCol : UIThemeConfig.TextSecondary);
+                    valText = FormatStatModifierValue(t, val);
+                }
+
+                AddStatRow(StatModifier.GetStatDisplayName(t), valText, valColor, isTextLabel);
+            }
+
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_inspStatsContentRt);
+            Canvas.ForceUpdateCanvases();
+            if (_inspStatsScrollRect != null)
+            {
+                _inspStatsScrollRect.StopMovement();
+                _inspStatsScrollRect.verticalNormalizedPosition = 1f;
+            }
+        }
+
+        private void AddStatRow(string label, string valueText, Color valueColor, bool isLabelVal)
+        {
+            var rowGo = new GameObject("StatRow", typeof(RectTransform), typeof(LayoutElement));
+            rowGo.transform.SetParent(_inspStatsContentRt, false);
+            var le = rowGo.GetComponent<LayoutElement>();
+            le.preferredHeight = 28f;
+            le.minHeight = 26f;
+
+            var nameTmp = UIThemeConfig.CreateText(rowGo.transform, "Name", label, 15f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            nameTmp.enableAutoSizing = true;
+            nameTmp.fontSizeMin = 11f;
+            nameTmp.fontSizeMax = 15f;
+            nameTmp.textWrappingMode = TextWrappingModes.NoWrap;
+            nameTmp.rectTransform.anchorMin = new Vector2(0f, 0f);
+            nameTmp.rectTransform.anchorMax = new Vector2(0.66f, 1f);
+            nameTmp.rectTransform.offsetMin = new Vector2(2f, 0f);
+            nameTmp.rectTransform.offsetMax = new Vector2(-4f, 0f);
+
+            TMP_Text valTmp = isLabelVal
+                ? UIThemeConfig.CreateText(rowGo.transform, "Val", valueText, 15f, valueColor, TextAlignmentOptions.Right, true, FontStyles.Bold)
+                : UIThemeConfig.CreateDigitsText(rowGo.transform, "Val", valueText, 15f, valueColor, TextAlignmentOptions.Right);
+            valTmp.textWrappingMode = TextWrappingModes.NoWrap;
+            valTmp.rectTransform.anchorMin = new Vector2(0.66f, 0f);
+            valTmp.rectTransform.anchorMax = new Vector2(1f, 1f);
+            valTmp.rectTransform.offsetMin = new Vector2(4f, 0f);
+            valTmp.rectTransform.offsetMax = new Vector2(-2f, 0f);
+
+            _statRows.Add(rowGo);
+        }
+
+        private void OnUnlockClicked()
+        {
+            var tree = RunSessionController.Instance?.SkillTree;
+            if (tree == null || string.IsNullOrEmpty(_selectedArchetypeId)) return;
+
+            GameBootstrapper.Instance?.Audio?.PlayUiClick();
+            if (tree.UnlockPart(_selectedArchetypeId))
+            {
+                SkillTreeNodeInfo info = tree.GetNodeInfo(_selectedArchetypeId);
+                string title = (info != null && info.RepresentativePart != null)
+                    ? info.RepresentativePart.title.Get()
+                    : _selectedArchetypeId;
+                EventBus.Publish(new ToastEvent
+                {
+                    Message = LocalizationService.Format("skill_tree_unlocked_toast", title),
+                    AccentColor = UIThemeConfig.HpGreen
+                });
+                RefreshAllVisible();
+            }
+        }
+
+        private void OnUpgradeBoostClicked()
+        {
+            var tree = RunSessionController.Instance?.SkillTree;
+            if (tree == null || string.IsNullOrEmpty(_selectedArchetypeId)) return;
+
+            GameBootstrapper.Instance?.Audio?.PlayUiClick();
+            if (tree.UpgradeRarityBoost(_selectedArchetypeId))
+            {
+                SkillTreeNodeInfo info = tree.GetNodeInfo(_selectedArchetypeId);
+                string title = (info != null && info.RepresentativePart != null)
+                    ? info.RepresentativePart.title.Get()
+                    : _selectedArchetypeId;
+                int newLvl = tree.GetRarityBoostLevel(_selectedArchetypeId);
+                EventBus.Publish(new ToastEvent
+                {
+                    Message = LocalizationService.Format("skill_tree_boosted_toast", title, newLvl),
+                    AccentColor = ShardsAccent
+                });
+                RefreshAllVisible();
+            }
+        }
+
+        private static void ResolveMythicTexts(SkillTreeNodeInfo info, out string mythicTitle, out string mythicDesc)
+        {
+            if (info != null && info.MythicAbility != MythicAbilityId.None)
+            {
+                string titleKey = "mythic_title_" + info.MythicAbility;
+                string descKey = "mythic_desc_" + info.MythicAbility;
+                string t = LocalizationService.T(titleKey);
+                string d = LocalizationService.T(descKey);
+                if (!string.Equals(t, titleKey, StringComparison.Ordinal) && !string.Equals(d, descKey, StringComparison.Ordinal))
+                {
+                    mythicTitle = t;
+                    mythicDesc = d;
+                    return;
+                }
+            }
+
+            mythicTitle = string.Empty;
+            mythicDesc = LocalizationService.T("skill_tree_mythic_none");
+        }
+
+        private static string StripMythicAndFirstStatLine(string raw)
+        {
+            if (string.IsNullOrEmpty(raw)) return string.Empty;
+            string cleaned = raw;
+            int colorTagIdx = cleaned.IndexOf("<color=", StringComparison.OrdinalIgnoreCase);
+            if (colorTagIdx >= 0)
+            {
+                cleaned = cleaned.Substring(0, colorTagIdx);
+            }
+            cleaned = cleaned.Trim();
+            int nl = cleaned.IndexOf('\n');
+            if (nl >= 0 && nl + 1 < cleaned.Length)
+            {
+                string secondPart = cleaned.Substring(nl + 1).Trim();
+                if (!string.IsNullOrEmpty(secondPart)) return secondPart;
+            }
+            return cleaned;
+        }
+
+        private static bool IsLaserWeapon(TankWeaponData weapon)
+        {
+            if (weapon == null) return false;
+            return weapon.fireArchetype == WeaponFireArchetype.LaserBeam
+                || weapon.fireArchetype == WeaponFireArchetype.LaserBurst
+                || weapon.fireArchetype == WeaponFireArchetype.LaserPrism;
+        }
+
+        private static int ResolveWeaponProjectileCount(TankWeaponData weapon, float bonusValue)
+        {
+            if (weapon != null)
+            {
+                if (weapon.fireMode == WeaponFireMode.HitscanRailBeam) return 1;
+                switch (weapon.fireArchetype)
+                {
+                    case WeaponFireArchetype.LaserBeam: return 1;
+                    case WeaponFireArchetype.LaserBurst: return 3;
+                    case WeaponFireArchetype.LaserPrism: return 3;
+                    case WeaponFireArchetype.RocketSwarm: return Mathf.Max(3, 1 + Mathf.RoundToInt(bonusValue));
+                    case WeaponFireArchetype.RocketSalvo: return Mathf.Max(4, 1 + Mathf.RoundToInt(bonusValue));
+                }
+            }
+            int count = Mathf.Max(1, 1 + Mathf.RoundToInt(bonusValue));
+            if (weapon != null && weapon.fireMode == WeaponFireMode.BuckshotSpread && count < 3)
+            {
+                count = 3;
+            }
+            return count;
+        }
+
+        private static string FormatStatModifierValue(StatType t, float val)
+        {
+            var m = new StatModifier
+            {
+                type = t,
+                value = val,
+                isPercent = Mathf.Abs(val) < 1.5f &&
+                            t != StatType.MaxHp && t != StatType.MoveSpeed &&
+                            t != StatType.Projectiles && t != StatType.Pierce &&
+                            t != StatType.MagnetRadius && t != StatType.BlastRadius && t != StatType.Regen
+            };
+            // Особый случай: сильные процентные бонусы урона/скорострельности/поворота (например +200%, +300%)
+            if (t == StatType.Damage || t == StatType.FireRate || t == StatType.TurnSpeed || t == StatType.ProjectileSpeed)
+            {
+                m.isPercent = true;
+            }
+            return m.FormatValueSigned();
+        }
+    }
+}

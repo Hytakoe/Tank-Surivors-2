@@ -19,6 +19,26 @@ namespace Game.Data
         Weapon = 2
     }
 
+    public enum PartBranch
+    {
+        Tracked = 0,
+        Walker = 1,
+        Hover = 2,
+        StandardTurret = 3,
+        TacticalTurret = 4,
+        Kinetic = 5,
+        Plasma = 6,
+        Rocket = 7,
+        Laser = 8
+    }
+
+    public enum HullLocomotionType
+    {
+        Tracked = 0,
+        Walker = 1,
+        Hover = 2
+    }
+
     public enum StatType
     {
         MaxHp = 0,
@@ -48,6 +68,28 @@ namespace Game.Data
         HitscanRailBeam = 4
     }
 
+    public enum WeaponFireArchetype
+    {
+        Kinetic = 0,
+        PlasmaPulse = 1,
+        PlasmaMortar = 2,
+        PlasmaArc = 3,
+        RocketSwarm = 4,
+        RocketHunter = 5,
+        RocketSalvo = 6,
+        LaserBeam = 7,
+        LaserBurst = 8,
+        LaserPrism = 9
+    }
+
+    public enum TacticalTurretBehavior
+    {
+        None = 0,
+        TwinSync = 1,
+        PulseCore = 2,
+        Orbital = 3
+    }
+
     public enum MythicAbilityId
     {
         None = 0,
@@ -67,7 +109,25 @@ namespace Game.Data
         WeaponDuplexDoubleSalvo,
         WeaponMgOverdrive,
         WeaponRailLaserBeam,
-        WeaponShotgunNova
+        WeaponShotgunNova,
+        HullWalkerStriderStride,
+        HullWalkerArachnidSeismic,
+        HullWalkerColossusSiege,
+        HullHoverDartIonTrail,
+        HullHoverMantaRepulsor,
+        HullHoverAegisKineticShield,
+        TurretTwinSyncOverload,
+        TurretPulseCoreDefuse,
+        TurretOrbitalDoubleStrike,
+        WeaponPlasmaPulseOverload,
+        WeaponPlasmaMortarMoltenZone,
+        WeaponPlasmaArcArmorBreak,
+        WeaponRocketSwarmCascade,
+        WeaponRocketHunterCluster,
+        WeaponRocketSalvoScorchedEarth,
+        WeaponLaserBeamMeltThrough,
+        WeaponLaserBurstMirrorRicochet,
+        WeaponLaserPrismPhotonFlash
     }
 
     public enum SkinUnlockType
@@ -106,6 +166,22 @@ namespace Game.Data
         RotatingBeamSweep = 2,
         FrostPulseRing = 3,
         SwarmMinionCall = 4
+    }
+
+    public enum DroneType
+    {
+        Healer = 0,
+        Flamer = 1,
+        Cryo = 2,
+        Shield = 3,
+        Storm = 4
+    }
+
+    public enum DroneUnlockType
+    {
+        Starter = 0,
+        Shards = 1,
+        DailyReward = 2
     }
 
     public static class RarityStyles

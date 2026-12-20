@@ -10,6 +10,7 @@ namespace Game.Data
         public string partId;
         public string archetypeId;
         public Rarity rarity;
+        public PartBranch branch = PartBranch.Tracked;
         public LocalizedText title;
         public LocalizedText description;
         public Sprite icon;

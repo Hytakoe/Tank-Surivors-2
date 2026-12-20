@@ -9,9 +9,11 @@ namespace Game.Combat
     {
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
+        private static readonly int[] IonHitBuffer = new int[32];
 
         private PoolService _pools;
         private PlayerTankController3D _player;
+        private SpatialHashGridXZ _enemyGrid;
         private Renderer _renderer;
         private MaterialPropertyBlock _mpb;
         private float _elapsed;
@@ -22,6 +24,7 @@ namespace Game.Combat
         private System.Action<Vector3> _onComplete;
 
         private bool _isHazardPool;
+        private bool _isPlayerIonZone;
         private float _tickDamage;
         private float _tickInterval;
         private float _tickTimer;
@@ -39,7 +42,9 @@ namespace Game.Combat
             GenerationId++;
             _pools = pools;
             _player = null;
+            _enemyGrid = null;
             _isHazardPool = false;
+            _isPlayerIonZone = false;
             _tickDamage = 0f;
             _tickInterval = 0.5f;
             _tickTimer = 0f;
@@ -69,7 +74,9 @@ namespace Game.Combat
             GenerationId++;
             _pools = pools;
             _player = player;
+            _enemyGrid = null;
             _isHazardPool = true;
+            _isPlayerIonZone = false;
             _onComplete = null;
             _duration = Mathf.Max(0.2f, duration);
             _elapsed = 0f;
@@ -86,11 +93,45 @@ namespace Game.Combat
             UpdateHazardVisual(0f);
         }
 
+        public void ShowPlayerIonZone(
+            PoolService pools,
+            SpatialHashGridXZ enemyGrid,
+            Vector3 groundPos,
+            float radius,
+            float duration,
+            float tickDamage,
+            float tickInterval,
+            Color color)
+        {
+            GenerationId++;
+            _pools = pools;
+            _player = null;
+            _enemyGrid = enemyGrid;
+            _isHazardPool = false;
+            _isPlayerIonZone = true;
+            _onComplete = null;
+            _duration = Mathf.Max(0.25f, duration);
+            _elapsed = 0f;
+            _radius = Mathf.Max(0.6f, radius);
+            _diameter = _radius * 2f;
+            _tickDamage = Mathf.Max(0f, tickDamage);
+            _tickInterval = Mathf.Max(0.15f, tickInterval);
+            _tickTimer = 0.05f;
+            _color = color;
+
+            groundPos.y = 0.045f;
+            transform.position = groundPos;
+            transform.localScale = new Vector3(_diameter, 0.02f, _diameter);
+            UpdateHazardVisual(0f);
+        }
+
         public void CancelImmediate()
         {
             _onComplete = null;
             _isHazardPool = false;
+            _isPlayerIonZone = false;
             _player = null;
+            _enemyGrid = null;
             if (!gameObject.activeSelf) return;
             if (_pools != null) _pools.Release(gameObject);
             else gameObject.SetActive(false);
@@ -111,6 +152,21 @@ namespace Game.Combat
                 {
                     _isHazardPool = false;
                     _player = null;
+                    if (_pools != null) _pools.Release(gameObject);
+                    else gameObject.SetActive(false);
+                    return;
+                }
+                UpdateHazardVisual(t);
+                return;
+            }
+
+            if (_isPlayerIonZone)
+            {
+                TickPlayerIonZone(dt);
+                if (t >= 1f)
+                {
+                    _isPlayerIonZone = false;
+                    _enemyGrid = null;
                     if (_pools != null) _pools.Release(gameObject);
                     else gameObject.SetActive(false);
                     return;
@@ -146,7 +202,26 @@ namespace Game.Combat
             if (dx * dx + dz * dz <= hitR * hitR && _tickTimer <= 0f)
             {
                 _tickTimer = _tickInterval;
-                _player.TakeDamage(_tickDamage);
+                _player.TakeDamage(_tickDamage, null);
+            }
+        }
+
+        private void TickPlayerIonZone(float dt)
+        {
+            if (_tickTimer > 0f) _tickTimer -= dt;
+            if (_enemyGrid == null || _tickDamage <= 0f || _tickTimer > 0f) return;
+
+            _tickTimer = _tickInterval;
+            Vector3 me = transform.position;
+            int count = _enemyGrid.QueryRadiusNonAlloc(me.x, me.z, _radius, IonHitBuffer);
+            for (int i = 0; i < count; i++)
+            {
+                ICombatTarget target = CombatTargetRegistry.Get(IonHitBuffer[i]);
+                if (target != null && target.IsTargetAlive)
+                {
+                    target.ApplyDamage(_tickDamage, false);
+                    PlayerDroneController3D.NotifyWeaponDamageDealt(target, _tickDamage, false);
+                }
             }
         }
 
@@ -177,7 +252,9 @@ namespace Game.Combat
         {
             _onComplete = null;
             _isHazardPool = false;
+            _isPlayerIonZone = false;
             _player = null;
+            _enemyGrid = null;
             _tickDamage = 0f;
             _tickTimer = 0f;
             if (_renderer != null)

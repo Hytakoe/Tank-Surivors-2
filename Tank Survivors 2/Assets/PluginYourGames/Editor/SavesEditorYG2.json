@@ -7,10 +7,10 @@
         false,
         false
     ],
-    "idSave": 1712,
+    "idSave": 2627,
     "schemaVersion": 1,
-    "scrapBalance": 8231,
-    "droneShards": 75,
+    "scrapBalance": 14650,
+    "droneShards": 116,
     "metaUpgradeIds": [
         "meta_armor_hull",
         "meta_ordnance",
@@ -28,10 +28,11 @@
         2
     ],
     "unlockedPartArchetypes": [],
-    "dailyRewardTotalClaims": 1,
-    "lastDailyRewardUtcDate": "2026-12-19",
-    "hasDailyUniqueDroneReward": false,
-    "equippedSkinId": "Skin_3D_Royal",
+    "equippedHullId": "Hull_Walker_Arachnid_Mythic",
+    "dailyRewardTotalClaims": 2,
+    "lastDailyRewardUtcDate": "2026-12-20",
+    "hasDailyUniqueDroneReward": true,
+    "equippedSkinId": "Skin_3D_Shogun",
     "ownedSkinIds": [
         "skin_default",
         "skin_cobalt",
@@ -41,17 +42,22 @@
         "Skin_3D_Architect",
         "Skin_Color_Custom",
         "Skin_3D_Victoria",
-        "Skin_3D_Royal"
+        "Skin_3D_Royal",
+        "Skin_3D_Raider",
+        "Skin_3D_Valkyrie",
+        "Skin_3D_Shogun"
     ],
     "customSkinColorHex": "#FFE34D",
+    "selectedLeaderboardFrameId": "Skin_3D_Architect",
     "ownedPermanentProductIds": [
         "skin_royal"
     ],
     "hasDoubleScrapMultiplier": false,
     "processedPurchaseTokens": [],
-    "highestUnlockedLevelIndex": 1,
+    "highestUnlockedLevelIndex": 2,
     "completedLevelIds": [
-        "level_1_industrial_outpost"
+        "level_1_industrial_outpost",
+        "level_2_crimson_wasteland"
     ],
     "seenDialogueIds": [
         "diag_hangar_welcome",
@@ -64,24 +70,38 @@
     ],
     "endlessModeUnlocked": true,
     "tutorialCompleted": true,
-    "shownFeatureUnlockMask": 12,
+    "shownFeatureUnlockMask": 108,
     "completedChallengeIds": [],
     "claimedChallengeRewardIds": [],
     "hasVisitedChallengesScreen": true,
-    "totalEnemiesKilled": 0,
-    "totalBossesKilled": 0,
-    "totalDecorDestroyed": 0,
-    "totalScrapCollected": 0,
-    "bestEndlessSeconds": 0,
-    "totalMissionVictories": 1,
+    "totalEnemiesKilled": 3293,
+    "totalBossesKilled": 8,
+    "totalDecorDestroyed": 326,
+    "totalScrapCollected": 5631,
+    "bestEndlessSeconds": 619,
+    "totalMissionVictories": 2,
     "achievementIds": [
+        "ach_kills",
+        "ach_bosses",
+        "ach_decor",
+        "ach_scrap",
+        "ach_endless",
         "ach_mission1",
+        "ach_mythic_one",
+        "ach_mythic_full",
         "ach_skins_3",
         "ach_secret_ruslan",
         "ach_secret_architect",
         "ach_secret_victoria"
     ],
     "achievementUnlockedTiers": [
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        1,
         1,
         1,
         1,
@@ -89,6 +109,13 @@
         1
     ],
     "achievementClaimedTiers": [
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        1,
         1,
         1,
         1,
@@ -100,19 +127,62 @@
         "title_collector",
         "title_midnight_rider",
         "title_architect",
-        "title_victoria"
+        "title_victoria",
+        "title_mythic_ace",
+        "title_absolute"
     ],
     "equippedTitleId": "title_architect",
-    "hasDefeatedFirstBossOrMiniBoss": false,
-    "dronesUnlocked": false,
-    "hasPickedUpFirstDroneShard": false,
-    "hasSeenDroneShardDialogue": false,
-    "hasCompletedDroneHangarTutorial": false,
-    "bestScore": 39870,
+    "hasDefeatedFirstBossOrMiniBoss": true,
+    "dronesUnlocked": true,
+    "hasPickedUpFirstDroneShard": true,
+    "hasSeenDroneShardDialogue": true,
+    "hasCompletedDroneHangarTutorial": true,
+    "equippedDroneId": "drone_volta",
+    "droneProgress": [
+        {
+            "id": "drone_mira",
+            "unlocked": true,
+            "level": 5,
+            "masteryLevel": 0
+        },
+        {
+            "id": "drone_kira",
+            "unlocked": true,
+            "level": 5,
+            "masteryLevel": 5
+        },
+        {
+            "id": "drone_iris",
+            "unlocked": true,
+            "level": 5,
+            "masteryLevel": 0
+        },
+        {
+            "id": "drone_nova",
+            "unlocked": true,
+            "level": 5,
+            "masteryLevel": 5
+        },
+        {
+            "id": "drone_volta",
+            "unlocked": true,
+            "level": 5,
+            "masteryLevel": 5
+        }
+    ],
+    "skillTreeNodes": [
+        {
+            "partId": "barrel_laser_beam",
+            "unlocked": true,
+            "rarityBoostLevel": 5
+        }
+    ],
+    "hasSeenSkillTreeTutorial": true,
+    "bestScore": 63680,
     "bestSurvivalTime": 1203.3499755859375,
-    "bestKills": 1444,
+    "bestKills": 1603,
     "bestRunLevel": 52,
-    "manualLanguageCode": "tr",
+    "manualLanguageCode": "ru",
     "masterVolume": 1.0,
     "musicVolume": 0.018236955627799035,
     "sfxVolume": 0.15000000596046449,

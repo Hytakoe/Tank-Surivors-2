@@ -26,6 +26,7 @@ namespace Game.Cosmetics
         public const string DefaultCustomColorHex = "#00D8FF";
 
         private static readonly Color FallbackCustomColor = new Color(0f, 0.847f, 1f, 1f);
+        private static readonly Color FallbackFrameAccentColor = new Color(0.055f, 0.647f, 0.914f, 1f);
 
         private readonly GameCatalogDatabase _catalog;
         private readonly IPlatformService _platform;
@@ -55,6 +56,17 @@ namespace Game.Cosmetics
         /// <summary>Последний скин, найденный при успешном или повторном вводе секретного кода.</summary>
         public TankSkinData LastRedeemedSkin { get; private set; }
 
+        /// <summary>ID выбранной рамки строки лидерборда (секретный скин, или пустая строка).</summary>
+        public string SelectedLeaderboardFrameId
+        {
+            get
+            {
+                if (YG2.saves == null || string.IsNullOrEmpty(YG2.saves.selectedLeaderboardFrameId))
+                    return string.Empty;
+                return YG2.saves.selectedLeaderboardFrameId;
+            }
+        }
+
         public SkinLoadoutService(GameCatalogDatabase catalog, IPlatformService platform)
         {
             _catalog = catalog;
@@ -78,6 +90,22 @@ namespace Game.Cosmetics
             }
             parsed.a = 1f;
             CustomColor = parsed;
+
+            if (YG2.saves != null)
+            {
+                if (YG2.saves.selectedLeaderboardFrameId == null)
+                {
+                    YG2.saves.selectedLeaderboardFrameId = string.Empty;
+                }
+                else if (!string.IsNullOrEmpty(YG2.saves.selectedLeaderboardFrameId))
+                {
+                    TankSkinData frameSkin = ResolveLeaderboardFrameSkin(YG2.saves.selectedLeaderboardFrameId);
+                    if (frameSkin == null || !IsSkinOwned(frameSkin))
+                    {
+                        YG2.saves.selectedLeaderboardFrameId = string.Empty;
+                    }
+                }
+            }
         }
 
         public bool IsSkinOwned(TankSkinData skin)
@@ -116,6 +144,7 @@ namespace Game.Cosmetics
         {
             if (string.IsNullOrEmpty(skinId)) return;
             UnlockSkinInternal(skinId);
+            AutoSelectFirstSecretFrameIfEmpty(skinId);
             TankSkinData skin = _catalog != null ? _catalog.FindSkinExact(skinId) : null;
             if (skin != null)
             {
@@ -134,6 +163,7 @@ namespace Game.Cosmetics
             if (string.IsNullOrEmpty(skinId) || YG2.saves == null) return false;
             bool wasOwned = YG2.saves.ownedSkinIds != null && YG2.saves.ownedSkinIds.Contains(skinId);
             UnlockSkinInternal(skinId);
+            AutoSelectFirstSecretFrameIfEmpty(skinId);
 
             TankSkinData skin = _catalog != null ? _catalog.FindSkinExact(skinId) : null;
             if (equipImmediately && skin != null)
@@ -248,6 +278,7 @@ namespace Game.Cosmetics
                     }
 
                     UnlockSkinInternal(skin.skinId);
+                    AutoSelectFirstSecretFrameIfEmpty(skin.skinId);
                     _platform?.SaveProgress(true);
                     EventBus.Publish(new SecretCodeRedeemedEvent { Code = trimmed, SkinId = skin.skinId });
                     return SecretCodeRedeemResult.Unlocked;
@@ -285,6 +316,129 @@ namespace Game.Cosmetics
                 if (skin.hideUntilUnlocked && !IsSkinOwned(skin)) continue;
                 buffer.Add(skin);
             }
+        }
+
+        /// <summary>Динамически определяет, является ли скин секретным (даёт цветную рамку лидерборда).</summary>
+        public static bool IsSecretSkin(TankSkinData skin)
+        {
+            return skin != null && skin.unlockType == SkinUnlockType.SecretCode;
+        }
+
+        /// <summary>Возвращает основной яркий акцентный цвет секретного скина для рамки строки лидерборда.</summary>
+        public static Color GetFrameAccentColor(TankSkinData skin)
+        {
+            if (skin == null) return FallbackFrameAccentColor;
+
+            if (IsDistinctAccent(skin.secondaryAccentColor))
+            {
+                Color c = skin.secondaryAccentColor;
+                c.a = 1f;
+                return c;
+            }
+            if (IsDistinctAccent(skin.baseTintColor))
+            {
+                Color c = skin.baseTintColor;
+                c.a = 1f;
+                return c;
+            }
+            if (IsDistinctAccent(skin.primaryArmorTint))
+            {
+                Color c = skin.primaryArmorTint;
+                c.a = 1f;
+                return c;
+            }
+
+            if (skin.secondaryAccentColor.a > 0.01f)
+            {
+                Color c = skin.secondaryAccentColor;
+                c.a = 1f;
+                return c;
+            }
+            return FallbackFrameAccentColor;
+        }
+
+        private static bool IsDistinctAccent(Color color)
+        {
+            if (color.a <= 0.01f) return false;
+            Color.RGBToHSV(color, out _, out float s, out float v);
+            return s >= 0.18f && v >= 0.25f;
+        }
+
+        /// <summary>Находит секретный скин по ID рамки (используется и для чужих строк лидерборда).</summary>
+        public TankSkinData ResolveLeaderboardFrameSkin(string frameId)
+        {
+            if (string.IsNullOrEmpty(frameId) || _catalog == null) return null;
+            TankSkinData skin = _catalog.FindSkinExact(frameId);
+            return IsSecretSkin(skin) ? skin : null;
+        }
+
+        /// <summary>Заполняет буфер всеми секретными скинами каталога без аллокаций.</summary>
+        public void GetAllSecretFrameSkins(List<TankSkinData> buffer)
+        {
+            if (buffer == null) return;
+            buffer.Clear();
+            if (_catalog == null || _catalog.skins == null) return;
+
+            List<TankSkinData> allSkins = _catalog.skins;
+            for (int i = 0; i < allSkins.Count; i++)
+            {
+                TankSkinData skin = allSkins[i];
+                if (IsSecretSkin(skin)) buffer.Add(skin);
+            }
+        }
+
+        /// <summary>Заполняет буфер открытыми игроком секретными скинами-рамками без аллокаций.</summary>
+        public void GetUnlockedSecretFrameSkins(List<TankSkinData> buffer)
+        {
+            if (buffer == null) return;
+            buffer.Clear();
+            if (_catalog == null || _catalog.skins == null) return;
+
+            List<TankSkinData> allSkins = _catalog.skins;
+            for (int i = 0; i < allSkins.Count; i++)
+            {
+                TankSkinData skin = allSkins[i];
+                if (IsSecretSkin(skin) && IsSkinOwned(skin)) buffer.Add(skin);
+            }
+        }
+
+        /// <summary>Выбирает рамку строки лидерборда ("" = без рамки) и мгновенно сохраняет прогресс.</summary>
+        public bool EquipLeaderboardFrame(string skinId, bool saveImmediately = true)
+        {
+            if (YG2.saves == null) return false;
+            string normalized = string.IsNullOrEmpty(skinId) ? string.Empty : skinId.Trim();
+
+            if (!string.IsNullOrEmpty(normalized))
+            {
+                TankSkinData skin = ResolveLeaderboardFrameSkin(normalized);
+                if (skin == null || !IsSkinOwned(skin)) return false;
+                normalized = skin.skinId;
+            }
+
+            if (string.Equals(YG2.saves.selectedLeaderboardFrameId, normalized, StringComparison.Ordinal))
+            {
+                return true;
+            }
+
+            YG2.saves.selectedLeaderboardFrameId = normalized;
+            if (saveImmediately)
+            {
+                _platform?.SaveProgress(true);
+            }
+            EventBus.Publish(new LeaderboardFrameChangedEvent { FrameId = normalized });
+            return true;
+        }
+
+        private void AutoSelectFirstSecretFrameIfEmpty(string skinId)
+        {
+            if (YG2.saves == null || string.IsNullOrEmpty(skinId)) return;
+            if (!string.IsNullOrEmpty(YG2.saves.selectedLeaderboardFrameId)) return;
+
+            TankSkinData skin = ResolveLeaderboardFrameSkin(skinId);
+            if (skin == null) return;
+
+            YG2.saves.selectedLeaderboardFrameId = skin.skinId;
+            EventBus.Publish(new LeaderboardFrameChangedEvent { FrameId = skin.skinId });
         }
 
         private void ClearPreviewInternal()

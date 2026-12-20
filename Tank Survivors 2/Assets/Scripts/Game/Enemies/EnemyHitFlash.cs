@@ -23,6 +23,10 @@ namespace Game.Enemies
         private bool _hasVulnerabilityTint;
         private Color _vulnerabilityColor = Color.white;
         private float _vulnerabilityIntensity;
+        private bool _hasStatusTint;
+        private Color _statusColor = Color.white;
+        private float _statusIntensity;
+        private bool _statusOverridesVulnerability = true;
         private bool _lastWasCrit;
 
         private void Awake()
@@ -104,7 +108,7 @@ namespace Game.Enemies
             _vulnerabilityIntensity = intensity;
             if (!_isFlashing && !_isOverheating)
             {
-                ApplyColorToRenderers(color, intensity);
+                RefreshPersistentTint();
             }
         }
 
@@ -113,6 +117,45 @@ namespace Game.Enemies
             if (!_hasVulnerabilityTint) return;
             _hasVulnerabilityTint = false;
             if (!_isFlashing && !_isOverheating)
+            {
+                RefreshPersistentTint();
+            }
+        }
+
+        public void SetStatusTint(Color color, float intensity, bool overrideVulnerability = true)
+        {
+            EnsureInitialized();
+            _hasStatusTint = true;
+            _statusColor = color;
+            _statusIntensity = intensity;
+            _statusOverridesVulnerability = overrideVulnerability;
+            if (!_isFlashing && !_isOverheating)
+            {
+                RefreshPersistentTint();
+            }
+        }
+
+        public void ClearStatusTint()
+        {
+            if (!_hasStatusTint) return;
+            _hasStatusTint = false;
+            if (!_isFlashing && !_isOverheating)
+            {
+                RefreshPersistentTint();
+            }
+        }
+
+        private void RefreshPersistentTint()
+        {
+            if (_hasStatusTint && (_statusOverridesVulnerability || !_hasVulnerabilityTint))
+            {
+                ApplyColorToRenderers(_statusColor, _statusIntensity);
+            }
+            else if (_hasVulnerabilityTint)
+            {
+                ApplyColorToRenderers(_vulnerabilityColor, _vulnerabilityIntensity);
+            }
+            else
             {
                 ClearPropertyBlocks();
             }
@@ -152,14 +195,7 @@ namespace Game.Enemies
             {
                 _isFlashing = false;
                 _flashTimer = 0f;
-                if (_hasVulnerabilityTint)
-                {
-                    ApplyColorToRenderers(_vulnerabilityColor, _vulnerabilityIntensity);
-                }
-                else
-                {
-                    ClearPropertyBlocks();
-                }
+                RefreshPersistentTint();
             }
         }
 
@@ -168,6 +204,8 @@ namespace Game.Enemies
             _isFlashing = false;
             _isOverheating = false;
             _hasVulnerabilityTint = false;
+            _hasStatusTint = false;
+            _statusOverridesVulnerability = true;
             _flashTimer = 0f;
             ClearPropertyBlocks();
         }

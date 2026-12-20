@@ -15,6 +15,7 @@ MonoBehaviour:
   partId: Turret_storm_Mythic
   archetypeId: turret_storm
   rarity: 5
+  branch: 3
   title:
     ru: "\u0428\u0442\u0443\u0440\u043C\u043E\u0432\u0430\u044F \u0431\u0430\u0448\u043D\u044F"
     en: Assault Turret
@@ -45,3 +46,23 @@ MonoBehaviour:
     isPercent: 1
   mythicAbility: 10
   baseTurnSpeed: 250
+  tacticalBehavior: 0
+  allowTurretSkin3DOverlays: 1
+  echoDelaySeconds: 0.12
+  echoDamageMultiplier: 0.5
+  mythicOverloadEveryNthEcho: 3
+  pulseChargePerShot: 5
+  pulseChargePerHit: 20
+  pulseRadius: 5.6
+  pulseDamageMultiplier: 2.6
+  pulseKnockbackDistance: 4.4
+  mythicDefuseFireRateBonus: 0.3
+  mythicDefuseBuffDuration: 2
+  orbitalIntervalSeconds: 6.5
+  orbitalTelegraphDuration: 0.8
+  orbitalRadius: 3.8
+  orbitalDamageMultiplier: 4.5
+  mythicSecondStrikeDelay: 0.55
+  mythicScorchDuration: 3.5
+  mythicScorchTickInterval: 0.45
+  mythicScorchDamageMultiplier: 0.65

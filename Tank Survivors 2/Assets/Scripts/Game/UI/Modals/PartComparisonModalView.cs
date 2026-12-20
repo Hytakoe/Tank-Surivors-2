@@ -267,16 +267,21 @@ namespace Game.UI.Modals
 
             TankWeaponData newWeapon = newPart as TankWeaponData;
             TankWeaponData curWeapon = curPart as TankWeaponData;
-            bool newIsRail = newWeapon != null && newWeapon.fireMode == WeaponFireMode.HitscanRailBeam;
-            bool curIsRail = curWeapon != null && curWeapon.fireMode == WeaponFireMode.HitscanRailBeam;
+            bool newIsLaser = newWeapon != null && IsLaserWeapon(newWeapon);
+            bool curIsLaser = curWeapon != null && IsLaserWeapon(curWeapon);
+            bool newIsRail = newWeapon != null && newWeapon.fireMode == WeaponFireMode.HitscanRailBeam && !newIsLaser;
+            bool curIsRail = curWeapon != null && curWeapon.fireMode == WeaponFireMode.HitscanRailBeam && !curIsLaser;
+            bool newIsInstant = newIsRail || newIsLaser;
+            bool curIsInstant = curIsRail || curIsLaser;
             bool anyRail = newIsRail || curIsRail;
+            bool anyInstant = newIsInstant || curIsInstant;
 
             foreach (StatType t in Enum.GetValues(typeof(StatType)))
             {
                 bool hasN = _newMap.TryGetValue(t, out float nv);
                 bool hasC = _curMap.TryGetValue(t, out float cv);
-                bool isRailOverrideStat = anyRail && (t == StatType.ProjectileSpeed || t == StatType.Pierce || t == StatType.Projectiles);
-                if (!hasN && !hasC && !isRailOverrideStat) continue;
+                bool isOverrideStat = (anyInstant && t == StatType.ProjectileSpeed) || (anyRail && (t == StatType.Pierce || t == StatType.Projectiles)) || (anyInstant && t == StatType.Projectiles);
+                if (!hasN && !hasC && !isOverrideStat) continue;
 
                 var rowGo = new GameObject("StatRow_" + t, typeof(RectTransform), typeof(LayoutElement));
                 rowGo.transform.SetParent(_rowsRoot, false);
@@ -289,25 +294,34 @@ namespace Game.UI.Modals
                 bool worse;
                 string newValText;
                 string curValText;
+                bool newIsLabel = false;
+                bool curIsLabel = false;
 
-                if (anyRail && (t == StatType.ProjectileSpeed || t == StatType.Pierce))
+                if (anyInstant && t == StatType.ProjectileSpeed)
                 {
-                    // Рельсовая пушка: мгновенный луч (бесконечная скорость) и бесконечное пробитие.
-                    // Символ ∞ (U+221E) присутствует в TMP_AtariFont (CreateDigitsText).
-                    newValText = newIsRail ? "\u221E" : (hasN ? FormatStat(t, nv) : "0");
-                    curValText = curIsRail ? "\u221E" : (hasC ? FormatStat(t, cv) : "0");
+                    // Рельсовая пушка и лазеры: мгновенный луч (без символа ∞ для совместимости глифов TMP).
+                    string instLabel = LocalizationService.T("stat_val_instant");
+                    newValText = newIsInstant ? instLabel : (hasN ? FormatStat(t, nv) : "0");
+                    curValText = curIsInstant ? instLabel : (hasC ? FormatStat(t, cv) : "0");
+                    newIsLabel = newIsInstant;
+                    curIsLabel = curIsInstant;
+                    better = newIsInstant && !curIsInstant;
+                    worse = !newIsInstant && curIsInstant;
+                }
+                else if (anyRail && t == StatType.Pierce)
+                {
+                    string pierceAllLabel = LocalizationService.T("stat_val_pierce_all");
+                    newValText = newIsRail ? pierceAllLabel : (hasN ? FormatStat(t, nv) : "0");
+                    curValText = curIsRail ? pierceAllLabel : (hasC ? FormatStat(t, cv) : "0");
+                    newIsLabel = newIsRail;
+                    curIsLabel = curIsRail;
                     better = newIsRail && !curIsRail;
                     worse = !newIsRail && curIsRail;
                 }
-                else if (anyRail && t == StatType.Projectiles)
+                else if (anyInstant && t == StatType.Projectiles)
                 {
-                    // В реальной механике FireSalvo рельсовая пушка всегда выпускает ровно 1 луч.
-                    int newCount = newIsRail
-                        ? 1
-                        : ResolveWeaponProjectileCount(newWeapon, nv);
-                    int curCount = curIsRail
-                        ? 1
-                        : ResolveWeaponProjectileCount(curWeapon, cv);
+                    int newCount = ResolveWeaponProjectileCount(newWeapon, nv);
+                    int curCount = ResolveWeaponProjectileCount(curWeapon, cv);
                     newValText = newCount.ToString();
                     curValText = curCount.ToString();
                     better = newCount > curCount;
@@ -323,7 +337,10 @@ namespace Game.UI.Modals
                 }
 
                 Color newValColor = better ? UIThemeConfig.HpGreen : (worse ? UIThemeConfig.DangerRed : UIThemeConfig.TextPrimary);
-                var newValTmp = UIThemeConfig.CreateDigitsText(rRt, "NewVal", newValText, 20f, newValColor, TextAlignmentOptions.Right);
+                var newValTmp = newIsLabel
+                    ? UIThemeConfig.CreateText(rRt, "NewVal", newValText, 19f, newValColor, TextAlignmentOptions.Right, true, FontStyles.Bold)
+                    : UIThemeConfig.CreateDigitsText(rRt, "NewVal", newValText, 20f, newValColor, TextAlignmentOptions.Right);
+                newValTmp.textWrappingMode = TextWrappingModes.NoWrap;
                 newValTmp.rectTransform.anchorMin = new Vector2(0f, 0f);
                 newValTmp.rectTransform.anchorMax = new Vector2(0.28f, 1f);
                 newValTmp.rectTransform.offsetMin = Vector2.zero;
@@ -344,7 +361,10 @@ namespace Game.UI.Modals
                 nameTmp.rectTransform.offsetMin = Vector2.zero;
                 nameTmp.rectTransform.offsetMax = Vector2.zero;
 
-                var curValTmp = UIThemeConfig.CreateDigitsText(rRt, "CurVal", curValText, 19f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left);
+                var curValTmp = curIsLabel
+                    ? UIThemeConfig.CreateText(rRt, "CurVal", curValText, 18f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, true, FontStyles.Bold)
+                    : UIThemeConfig.CreateDigitsText(rRt, "CurVal", curValText, 19f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left);
+                curValTmp.textWrappingMode = TextWrappingModes.NoWrap;
                 curValTmp.rectTransform.anchorMin = new Vector2(0.71f, 0f);
                 curValTmp.rectTransform.anchorMax = new Vector2(1f, 1f);
                 curValTmp.rectTransform.offsetMin = new Vector2(8f, 0f);
@@ -363,8 +383,28 @@ namespace Game.UI.Modals
             LayoutRebuilder.ForceRebuildLayoutImmediate(_rowsRoot);
         }
 
+        private static bool IsLaserWeapon(TankWeaponData weapon)
+        {
+            if (weapon == null) return false;
+            return weapon.fireArchetype == WeaponFireArchetype.LaserBeam
+                || weapon.fireArchetype == WeaponFireArchetype.LaserBurst
+                || weapon.fireArchetype == WeaponFireArchetype.LaserPrism;
+        }
+
         private static int ResolveWeaponProjectileCount(TankWeaponData weapon, float bonusValue)
         {
+            if (weapon != null)
+            {
+                if (weapon.fireMode == WeaponFireMode.HitscanRailBeam) return 1;
+                switch (weapon.fireArchetype)
+                {
+                    case WeaponFireArchetype.LaserBeam: return 1;
+                    case WeaponFireArchetype.LaserBurst: return 3;
+                    case WeaponFireArchetype.LaserPrism: return 3;
+                    case WeaponFireArchetype.RocketSwarm: return Mathf.Max(3, 1 + Mathf.RoundToInt(bonusValue));
+                    case WeaponFireArchetype.RocketSalvo: return Mathf.Max(4, 1 + Mathf.RoundToInt(bonusValue));
+                }
+            }
             int count = Mathf.Max(1, 1 + Mathf.RoundToInt(bonusValue));
             if (weapon != null && weapon.fireMode == WeaponFireMode.BuckshotSpread && count < 3)
             {

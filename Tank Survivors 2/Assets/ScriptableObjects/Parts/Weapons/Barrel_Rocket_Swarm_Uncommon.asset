@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6518ff4f804f97640bbff88e9ec4bb9d, type: 3}
+  m_Name: Barrel_Rocket_Swarm_Uncommon
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.TankWeaponData
+  partId: Barrel_Rocket_Swarm_Uncommon
+  archetypeId: barrel_rocket_swarm
+  rarity: 1
+  branch: 7
+  title:
+    ru: "\u041A\u0430\u0441\u0441\u0435\u0442\u043D\u044B\u0439 \u0440\u043E\u0439"
+    en: Swarm Pod
+    tr: "S\xFCr\xFC Podu"
+  description:
+    ru: "+11% \u0443\u0440\u043E\u043D\n\u0417\u0430\u043B\u043F \u0438\u0437 3\u20134
+      \u0441\u0430\u043C\u043E\u043D\u0430\u0432\u043E\u0434\u044F\u0449\u0438\u0445\u0441\u044F
+      \u043C\u0438\u043A\u0440\u043E\u0440\u0430\u043A\u0435\u0442"
+    en: "+11% Damage\nVolley of 3\u20134 homing micro-rockets"
+    tr: "+11% Hasar\n3\u20134 g\xFCd\xFCml\xFC mikro roket salvosu"
+  icon: {fileID: 21300000, guid: 5cc99cd6b26e23b468a8f42944e43833, type: 3}
+  prefab3D: {fileID: 7668325099317456560, guid: af0a6603d3e43204f84efc1bb2c07713, type: 3}
+  accentTint: {r: 1, g: 0.88, b: 0.7, a: 1}
+  mods:
+  - type: 4
+    value: 0.11
+    isPercent: 1
+  - type: 5
+    value: -0.18
+    isPercent: 1
+  - type: 14
+    value: 0.28
+    isPercent: 0
+  - type: 7
+    value: 2
+    isPercent: 0
+  mythicAbility: 0
+  fireMode: 0
+  fireArchetype: 4
+  spreadAngleDeg: 14
+  recoilDistance: 0.12
+  rotarySpinSpeed: 720
+  activeCooldown: 10
+  activeDuration: 10
+  projectilePrefabOverride: {fileID: 3045609711529749499, guid: 74d48063eac60b94b82f4ce1055750c1, type: 3}
+  allowBarrelSkin3DOverlays: 0
+  barrelSkinOverlayScale: 1

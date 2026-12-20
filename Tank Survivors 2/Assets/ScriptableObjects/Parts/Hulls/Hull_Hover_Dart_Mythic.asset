@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2d73120ff665c1418c5bb437a75b607, type: 3}
+  m_Name: Hull_Hover_Dart_Mythic
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.TankHullData
+  partId: Hull_Hover_Dart_Mythic
+  archetypeId: hull_hover_dart
+  rarity: 5
+  branch: 2
+  title:
+    ru: "\u0414\u0430\u0440\u0442"
+    en: Dart
+    tr: Dart
+  description:
+    ru: "+35 \u043F\u0440\u043E\u0447\u043D\u043E\u0441\u0442\u044C, +48% \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u044C,
+      +2 \u0440\u0435\u0433\u0435\u043D\u0435\u0440\u0430\u0446\u0438\u044F, +1,5
+      \u043C\u0430\u0433\u043D\u0438\u0442\n<color=#C82436>\u041C\u0418\u0424: \u0418\u043E\u043D\u043D\u044B\u0439
+      \u0441\u043B\u0435\u0434 \u2014 \u043D\u0430 \u0432\u044B\u0441\u043E\u043A\u043E\u0439
+      \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u0438 \u043E\u0441\u0442\u0430\u0432\u043B\u044F\u0435\u0442
+      \u044D\u043D\u0435\u0440\u0433\u043E\u0437\u043E\u043D\u044B \u0441 \u043F\u0435\u0440\u0438\u043E\u0434\u0438\u0447\u0435\u0441\u043A\u0438\u043C
+      \u0443\u0440\u043E\u043D\u043E\u043C</color>"
+    en: "+35 HP, +48% Speed, +2 Regen, +1.5 Magnet\n<color=#C82436>MYTH: Ion Trail
+      \u2014 at high speed leaves energy zones that damage pursuers over time</color>"
+    tr: "+35 Can, +48% H\u0131z, +2 Yenilenme, +1.5 M\u0131knat\u0131s\n<color=#C82436>M\u0130T:
+      \u0130yon \u0130zi \u2014 y\xFCksek h\u0131zda takip edenlere s\xFCreli hasar
+      veren enerji alanlar\u0131 b\u0131rak\u0131r</color>"
+  icon: {fileID: 21300000, guid: 9ede6a5920258ff439f390af34de4058, type: 3}
+  prefab3D: {fileID: 8722221053696326177, guid: 485f54f5c1a3e67448bb2ab241149d2c, type: 3}
+  accentTint: {r: 0.68, g: 0.9, b: 1, a: 1}
+  mods:
+  - type: 0
+    value: 35
+    isPercent: 0
+  - type: 1
+    value: 0.48
+    isPercent: 1
+  - type: 3
+    value: 2
+    isPercent: 0
+  - type: 12
+    value: 1.5
+    isPercent: 0
+  mythicAbility: 21
+  locomotionType: 2
+  colliderHalfExtent: 1.05
+  turnSpeedDegPerSec: 560
+  baseMoveSpeed: 6.9
+  baseMaxHp: 85

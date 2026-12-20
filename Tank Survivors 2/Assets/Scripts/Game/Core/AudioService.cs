@@ -12,6 +12,7 @@ namespace Game.Core
     public sealed class AudioService : MonoBehaviour
     {
         private const float MinShootSfxInterval = 0.065f;
+        private const float MinEchoShootSfxInterval = 0.045f;
         private const float MinHitSfxInterval = 0.05f;
         private const float MinHitMarkerSfxInterval = 0.06f;
         private const float MinExplosionSfxInterval = 0.06f;
@@ -38,6 +39,7 @@ namespace Game.Core
         private AudioClip _uiClickClip;
         private AudioClip _propBreakClip;
         private float _lastShootSoundTime;
+        private float _lastEchoShootSoundTime;
         private float _lastHitSoundTime;
         private float _lastHitMarkerSoundTime;
         private float _lastExplosionSoundTime;
@@ -115,18 +117,74 @@ namespace Game.Core
 
         public void PlayShoot(WeaponFireMode fireMode)
         {
-            if (Time.unscaledTime - _lastShootSoundTime < MinShootSfxInterval) return;
-            _lastShootSoundTime = Time.unscaledTime;
+            PlayShoot(fireMode, false);
+        }
 
-            AudioClip clip = ResolveShootClip(fireMode);
-            float baseVol = fireMode == WeaponFireMode.RotaryGatling ? 0.24f : 0.32f;
+        public void PlayShoot(WeaponFireMode fireMode, bool isEcho)
+        {
+            PlayShoot(fireMode, WeaponFireArchetype.Kinetic, isEcho);
+        }
+
+        public void PlayShoot(WeaponFireMode fireMode, WeaponFireArchetype archetype, bool isEcho = false)
+        {
+            float now = Time.unscaledTime;
+            if (isEcho)
+            {
+                if (now - _lastEchoShootSoundTime < MinEchoShootSfxInterval) return;
+                _lastEchoShootSoundTime = now;
+            }
+            else
+            {
+                if (now - _lastShootSoundTime < MinShootSfxInterval) return;
+                _lastShootSoundTime = now;
+            }
+
+            AudioClip clip = ResolveShootClip(fireMode, archetype);
+            float baseVol = fireMode == WeaponFireMode.RotaryGatling || archetype == WeaponFireArchetype.PlasmaPulse ? 0.24f : 0.32f;
             float volRand = Random.Range(0.95f, 1.0f);
-            float pitchRand = Random.Range(0.92f, 1.08f);
+            float pitchRand = ResolveArchetypePitch(archetype);
+            if (isEcho)
+            {
+                baseVol *= 0.56f;
+                pitchRand *= 1.24f;
+            }
             PlaySfx(clip, baseVol * volRand, pitchRand);
         }
 
-        private AudioClip ResolveShootClip(WeaponFireMode fireMode)
+        private static float ResolveArchetypePitch(WeaponFireArchetype archetype)
         {
+            return archetype switch
+            {
+                WeaponFireArchetype.PlasmaPulse => Random.Range(1.18f, 1.34f),
+                WeaponFireArchetype.PlasmaMortar => Random.Range(0.62f, 0.74f),
+                WeaponFireArchetype.PlasmaArc => Random.Range(0.85f, 0.98f),
+                WeaponFireArchetype.RocketSwarm => Random.Range(1.32f, 1.48f),
+                WeaponFireArchetype.RocketHunter => Random.Range(0.68f, 0.80f),
+                WeaponFireArchetype.RocketSalvo => Random.Range(1.04f, 1.18f),
+                WeaponFireArchetype.LaserBeam => Random.Range(0.90f, 1.02f),
+                WeaponFireArchetype.LaserBurst => Random.Range(1.38f, 1.52f),
+                WeaponFireArchetype.LaserPrism => Random.Range(1.10f, 1.24f),
+                _ => Random.Range(0.92f, 1.08f)
+            };
+        }
+
+        private AudioClip ResolveShootClip(WeaponFireMode fireMode, WeaponFireArchetype archetype)
+        {
+            switch (archetype)
+            {
+                case WeaponFireArchetype.PlasmaPulse:
+                case WeaponFireArchetype.PlasmaMortar:
+                case WeaponFireArchetype.PlasmaArc:
+                case WeaponFireArchetype.LaserBeam:
+                case WeaponFireArchetype.LaserBurst:
+                case WeaponFireArchetype.LaserPrism:
+                    return shootPlasmaClip != null ? shootPlasmaClip : _shootClip;
+                case WeaponFireArchetype.RocketSwarm:
+                case WeaponFireArchetype.RocketHunter:
+                case WeaponFireArchetype.RocketSalvo:
+                    return shootCannonClip != null ? shootCannonClip : _shootClip;
+            }
+
             switch (fireMode)
             {
                 case WeaponFireMode.RotaryGatling:

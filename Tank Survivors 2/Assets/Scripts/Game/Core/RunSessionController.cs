@@ -42,6 +42,12 @@ namespace Game.Core
         [SerializeField] private GameObject medkitPrefab;
         [SerializeField] private GameObject scrapPickupPrefab;
 
+        [Header("Drone Shard Drops")]
+        [SerializeField] private int miniBossMinShards = 1;
+        [SerializeField] private int miniBossMaxShards = 2;
+        [SerializeField] private int finalBossMinShards = 3;
+        [SerializeField] private int finalBossMaxShards = 5;
+
         [Header("Scene Rig References")]
         [SerializeField] private TopDownCameraRig3D cameraRig;
         [SerializeField] private InfiniteBiomeChunkStreamer biomeStreamer;
@@ -53,6 +59,7 @@ namespace Game.Core
         public TrackDustPool3D TrackDustPool => _trackDustPool;
         public HitSparkPool3D HitSparkPool => _hitSparkPool;
         public TopDownCameraRig3D CameraRig => cameraRig;
+        public HangarPodiumController3D HangarPodium => hangarPodium;
         public HangarUpgradeService HangarUpgrades { get; private set; }
         public LevelProgressionService LevelProgression { get; private set; }
         public FeatureUnlockService FeatureUnlocks { get; private set; }
@@ -62,12 +69,15 @@ namespace Game.Core
         public DailyRewardService DailyRewards { get; private set; }
         public YandexShopService YandexShop { get; private set; }
         public DialogueDirector Dialogues { get; private set; }
+        public DroneService Drones => GameBootstrapper.Instance != null ? GameBootstrapper.Instance.Drones : null;
+        public SkillTreeService SkillTree => GameBootstrapper.Instance != null ? GameBootstrapper.Instance.SkillTree : null;
         public RunStatsCalculator Stats { get; } = new RunStatsCalculator();
 
         public ModularTankAssembler TankAssembler { get; private set; }
         public TankMovement3D TankMovement { get; private set; }
         public TankAimAndWeapon3D TankAim { get; private set; }
         public PlayerTankController3D PlayerHealth { get; private set; }
+        public PlayerDroneController3D DroneController { get; private set; }
         public MythicAbilityController3D Mythic { get; private set; }
         public WaveDirector Waves { get; } = new WaveDirector();
 
@@ -83,6 +93,7 @@ namespace Game.Core
         public int Kills { get; private set; }
         public int Score { get; private set; }
         public int RunScrapEarned { get; private set; }
+        public int RunDroneShardsEarned { get; private set; }
         public bool IsNewRecord { get; private set; }
         public bool ReviveUsedThisRun { get; private set; }
         public bool DoubleScrapClaimedThisRun { get; private set; }
@@ -107,11 +118,15 @@ namespace Game.Core
         private readonly List<int> _pickedCardStacks = new List<int>(24);
         private readonly List<UpgradeCardData> _currentCardChoices = new List<UpgradeCardData>(3);
         private readonly List<TankPartData> _partPoolBuffer = new List<TankPartData>(64);
+        private readonly List<string> _runUnlockedHullIds = new List<string>(16);
+        private readonly List<string> _runUnlockedTurretIds = new List<string>(12);
+        private readonly List<string> _runUnlockedWeaponIds = new List<string>(24);
         private readonly List<RuntimeDialogueLine> _dialogueLinesBuffer = new List<RuntimeDialogueLine>(6);
         private readonly HashSet<string> _shownEndlessBossIdsThisRun = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
         private readonly int[] _abilityHitBuffer = new int[64];
         private readonly TrackDustPool3D _trackDustPool = new TrackDustPool3D();
         private readonly HitSparkPool3D _hitSparkPool = new HitSparkPool3D();
+        private readonly NewWeaponsCombatRig _newWeaponsRig = new NewWeaponsCombatRig();
 
 #if UNITY_EDITOR
         public enum TutorialPlatformOverride
@@ -137,6 +152,8 @@ namespace Game.Core
         private LevelConfigData _activeChallengeLevelOverride;
         private LevelConfigData _currentRunLevel;
         private string _lastRunChallengeId;
+        private int _runGenerationId;
+        private System.Action<int> _cachedOnDroneShardPickedUp;
 
         public event System.Action<IReadOnlyList<UpgradeCardData>> OnShowLevelUpCards;
         public event System.Action<TankPartData, int, int> OnShowPartComparison;
@@ -151,6 +168,7 @@ namespace Game.Core
             }
             Instance = this;
             if (catalog == null) catalog = Resources.Load<GameCatalogDatabase>("Configs/GameCatalogDatabase");
+            _cachedOnDroneShardPickedUp = HandleDroneShardPickedUp;
 
             var boot = GameBootstrapper.Instance;
             if (boot != null)
@@ -200,6 +218,10 @@ namespace Game.Core
             DailyRewards ??= new DailyRewardService(catalog, boot.Platform, HangarUpgrades, Skins);
             YandexShop ??= new YandexShopService(catalog, boot.Platform, HangarUpgrades, Skins);
             Dialogues ??= new DialogueDirector(boot.Platform);
+            boot.EnsureDroneServiceInitialized(catalog);
+            Drones?.SyncFromSaves(saveIfChanged: true);
+            boot.EnsureSkillTreeServiceInitialized(catalog);
+            SkillTree?.SyncFromSaves(saveIfChanged: true);
             Skins.RefreshFromSaves();
             if (boot.YandexPlatform != null)
             {
@@ -215,6 +237,8 @@ namespace Game.Core
             _obstacleMask = 1 << obsLayer;
             TankMovement?.SetObstacleLayerMask(_obstacleMask);
             TankAim?.SetObstacleLayerMask(_obstacleMask);
+            _newWeaponsRig.Initialize(boot.Pools, boot.EnemyGrid, catalog, projectilePlayerPrefab, explosionPrefab, shockwaveRingPrefab, telegraphPrefab, _hitSparkPool, _obstacleMask);
+            TankAim?.SetArchetypeShotHandler(HandleArchetypeWeaponShot);
 
             if (biomeStreamer != null)
             {
@@ -244,7 +268,15 @@ namespace Game.Core
 
             if (catalog != null && catalog.firstHangarDialogue != null)
             {
-                Dialogues.TryPlaySequence(catalog.firstHangarDialogue, true);
+                bool playedFirst = Dialogues.TryPlaySequence(catalog.firstHangarDialogue, true, TryStartDroneHangarTutorialIfNeeded);
+                if (!playedFirst)
+                {
+                    TryStartDroneHangarTutorialIfNeeded();
+                }
+            }
+            else
+            {
+                TryStartDroneHangarTutorialIfNeeded();
             }
         }
 
@@ -261,10 +293,14 @@ namespace Game.Core
             TankMovement = GetOrAdd<TankMovement3D>(playerTankRoot.gameObject);
             TankAim = GetOrAdd<TankAimAndWeapon3D>(playerTankRoot.gameObject);
             PlayerHealth = GetOrAdd<PlayerTankController3D>(playerTankRoot.gameObject);
+            DroneController = GetOrAdd<PlayerDroneController3D>(playerTankRoot.gameObject);
             Mythic = GetOrAdd<MythicAbilityController3D>(playerTankRoot.gameObject);
 
             TankAim.Init(TankAssembler, cameraRig != null ? cameraRig.CameraComponent : null, PlayerHealth, cameraRig);
+            DroneController.InitReferences(TankAssembler, PlayerHealth, TankAim);
+            PlayerHealth.SetDroneController(DroneController);
             PlayerHealth.OnTankDestroyed += HandlePlayerDestroyed;
+            PlayerHealth.OnTankDamaged += HandlePlayerTankDamaged;
 
             // Кинематический Rigidbody и триггер-коллайдер для срабатывания OnTriggerEnter на DestructibleProp
             var rb = GetOrAdd<Rigidbody>(playerTankRoot.gameObject);
@@ -290,7 +326,7 @@ namespace Game.Core
             pools.Prewarm(enemyDebrisPrefab, 64);
             pools.Prewarm(railBeamPrefab, 12);
             pools.Prewarm(minePrefab, 16);
-            pools.Prewarm(telegraphPrefab, 24);
+            pools.Prewarm(telegraphPrefab, 36);
             pools.Prewarm(lootCratePrefab, 8);
             pools.Prewarm(xpCrystalPrefab, 64);
             pools.Prewarm(medkitPrefab, 8);
@@ -394,7 +430,10 @@ namespace Game.Core
                 PlayerHealth?.SetHealingDisabled(_activeChallengeDef.DisableHealing);
             }
 
+            _runGenerationId++;
             boot.Pools.ReleaseAllActive();
+            _newWeaponsRig.ReleaseAllActive();
+            EnemyProjectile3D.ClearActiveRegistry();
             _trackDustPool.ReleaseAll();
             _hitSparkPool.ReleaseAll();
             CombatTargetRegistry.ClearAll();
@@ -408,6 +447,7 @@ namespace Game.Core
             _pickedCards.Clear();
             _pickedCardStacks.Clear();
             _shownEndlessBossIdsThisRun.Clear();
+            RefreshRunLootPools();
             RunTime = 0f;
             RunLevel = 1;
             CurrentXp = 0f;
@@ -415,12 +455,13 @@ namespace Game.Core
             Kills = 0;
             Score = 0;
             RunScrapEarned = 0;
+            RunDroneShardsEarned = 0;
             IsNewRecord = false;
             ReviveUsedThisRun = false;
             DoubleScrapClaimedThisRun = false;
             LastRunVictory = false;
 
-            TankHullData startHull = catalog.defaultHull;
+            TankHullData startHull = ResolveStartingHull();
             TankTurretData startTurret = catalog.defaultTurret;
             TankWeaponData startWeapon = catalog.defaultWeapon;
 
@@ -438,10 +479,12 @@ namespace Game.Core
             }
 
             TankAssembler.Assemble(startHull, startTurret, startWeapon, Skins.ActiveSkin, Skins.CustomColor);
+            TankMovement.SetLocomotionType(TankAssembler.CurrentLocomotionType);
             Mythic.Init(TankAssembler);
             Mythic.ResetCooldowns();
             RebuildStats();
             PlayerHealth.Init(TankAssembler, Stats.Get(StatType.MaxHp));
+            SpawnEquippedDroneForRun();
 
             if (biomeStreamer != null && lvl.biome != null)
             {
@@ -615,6 +658,8 @@ namespace Game.Core
                 }
                 if (cameraRig != null) cameraRig.SetHangarMode(true);
                 boot.SetAppState(AppState.HangarHub);
+                Drones?.SyncFromSaves(saveIfChanged: true);
+                TryStartDroneHangarTutorialIfNeeded();
             }
 
             if (withInterstitialPause)
@@ -629,14 +674,19 @@ namespace Game.Core
 
         private void CleanupRunEntities()
         {
+            _runGenerationId++;
             ClearActiveChallengeState(clearLastRunChallenge: true);
             Dialogues?.Cancel();
             Waves.ClearAllEnemies();
             if (biomeStreamer != null) biomeStreamer.ClearWorld();
             GameBootstrapper.Instance?.Pools?.ReleaseAllActive();
+            _newWeaponsRig.ReleaseAllActive();
+            EnemyProjectile3D.ClearActiveRegistry();
+            Mythic?.ResetTacticalTurretState();
             _trackDustPool.ReleaseAll();
             _hitSparkPool.ReleaseAll();
             CombatTargetRegistry.ClearAll();
+            DroneController?.Deactivate();
             EventBus.Publish(new BossStateEvent { IsActive = false });
             if (playerTankRoot != null) playerTankRoot.gameObject.SetActive(false);
         }
@@ -668,20 +718,100 @@ namespace Game.Core
             biomeStreamer?.RegisterExplosivesInSpatialGrid();
 
             // 2. Обновляем движение и мир
+            TankHullData activeHull = TankAssembler.HullData;
+            HullLocomotionType loco = activeHull != null ? activeHull.locomotionType : HullLocomotionType.Tracked;
+            float hullTurn = activeHull != null ? activeHull.turnSpeedDegPerSec : 420f;
+            float hullRadius = activeHull != null ? activeHull.colliderHalfExtent : 1.15f;
+
             bool wasMoving = TankMovement.IsMoving;
-            TankMovement.TickMovement(Stats.Get(StatType.MoveSpeed), TankAssembler.HullData.turnSpeedDegPerSec, TankAssembler.HullData.colliderHalfExtent, dt);
-            if (wasMoving != TankMovement.IsMoving && TankAssembler.HullData.mythicAbility == MythicAbilityId.HullLightMomentum)
+            TankMovement.TickMovement(
+                Stats.Get(StatType.MoveSpeed),
+                hullTurn,
+                hullRadius,
+                dt,
+                loco,
+                TankAssembler.WalkerAnimator,
+                Mythic.SiegeCrouchOffsetY);
+
+            Mythic.TickHullPassives(
+                TankMovement.IsMoving,
+                TankMovement.MoveDirection,
+                TankMovement.CurrentSpeedRatio,
+                boot.EnemyGrid,
+                dt,
+                out bool hullStatDirty,
+                out bool triggerSeismic,
+                out bool triggerIonTrail,
+                out bool triggerRepulsor);
+
+            if (hullStatDirty || (wasMoving != TankMovement.IsMoving && activeHull != null && activeHull.mythicAbility == MythicAbilityId.HullLightMomentum))
             {
                 RebuildStats();
             }
+
+            if (triggerSeismic)
+            {
+                TankAssembler.WalkerAnimator?.TriggerStompDip(0.14f);
+                ExecuteKnockbackWavePulse(
+                    playerTankRoot.position,
+                    5.2f,
+                    Stats.Get(StatType.Damage) * 2.2f,
+                    2.8f,
+                    new Color(1f, 0.62f, 0.18f, 1f),
+                    0.34f,
+                    0.22f);
+            }
+
+            if (triggerIonTrail)
+            {
+                Vector3 trailDir = TankMovement.MoveDirection.sqrMagnitude > 0.01f
+                    ? TankMovement.MoveDirection
+                    : playerTankRoot.forward;
+                SpawnPlayerIonZone(
+                    playerTankRoot.position - trailDir * (hullRadius * 0.85f),
+                    1.65f,
+                    2.75f,
+                    Stats.Get(StatType.Damage) * 0.65f,
+                    0.45f);
+            }
+
+            if (triggerRepulsor)
+            {
+                ExecuteKnockbackWavePulse(
+                    playerTankRoot.position,
+                    5.5f,
+                    Stats.Get(StatType.Damage) * 1.8f,
+                    3.8f,
+                    new Color(0.22f, 0.85f, 1f, 1f),
+                    0.30f,
+                    0.18f);
+            }
+
+            bool isAegisShieldHull = activeHull != null && activeHull.mythicAbility == MythicAbilityId.HullHoverAegisKineticShield;
+            PlayerHealth.SetIncomingDamageMultiplier(Mythic.IsSiegeAnchorActive ? 0.75f : 1f);
+            PlayerHealth.TickKineticShield(isAegisShieldHull, TankMovement.IsMoving, 0.25f, dt);
 
             biomeStreamer?.UpdateChunksAround(playerTankRoot.position);
 
             // 3. Башня, стрельба, здоровье, визуальная подвеска и мифики
             bool isMobile = boot.Platform != null && boot.Platform.IsMobile;
             TankAim.TickAimAndFire(Stats, Mythic, boot.EnemyGrid, isMobile, SpawnPlayerProjectileFromTurret, FirePlayerRailBeam, dt);
+            TankWeaponData activeWeapon = TankAssembler.WeaponData;
+            WeaponFireArchetype activeArch = activeWeapon != null ? activeWeapon.fireArchetype : WeaponFireArchetype.Kinetic;
+            bool weaponHasMythic = activeWeapon != null && activeWeapon.rarity == Rarity.Mythic && activeWeapon.mythicAbility != MythicAbilityId.None;
+            _newWeaponsRig.Tick(
+                activeArch,
+                TankAim.IsFiringActive,
+                TankAim.LastMuzzleWorldPos,
+                TankAim.AimForward,
+                Stats.Get(StatType.Damage),
+                Stats.Get(StatType.CritChance),
+                Stats.Get(StatType.CritDamage),
+                weaponHasMythic,
+                TankAssembler.TurretData,
+                dt);
             PlayerHealth.TickHealth(Stats.Get(StatType.Regen), dt);
-            TankMovement.TickVisualSuspension(TankAssembler.HullRoot, PlayerHealth.CurrentRecoilPitch, dt);
+            TankMovement.TickVisualSuspension(TankAssembler.HullRoot, PlayerHealth.CurrentRecoilPitch, dt, loco, TankAssembler.WalkerAnimator);
             Mythic.TickMythics(
                 Stats,
                 boot.EnemyGrid,
@@ -693,6 +823,32 @@ namespace Game.Core
                 ExecuteCircularNova,
                 RebuildStats,
                 dt);
+            Mythic.TickTacticalTurrets(
+                boot.EnemyGrid,
+                Waves.ActiveBoss,
+                dt,
+                out bool turretStatDirty,
+                out bool triggerPulseDischarge,
+                out bool triggerOrbitalStrike,
+                out bool orbitalIsFollowUp,
+                out Vector3 orbitalTargetPos);
+
+            if (turretStatDirty)
+            {
+                RebuildStats();
+            }
+
+            if (triggerPulseDischarge)
+            {
+                ExecutePulseCoreDischarge(TankAssembler.TurretData);
+            }
+
+            if (triggerOrbitalStrike)
+            {
+                ExecuteTacticalOrbitalBeacon(TankAssembler.TurretData, orbitalTargetPos, orbitalIsFollowUp);
+            }
+
+            DroneController?.TickDrone(dt);
 
             // 4. Враги и Босс
             if (boot.CurrentState == AppState.Playing && PlayerHealth != null && !PlayerHealth.IsDead)
@@ -739,9 +895,30 @@ namespace Game.Core
                 passiveBonuses,
                 challengeHpMult,
                 challengeDmgMult,
-                challengeDisableHeal);
+                challengeDisableHeal,
+                Mythic != null ? Mythic.StriderFireRateCharge01 : 0f,
+                Mythic != null && Mythic.IsSiegeAnchorActive,
+                Mythic != null ? Mythic.PulseDefuseFireRateBonus : 0f);
 
             PlayerHealth?.SyncMaxHpAndArmor(Stats.Get(StatType.MaxHp), Stats.Get(StatType.Armor));
+        }
+
+        private void HandleArchetypeWeaponShot(
+            WeaponFireArchetype arch,
+            Vector3 muzzlePos,
+            Vector3 baseDir,
+            int count,
+            float projSpeed,
+            float damage,
+            bool isCrit,
+            float critChance,
+            float critDmgBonus,
+            bool forceCrit,
+            float blastBonus,
+            bool hasMythic,
+            bool isEcho)
+        {
+            _newWeaponsRig.FireArchetypeShot(arch, muzzlePos, baseDir, count, projSpeed, damage, isCrit, critChance, critDmgBonus, forceCrit, blastBonus, hasMythic, isEcho);
         }
 
         private void SpawnPlayerProjectileFromTurret(Vector3 pos, Vector3 velocity, float dmg, bool crit, int pierce, float blast, float scaleMult, Vector3 turretCenter)
@@ -758,14 +935,14 @@ namespace Game.Core
             if (p != null) p.Launch(pools, grid, explosionPrefab, velocity, dmg, crit, pierce, blast, scaleMult, _obstacleMask, muzzleCheckOrigin, _hitSparkPool);
         }
 
-        private void FirePlayerRailBeam(Vector3 origin, Vector3 dir, float dmg)
+        private void FirePlayerRailBeam(Vector3 origin, Vector3 dir, float dmg, bool isCrit)
         {
             var pools = GameBootstrapper.Instance.Pools;
             var grid = GameBootstrapper.Instance.EnemyGrid;
             dir.y = 0f;
             dir.Normalize();
 
-            HitTargetsAlongRay(grid, origin - dir * 1.5f, dir, 29.5f, 0.9f, dmg, true, false);
+            HitTargetsAlongRay(grid, origin - dir * 1.5f, dir, 29.5f, 0.9f, dmg, isCrit, false);
 
             if (railBeamPrefab != null && pools != null)
             {
@@ -816,6 +993,7 @@ namespace Game.Core
                     Vector3 hitPos = start + dir * Mathf.Max(0f, proj);
                     hitPos.y = Mathf.Max(0.75f, t.TargetPosition.y + 0.6f);
                     t.ApplyDamage(dmg, isCrit);
+                    PlayerDroneController3D.NotifyWeaponDamageDealt(t, dmg, isCrit);
                     _hitSparkPool.SpawnColoredHit(hitPos, dir, sparkPrimary, sparkSecondary, sparkCount, sparkIntensity);
                 }
             }
@@ -839,8 +1017,231 @@ namespace Game.Core
             for (int i = 0; i < count; i++)
             {
                 ICombatTarget t = CombatTargetRegistry.Get(_abilityHitBuffer[i]);
-                if (t != null && t.IsTargetAlive) t.ApplyDamage(dmg, false);
+                if (t != null && t.IsTargetAlive)
+                {
+                    t.ApplyDamage(dmg, false);
+                    PlayerDroneController3D.NotifyWeaponDamageDealt(t, dmg, false);
+                }
             }
+        }
+
+        private void ExecuteKnockbackWavePulse(
+            Vector3 center,
+            float radius,
+            float dmg,
+            float knockbackDist,
+            Color ringColor,
+            float ringDuration,
+            float cameraTrauma)
+        {
+            var boot = GameBootstrapper.Instance;
+            if (boot == null) return;
+            var grid = boot.EnemyGrid;
+            if (grid != null)
+            {
+                int count = grid.QueryRadiusNonAlloc(center.x, center.z, radius, _abilityHitBuffer);
+                for (int i = 0; i < count; i++)
+                {
+                    ICombatTarget t = CombatTargetRegistry.Get(_abilityHitBuffer[i]);
+                    if (t == null || !t.IsTargetAlive) continue;
+
+                    t.ApplyDamage(dmg, false);
+                    PlayerDroneController3D.NotifyWeaponDamageDealt(t, dmg, false);
+
+                    if (knockbackDist > 0.01f && t is HoverEnemyController3D enemy)
+                    {
+                        Vector3 push = enemy.TargetPosition - center;
+                        push.y = 0f;
+                        if (push.sqrMagnitude < 0.0001f) push = Vector3.forward;
+                        enemy.ApplyKnockback(push, knockbackDist);
+                    }
+                }
+            }
+
+            if (shockwaveRingPrefab != null && boot.Pools != null)
+            {
+                Vector3 ringPos = new Vector3(center.x, 0.14f, center.z);
+                ShockwaveRingVfx3D ring = boot.Pools.Get<ShockwaveRingVfx3D>(shockwaveRingPrefab, ringPos, Quaternion.Euler(90f, 0f, 0f));
+                if (ring != null)
+                {
+                    ring.Play(boot.Pools, 1.0f, radius * 2.05f, ringColor, ringDuration);
+                }
+            }
+
+            if (cameraTrauma > 0f) cameraRig?.AddTrauma(cameraTrauma);
+            boot.Audio?.PlayExplosion();
+        }
+
+        private void SpawnPlayerIonZone(Vector3 worldPos, float radius, float duration, float tickDamage, float tickInterval)
+        {
+            var boot = GameBootstrapper.Instance;
+            if (boot == null || boot.Pools == null || telegraphPrefab == null) return;
+            worldPos.y = 0.045f;
+            TelegraphZone3D zone = boot.Pools.Get<TelegraphZone3D>(telegraphPrefab, worldPos, Quaternion.identity);
+            if (zone != null)
+            {
+                zone.ShowPlayerIonZone(
+                    boot.Pools,
+                    boot.EnemyGrid,
+                    worldPos,
+                    radius,
+                    duration,
+                    tickDamage,
+                    tickInterval,
+                    new Color(0.18f, 0.90f, 1.0f, 1f));
+            }
+        }
+
+        private TankHullData ResolveStartingHull()
+        {
+            if (catalog == null) return null;
+            string savedHullId = YG2.saves != null ? YG2.saves.equippedHullId : null;
+            if (!string.IsNullOrEmpty(savedHullId))
+            {
+                TankHullData found = catalog.FindHullByIdOrArchetype(savedHullId);
+                if (found != null) return found;
+            }
+            return catalog.defaultHull;
+        }
+
+        private void HandlePlayerTankDamaged()
+        {
+            Mythic?.NotifyPlayerTookDamage();
+        }
+
+        private void ExecutePulseCoreDischarge(TankTurretData turret)
+        {
+            if (turret == null || playerTankRoot == null) return;
+            var boot = GameBootstrapper.Instance;
+            if (boot == null) return;
+
+            Vector3 center = playerTankRoot.position;
+            float radius = Mathf.Max(2.5f, turret.pulseRadius);
+            float dmg = Stats.Get(StatType.Damage) * Mathf.Max(0.5f, turret.pulseDamageMultiplier);
+            float knockback = Mathf.Max(0f, turret.pulseKnockbackDistance);
+
+            ExecuteKnockbackWavePulse(
+                center,
+                radius,
+                dmg,
+                knockback,
+                new Color(0.20f, 0.92f, 1.0f, 1f),
+                0.34f,
+                0.24f);
+
+            TankAssembler?.TacticalTurretAnimator?.TriggerPulseDischargeFlash();
+
+            // Мифический бонус PulseCore («Защитный сброс»): уничтожает вражеские снаряды в радиусе и ускоряет стрельбу
+            if (turret.mythicAbility == MythicAbilityId.TurretPulseCoreDefuse)
+            {
+                EnemyProjectile3D.DestroyInRadius(center, radius, boot.Pools, explosionPrefab);
+                if (Mythic != null)
+                {
+                    Mythic.ActivatePulseDefuseBuff(Mathf.Max(0.5f, turret.mythicDefuseBuffDuration));
+                    RebuildStats();
+                }
+            }
+        }
+
+        private void ExecuteTacticalOrbitalBeacon(TankTurretData turret, Vector3 targetPos, bool isFollowUp)
+        {
+            if (turret == null) return;
+            var boot = GameBootstrapper.Instance;
+            if (boot == null || boot.Pools == null || telegraphPrefab == null) return;
+
+            int runGen = _runGenerationId;
+            float radius = Mathf.Max(1.8f, turret.orbitalRadius);
+            float telegraphDur = isFollowUp
+                ? Mathf.Clamp(turret.orbitalTelegraphDuration * 0.5f, 0.25f, 0.5f)
+                : Mathf.Max(0.25f, turret.orbitalTelegraphDuration);
+            float dmg = Stats.Get(StatType.Damage) * Mathf.Max(1f, turret.orbitalDamageMultiplier);
+            bool isMythicDouble = turret.mythicAbility == MythicAbilityId.TurretOrbitalDoubleStrike;
+            float secondDelay = Mathf.Max(0.2f, turret.mythicSecondStrikeDelay);
+            float scorchDur = Mathf.Max(1.0f, turret.mythicScorchDuration);
+            float scorchTick = Mathf.Max(0.2f, turret.mythicScorchTickInterval);
+            float scorchDmg = Stats.Get(StatType.Damage) * Mathf.Max(0.1f, turret.mythicScorchDamageMultiplier);
+
+            // Дружественный циан/янтарный телеграф (явно отличается от красного вражеского телеграфа)
+            Color beaconColor = isFollowUp
+                ? new Color(1.0f, 0.68f, 0.16f, 1f)
+                : new Color(0.18f, 0.88f, 1.0f, 1f);
+
+            TelegraphZone3D tz = boot.Pools.Get<TelegraphZone3D>(telegraphPrefab, targetPos, Quaternion.identity);
+            tz?.Show(boot.Pools, targetPos, radius, telegraphDur, beaconColor, pos =>
+            {
+                var curBoot = GameBootstrapper.Instance;
+                if (curBoot == null || runGen != _runGenerationId || curBoot.CurrentState != AppState.Playing) return;
+
+                PoolService pools = curBoot.Pools;
+                SpatialHashGridXZ grid = curBoot.EnemyGrid;
+                if (grid != null)
+                {
+                    int count = grid.QueryRadiusNonAlloc(pos.x, pos.z, radius, _abilityHitBuffer);
+                    for (int i = 0; i < count; i++)
+                    {
+                        ICombatTarget t = CombatTargetRegistry.Get(_abilityHitBuffer[i]);
+                        if (t != null && t.IsTargetAlive)
+                        {
+                            t.ApplyDamage(dmg, true);
+                            PlayerDroneController3D.NotifyWeaponDamageDealt(t, dmg, true);
+                        }
+                    }
+                }
+
+                // Вертикальный орбитальный луч с неба (пулированный RailBeam3D)
+                if (railBeamPrefab != null && pools != null)
+                {
+                    RailBeam3D beam = pools.Get<RailBeam3D>(railBeamPrefab, pos, Quaternion.identity);
+                    if (beam != null)
+                    {
+                        Vector3 skyStart = new Vector3(pos.x, 26f, pos.z);
+                        Vector3 groundEnd = new Vector3(pos.x, 0.05f, pos.z);
+                        beam.Fire(pools, skyStart, groundEnd, beaconColor, radius * 0.42f, 0.38f);
+                    }
+                }
+
+                if (explosionPrefab != null && pools != null)
+                {
+                    Explosion3D fx = pools.Get<Explosion3D>(explosionPrefab, new Vector3(pos.x, 0.45f, pos.z), Quaternion.identity);
+                    if (fx != null) fx.Play(pools, radius * 1.15f, beaconColor, 0.32f);
+                }
+
+                if (shockwaveRingPrefab != null && pools != null)
+                {
+                    ShockwaveRingVfx3D ring = pools.Get<ShockwaveRingVfx3D>(shockwaveRingPrefab, new Vector3(pos.x, 0.14f, pos.z), Quaternion.Euler(90f, 0f, 0f));
+                    if (ring != null) ring.Play(pools, 0.8f, radius * 2.1f, beaconColor, 0.36f);
+                }
+
+                // Мифический бонус Orbital («Двойная калибровка»): второй залп + выжженная DoT-зона
+                if (isMythicDouble)
+                {
+                    if (!isFollowUp)
+                    {
+                        Mythic?.ScheduleOrbitalFollowUp(pos, secondDelay);
+                    }
+
+                    if (pools != null && telegraphPrefab != null)
+                    {
+                        Vector3 scorchPos = new Vector3(pos.x, 0.045f, pos.z);
+                        TelegraphZone3D scorch = pools.Get<TelegraphZone3D>(telegraphPrefab, scorchPos, Quaternion.identity);
+                        if (scorch != null)
+                        {
+                            scorch.ShowPlayerIonZone(
+                                pools,
+                                grid,
+                                scorchPos,
+                                radius * 0.92f,
+                                scorchDur,
+                                scorchDmg,
+                                scorchTick,
+                                new Color(1.0f, 0.50f, 0.12f, 1f));
+                        }
+                    }
+                }
+
+                cameraRig?.AddTrauma(isFollowUp ? 0.36f : 0.42f);
+                curBoot.Audio?.PlayExplosion();
+            });
         }
 
         private void ExecuteOrbitalCannonStrike(Vector3 targetPos, float dmg)
@@ -856,7 +1257,11 @@ namespace Game.Core
                 for (int i = 0; i < count; i++)
                 {
                     ICombatTarget t = CombatTargetRegistry.Get(_abilityHitBuffer[i]);
-                    if (t != null && t.IsTargetAlive) t.ApplyDamage(dmg, true);
+                    if (t != null && t.IsTargetAlive)
+                    {
+                        t.ApplyDamage(dmg, true);
+                        PlayerDroneController3D.NotifyWeaponDamageDealt(t, dmg, true);
+                    }
                 }
                 if (explosionPrefab != null)
                 {
@@ -900,6 +1305,7 @@ namespace Game.Core
             {
                 FeatureUnlocks?.NotifyFirstBossOrMiniBossDefeated();
                 Achievements?.NotifyBossKilled();
+                SpawnDroneShardsBurst(pos, RollMiniBossShardCount());
                 if (_hasActiveChallenge && _activeChallengeDef.TargetBossKills > 0 && !HasEndlessBossCycle(_currentRunLevel))
                 {
                     ActiveChallengeBossKills++;
@@ -1088,6 +1494,7 @@ namespace Game.Core
                     }
                 }
 
+                SpawnDroneShardsBurst(deathPos, RollFinalBossShardCount());
                 PublishKillsScore();
                 float bonusXp = Mathf.Max(35f, 25f + RunLevel * 8f);
                 AddXp(bonusXp);
@@ -1120,17 +1527,44 @@ namespace Game.Core
             HangarUpgrades.AddScrap(bonusScrap);
             Achievements?.NotifyScrapCollected(bonusScrap);
             Achievements?.NotifyMissionVictory();
+            int finalBossShards = RollFinalBossShardCount();
+            if (finalBossShards > 0)
+            {
+                HandleDroneShardPickedUp(finalBossShards, allowDialogueImmediately: false);
+            }
             SaveRunRecords();
 
             LastRunVictory = true;
+            bool needsShardDialogue = YG2.saves != null && !YG2.saves.hasSeenDroneShardDialogue && Dialogues != null;
             if (bossData.defeatDialogue != null)
             {
                 GameBootstrapper.Instance.SetAppState(AppState.BossIntroDialogue);
                 Dialogues.TryPlaySequence(bossData.defeatDialogue, false, () =>
                 {
+                    if (needsShardDialogue && Dialogues.TryPlayFirstDroneShardDialogue(FeatureUnlocks, () =>
+                        {
+                            GameBootstrapper.Instance.SetAppState(AppState.VictoryResult);
+                            OnRunEnded?.Invoke(true);
+                        }))
+                    {
+                        return;
+                    }
                     GameBootstrapper.Instance.SetAppState(AppState.VictoryResult);
                     OnRunEnded?.Invoke(true);
                 });
+            }
+            else if (needsShardDialogue)
+            {
+                GameBootstrapper.Instance.SetAppState(AppState.BossIntroDialogue);
+                if (!Dialogues.TryPlayFirstDroneShardDialogue(FeatureUnlocks, () =>
+                    {
+                        GameBootstrapper.Instance.SetAppState(AppState.VictoryResult);
+                        OnRunEnded?.Invoke(true);
+                    }))
+                {
+                    GameBootstrapper.Instance.SetAppState(AppState.VictoryResult);
+                    OnRunEnded?.Invoke(true);
+                }
             }
             else
             {
@@ -1315,12 +1749,15 @@ namespace Game.Core
             TankWeaponData w = _pendingPartChoice as TankWeaponData ?? TankAssembler.WeaponData;
 
             TankAssembler.Assemble(h, t, w, Skins.ActiveSkin, Skins.CustomColor);
+            TankMovement.SetLocomotionType(TankAssembler.CurrentLocomotionType);
             if (h != null && t != null && w != null)
             {
                 Achievements?.NotifyLoadoutUpdated(h.rarity, t.rarity, w.rarity);
             }
             Mythic.RefreshEquippedMythics();
+            _newWeaponsRig.ResetWeaponState();
             RebuildStats();
+            PlayerHealth?.SetIncomingDamageMultiplier(Mythic.IsSiegeAnchorActive ? 0.75f : 1f);
             _pendingPartChoice = null;
 
             EventBus.Publish(new PartsUpdatedEvent());
@@ -1363,23 +1800,143 @@ namespace Game.Core
             }
         }
 
+        private void RefreshRunLootPools()
+        {
+            SkillTreeService tree = SkillTree;
+            if (tree == null)
+            {
+                _runUnlockedHullIds.Clear();
+                _runUnlockedTurretIds.Clear();
+                _runUnlockedWeaponIds.Clear();
+                return;
+            }
+            tree.SyncFromSaves(saveIfChanged: false);
+            tree.FillUnlockedArchetypesNonAlloc(PartSlotType.Hull, _runUnlockedHullIds);
+            tree.FillUnlockedArchetypesNonAlloc(PartSlotType.Turret, _runUnlockedTurretIds);
+            tree.FillUnlockedArchetypesNonAlloc(PartSlotType.Weapon, _runUnlockedWeaponIds);
+        }
+
         private TankPartData RollPartForDrop(bool guaranteeHigh)
         {
             if (catalog == null) return null;
-            Rarity r = RollRarity(guaranteeHigh);
-            if (_hasActiveChallenge && _activeChallengeDef.HasMaxPartRarityLimit && r > _activeChallengeDef.MaxPartRarity)
-            {
-                r = _activeChallengeDef.MaxPartRarity;
-            }
-            _partPoolBuffer.Clear();
 
+            bool hasRarityCap = _hasActiveChallenge && _activeChallengeDef.HasMaxPartRarityLimit;
+            Rarity maxAllowed = hasRarityCap ? _activeChallengeDef.MaxPartRarity : Rarity.Mythic;
+
+            SkillTreeService tree = SkillTree;
             int slotRoll = Random.Range(0, 3);
+
+            if (tree != null)
+            {
+                List<string> unlockedArchs = slotRoll switch
+                {
+                    0 => _runUnlockedHullIds,
+                    1 => _runUnlockedTurretIds,
+                    _ => _runUnlockedWeaponIds
+                };
+
+                if (unlockedArchs.Count == 0)
+                {
+                    RefreshRunLootPools();
+                }
+
+                if (unlockedArchs.Count > 0)
+                {
+                    string chosenArch = unlockedArchs[Random.Range(0, unlockedArchs.Count)];
+                    Rarity rolledRarity = RollRarityForPart(chosenArch, guaranteeHigh);
+                    if (rolledRarity > maxAllowed) rolledRarity = maxAllowed;
+
+                    TankPartData exact = tree.GetExactPartForRarity(chosenArch, rolledRarity);
+                    if (exact != null && tree.IsPartUnlocked(exact.partId))
+                    {
+                        return exact;
+                    }
+
+                    // Если у выбранного архетипа нет ассета этой редкости (напр., новые корпуса имеют только Mythic),
+                    // не выдаём бесплатный Mythic на низком ролле: берём ближайший <= rolledRarity или другую открытую деталь этой редкости.
+                    TankPartData lower = tree.GetBestAvailablePartAtOrBelow(chosenArch, rolledRarity);
+                    if (lower != null && tree.IsPartUnlocked(lower.partId))
+                    {
+                        return lower;
+                    }
+
+                    _partPoolBuffer.Clear();
+                    if (slotRoll == 0) CollectUnlockedPartsOfRarity(catalog.hulls, rolledRarity, tree);
+                    else if (slotRoll == 1) CollectUnlockedPartsOfRarity(catalog.turrets, rolledRarity, tree);
+                    else CollectUnlockedPartsOfRarity(catalog.weapons, rolledRarity, tree);
+
+                    if (_partPoolBuffer.Count > 0)
+                    {
+                        return _partPoolBuffer[Random.Range(0, _partPoolBuffer.Count)];
+                    }
+
+                    // Безопасный fallback: любая открытая деталь слота не выше maxAllowed
+                    _partPoolBuffer.Clear();
+                    if (slotRoll == 0) CollectUnlockedPartsUpToRarity(catalog.hulls, maxAllowed, tree);
+                    else if (slotRoll == 1) CollectUnlockedPartsUpToRarity(catalog.turrets, maxAllowed, tree);
+                    else CollectUnlockedPartsUpToRarity(catalog.weapons, maxAllowed, tree);
+
+                    if (_partPoolBuffer.Count > 0)
+                    {
+                        return _partPoolBuffer[Random.Range(0, _partPoolBuffer.Count)];
+                    }
+                }
+
+                // Крайний fallback на базовые детали (Tracked / StandardTurret / Kinetic)
+                _partPoolBuffer.Clear();
+                CollectBaseBranchPartsUpToRarity(catalog.weapons, maxAllowed);
+                if (_partPoolBuffer.Count > 0) return _partPoolBuffer[Random.Range(0, _partPoolBuffer.Count)];
+                return catalog.defaultWeapon;
+            }
+
+            // Fallback если SkillTreeService отсутствует
+            Rarity r = RollRarity(guaranteeHigh);
+            if (r > maxAllowed) r = maxAllowed;
+            _partPoolBuffer.Clear();
             if (slotRoll == 0) CollectPartsOfRarity(catalog.hulls, r);
             else if (slotRoll == 1) CollectPartsOfRarity(catalog.turrets, r);
             else CollectPartsOfRarity(catalog.weapons, r);
-
             if (_partPoolBuffer.Count == 0) CollectPartsOfRarity(catalog.weapons, Rarity.Common);
-            return _partPoolBuffer.Count > 0 ? _partPoolBuffer[Random.Range(0, _partPoolBuffer.Count)] : null;
+            return _partPoolBuffer.Count > 0 ? _partPoolBuffer[Random.Range(0, _partPoolBuffer.Count)] : catalog.defaultWeapon;
+        }
+
+        private void CollectUnlockedPartsOfRarity<T>(List<T> source, Rarity r, SkillTreeService tree) where T : TankPartData
+        {
+            if (source == null) return;
+            for (int i = 0; i < source.Count; i++)
+            {
+                T part = source[i];
+                if (part != null && part.rarity == r && tree.IsPartUnlocked(part.partId))
+                {
+                    _partPoolBuffer.Add(part);
+                }
+            }
+        }
+
+        private void CollectUnlockedPartsUpToRarity<T>(List<T> source, Rarity maxAllowed, SkillTreeService tree) where T : TankPartData
+        {
+            if (source == null) return;
+            for (int i = 0; i < source.Count; i++)
+            {
+                T part = source[i];
+                if (part != null && part.rarity <= maxAllowed && tree.IsPartUnlocked(part.partId))
+                {
+                    _partPoolBuffer.Add(part);
+                }
+            }
+        }
+
+        private void CollectBaseBranchPartsUpToRarity<T>(List<T> source, Rarity maxAllowed) where T : TankPartData
+        {
+            if (source == null) return;
+            for (int i = 0; i < source.Count; i++)
+            {
+                T part = source[i];
+                if (part != null && part.rarity <= maxAllowed && SkillTreeService.IsBaseBranch(part.branch))
+                {
+                    _partPoolBuffer.Add(part);
+                }
+            }
         }
 
         private void CollectPartsOfRarity<T>(List<T> source, Rarity r) where T : TankPartData
@@ -1389,6 +1946,56 @@ namespace Game.Core
             {
                 if (source[i] != null && source[i].rarity == r) _partPoolBuffer.Add(source[i]);
             }
+        }
+
+        private Rarity RollRarityForPart(string partId, bool guaranteedHigh)
+        {
+            SkillTreeService tree = SkillTree;
+            float highMult = tree != null ? tree.GetHighRarityWeightMultiplier(partId) : 1f;
+            if (highMult <= 1.0001f)
+            {
+                return RollRarity(guaranteedHigh);
+            }
+
+            if (guaranteedHigh)
+            {
+                // На гарантированно высоком дропе (босс/мини-босс) бонус повышает веса Legendary и Mythic без 100% гарантии Mythic.
+                float legMult = 1f + (highMult - 1f) * 0.5f;
+                float wE = 0.55f;
+                float wL = 0.29f * legMult;
+                float wM = 0.16f * highMult;
+                float total = wE + wL + wM;
+                float roll = Random.value * total;
+                if (roll < wM) return Rarity.Mythic;
+                if (roll < wM + wL) return Rarity.Legendary;
+                return Rarity.Epic;
+            }
+
+            float timeBoost = Mathf.Clamp01(RunTime / 900f) * 0.25f;
+            float bM = 0.02f + timeBoost * 0.15f;
+            float bL = (0.09f + timeBoost * 0.25f) - bM;
+            float bE = (0.22f + timeBoost * 0.35f) - (bM + bL);
+            float bR = Mathf.Max(0.01f, 0.46f - (bM + bL + bE));
+            float bU = 0.28f;
+            float bC = 0.26f;
+
+            float boostM = bM * highMult;
+            float boostL = bL * highMult;
+            float boostE = bE * highMult;
+            float boostR = bR * highMult;
+            float sum = bC + bU + boostR + boostE + boostL + boostM;
+
+            float r = Random.value * sum;
+            if (r < boostM) return Rarity.Mythic;
+            r -= boostM;
+            if (r < boostL) return Rarity.Legendary;
+            r -= boostL;
+            if (r < boostE) return Rarity.Epic;
+            r -= boostE;
+            if (r < boostR) return Rarity.Rare;
+            r -= boostR;
+            if (r < bU) return Rarity.Uncommon;
+            return Rarity.Common;
         }
 
         private Rarity RollRarity(bool guaranteedHigh)
@@ -1427,13 +2034,61 @@ namespace Game.Core
             {
                 IsNewRecord = true;
                 YG2.saves.bestScore = Score;
-                string extraData = Game.Platform.LeaderboardExtraDataHelper.Encode(YG2.saves.equippedTitleId);
+
+                var build = CaptureCurrentRunLeaderboardBuild();
+                string extraData = Game.Platform.LeaderboardExtraDataHelper.Encode(in build);
                 GameBootstrapper.Instance?.Platform?.SubmitLeaderboardScore(Game.Platform.LeaderboardExtraDataHelper.MainLeaderboardName, Score, extraData);
             }
             if (RunTime > YG2.saves.bestSurvivalTime) YG2.saves.bestSurvivalTime = RunTime;
             if (Kills > YG2.saves.bestKills) YG2.saves.bestKills = Kills;
             if (RunLevel > YG2.saves.bestRunLevel) YG2.saves.bestRunLevel = RunLevel;
             GameBootstrapper.Instance?.Platform?.SaveProgress(true);
+        }
+
+        private Game.Platform.LeaderboardBuildData CaptureCurrentRunLeaderboardBuild()
+        {
+            TankHullData hull = TankAssembler != null ? TankAssembler.HullData : null;
+            TankTurretData turret = TankAssembler != null ? TankAssembler.TurretData : null;
+            TankWeaponData weapon = TankAssembler != null ? TankAssembler.WeaponData : null;
+            TankSkinData activeSkin = Skins != null ? Skins.ActiveSkin : null;
+
+            string customHex = string.Empty;
+            if (activeSkin != null && activeSkin.isCustomColor && Skins != null)
+            {
+                customHex = ColorUtility.ToHtmlStringRGB(Skins.CustomColor);
+            }
+
+            string droneId = string.Empty;
+            if (DroneController != null && DroneController.IsDroneActive && DroneController.ActiveDroneData != null)
+            {
+                droneId = DroneController.ActiveDroneData.id;
+            }
+            else if (Drones != null)
+            {
+                bool dronesAllowed = FeatureUnlocks == null || FeatureUnlocks.AreDronesUnlocked;
+                if (dronesAllowed)
+                {
+                    DroneData eq = Drones.GetEquippedDrone();
+                    if (eq != null) droneId = eq.id;
+                }
+            }
+
+            return new Game.Platform.LeaderboardBuildData
+            {
+                Version = Game.Platform.LeaderboardExtraDataHelper.CurrentVersion,
+                HasBuild = hull != null || turret != null || weapon != null,
+                TitleId = YG2.saves != null ? YG2.saves.equippedTitleId : string.Empty,
+                FrameId = YG2.saves != null ? YG2.saves.selectedLeaderboardFrameId : string.Empty,
+                SkinId = activeSkin != null ? activeSkin.skinId : string.Empty,
+                CustomColorHex = customHex,
+                DroneId = droneId,
+                HullId = hull != null ? hull.partId : string.Empty,
+                HullRarity = hull != null ? (int)hull.rarity : 0,
+                TurretId = turret != null ? turret.partId : string.Empty,
+                TurretRarity = turret != null ? (int)turret.rarity : 0,
+                WeaponId = weapon != null ? weapon.partId : string.Empty,
+                WeaponRarity = weapon != null ? (int)weapon.rarity : 0
+            };
         }
 
         private void OnSkinChanged(SkinChangedEvent evt)
@@ -1480,12 +2135,15 @@ namespace Game.Core
         private void HandleSdkDataUpdated()
         {
             FeatureUnlocks?.RefreshFromSaves();
+            Drones?.SyncFromSaves(saveIfChanged: false);
+            SkillTree?.SyncFromSaves(saveIfChanged: false);
             SpecialChallenges?.RefreshFromSaves();
             Achievements?.RefreshFromSaves();
             Achievements?.PerformRetroSync(saveIfChanged: false, emitToasts: false);
             YandexShop?.SyncLegacyOwnershipWithSaves();
             EventBus.Publish(new ChallengeStateChangedEvent());
             EventBus.Publish(new AchievementStateChangedEvent());
+            EventBus.Publish(new SkillTreeStateChangedEvent());
         }
 
         private void OnApplicationPause(bool paused)
@@ -1497,6 +2155,7 @@ namespace Game.Core
         {
             Achievements?.FlushCombatCounters(saveIfDirty: false);
             Achievements?.Dispose();
+            _newWeaponsRig.Dispose();
             var boot = GameBootstrapper.Instance;
             if (boot != null && boot.YandexPlatform != null)
             {
@@ -1509,13 +2168,189 @@ namespace Game.Core
             Waves.OnEndlessBossTriggered -= HandleEndlessBossTriggered;
             Waves.OnFinalBossDefeated -= HandleFinalBossDefeated;
             Waves.OnFinalBossTimedOut -= HandleFinalBossTimedOut;
-            if (PlayerHealth != null) PlayerHealth.OnTankDestroyed -= HandlePlayerDestroyed;
+            if (PlayerHealth != null)
+            {
+                PlayerHealth.OnTankDestroyed -= HandlePlayerDestroyed;
+                PlayerHealth.OnTankDamaged -= HandlePlayerTankDamaged;
+            }
+        }
+
+        private void SpawnEquippedDroneForRun()
+        {
+            if (DroneController == null) return;
+            bool dronesUnlocked = (FeatureUnlocks != null && FeatureUnlocks.AreDronesUnlocked) ||
+                                  (YG2.saves != null && YG2.saves.dronesUnlocked);
+            DroneService droneService = Drones;
+            if (!dronesUnlocked || droneService == null)
+            {
+                DroneController.Deactivate();
+                return;
+            }
+
+            droneService.SyncFromSaves(saveIfChanged: false);
+            DroneData equipped = droneService.GetEquippedDrone();
+            if (equipped == null)
+            {
+                DroneController.Deactivate();
+                return;
+            }
+
+            DroneProgressEntry progress = droneService.GetProgress(equipped.id);
+            int level = progress != null ? progress.level : 1;
+            int mastery = progress != null ? progress.masteryLevel : 0;
+            var boot = GameBootstrapper.Instance;
+            DroneController.ActivateForRun(
+                catalog,
+                equipped,
+                level,
+                mastery,
+                boot != null ? boot.Pools : null,
+                boot != null ? boot.EnemyGrid : null,
+                explosionPrefab,
+                projectilePlayerPrefab,
+                _hitSparkPool);
         }
 
         private static T GetOrAdd<T>(GameObject go) where T : Component
         {
             T comp = go.GetComponent<T>();
             return comp != null ? comp : go.AddComponent<T>();
+        }
+
+        private int RollMiniBossShardCount()
+        {
+            int min = Mathf.Max(0, miniBossMinShards);
+            int max = Mathf.Max(min, miniBossMaxShards);
+            return Random.Range(min, max + 1);
+        }
+
+        private int RollFinalBossShardCount()
+        {
+            int min = Mathf.Max(0, finalBossMinShards);
+            int max = Mathf.Max(min, finalBossMaxShards);
+            return Random.Range(min, max + 1);
+        }
+
+        private void SpawnDroneShardsBurst(Vector3 centerPos, int count)
+        {
+            var pools = GameBootstrapper.Instance != null ? GameBootstrapper.Instance.Pools : null;
+            if (count <= 0 || pools == null || xpCrystalPrefab == null) return;
+
+            float stepAngle = (Mathf.PI * 2f) / Mathf.Max(1, count);
+            float baseAngle = Random.value * Mathf.PI * 2f;
+            float spreadRadius = count == 1 ? 0.45f : 1.15f;
+
+            for (int i = 0; i < count; i++)
+            {
+                float ang = baseAngle + i * stepAngle;
+                Vector3 spawnPos = new Vector3(
+                    centerPos.x + Mathf.Cos(ang) * spreadRadius,
+                    0.55f,
+                    centerPos.z + Mathf.Sin(ang) * spreadRadius);
+
+                GameObject go = pools.Get(xpCrystalPrefab, spawnPos, Quaternion.identity);
+                if (go == null) continue;
+                GetOrAdd<SimplePickup3D>(go).InitDroneShard(
+                    pools,
+                    PlayerHealth,
+                    Stats,
+                    1,
+                    _cachedOnDroneShardPickedUp);
+            }
+        }
+
+        private void HandleDroneShardPickedUp(int amount)
+        {
+            HandleDroneShardPickedUp(amount, allowDialogueImmediately: true);
+        }
+
+        private void HandleDroneShardPickedUp(int amount, bool allowDialogueImmediately)
+        {
+            if (amount <= 0) return;
+
+            RunDroneShardsEarned += amount;
+            HangarUpgrades?.AddDroneShards(amount, saveImmediately: true);
+
+            EventBus.Publish(new ToastEvent
+            {
+                Message = LocalizationService.Format("toast_drone_shard_picked", amount),
+                AccentColor = new Color(0.68f, 0.36f, 1.0f, 1f)
+            });
+
+            if (YG2.saves != null && !YG2.saves.hasPickedUpFirstDroneShard)
+            {
+                FeatureUnlocks?.NotifyFirstDroneShardPickedUp();
+                Drones?.SyncFromSaves(saveIfChanged: true);
+            }
+
+            if (allowDialogueImmediately &&
+                YG2.saves != null &&
+                !YG2.saves.hasSeenDroneShardDialogue &&
+                Dialogues != null &&
+                !Dialogues.IsPlaying)
+            {
+                var boot = GameBootstrapper.Instance;
+                if (boot != null && boot.CurrentState == AppState.Playing)
+                {
+                    boot.SetAppState(AppState.IntroDialogue);
+                    if (!Dialogues.TryPlayFirstDroneShardDialogue(FeatureUnlocks, () =>
+                        {
+                            if (boot != null && boot.CurrentState == AppState.IntroDialogue)
+                            {
+                                boot.SetAppState(AppState.Playing);
+                            }
+                        }))
+                    {
+                        if (boot.CurrentState == AppState.IntroDialogue)
+                        {
+                            boot.SetAppState(AppState.Playing);
+                        }
+                    }
+                }
+            }
+        }
+
+        private void TryStartDroneHangarTutorialIfNeeded()
+        {
+            var boot = GameBootstrapper.Instance;
+            if (boot == null || boot.CurrentState != AppState.HangarHub) return;
+            if (Dialogues == null || Dialogues.IsPlaying) return;
+
+            if (YG2.saves != null && YG2.saves.dronesUnlocked && !YG2.saves.hasCompletedDroneHangarTutorial)
+            {
+                Drones?.SyncFromSaves(saveIfChanged: true);
+                Dialogues.TryPlayDroneHangarTutorialDialogue(FeatureUnlocks, () => TryStartSkillTreeTutorialIfNeeded());
+                return;
+            }
+
+            TryStartSkillTreeTutorialIfNeeded();
+        }
+
+        public bool TryStartSkillTreeTutorialIfNeeded(System.Action onCompleted = null)
+        {
+            var boot = GameBootstrapper.Instance;
+            if (boot == null || boot.CurrentState != AppState.HangarHub)
+            {
+                onCompleted?.Invoke();
+                return false;
+            }
+            if (Dialogues == null || Dialogues.IsPlaying)
+            {
+                onCompleted?.Invoke();
+                return false;
+            }
+            if (FeatureUnlocks == null || !FeatureUnlocks.IsUnlocked(GameFeatureId.SkillTree))
+            {
+                onCompleted?.Invoke();
+                return false;
+            }
+            if (YG2.saves == null || YG2.saves.hasSeenSkillTreeTutorial)
+            {
+                onCompleted?.Invoke();
+                return false;
+            }
+
+            return Dialogues.TryPlaySkillTreeTutorialDialogue(FeatureUnlocks, onCompleted);
         }
 
 #if UNITY_EDITOR
@@ -1552,6 +2387,44 @@ namespace Game.Core
         {
             FeatureUnlocks?.DebugSimulateMission1Completed();
             Debug.Log("[FeatureUnlocks] Mission 1 completion simulated. EndlessMode & SpecialChallenges unlocked.");
+        }
+
+        [ContextMenu("Skill Tree/Simulate Mission 2 Completed (Test)")]
+        private void ContextSimulateMission2Completed()
+        {
+            if (YG2.saves == null) return;
+            if (YG2.saves.completedLevelIds == null) YG2.saves.completedLevelIds = new List<string>();
+            if (catalog != null && catalog.levels != null)
+            {
+                for (int i = 0; i < catalog.levels.Count; i++)
+                {
+                    LevelConfigData lvl = catalog.levels[i];
+                    if (lvl != null && !lvl.isEndlessMode && lvl.levelIndex <= 1 && !string.IsNullOrEmpty(lvl.levelId))
+                    {
+                        if (!YG2.saves.completedLevelIds.Contains(lvl.levelId))
+                            YG2.saves.completedLevelIds.Add(lvl.levelId);
+                    }
+                }
+            }
+            if (YG2.saves.highestUnlockedLevelIndex < 2) YG2.saves.highestUnlockedLevelIndex = 2;
+            YG2.saves.endlessModeUnlocked = true;
+            FeatureUnlocks?.EvaluateUnlocks(saveIfPersistedFlagsChanged: false, emitEventsOnNewUnlocks: true);
+            GameBootstrapper.Instance?.Platform?.SaveProgress(true);
+            Debug.Log("[SkillTree] Mission 2 completion simulated. SkillTree unlocked = " + (FeatureUnlocks?.IsSkillTreeUnlocked ?? false));
+        }
+
+        [ContextMenu("Skill Tree/Unlock All Nodes (Test)")]
+        private void ContextSkillTreeUnlockAll()
+        {
+            SkillTree?.DebugUnlockAllNodes();
+            Debug.Log("[SkillTree] All experimental nodes unlocked for test.");
+        }
+
+        [ContextMenu("Skill Tree/Reset All Nodes & Tutorial (Test)")]
+        private void ContextSkillTreeResetAll()
+        {
+            SkillTree?.DebugResetAllNodes();
+            Debug.Log("[SkillTree] All nodes and tutorial flag reset.");
         }
 
         [ContextMenu("Feature Unlocks/Reset Unlock Notifications (Test)")]
@@ -1763,6 +2636,243 @@ namespace Game.Core
                 Dialogues?.TryPlayRuntimeSequence(null, _dialogueLinesBuffer, false);
             }
             Debug.Log($"[BossDialogue] Previewing {targetBoss.bossId} -> portrait {DialoguePortraitProvider.ResolveBossPortraitKey(targetBoss)}.");
+        }
+        [ContextMenu("Debug/Add +1000 Scrap & Shards")]
+        private void ContextAddScrapAndShards1000()
+        {
+            if (HangarUpgrades != null)
+            {
+                HangarUpgrades.AddScrap(1000);
+                HangarUpgrades.AddDroneShards(1000);
+            }
+            else if (YG2.saves != null)
+            {
+                YG2.saves.scrapBalance += 1000;
+                YG2.saves.droneShards += 1000;
+                EventBus.Publish(new ScrapChangedEvent { TotalScrap = YG2.saves.scrapBalance });
+                EventBus.Publish(new DroneShardsChangedEvent { TotalShards = YG2.saves.droneShards });
+                GameBootstrapper.Instance?.Platform?.SaveProgress(true);
+            }
+            Debug.Log($"[Debug] Added +1000 Scrap & +1000 Shards. Balance: scrap={(YG2.saves != null ? YG2.saves.scrapBalance : 0)}, shards={(YG2.saves != null ? YG2.saves.droneShards : 0)}.");
+        }
+
+        [ContextMenu("Debug/Unlock All Drones (incl. Daily)")]
+        private void ContextUnlockAllDrones()
+        {
+            if (YG2.saves == null) return;
+            YG2.saves.hasDefeatedFirstBossOrMiniBoss = true;
+            YG2.saves.hasPickedUpFirstDroneShard = true;
+            YG2.saves.dronesUnlocked = true;
+            YG2.saves.hasDailyUniqueDroneReward = true;
+
+            FeatureUnlocks?.EvaluateUnlocks(saveIfPersistedFlagsChanged: false, emitEventsOnNewUnlocks: true);
+
+            if (YG2.saves.droneProgress == null)
+            {
+                YG2.saves.droneProgress = new List<DroneProgressEntry>(5);
+            }
+
+            if (catalog != null && catalog.drones != null)
+            {
+                for (int i = 0; i < catalog.drones.Count; i++)
+                {
+                    DroneData d = catalog.drones[i];
+                    if (d == null || string.IsNullOrEmpty(d.id)) continue;
+
+                    DroneProgressEntry entry = null;
+                    for (int j = 0; j < YG2.saves.droneProgress.Count; j++)
+                    {
+                        var e = YG2.saves.droneProgress[j];
+                        if (e != null && e.id == d.id)
+                        {
+                            entry = e;
+                            break;
+                        }
+                    }
+
+                    if (entry == null)
+                    {
+                        entry = new DroneProgressEntry { id = d.id, unlocked = true, level = 1, masteryLevel = 0 };
+                        YG2.saves.droneProgress.Add(entry);
+                    }
+                    else
+                    {
+                        entry.unlocked = true;
+                        if (entry.level < 1) entry.level = 1;
+                    }
+                    EventBus.Publish(new DroneUnlockedEvent { DroneId = d.id });
+                }
+            }
+
+            if (string.IsNullOrEmpty(YG2.saves.equippedDroneId))
+            {
+                YG2.saves.equippedDroneId = DroneService.StarterDroneId;
+                EventBus.Publish(new DroneEquippedChangedEvent { DroneId = YG2.saves.equippedDroneId });
+            }
+
+            Drones?.SyncFromSaves(saveIfChanged: false);
+            GameBootstrapper.Instance?.Platform?.SaveProgress(true);
+            EventBus.Publish(new DroneStateChangedEvent { DroneId = YG2.saves.equippedDroneId });
+            Debug.Log("[Debug] Unlocked all drones (including Daily Reward drone Volta).");
+        }
+
+        [ContextMenu("Hulls/Equip Hull_Walker_Strider (Test)")]
+        private void ContextEquipStrider() => DebugEquipHullById("Hull_Walker_Strider_Mythic");
+
+        [ContextMenu("Hulls/Equip Hull_Walker_Arachnid (Test)")]
+        private void ContextEquipArachnid() => DebugEquipHullById("Hull_Walker_Arachnid_Mythic");
+
+        [ContextMenu("Hulls/Equip Hull_Walker_Colossus (Test)")]
+        private void ContextEquipColossus() => DebugEquipHullById("Hull_Walker_Colossus_Mythic");
+
+        [ContextMenu("Hulls/Equip Hull_Hover_Dart (Test)")]
+        private void ContextEquipDart() => DebugEquipHullById("Hull_Hover_Dart_Mythic");
+
+        [ContextMenu("Hulls/Equip Hull_Hover_Manta (Test)")]
+        private void ContextEquipManta() => DebugEquipHullById("Hull_Hover_Manta_Mythic");
+
+        [ContextMenu("Hulls/Equip Hull_Hover_Aegis (Test)")]
+        private void ContextEquipAegis() => DebugEquipHullById("Hull_Hover_Aegis_Mythic");
+
+        [ContextMenu("Hulls/Reset Equipped Hull to Default (Test)")]
+        private void ContextResetHullToDefault()
+        {
+            if (YG2.saves != null)
+            {
+                YG2.saves.equippedHullId = "";
+                GameBootstrapper.Instance?.Platform?.SaveProgress(true);
+            }
+            DebugEquipHullById(catalog != null && catalog.defaultHull != null ? catalog.defaultHull.partId : "");
+        }
+
+        [ContextMenu("Turrets/Equip Turret_TwinSync (Mythic Test)")]
+        private void ContextEquipTwinSyncMythic() => DebugEquipTurretById("Turret_TwinSync_Mythic");
+
+        [ContextMenu("Turrets/Equip Turret_TwinSync (Rare Test)")]
+        private void ContextEquipTwinSyncRare() => DebugEquipTurretById("Turret_TwinSync_Rare");
+
+        [ContextMenu("Turrets/Equip Turret_PulseCore (Mythic Test)")]
+        private void ContextEquipPulseCoreMythic() => DebugEquipTurretById("Turret_PulseCore_Mythic");
+
+        [ContextMenu("Turrets/Equip Turret_PulseCore (Rare Test)")]
+        private void ContextEquipPulseCoreRare() => DebugEquipTurretById("Turret_PulseCore_Rare");
+
+        [ContextMenu("Turrets/Equip Turret_Orbital (Mythic Test)")]
+        private void ContextEquipOrbitalMythic() => DebugEquipTurretById("Turret_Orbital_Mythic");
+
+        [ContextMenu("Turrets/Equip Turret_Orbital (Rare Test)")]
+        private void ContextEquipOrbitalRare() => DebugEquipTurretById("Turret_Orbital_Rare");
+
+        [ContextMenu("Turrets/Reset Equipped Turret to Default (Test)")]
+        private void ContextResetTurretToDefault() => DebugEquipTurretById(catalog != null && catalog.defaultTurret != null ? catalog.defaultTurret.partId : "");
+
+        [ContextMenu("Weapons/Equip Barrel_Plasma_Pulse (Mythic Test)")]
+        private void ContextEquipPlasmaPulseMythic() => DebugEquipWeaponById("Barrel_Plasma_Pulse_Mythic");
+        [ContextMenu("Weapons/Equip Barrel_Plasma_Mortar (Mythic Test)")]
+        private void ContextEquipPlasmaMortarMythic() => DebugEquipWeaponById("Barrel_Plasma_Mortar_Mythic");
+        [ContextMenu("Weapons/Equip Barrel_Plasma_Arc (Mythic Test)")]
+        private void ContextEquipPlasmaArcMythic() => DebugEquipWeaponById("Barrel_Plasma_Arc_Mythic");
+
+        [ContextMenu("Weapons/Equip Barrel_Rocket_Swarm (Mythic Test)")]
+        private void ContextEquipRocketSwarmMythic() => DebugEquipWeaponById("Barrel_Rocket_Swarm_Mythic");
+        [ContextMenu("Weapons/Equip Barrel_Rocket_Hunter (Mythic Test)")]
+        private void ContextEquipRocketHunterMythic() => DebugEquipWeaponById("Barrel_Rocket_Hunter_Mythic");
+        [ContextMenu("Weapons/Equip Barrel_Rocket_Salvo (Mythic Test)")]
+        private void ContextEquipRocketSalvoMythic() => DebugEquipWeaponById("Barrel_Rocket_Salvo_Mythic");
+
+        [ContextMenu("Weapons/Equip Barrel_Laser_Beam (Mythic Test)")]
+        private void ContextEquipLaserBeamMythic() => DebugEquipWeaponById("Barrel_Laser_Beam_Mythic");
+        [ContextMenu("Weapons/Equip Barrel_Laser_Burst (Mythic Test)")]
+        private void ContextEquipLaserBurstMythic() => DebugEquipWeaponById("Barrel_Laser_Burst_Mythic");
+        [ContextMenu("Weapons/Equip Barrel_Laser_Prism (Mythic Test)")]
+        private void ContextEquipLaserPrismMythic() => DebugEquipWeaponById("Barrel_Laser_Prism_Mythic");
+
+        [ContextMenu("Weapons/Reset Equipped Weapon to Default (Test)")]
+        private void ContextResetWeaponToDefault() => DebugEquipWeaponById(catalog != null && catalog.defaultWeapon != null ? catalog.defaultWeapon.partId : "");
+
+        private void DebugEquipWeaponById(string weaponId)
+        {
+            if (catalog == null) return;
+            TankWeaponData weapon = string.IsNullOrEmpty(weaponId)
+                ? catalog.defaultWeapon
+                : catalog.FindWeaponByIdOrArchetype(weaponId);
+            if (weapon == null)
+            {
+                Debug.LogWarning($"[Debug] Weapon '{weaponId}' not found in catalog. Run Tools/TS2/Setup New Weapons Catalog first.");
+                return;
+            }
+
+            if (TankAssembler != null && playerTankRoot != null && playerTankRoot.gameObject.activeSelf)
+            {
+                TankAssembler.Assemble(TankAssembler.HullData ?? catalog.defaultHull, TankAssembler.TurretData ?? catalog.defaultTurret, weapon, Skins.ActiveSkin, Skins.CustomColor);
+                Mythic?.RefreshEquippedMythics();
+                _newWeaponsRig.ResetWeaponState();
+                RebuildStats();
+                EventBus.Publish(new PartsUpdatedEvent());
+            }
+            Debug.Log($"[Debug] Equipped weapon: {weapon.partId} ({weapon.branch} / {weapon.fireArchetype}, mythic={weapon.mythicAbility})");
+        }
+
+        private void DebugEquipTurretById(string turretId)
+        {
+            if (catalog == null) return;
+            TankTurretData turret = string.IsNullOrEmpty(turretId)
+                ? catalog.defaultTurret
+                : catalog.FindTurretByIdOrArchetype(turretId);
+            if (turret == null)
+            {
+                Debug.LogWarning($"[Debug] Turret '{turretId}' not found in catalog. Run Tools/TS2/Setup New Turrets Catalog first.");
+                return;
+            }
+
+            if (hangarPodium != null)
+            {
+                hangarPodium.PreviewEquippedTurret(turret, Skins);
+            }
+
+            if (TankAssembler != null && playerTankRoot != null && playerTankRoot.gameObject.activeSelf)
+            {
+                TankAssembler.Assemble(TankAssembler.HullData ?? catalog.defaultHull, turret, TankAssembler.WeaponData ?? catalog.defaultWeapon, Skins.ActiveSkin, Skins.CustomColor);
+                Mythic?.RefreshEquippedMythics();
+                RebuildStats();
+                EventBus.Publish(new PartsUpdatedEvent());
+            }
+            Debug.Log($"[Debug] Equipped turret: {turret.partId} ({turret.branch} / {turret.tacticalBehavior}, mythic={turret.mythicAbility})");
+        }
+
+        private void DebugEquipHullById(string hullId)
+        {
+            if (catalog == null) return;
+            TankHullData hull = string.IsNullOrEmpty(hullId)
+                ? catalog.defaultHull
+                : catalog.FindHullByIdOrArchetype(hullId);
+            if (hull == null)
+            {
+                Debug.LogWarning($"[Debug] Hull '{hullId}' not found in catalog. Run Tools/TS2/Setup New Hulls Catalog first.");
+                return;
+            }
+
+            if (YG2.saves != null)
+            {
+                YG2.saves.equippedHullId = hull.partId;
+                GameBootstrapper.Instance?.Platform?.SaveProgress(true);
+            }
+
+            if (hangarPodium != null)
+            {
+                hangarPodium.RefreshEquippedHullFromSaves(Skins);
+            }
+
+            if (TankAssembler != null && playerTankRoot != null && playerTankRoot.gameObject.activeSelf)
+            {
+                TankAssembler.Assemble(hull, TankAssembler.TurretData ?? catalog.defaultTurret, TankAssembler.WeaponData ?? catalog.defaultWeapon, Skins.ActiveSkin, Skins.CustomColor);
+                TankMovement?.SetLocomotionType(TankAssembler.CurrentLocomotionType);
+                Mythic?.RefreshEquippedMythics();
+                RebuildStats();
+                PlayerHealth?.SetIncomingDamageMultiplier(1f);
+                EventBus.Publish(new PartsUpdatedEvent());
+            }
+            Debug.Log($"[Debug] Equipped hull: {hull.partId} ({hull.locomotionType})");
         }
 #endif
     }

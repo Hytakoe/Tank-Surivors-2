@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6518ff4f804f97640bbff88e9ec4bb9d, type: 3}
+  m_Name: Barrel_Laser_Burst_Epic
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.TankWeaponData
+  partId: Barrel_Laser_Burst_Epic
+  archetypeId: barrel_laser_burst
+  rarity: 3
+  branch: 8
+  title:
+    ru: "\u0418\u043C\u043F\u0443\u043B\u044C\u0441\u043D\u044B\u0439 \u043B\u0430\u0437\u0435\u0440"
+    en: Burst Laser
+    tr: Seri Lazer
+  description:
+    ru: "+34% \u0443\u0440\u043E\u043D\n\u041C\u0433\u043D\u043E\u0432\u0435\u043D\u043D\u0430\u044F
+      \u043E\u0447\u0435\u0440\u0435\u0434\u044C \u0438\u0437 3 \u043C\u0430\u0434\u0436\u0435\u043D\u0442\u0430-\u0438\u043C\u043F\u0443\u043B\u044C\u0441\u043E\u0432
+      (\u0432\u044B\u0441\u043E\u043A\u0438\u0439 \u043A\u0440\u0438\u0442)"
+    en: '+34% Damage
+
+      Instant 3-pulse magenta burst (high crit)'
+    tr: "+34% Hasar\nY\xFCksek kritikli anl\u0131k 3'l\xFC mor lazer"
+  icon: {fileID: 21300000, guid: cffa78f895fc2d8458134068b86b3413, type: 3}
+  prefab3D: {fileID: 5957479896455204546, guid: 59c6cfb8ac962c048b2adfb4b67de110, type: 3}
+  accentTint: {r: 1, g: 0.74, b: 0.96, a: 1}
+  mods:
+  - type: 4
+    value: 0.34
+    isPercent: 1
+  - type: 5
+    value: -0.1
+    isPercent: 1
+  - type: 9
+    value: 0.2
+    isPercent: 0
+  mythicAbility: 0
+  fireMode: 4
+  fireArchetype: 8
+  spreadAngleDeg: 14
+  recoilDistance: 0.07
+  rotarySpinSpeed: 720
+  activeCooldown: 10
+  activeDuration: 10
+  projectilePrefabOverride: {fileID: 0}
+  allowBarrelSkin3DOverlays: 1
+  barrelSkinOverlayScale: 0.95

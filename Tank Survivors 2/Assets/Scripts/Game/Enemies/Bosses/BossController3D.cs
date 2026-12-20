@@ -28,7 +28,7 @@ namespace Game.Enemies.Bosses
     /// - ArchitectCore: цикл из 3 паттернов (спиральный буллит-хелл, синхронный перекрёстный залп 4 RailBeam3D с телеграфом 1.1с, перегрузка кольца с окном уязвимости ×1.5).
     /// Zero-Allocation в игровом цикле.
     /// </summary>
-    public sealed class BossController3D : MonoBehaviour, ICombatTarget
+    public sealed class BossController3D : MonoBehaviour, ICombatTarget, IStatusEffectTarget
     {
         private const int MaxBeamCount = 4;
         private const float ObeliskBeamLength = 28f;
@@ -151,6 +151,7 @@ namespace Game.Enemies.Bosses
         private bool _isAlive;
         private bool _isDead;
         private bool _isDying;
+        private EnemyStatusState _status;
         private float _deathElapsed;
         private const float BossDeathDuration = 0.40f;
         private float _deathStartY;
@@ -235,6 +236,62 @@ namespace Game.Enemies.Bosses
         public float TargetHitRadius => _data != null ? _data.hitRadius : 2.4f;
         public float Hp => _hp;
         public float MaxHp => _maxHp;
+        public bool IsBossTarget => true;
+
+        public void ApplyBurn(float dps, float duration)
+        {
+            if (!_isAlive || _isDead) return;
+            _status.ApplyBurn(dps, duration);
+            _status.ForceRefreshVisualType(out bool changed);
+            if (changed) SyncStatusVisualTint();
+        }
+
+        public void ApplySlow(float speedMultiplier, float duration)
+        {
+            if (!_isAlive || _isDead) return;
+            _status.ApplySlow(speedMultiplier, duration);
+            _status.ForceRefreshVisualType(out bool changed);
+            if (changed) SyncStatusVisualTint();
+        }
+
+        public void ApplyFreeze(float duration)
+        {
+            if (!_isAlive || _isDead) return;
+            _status.ApplyFreeze(duration, isBoss: true, isMiniBoss: false);
+            _status.ForceRefreshVisualType(out bool changed);
+            if (changed) SyncStatusVisualTint();
+        }
+
+        public void ApplyShockStun(float duration)
+        {
+            if (!_isAlive || _isDead) return;
+            _status.ApplyShockStun(duration, isBoss: true);
+            _status.ForceRefreshVisualType(out bool changed);
+            if (changed) SyncStatusVisualTint();
+        }
+
+        public void ApplyVulnerability(float bonusPercent, float duration)
+        {
+            if (!_isAlive || _isDead) return;
+            bool wasVuln = _status.IsVulnerable;
+            _status.ApplyVulnerability(bonusPercent, duration);
+            if (!wasVuln && _status.IsVulnerable && !_isVulnerableOverload)
+            {
+                _hitFlash?.SetVulnerabilityTint(new Color(0.82f, 0.36f, 1f, 1f), 1.3f);
+            }
+        }
+
+        private void SyncStatusVisualTint()
+        {
+            if (_status.TryGetVisualTint(out Color col, out float intensity))
+            {
+                _hitFlash?.SetStatusTint(col, intensity, overrideVulnerability: false);
+            }
+            else
+            {
+                _hitFlash?.ClearStatusTint();
+            }
+        }
         public int AliveCoreCount
         {
             get
@@ -327,6 +384,7 @@ namespace Game.Enemies.Bosses
         {
             _activationGeneration++;
             CancelAllActiveHazards();
+            _status.Reset();
 
             _pools = pools;
             _grid = grid;
@@ -471,6 +529,29 @@ namespace Game.Enemies.Bosses
 
             _hitFlash?.TickFlash(dt);
 
+            _status.Tick(dt, out float burnDmg, out bool statusVisualChanged);
+            if (!_status.IsVulnerable && !_isVulnerableOverload)
+            {
+                _hitFlash?.ClearVulnerabilityTint();
+            }
+            if (statusVisualChanged)
+            {
+                SyncStatusVisualTint();
+            }
+            if (burnDmg > 0f)
+            {
+                HitSparkPool3D sparks = RunSessionController.Instance != null ? RunSessionController.Instance.HitSparkPool : null;
+                sparks?.SpawnColoredHit(
+                    transform.position + Vector3.up * 1.15f,
+                    Vector3.down,
+                    new Color(1f, 0.46f, 0.08f, 1f),
+                    new Color(1f, 0.82f, 0.22f, 1f),
+                    3,
+                    0.95f);
+                ApplyDamage(burnDmg, false);
+                if (!_isAlive || _isDead) return;
+            }
+
             BossPhaseConfig phase = GetCurrentPhaseConfig();
             Vector3 myPos = transform.position;
             Vector3 playerPos = _player.transform.position;
@@ -537,7 +618,7 @@ namespace Game.Enemies.Bosses
             float maxEnrageSpd = _data.maxEnrageSpeedMultiplier > 1f ? _data.maxEnrageSpeedMultiplier : 2.6f;
             float deadlySpd = _data.deadlyEnrageSpeedMultiplier > 1f ? _data.deadlyEnrageSpeedMultiplier : 3.2f;
             float enrageSpeedMult = _isDeadlyEnraged ? deadlySpd : Mathf.Lerp(1f, maxEnrageSpd, _enrageProgress);
-            float speed = _data.moveSpeed * Mathf.Max(0.8f, phase.speedMultiplier) * enrageSpeedMult * _externalSpeedMultiplier;
+            float speed = _data.moveSpeed * Mathf.Max(0.8f, phase.speedMultiplier) * enrageSpeedMult * _externalSpeedMultiplier * _status.EffectiveSpeedMultiplier;
             float minPlayerDist = _player.HullRadius + TargetHitRadius;
             float stopDist = _isDeadlyEnraged ? minPlayerDist : 7.5f;
             bool isAdvancing = dist > stopDist;
@@ -608,7 +689,7 @@ namespace Game.Enemies.Bosses
             if (dist <= TargetHitRadius + 1.2f && _contactTimer <= 0f)
             {
                 _contactTimer = 0.7f;
-                _player.TakeDamage(_data.contactDamage * GetDamageMultiplier());
+                _player.TakeDamage(_data.contactDamage * GetDamageMultiplier(), transform.position);
             }
 
             // Обновление визуальной вспышки щитов/ядер без аллокаций
@@ -773,7 +854,7 @@ namespace Game.Enemies.Bosses
                         d.y = 0f;
                         if (d.sqrMagnitude <= 2.85f * 2.85f)
                         {
-                            _player.TakeDamage(_data.projectileDamage * 1.25f * GetDamageMultiplier());
+                            _player.TakeDamage(_data.projectileDamage * 1.25f * GetDamageMultiplier(), pos);
                         }
                     });
                     TrackTelegraphZone(tz);
@@ -1003,7 +1084,7 @@ namespace Game.Enemies.Bosses
                 float perpZ = pz - dir.z * proj;
                 if (perpX * perpX + perpZ * perpZ <= hitRadiusSq)
                 {
-                    _player.TakeDamage(dmg);
+                    _player.TakeDamage(dmg, origin);
                     return;
                 }
             }
@@ -1054,8 +1135,11 @@ namespace Game.Enemies.Bosses
                     if (Mathf.Abs(playerDist - currentRadius) <= LeviathanCryoRingThickness + _player.HullRadius * 0.4f)
                     {
                         _cryoRingHitPlayer = true;
-                        _player.TakeDamage(_data.projectileDamage * 0.9f * GetDamageMultiplier());
-                        _player.ApplySlow(LeviathanCryoSlowMultiplier, LeviathanCryoSlowDuration);
+                        bool dealt = _player.TakeDamage(_data.projectileDamage * 0.9f * GetDamageMultiplier(), _cryoRingOrigin);
+                        if (dealt)
+                        {
+                            _player.ApplySlow(LeviathanCryoSlowMultiplier, LeviathanCryoSlowDuration);
+                        }
                     }
                 }
 
@@ -1220,7 +1304,7 @@ namespace Game.Enemies.Bosses
                     if (Mathf.Abs(playerDist - currentRadius) <= SwarmAcidWaveThickness + _player.HullRadius * 0.4f)
                     {
                         _acidWaveHitPlayer = true;
-                        _player.TakeDamage(_data.projectileDamage * 1.15f * GetDamageMultiplier());
+                        _player.TakeDamage(_data.projectileDamage * 1.15f * GetDamageMultiplier(), _acidWaveOrigin);
                     }
                 }
 
@@ -1572,7 +1656,7 @@ namespace Game.Enemies.Bosses
                 float perpZ = pz - dir.z * proj;
                 if (perpX * perpX + perpZ * perpZ <= hitRadiusSq)
                 {
-                    _player.TakeDamage(dmg);
+                    _player.TakeDamage(dmg, origin);
                     return;
                 }
             }
@@ -1657,6 +1741,10 @@ namespace Game.Enemies.Bosses
             {
                 amount *= ArchitectOverloadVulnerabilityMult;
             }
+            if (_status.IsVulnerable)
+            {
+                amount *= _status.VulnerabilityMultiplier;
+            }
             _hp -= amount;
             _hitFlash?.TriggerFlash(isCrit);
             GameBootstrapper.Instance?.Audio?.PlayHitMarker();
@@ -1732,7 +1820,7 @@ namespace Game.Enemies.Bosses
                                 GameBootstrapper.Instance?.Audio?.PlayExplosion();
                                 Vector3 d = _player.transform.position - pos;
                                 d.y = 0f;
-                                if (d.sqrMagnitude <= 3.2f * 3.2f) _player.TakeDamage(_data.projectileDamage * 1.35f * GetDamageMultiplier());
+                                if (d.sqrMagnitude <= 3.2f * 3.2f) _player.TakeDamage(_data.projectileDamage * 1.35f * GetDamageMultiplier(), pos);
                             });
                             TrackTelegraphZone(tz);
                         }
@@ -1759,7 +1847,7 @@ namespace Game.Enemies.Bosses
                             {
                                 Vector3 d = _player.transform.position - pos;
                                 d.y = 0f;
-                                if (d.sqrMagnitude <= 2.5f * 2.5f) _player.TakeDamage(_data.projectileDamage * 1.4f * GetDamageMultiplier());
+                                if (d.sqrMagnitude <= 2.5f * 2.5f) _player.TakeDamage(_data.projectileDamage * 1.4f * GetDamageMultiplier(), start);
                             }
                         });
                         TrackTelegraphZone(tz);
@@ -1780,8 +1868,11 @@ namespace Game.Enemies.Bosses
                             d.y = 0f;
                             if (d.sqrMagnitude <= 9.5f * 9.5f)
                             {
-                                _player.TakeDamage(_data.projectileDamage * GetDamageMultiplier());
-                                _playerMovement?.ApplyFrostSlow(2.5f, 0.55f);
+                                bool dealt = _player.TakeDamage(_data.projectileDamage * GetDamageMultiplier(), pos);
+                                if (dealt)
+                                {
+                                    _playerMovement?.ApplyFrostSlow(2.5f, 0.55f);
+                                }
                             }
                         });
                         TrackTelegraphZone(tz);
@@ -1895,9 +1986,11 @@ namespace Game.Enemies.Bosses
             if (!_isAlive || _isDead) return;
             _activationGeneration++;
             CancelAllActiveHazards();
+            _status.Reset();
             _cryoRingActive = false;
             _acidWaveActive = false;
             _isVulnerableOverload = false;
+            _hitFlash?.ClearStatusTint();
             _hitFlash?.ClearVulnerabilityTint();
             _burstShotsRemaining = 0;
             _isAlive = false;
@@ -1974,6 +2067,7 @@ namespace Game.Enemies.Bosses
         {
             _activationGeneration++;
             CancelAllActiveHazards();
+            _status.Reset();
             _cryoRingActive = false;
             _acidWaveActive = false;
             _isVulnerableOverload = false;
@@ -2059,6 +2153,7 @@ namespace Game.Enemies.Bosses
 
         private void OnDisable()
         {
+            _status.Reset();
             _isAlive = false;
             if (_combatTargetId >= 0)
             {

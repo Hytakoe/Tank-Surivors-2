@@ -58,6 +58,9 @@ namespace Game.Tank
         private bool _hasCustomColorOverride;
         private Color _customColorOverride = Color.white;
         private Color _resolvedBaseTint = Color.white;
+        private Rarity? _hullRarityOverride;
+        private Rarity? _turretRarityOverride;
+        private Rarity? _weaponRarityOverride;
 
         public TankHullData HullData { get; private set; }
         public TankTurretData TurretData { get; private set; }
@@ -66,8 +69,13 @@ namespace Game.Tank
         public Color ResolvedBaseTint => _resolvedBaseTint;
 
         public Transform HullRoot => _hullInstance != null ? _hullInstance.transform : transform;
+        public WalkerLegAnimator3D WalkerAnimator { get; private set; }
+        public TacticalTurretAnimator3D TacticalTurretAnimator { get; private set; }
+        public HullLocomotionType CurrentLocomotionType => HullData != null ? HullData.locomotionType : HullLocomotionType.Tracked;
         public Transform SocketTurret { get; private set; }
         public Transform SocketWeapon { get; private set; }
+        public Transform SocketSkinTurretTop { get; private set; }
+        public Transform SocketSkinTurretRear { get; private set; }
         public Transform SocketAuxTurret { get; private set; }
         public Transform SocketMineDrop { get; private set; }
         public Transform AuxTurretInstanceTransform => _auxTurretInstance != null ? _auxTurretInstance.transform : null;
@@ -131,12 +139,27 @@ namespace Game.Tank
                     SocketAuxTurret = FindChildRecursive(_hullInstance.transform, "Socket_AuxTurret");
                     SocketMineDrop = FindChildRecursive(_hullInstance.transform, "Socket_MineDrop");
 
+                    if (hull.locomotionType == HullLocomotionType.Walker)
+                    {
+                        WalkerAnimator = _hullInstance.GetComponent<WalkerLegAnimator3D>();
+                        if (WalkerAnimator == null)
+                        {
+                            WalkerAnimator = _hullInstance.AddComponent<WalkerLegAnimator3D>();
+                        }
+                        WalkerAnimator.Initialize(_hullInstance.transform);
+                    }
+                    else
+                    {
+                        WalkerAnimator = null;
+                    }
+
                     _hasHullBounds = ComputeLocalBounds(_hullInstance, out _hullLocalBounds);
                     CacheBaseRenderers(_hullInstance, _hullBaseRenderers);
                 }
                 else
                 {
                     _hullInstance = null;
+                    WalkerAnimator = null;
                     SocketTurret = null;
                     SocketAuxTurret = null;
                     SocketMineDrop = null;
@@ -158,15 +181,34 @@ namespace Game.Tank
                     _turretInstance.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
                     DisableColliderInVisual(_turretInstance);
 
-                    SocketWeapon = FindChildRecursive(_turretInstance.transform, "Socket_Weapon");
+                    SocketWeapon = FindChildByNameOrPrefix(_turretInstance.transform, "Socket_Weapon");
+                    SocketSkinTurretTop = FindChildByNameOrPrefix(_turretInstance.transform, "Socket_Skin_TurretTop");
+                    SocketSkinTurretRear = FindChildByNameOrPrefix(_turretInstance.transform, "Socket_Skin_TurretRear");
 
                     _hasTurretBounds = ComputeLocalBounds(_turretInstance, out _turretLocalBounds);
                     CacheBaseRenderers(_turretInstance, _turretBaseRenderers);
+
+                    if (turret.tacticalBehavior != TacticalTurretBehavior.None)
+                    {
+                        TacticalTurretAnimator = _turretInstance.GetComponent<TacticalTurretAnimator3D>();
+                        if (TacticalTurretAnimator == null)
+                        {
+                            TacticalTurretAnimator = _turretInstance.AddComponent<TacticalTurretAnimator3D>();
+                        }
+                        TacticalTurretAnimator.Initialize(_turretInstance.transform, turret.tacticalBehavior, _turretBaseRenderers);
+                    }
+                    else
+                    {
+                        TacticalTurretAnimator = null;
+                    }
                 }
                 else
                 {
                     _turretInstance = null;
                     SocketWeapon = null;
+                    SocketSkinTurretTop = null;
+                    SocketSkinTurretRear = null;
+                    TacticalTurretAnimator = null;
                 }
             }
 
@@ -249,13 +291,27 @@ namespace Game.Tank
             RefreshAllBaseTints(false);
         }
 
+        public void SetRarityOverrides(Rarity? hullRarity, Rarity? turretRarity, Rarity? weaponRarity)
+        {
+            _hullRarityOverride = hullRarity;
+            _turretRarityOverride = turretRarity;
+            _weaponRarityOverride = weaponRarity;
+            EnsureMpb();
+            RefreshAllBaseTints(false);
+        }
+
+        private Rarity GetEffectiveHullRarity() => _hullRarityOverride ?? (HullData != null ? HullData.rarity : Rarity.Common);
+        private Rarity GetEffectiveTurretRarity() => _turretRarityOverride ?? (TurretData != null ? TurretData.rarity : Rarity.Common);
+        private Rarity GetEffectiveWeaponRarity() => _weaponRarityOverride ?? (WeaponData != null ? WeaponData.rarity : Rarity.Common);
+
         public void SetHitFlash(bool active)
         {
             EnsureMpb();
             Color col = active ? Color.white : _resolvedBaseTint;
-            ApplyTintToRenderers(_hullBaseRenderers, col, HullData != null ? HullData.rarity : Rarity.Common, active);
-            ApplyTintToRenderers(_turretBaseRenderers, col, TurretData != null ? TurretData.rarity : Rarity.Common, active);
-            ApplyTintToRenderers(_weaponBaseRenderers, col, WeaponData != null ? WeaponData.rarity : Rarity.Common, active);
+            ApplyTintToRenderers(_hullBaseRenderers, col, GetEffectiveHullRarity(), active);
+            ApplyTintToRenderers(_turretBaseRenderers, col, GetEffectiveTurretRarity(), active);
+            SyncTacticalTurretSkinState(col, active);
+            ApplyTintToRenderers(_weaponBaseRenderers, col, GetEffectiveWeaponRarity(), active);
             if (_auxTurretInstance != null)
             {
                 ApplyTintToRenderers(_auxBaseRenderers, col, Rarity.Mythic, active);
@@ -274,9 +330,10 @@ namespace Game.Tank
                 : Color.white;
 
             Color col = flash ? Color.white : _resolvedBaseTint;
-            ApplyTintToRenderers(_hullBaseRenderers, col, HullData != null ? HullData.rarity : Rarity.Common, flash);
-            ApplyTintToRenderers(_turretBaseRenderers, col, TurretData != null ? TurretData.rarity : Rarity.Common, flash);
-            ApplyTintToRenderers(_weaponBaseRenderers, col, WeaponData != null ? WeaponData.rarity : Rarity.Common, flash);
+            ApplyTintToRenderers(_hullBaseRenderers, col, GetEffectiveHullRarity(), flash);
+            ApplyTintToRenderers(_turretBaseRenderers, col, GetEffectiveTurretRarity(), flash);
+            SyncTacticalTurretSkinState(col, flash);
+            ApplyTintToRenderers(_weaponBaseRenderers, col, GetEffectiveWeaponRarity(), flash);
             if (_auxTurretInstance != null)
             {
                 ApplyTintToRenderers(_auxBaseRenderers, col, Rarity.Mythic, flash);
@@ -287,6 +344,10 @@ namespace Game.Tank
         {
             ClearSkinList(_hullSkinAttachments);
             if (_currentSkin == null || _hullInstance == null || !_hasHullBounds) return;
+
+            // Вариант А: для шагоходов и ховеров не спавним гусеничные корпусные накладки скинов,
+            // чтобы избежать клиппинга с ногами и крыльями ховера (перекрас корпуса и ног сохраняется).
+            if (HullData != null && HullData.locomotionType != HullLocomotionType.Tracked) return;
 
             Transform parent = _hullInstance.transform;
             Vector3 bMin = _hullLocalBounds.min;
@@ -371,6 +432,7 @@ namespace Game.Tank
         {
             ClearSkinList(_turretSkinAttachments);
             if (_currentSkin == null || _turretInstance == null || !_hasTurretBounds) return;
+            if (TurretData != null && !TurretData.allowTurretSkin3DOverlays) return;
 
             Transform parent = _turretInstance.transform;
             Vector3 bMin = _turretLocalBounds.min;
@@ -378,16 +440,24 @@ namespace Game.Tank
             float turretWidth = bMax.x - bMin.x;
             float turretHalfX = Mathf.Max(Mathf.Abs(bMin.x), Mathf.Abs(bMax.x));
 
+            bool hasTopSocket = SocketSkinTurretTop != null;
+            Vector3 topSocketLocal = hasTopSocket ? parent.InverseTransformPoint(SocketSkinTurretTop.position) : Vector3.zero;
+            bool hasRearSocket = SocketSkinTurretRear != null;
+            Vector3 rearSocketLocal = hasRearSocket ? parent.InverseTransformPoint(SocketSkinTurretRear.position) : Vector3.zero;
+
             // 4) TurretCrown (крыша башни — дочерний объект Turret, вращается вместе с ней)
             TurretCrownFitSettings crown = _currentSkin.turretCrown;
             if (crown.prefab != null)
             {
-                float crownY = bMax.y + crown.topOffsetY;
+                Vector3 crownPos = hasTopSocket
+                    ? new Vector3(topSocketLocal.x, topSocketLocal.y + crown.topOffsetY, topSocketLocal.z + crown.forwardOffsetZ)
+                    : new Vector3(0f, bMax.y + crown.topOffsetY, crown.forwardOffsetZ);
+
                 SpawnAttachment(
                     crown.prefab,
                     "Skin_TurretCrown",
                     parent,
-                    new Vector3(0f, crownY, crown.forwardOffsetZ),
+                    crownPos,
                     Quaternion.identity,
                     Vector3.one,
                     _turretSkinAttachments);
@@ -400,8 +470,8 @@ namespace Game.Tank
                 if (rearOrSide.mode == TurretRearAttachmentMode.TwinSide)
                 {
                     float tx = Mathf.Max(turretHalfX * rearOrSide.xWidthFactor, rearOrSide.minAbsX);
-                    float tz = bMin.z + rearOrSide.rearInsetZ;
-                    float ty = bMax.y + rearOrSide.topOffsetY;
+                    float tz = (hasRearSocket ? rearSocketLocal.z : bMin.z) + rearOrSide.rearInsetZ;
+                    float ty = hasRearSocket ? rearSocketLocal.y : (bMax.y + rearOrSide.topOffsetY);
 
                     // Конверсия Blender Euler((0, sgn*leanOut, -sgn*yaw), 'XYZ') -> Unity Quaternion:
                     // R_y(-blenderRz) * R_z(blenderRy) * R_x(blenderRx)
@@ -435,8 +505,10 @@ namespace Game.Tank
                     float wFactor = rearOrSide.widthFactor > 0.001f ? rearOrSide.widthFactor : 0.82f;
                     float minSX = rearOrSide.minScaleX > 0.001f ? rearOrSide.minScaleX : 0.75f;
                     float sx = Mathf.Max(minSX, (turretWidth * wFactor) / baseW);
-                    float tz = bMin.z + rearOrSide.rearInsetZ;
-                    float ty = Mathf.Max(bMax.y + rearOrSide.topOffsetY, rearOrSide.minHeightY);
+                    float tz = (hasRearSocket ? rearSocketLocal.z : bMin.z) + rearOrSide.rearInsetZ;
+                    float ty = hasRearSocket
+                        ? Mathf.Max(rearSocketLocal.y, rearOrSide.minHeightY)
+                        : Mathf.Max(bMax.y + rearOrSide.topOffsetY, rearOrSide.minHeightY);
 
                     SpawnAttachment(
                         rearOrSide.prefab,
@@ -454,6 +526,7 @@ namespace Game.Tank
         {
             ClearSkinList(_weaponSkinAttachments);
             if (_currentSkin == null || _weaponInstance == null || !_hasWeaponBounds) return;
+            if (WeaponData != null && !WeaponData.allowBarrelSkin3DOverlays) return;
 
             // 6) BarrelShroud (дочерний объект Weapon — вращается и двигается вместе с узлом ствола)
             BarrelShroudFitSettings shroud = _currentSkin.barrelShroud;
@@ -466,8 +539,9 @@ namespace Game.Tank
             float barrelW = Mathf.Max(Mathf.Abs(_weaponLocalBounds.min.x), Mathf.Abs(_weaponLocalBounds.max.x)) * 2f;
             float barrelMaxY = _weaponLocalBounds.max.y;
 
-            float scaleX = (barrelW + shroud.widthPadding) / baseW;
-            float scaleY = Mathf.Max(minSY, (barrelMaxY + shroud.heightPadding) / baseH);
+            float overlayMult = WeaponData != null && WeaponData.barrelSkinOverlayScale > 0.05f ? WeaponData.barrelSkinOverlayScale : 1f;
+            float scaleX = Mathf.Clamp((barrelW + shroud.widthPadding) / baseW, 0.7f, 2.2f) * overlayMult;
+            float scaleY = Mathf.Clamp(Mathf.Max(minSY, (barrelMaxY + shroud.heightPadding) / baseH), 0.7f, 2.0f) * overlayMult;
 
             SpawnAttachment(
                 shroud.prefab,
@@ -475,7 +549,7 @@ namespace Game.Tank
                 _weaponInstance.transform,
                 new Vector3(0f, 0f, shroud.forwardOffsetZ),
                 Quaternion.identity,
-                new Vector3(scaleX, scaleY, 1f),
+                new Vector3(scaleX, scaleY, overlayMult),
                 _weaponSkinAttachments);
         }
 
@@ -627,20 +701,31 @@ namespace Game.Tank
             return flash.transform;
         }
 
+        private void SyncTacticalTurretSkinState(Color baseTint, bool flash)
+        {
+            if (TacticalTurretAnimator == null) return;
+            Rarity rarity = GetEffectiveTurretRarity();
+            Color emission = flash ? Color.white * 2.2f : RarityStyles.GetEmissionHdrColor(rarity);
+            float skinBlend = ComputeSkinBlend(baseTint, flash);
+            TacticalTurretAnimator.SyncSkinState(baseTint, emission, skinBlend, flash);
+        }
+
+        private float ComputeSkinBlend(Color baseTint, bool flash)
+        {
+            if (flash || _currentSkin == null) return 0f;
+            bool isDefaultWhite = _currentSkin.unlockType == SkinUnlockType.DefaultFree &&
+                                  !_currentSkin.isCustomColor &&
+                                  !_currentSkin.Has3DAttachments &&
+                                  Mathf.Abs(baseTint.r - 1f) < 0.01f &&
+                                  Mathf.Abs(baseTint.g - 1f) < 0.01f &&
+                                  Mathf.Abs(baseTint.b - 1f) < 0.01f;
+            return isDefaultWhite ? 0f : 1f;
+        }
+
         private void ApplyTintToRenderers(List<Renderer> renderers, Color baseTint, Rarity rarity, bool flash)
         {
             Color emission = flash ? Color.white * 2.2f : RarityStyles.GetEmissionHdrColor(rarity);
-            float skinBlend = 0f;
-            if (!flash && _currentSkin != null)
-            {
-                bool isDefaultWhite = _currentSkin.unlockType == SkinUnlockType.DefaultFree &&
-                                      !_currentSkin.isCustomColor &&
-                                      !_currentSkin.Has3DAttachments &&
-                                      Mathf.Abs(baseTint.r - 1f) < 0.01f &&
-                                      Mathf.Abs(baseTint.g - 1f) < 0.01f &&
-                                      Mathf.Abs(baseTint.b - 1f) < 0.01f;
-                skinBlend = isDefaultWhite ? 0f : 1f;
-            }
+            float skinBlend = ComputeSkinBlend(baseTint, flash);
 
             float hitFlash = flash ? 1f : 0f;
             for (int i = 0; i < renderers.Count; i++)
@@ -672,6 +757,21 @@ namespace Game.Tank
                 }
             }
             _colliderScratch.Clear();
+        }
+
+        private static Transform FindChildByNameOrPrefix(Transform root, string targetName)
+        {
+            if (root == null) return null;
+            for (int i = 0; i < root.childCount; i++)
+            {
+                Transform c = root.GetChild(i);
+                string n = c.name;
+                if (n == targetName || (n.StartsWith(targetName, System.StringComparison.Ordinal) && n.Length > targetName.Length && n[targetName.Length] == '.'))
+                    return c;
+                Transform nested = FindChildByNameOrPrefix(c, targetName);
+                if (nested != null) return nested;
+            }
+            return null;
         }
 
         private static Transform FindChildRecursive(Transform root, string targetName)

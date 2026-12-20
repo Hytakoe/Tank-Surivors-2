@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6518ff4f804f97640bbff88e9ec4bb9d, type: 3}
+  m_Name: Barrel_Laser_Prism_Common
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.TankWeaponData
+  partId: Barrel_Laser_Prism_Common
+  archetypeId: barrel_laser_prism
+  rarity: 0
+  branch: 8
+  title:
+    ru: "\u041F\u0440\u0438\u0437\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0430\u044F
+      \u043F\u0443\u0448\u043A\u0430"
+    en: Prism Cannon
+    tr: Prizma Topu
+  description:
+    ru: "+20% \u0443\u0440\u043E\u043D\n\u0426\u0438\u0430\u043D-\u043B\u0443\u0447,
+      \u0440\u0430\u0441\u0449\u0435\u043F\u043B\u044F\u044E\u0449\u0438\u0439\u0441\u044F
+      \u043D\u0430 2 \u0432\u0442\u043E\u0440\u0438\u0447\u043D\u044B\u0445 \u043B\u0443\u0447\u0430"
+    en: '+20% Damage
+
+      Cyan beam splitting into 2 secondary beams'
+    tr: "+20% Hasar\n2 ikincil \u0131\u015F\u0131na b\xF6l\xFCnen camg\xF6be\u011Fi
+      \u0131\u015F\u0131n"
+  icon: {fileID: 21300000, guid: cffa78f895fc2d8458134068b86b3413, type: 3}
+  prefab3D: {fileID: 542928093784399683, guid: c5ae87684521047438ad1821c423d553, type: 3}
+  accentTint: {r: 0.82, g: 0.98, b: 1, a: 1}
+  mods:
+  - type: 4
+    value: 0.2
+    isPercent: 1
+  - type: 9
+    value: 0.05
+    isPercent: 0
+  mythicAbility: 0
+  fireMode: 4
+  fireArchetype: 9
+  spreadAngleDeg: 14
+  recoilDistance: 0.05
+  rotarySpinSpeed: 720
+  activeCooldown: 10
+  activeDuration: 10
+  projectilePrefabOverride: {fileID: 0}
+  allowBarrelSkin3DOverlays: 0
+  barrelSkinOverlayScale: 1

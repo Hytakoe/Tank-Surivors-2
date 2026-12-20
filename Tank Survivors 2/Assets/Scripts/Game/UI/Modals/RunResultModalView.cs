@@ -1,8 +1,11 @@
 using Game.Core;
+using Game.Data;
 using Game.Meta;
 using Game.UI.Common;
+using Game.UI.Hangar;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Game.UI.Modals
 {
@@ -20,6 +23,18 @@ namespace Game.UI.Modals
         private TMP_Text _recordPillLabel;
         private GameObject _challengeBanner;
         private TMP_Text _challengeBannerLabel;
+        private GameObject _droneQuoteBlock;
+        private Image _droneQuoteBorderImg;
+        private BeveledBorder _droneQuoteBorder;
+        private Image _droneAvatarFrame;
+        private Image _droneAvatarImg;
+        private TMP_Text _droneNameLabel;
+        private TMP_Text _droneLineLabel;
+        private string _lastQuotedDroneId = string.Empty;
+        private int _lastVictoryLineIndex = -1;
+        private int _lastDefeatLineIndex = -1;
+        private string _cachedDroneLineText = string.Empty;
+        private bool _hasCachedLineForCurrentShow;
 
         private UnityEngine.UI.Button _reviveAdBtn;
         private TMP_Text _reviveAdLabel;
@@ -90,6 +105,54 @@ namespace Game.UI.Modals
             UIThemeConfig.StretchFull(_challengeBannerLabel.rectTransform, 46f, 4f, 14f, 4f);
             _challengeBanner.SetActive(false);
 
+            // Компактный блок реплики экипированного дрона
+            var quote = UIThemeConfig.CreatePanel(rt, "DroneQuoteBlock", new Color(0.08f, 0.11f, 0.19f, 0.96f), UIThemeConfig.TacticalCyan, false);
+            _droneQuoteBlock = quote.gameObject;
+            _droneQuoteBorderImg = quote;
+            _droneQuoteBorder = quote.GetComponent<BeveledBorder>();
+            var dqRt = quote.rectTransform;
+            dqRt.anchorMin = new Vector2(0.06f, 1f);
+            dqRt.anchorMax = new Vector2(0.94f, 1f);
+            dqRt.pivot = new Vector2(0.5f, 1f);
+            dqRt.anchoredPosition = new Vector2(0f, -280f);
+            dqRt.sizeDelta = new Vector2(0f, 144f);
+
+            var avFrame = UIThemeConfig.CreatePanel(dqRt, "AvatarFrame", new Color(0.06f, 0.09f, 0.15f, 1f), UIThemeConfig.TacticalCyan, false);
+            _droneAvatarFrame = avFrame;
+            var afRt = avFrame.rectTransform;
+            afRt.anchorMin = new Vector2(0f, 0.5f);
+            afRt.anchorMax = new Vector2(0f, 0.5f);
+            afRt.pivot = new Vector2(0f, 0.5f);
+            afRt.anchoredPosition = new Vector2(12f, 0f);
+            afRt.sizeDelta = new Vector2(124f, 124f);
+
+            var avGo = new GameObject("Avatar", typeof(RectTransform), typeof(Image));
+            avGo.transform.SetParent(avFrame.transform, false);
+            _droneAvatarImg = avGo.GetComponent<Image>();
+            _droneAvatarImg.preserveAspect = true;
+            _droneAvatarImg.raycastTarget = false;
+            UIThemeConfig.StretchFull(_droneAvatarImg.rectTransform, 3f, 3f, 3f, 3f);
+
+            _droneNameLabel = UIThemeConfig.CreateText(dqRt, "DroneName", "", 20f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _droneNameLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            _droneNameLabel.enableAutoSizing = true;
+            _droneNameLabel.fontSizeMin = 13f;
+            _droneNameLabel.fontSizeMax = 21f;
+            _droneNameLabel.rectTransform.anchorMin = new Vector2(0f, 0.68f);
+            _droneNameLabel.rectTransform.anchorMax = new Vector2(1f, 0.94f);
+            _droneNameLabel.rectTransform.offsetMin = new Vector2(150f, 0f);
+            _droneNameLabel.rectTransform.offsetMax = new Vector2(-14f, 0f);
+
+            _droneLineLabel = UIThemeConfig.CreateText(dqRt, "DroneLine", "", 17f, UIThemeConfig.TextPrimary, TextAlignmentOptions.TopLeft, false);
+            _droneLineLabel.enableAutoSizing = true;
+            _droneLineLabel.fontSizeMin = 12f;
+            _droneLineLabel.fontSizeMax = 17f;
+            _droneLineLabel.rectTransform.anchorMin = new Vector2(0f, 0.08f);
+            _droneLineLabel.rectTransform.anchorMax = new Vector2(1f, 0.68f);
+            _droneLineLabel.rectTransform.offsetMin = new Vector2(150f, 0f);
+            _droneLineLabel.rectTransform.offsetMax = new Vector2(-14f, 0f);
+            _droneQuoteBlock.SetActive(false);
+
             // Графический бейдж НОВЫЙ РЕКОРД со спрайтом звезды
             var rec = UIThemeConfig.CreatePanel(rt, "NewRecordPill", UIThemeConfig.ScrapBadgeBg, UIThemeConfig.ActionAmber, false, true);
             _recordPill = rec.gameObject;
@@ -152,6 +215,7 @@ namespace Game.UI.Modals
         public void ShowReviveOffer()
         {
             _isReviveMode = true;
+            _hasCachedLineForCurrentShow = false;
             _reviveAdBtn.gameObject.SetActive(true);
             _doubleScrapAdBtn.gameObject.SetActive(false);
             _retryBtn.gameObject.SetActive(false);
@@ -163,6 +227,7 @@ namespace Game.UI.Modals
         {
             _isReviveMode = false;
             _isVictory = victory;
+            _hasCachedLineForCurrentShow = false;
             _reviveAdBtn.gameObject.SetActive(false);
             var run = RunSessionController.Instance;
             bool showDouble = run != null && !run.DoubleScrapClaimedThisRun && run.RunScrapEarned > 0;
@@ -187,30 +252,85 @@ namespace Game.UI.Modals
 
             int min = Mathf.FloorToInt(run.RunTime) / 60;
             int sec = Mathf.FloorToInt(run.RunTime) % 60;
+            string rewardLine = $"<color=#CC7705>{LocalizationService.T("scrap_label_only")} +{run.RunScrapEarned}</color>";
+            if (run.RunDroneShardsEarned > 0)
+            {
+                rewardLine += $"   /   <color=#B89CFF>{LocalizationService.Format("drones_result_shards", run.RunDroneShardsEarned)}</color>";
+            }
             UIThemeConfig.SetDualText(_statsText,
                 $"{min:00}:{sec:00}   /   {LocalizationService.Format("hud_level", run.RunLevel)}\n" +
                 $"{LocalizationService.Format("hud_kills", run.Kills)}   /   {LocalizationService.Format("hud_score", run.Score)}\n" +
-                $"<color=#CC7705>{LocalizationService.T("scrap_label_only")} +{run.RunScrapEarned}</color>");
+                rewardLine);
 
             bool showChallengeBanner = !_isReviveMode &&
                                        _isVictory &&
                                        !string.IsNullOrEmpty(run.LastRunCompletedChallengeId) &&
                                        SpecialChallengeService.TryGetById(run.LastRunCompletedChallengeId, out SpecialChallengeDefinition chDef);
 
+            DroneData equippedDrone = !_isReviveMode ? run.Drones?.GetEquippedDrone() : null;
+            bool showDroneQuote = equippedDrone != null;
+
+            float panelHeight = 570f;
+            if (showChallengeBanner) panelHeight += 74f;
+            if (showDroneQuote) panelHeight += 154f;
             if (_panelRt != null)
             {
-                _panelRt.sizeDelta = new Vector2(620f, showChallengeBanner ? 644f : 570f);
+                _panelRt.sizeDelta = new Vector2(showDroneQuote ? 680f : 620f, panelHeight);
             }
 
+            float nextTopY = -280f;
             if (_challengeBanner != null)
             {
                 _challengeBanner.SetActive(showChallengeBanner);
                 if (showChallengeBanner && SpecialChallengeService.TryGetById(run.LastRunCompletedChallengeId, out chDef))
                 {
+                    var cbRt = _challengeBanner.GetComponent<RectTransform>();
+                    if (cbRt != null) cbRt.anchoredPosition = new Vector2(0f, nextTopY);
+                    nextTopY -= 74f;
+
                     string bannerText = run.LastRunChallengeNewlyCompleted
                         ? LocalizationService.Format("ch_result_banner_new", LocalizationService.T(chDef.TitleKey))
                         : LocalizationService.Format("ch_result_banner_repeat", LocalizationService.T(chDef.TitleKey));
                     UIThemeConfig.SetDualText(_challengeBannerLabel, bannerText);
+                }
+            }
+
+            if (_droneQuoteBlock != null)
+            {
+                _droneQuoteBlock.SetActive(showDroneQuote);
+                if (showDroneQuote)
+                {
+                    var dqRt = _droneQuoteBlock.GetComponent<RectTransform>();
+                    if (dqRt != null) dqRt.anchoredPosition = new Vector2(0f, nextTopY);
+                    if (_droneQuoteBorder != null) _droneQuoteBorder.effectColor = equippedDrone.accentColor;
+                    if (_droneAvatarFrame != null)
+                    {
+                        var afBorder = _droneAvatarFrame.GetComponent<BeveledBorder>();
+                        if (afBorder != null) afBorder.effectColor = equippedDrone.accentColor;
+                    }
+
+                    Sprite portrait = DronesModalView.LoadCachedSprite(equippedDrone.portraitResourcePath);
+                    if (portrait != null)
+                    {
+                        _droneAvatarImg.sprite = portrait;
+                        _droneAvatarImg.color = Color.white;
+                    }
+                    else
+                    {
+                        _droneAvatarImg.sprite = null;
+                        _droneAvatarImg.color = equippedDrone.accentColor;
+                    }
+
+                    _droneNameLabel.color = equippedDrone.accentColor;
+                    UIThemeConfig.SetDualText(_droneNameLabel, equippedDrone.displayName.Get());
+
+                    if (!_hasCachedLineForCurrentShow || _lastQuotedDroneId != equippedDrone.id)
+                    {
+                        _cachedDroneLineText = PickNonRepeatingLine(equippedDrone, _isVictory);
+                        _lastQuotedDroneId = equippedDrone.id;
+                        _hasCachedLineForCurrentShow = true;
+                    }
+                    UIThemeConfig.SetDualText(_droneLineLabel, _cachedDroneLineText);
                 }
             }
 
@@ -221,6 +341,23 @@ namespace Game.UI.Modals
             UIThemeConfig.SetDualText(_doubleScrapAdLabel, LocalizationService.Format("double_scrap_ad_btn", run.RunScrapEarned));
             UIThemeConfig.SetDualText(_retryLabel, LocalizationService.T("play_again_btn"));
             UIThemeConfig.SetDualText(_hangarLabel, _isReviveMode ? LocalizationService.T("close_btn") : LocalizationService.T("hangar_return_btn"));
+        }
+
+        private string PickNonRepeatingLine(DroneData drone, bool victory)
+        {
+            LocalizedText[] pool = victory ? drone.victoryLines : drone.defeatLines;
+            if (pool == null || pool.Length == 0) return string.Empty;
+            if (pool.Length == 1) return pool[0].Get();
+
+            int lastIdx = victory ? _lastVictoryLineIndex : _lastDefeatLineIndex;
+            int idx = Random.Range(0, pool.Length);
+            if (idx == lastIdx)
+            {
+                idx = (idx + 1) % pool.Length;
+            }
+            if (victory) _lastVictoryLineIndex = idx;
+            else _lastDefeatLineIndex = idx;
+            return pool[idx].Get();
         }
     }
 }

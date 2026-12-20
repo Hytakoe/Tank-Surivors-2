@@ -3,6 +3,23 @@ using System.Collections.Generic;
 
 namespace YG
 {
+    [Serializable]
+    public class DroneProgressEntry
+    {
+        public string id = "";
+        public bool unlocked = false;
+        public int level = 1;
+        public int masteryLevel = 0;
+    }
+
+    [Serializable]
+    public class SkillTreeNodeProgress
+    {
+        public string partId = "";
+        public bool unlocked = false;
+        public int rarityBoostLevel = 0;
+    }
+
     /// <summary>
     /// Расширение облачных и локальных сохранений YG2 для Tank Survivors 2.
     /// </summary>
@@ -16,6 +33,7 @@ namespace YG
         public List<string> metaUpgradeIds = new List<string>();
         public List<int> metaUpgradeLevels = new List<int>();
         public List<string> unlockedPartArchetypes = new List<string>();
+        public string equippedHullId = "";
 
         // Ежедневные награды (7-дневный накопительный цикл, UTC)
         public int dailyRewardTotalClaims = 0;
@@ -26,6 +44,7 @@ namespace YG
         public string equippedSkinId = "skin_default";
         public List<string> ownedSkinIds = new List<string> { "skin_default" };
         public string customSkinColorHex = "#00D8FF";
+        public string selectedLeaderboardFrameId = "";
         public List<string> ownedPermanentProductIds = new List<string>();
         public bool hasDoubleScrapMultiplier = false;
         public List<string> processedPurchaseTokens = new List<string>();
@@ -64,6 +83,14 @@ namespace YG
         public bool hasPickedUpFirstDroneShard = false;
         public bool hasSeenDroneShardDialogue = false;
         public bool hasCompletedDroneHangarTutorial = false;
+
+        // Прогресс и экипировка боевых дронов (JsonUtility-совместимый формат)
+        public string equippedDroneId = "";
+        public List<DroneProgressEntry> droneProgress = new List<DroneProgressEntry>();
+
+        // Дерево навыков / Технологий (JsonUtility-совместимый формат)
+        public List<SkillTreeNodeProgress> skillTreeNodes = new List<SkillTreeNodeProgress>();
+        public bool hasSeenSkillTreeTutorial = false;
 
         // Рекорды и статистика
         public int bestScore = 0;
