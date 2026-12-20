@@ -68,6 +68,20 @@ namespace Game.Data
         HitscanRailBeam = 4
     }
 
+    public enum WeaponFireArchetype
+    {
+        Kinetic = 0,
+        PlasmaPulse = 1,
+        PlasmaMortar = 2,
+        PlasmaArc = 3,
+        RocketSwarm = 4,
+        RocketHunter = 5,
+        RocketSalvo = 6,
+        LaserBeam = 7,
+        LaserBurst = 8,
+        LaserPrism = 9
+    }
+
     public enum TacticalTurretBehavior
     {
         None = 0,
@@ -104,7 +118,16 @@ namespace Game.Data
         HullHoverAegisKineticShield,
         TurretTwinSyncOverload,
         TurretPulseCoreDefuse,
-        TurretOrbitalDoubleStrike
+        TurretOrbitalDoubleStrike,
+        WeaponPlasmaPulseOverload,
+        WeaponPlasmaMortarMoltenZone,
+        WeaponPlasmaArcArmorBreak,
+        WeaponRocketSwarmCascade,
+        WeaponRocketHunterCluster,
+        WeaponRocketSalvoScorchedEarth,
+        WeaponLaserBeamMeltThrough,
+        WeaponLaserBurstMirrorRicochet,
+        WeaponLaserPrismPhotonFlash
     }
 
     public enum SkinUnlockType

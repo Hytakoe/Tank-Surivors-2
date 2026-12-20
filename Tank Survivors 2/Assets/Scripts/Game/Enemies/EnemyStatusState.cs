@@ -55,12 +55,17 @@ namespace Game.Enemies
         private float _shockStunImmunityTimer;
         private float _bossShockTintTimer;
 
+        private float _vulnerabilityTimer;
+        private float _vulnerabilityBonus;
+
         private EnemyStatusVisualType _activeVisual;
 
         public bool IsBurning => _burnTimer > 0f;
         public bool IsSlowed => _slowTimer > 0f;
         public bool IsFrozen => _freezeTimer > 0f;
         public bool IsShockStunned => _shockStunTimer > 0f;
+        public bool IsVulnerable => _vulnerabilityTimer > 0f && _vulnerabilityBonus > 0f;
+        public float VulnerabilityMultiplier => _vulnerabilityTimer > 0f ? (1f + _vulnerabilityBonus) : 1f;
         public bool IsHardControlActive => _freezeTimer > 0f || _shockStunTimer > 0f;
         public float EffectiveSpeedMultiplier => IsHardControlActive ? 0f : (_slowTimer > 0f ? _slowMultiplier : 1f);
         public EnemyStatusVisualType ActiveVisual => _activeVisual;
@@ -81,7 +86,23 @@ namespace Game.Enemies
             _shockStunImmunityTimer = 0f;
             _bossShockTintTimer = 0f;
 
+            _vulnerabilityTimer = 0f;
+            _vulnerabilityBonus = 0f;
+
             _activeVisual = EnemyStatusVisualType.None;
+        }
+
+        public void ApplyVulnerability(float bonusPercent, float duration)
+        {
+            if (bonusPercent <= 0f || duration <= 0f) return;
+            if (bonusPercent > _vulnerabilityBonus || _vulnerabilityTimer <= 0f)
+            {
+                _vulnerabilityBonus = bonusPercent;
+            }
+            if (duration > _vulnerabilityTimer)
+            {
+                _vulnerabilityTimer = duration;
+            }
         }
 
         public void ApplyBurn(float dps, float duration)
@@ -236,6 +257,16 @@ namespace Game.Enemies
             {
                 _bossShockTintTimer -= dt;
                 if (_bossShockTintTimer < 0f) _bossShockTintTimer = 0f;
+            }
+
+            if (_vulnerabilityTimer > 0f)
+            {
+                _vulnerabilityTimer -= dt;
+                if (_vulnerabilityTimer <= 0f)
+                {
+                    _vulnerabilityTimer = 0f;
+                    _vulnerabilityBonus = 0f;
+                }
             }
 
             EnemyStatusVisualType nextVisual = ResolveVisualType();

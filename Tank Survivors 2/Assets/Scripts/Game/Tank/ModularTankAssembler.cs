@@ -510,6 +510,7 @@ namespace Game.Tank
         {
             ClearSkinList(_weaponSkinAttachments);
             if (_currentSkin == null || _weaponInstance == null || !_hasWeaponBounds) return;
+            if (WeaponData != null && !WeaponData.allowBarrelSkin3DOverlays) return;
 
             // 6) BarrelShroud (дочерний объект Weapon — вращается и двигается вместе с узлом ствола)
             BarrelShroudFitSettings shroud = _currentSkin.barrelShroud;
@@ -522,8 +523,9 @@ namespace Game.Tank
             float barrelW = Mathf.Max(Mathf.Abs(_weaponLocalBounds.min.x), Mathf.Abs(_weaponLocalBounds.max.x)) * 2f;
             float barrelMaxY = _weaponLocalBounds.max.y;
 
-            float scaleX = (barrelW + shroud.widthPadding) / baseW;
-            float scaleY = Mathf.Max(minSY, (barrelMaxY + shroud.heightPadding) / baseH);
+            float overlayMult = WeaponData != null && WeaponData.barrelSkinOverlayScale > 0.05f ? WeaponData.barrelSkinOverlayScale : 1f;
+            float scaleX = Mathf.Clamp((barrelW + shroud.widthPadding) / baseW, 0.7f, 2.2f) * overlayMult;
+            float scaleY = Mathf.Clamp(Mathf.Max(minSY, (barrelMaxY + shroud.heightPadding) / baseH), 0.7f, 2.0f) * overlayMult;
 
             SpawnAttachment(
                 shroud.prefab,
@@ -531,7 +533,7 @@ namespace Game.Tank
                 _weaponInstance.transform,
                 new Vector3(0f, 0f, shroud.forwardOffsetZ),
                 Quaternion.identity,
-                new Vector3(scaleX, scaleY, 1f),
+                new Vector3(scaleX, scaleY, overlayMult),
                 _weaponSkinAttachments);
         }
 

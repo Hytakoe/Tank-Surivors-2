@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6518ff4f804f97640bbff88e9ec4bb9d, type: 3}
+  m_Name: Barrel_Laser_Beam_Legendary
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.TankWeaponData
+  partId: Barrel_Laser_Beam_Legendary
+  archetypeId: barrel_laser_beam
+  rarity: 4
+  branch: 8
+  title:
+    ru: "\u0422\u0435\u0440\u043C\u0438\u0447\u0435\u0441\u043A\u0438\u0439 \u043B\u0443\u0447"
+    en: Thermal Beam
+    tr: "Termal I\u015F\u0131n"
+  description:
+    ru: "+74% \u0443\u0440\u043E\u043D\n\u041D\u0435\u043F\u0440\u0435\u0440\u044B\u0432\u043D\u044B\u0439
+      \u043B\u0443\u0447 \u0441 \u0440\u0430\u0437\u043E\u0433\u0440\u0435\u0432\u043E\u043C
+      1,0x->2,2x \u0437\u0430 3\u0441"
+    en: '+74% Damage
+
+      Continuous beam heating 1.0x->2.2x over 3s'
+    tr: "+74% Hasar\n3sn'de 1.0x->2.2x \u0131s\u0131nan s\xFCrekli \u0131\u015F\u0131n"
+  icon: {fileID: 21300000, guid: cffa78f895fc2d8458134068b86b3413, type: 3}
+  prefab3D: {fileID: 4517860588979950600, guid: ccec890216004a644bfddbe8b2d1968b, type: 3}
+  accentTint: {r: 1, g: 0.78, b: 0.7, a: 1}
+  mods:
+  - type: 4
+    value: 0.74
+    isPercent: 1
+  - type: 9
+    value: 0.1
+    isPercent: 0
+  mythicAbility: 0
+  fireMode: 4
+  fireArchetype: 7
+  spreadAngleDeg: 14
+  recoilDistance: 0.04
+  rotarySpinSpeed: 720
+  activeCooldown: 10
+  activeDuration: 10
+  projectilePrefabOverride: {fileID: 0}
+  allowBarrelSkin3DOverlays: 1
+  barrelSkinOverlayScale: 0.9

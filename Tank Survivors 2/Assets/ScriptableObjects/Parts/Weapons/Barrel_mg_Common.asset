@@ -15,6 +15,7 @@ MonoBehaviour:
   partId: Barrel_mg_Common
   archetypeId: barrel_mg
   rarity: 0
+  branch: 5
   title:
     ru: "\u041F\u0443\u043B\u0435\u043C\u0451\u0442"
     en: Machine Gun
@@ -36,8 +37,12 @@ MonoBehaviour:
     isPercent: 1
   mythicAbility: 0
   fireMode: 2
+  fireArchetype: 0
   spreadAngleDeg: 12
   recoilDistance: 0.06
   rotarySpinSpeed: 900
   activeCooldown: 15
   activeDuration: 10
+  projectilePrefabOverride: {fileID: 0}
+  allowBarrelSkin3DOverlays: 1
+  barrelSkinOverlayScale: 1

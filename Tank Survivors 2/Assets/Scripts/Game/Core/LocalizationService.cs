@@ -824,6 +824,121 @@ namespace Game.Core
                 "МИФ: Двойная калибровка — через 0,55с падает второй залп, оставляя выжженную DoT-зону на 3,5с",
                 "MYTH: Double Calibration — a second strike lands 0.55s later, leaving a scorched DoT zone for 3.5s",
                 "MİT: Çift Kalibrasyon — 0.55sn sonra ikinci ışın iner ve 3.5sn süreli hasar bölgesi bırakır"
+            },
+
+            // Ветки орудий (для будущего UI Дерева навыков и карточек)
+            ["branch_Kinetic"] = new[] { "Кинетическое оружие", "Kinetic Weapons", "Kinetik Silahlar" },
+            ["branch_Plasma"] = new[] { "Плазменное оружие", "Plasma Weapons", "Plazma Silahları" },
+            ["branch_Rocket"] = new[] { "Ракетное оружие", "Rocket Weapons", "Roket Silahları" },
+            ["branch_Laser"] = new[] { "Лазерное оружие", "Laser Weapons", "Lazer Silahları" },
+
+            // 9 новых орудий: Плазма / Ракеты / Лазеры
+            ["weapon_plasma_pulse_title"] = new[] { "Импульсный бластер", "Pulse Blaster", "Darbe Blasterı" },
+            ["weapon_plasma_pulse_desc"] = new[] {
+                "Скоростная стрельба циан-сгустками плазмы из двух стволов",
+                "Rapid-fire twin-alternating cyan plasma bolts",
+                "Çift namlulu hızlı camgöbeği plazma atışları"
+            },
+            ["weapon_plasma_pulse_mythic"] = new[] {
+                "МИФ: Перегрузка — каждый 5-й выстрел выпускает большой нестабильный шар со взрывом по области",
+                "MYTH: Overload — every 5th shot fires an enlarged unstable plasma sphere with AoE blast",
+                "MİT: Aşırı Yük — her 5. atış alan etkili büyük dengesiz plazma küresi fırlatır"
+            },
+
+            ["weapon_plasma_mortar_title"] = new[] { "Плазма-мортира", "Plasma Mortar", "Plazma Havanı" },
+            ["weapon_plasma_mortar_desc"] = new[] {
+                "Крупный медленный лайм-шар плазмы с высоким уроном и большим взрывом",
+                "Slow, heavy lime plasma orb with high damage and wide blast radius",
+                "Yüksek hasarlı ve geniş patlamalı ağır yeşil plazma küresi"
+            },
+            ["weapon_plasma_mortar_mythic"] = new[] {
+                "МИФ: Расплавленная зона — взрыв оставляет на 3с плазменную лужу с DoT-уроном каждые 0,4с",
+                "MYTH: Molten Zone — blast leaves a glowing plasma pool for 3s dealing DoT every 0.4s",
+                "MİT: Eriyik Alan — patlama 3sn boyunca her 0.4sn hasar veren plazma göleti bırakır"
+            },
+
+            ["weapon_plasma_arc_title"] = new[] { "Волновой излучатель", "Arc Emitter", "Ark Yayıcı" },
+            ["weapon_plasma_arc_desc"] = new[] {
+                "Широкая горизонтальная дуга плазмы, пробивающая толпу врагов насквозь",
+                "Wide horizontal plasma wave piercing straight through enemy groups",
+                "Düşman gruplarını delip geçen geniş yatay plazma dalgası"
+            },
+            ["weapon_plasma_arc_mythic"] = new[] {
+                "МИФ: Пробой брони — задетые враги получают +25% входящего урона на 3с",
+                "MYTH: Armor Break — hit enemies take +25% incoming damage from all sources for 3s",
+                "MİT: Zırh Kırma — isabet alan düşmanlar 3sn +%25 hasar alır"
+            },
+
+            ["weapon_rocket_swarm_title"] = new[] { "Кассетный рой", "Swarm Pod", "Sürü Podu" },
+            ["weapon_rocket_swarm_desc"] = new[] {
+                "Веер из 3–4 самонаводящихся микроракет по разным ближайшим целям",
+                "Fan volley of 3–4 homing micro-rockets locking onto different nearby targets",
+                "Farklı yakın hedeflere kilitlenen 3–4 güdümlü mikro roket salvosu"
+            },
+            ["weapon_rocket_swarm_mythic"] = new[] {
+                "МИФ: Рой — гибель врага от ракеты выпускает 2 дополнительные мини-ракеты (глубина 1)",
+                "MYTH: Swarm — enemy killed by a rocket spawns 2 homing mini-rockets (depth limit 1)",
+                "MİT: Sürü — roketle ölen düşmandan 2 güdümlü mini roket fırlar (derinlik 1)"
+            },
+
+            ["weapon_rocket_hunter_title"] = new[] { "Охотник", "Hunter Launcher", "Avcı Fırlatıcı" },
+            ["weapon_rocket_hunter_desc"] = new[] {
+                "Тяжёлые самонаводящиеся ракеты с приоритетом Босса, мини-босса и целей с макс. HP",
+                "Heavy homing rockets prioritizing Boss, mini-boss, or highest HP enemy in range",
+                "Boss, mini-boss veya en yüksek HP'li hedefe kilitlenen ağır güdümlü roketler"
+            },
+            ["weapon_rocket_hunter_mythic"] = new[] {
+                "МИФ: Кластерная боеголовка — взрыв разбрасывает 3 мини-заряда с детонацией через 0,25с",
+                "MYTH: Cluster Warhead — explosion scatters 3 bomblets that detonate 0.25s later",
+                "MİT: Parçalı Başlık — patlama 0.25sn sonra patlayan 3 mini bomba saçar"
+            },
+
+            ["weapon_rocket_salvo_title"] = new[] { "Реактивный залп", "Salvo Barrage", "Salvo Yaylımı" },
+            ["weapon_rocket_salvo_desc"] = new[] {
+                "Быстрый веер из 4 неуправляемых ракет с мощным отталкиванием врагов",
+                "Fast fan of 4 unguided rockets delivering explosive damage and strong knockback",
+                "Güçlü itme ve patlama hasarı veren 4 güdümsüz roketlik hızlı yaylım"
+            },
+            ["weapon_rocket_salvo_mythic"] = new[] {
+                "МИФ: Выжженная земля — расширенный радиус взрыва и статус горения на 3с",
+                "MYTH: Scorched Earth — larger blast radius and applies Burn for 3s",
+                "MİT: Yanmış Toprak — daha geniş patlama alanı ve 3sn yanma etkisi"
+            },
+
+            ["weapon_laser_beam_title"] = new[] { "Термический луч", "Thermal Beam", "Termal Işın" },
+            ["weapon_laser_beam_desc"] = new[] {
+                "Непрерывный луч с разогревом от 1,0x до 2,2x DPS за 3с на одной цели",
+                "Continuous beam ramping DPS from 1.0x to 2.2x over 3s on the same target",
+                "Aynı hedefte 3sn içinde hasarı 1.0x'ten 2.2x'e çıkaran sürekli ışın"
+            },
+            ["weapon_laser_beam_mythic"] = new[] {
+                "МИФ: Прожиг — на макс. разогреве луч пробивает цель насквозь до конца дальности",
+                "MYTH: Melt-Through — at max heat the beam pierces through targets to full range",
+                "MİT: Delip Geçme — tam ısıda ışın hedefleri son menzile kadar delip geçer"
+            },
+
+            ["weapon_laser_burst_title"] = new[] { "Импульсный лазер", "Burst Laser", "Seri Lazer" },
+            ["weapon_laser_burst_desc"] = new[] {
+                "Мгновенные очереди из 3 маджента-импульсов с повышенным шансом крита",
+                "Instant 3-pulse magenta laser bursts with elevated critical hit chance",
+                "Yüksek kritik şanslı anlık 3'lü mor lazer serisi"
+            },
+            ["weapon_laser_burst_mythic"] = new[] {
+                "МИФ: Зеркальный рикошет — каждый крит-импульс рикошетит в 1–2 ближайших врагов",
+                "MYTH: Mirror Ricochet — every crit pulse reflects to 1–2 nearby enemies",
+                "MİT: Ayna Sekmesi — her kritik darbe yakındaki 1–2 düşmana seker"
+            },
+
+            ["weapon_laser_prism_title"] = new[] { "Призматическая пушка", "Prism Cannon", "Prizma Topu" },
+            ["weapon_laser_prism_desc"] = new[] {
+                "Циан-белый луч, расщепляющийся от цели на 2 тонких вторичных луча",
+                "Cyan-white beam that automatically splits from the target to 2 nearby enemies",
+                "Hedeften yakındaki 2 düşmana bölünen camgöbeği-beyaz ışın"
+            },
+            ["weapon_laser_prism_mythic"] = new[] {
+                "МИФ: Фотонная вспышка — гибель врага от луча вызывает световую вспышку с AoE-уроном",
+                "MYTH: Photon Flash — killing an enemy with the beam triggers an AoE light flash",
+                "MİT: Foton Parlaması — ışınla ölen düşman alan hasarı veren ışık patlaması yaratır"
             }
         };
     }

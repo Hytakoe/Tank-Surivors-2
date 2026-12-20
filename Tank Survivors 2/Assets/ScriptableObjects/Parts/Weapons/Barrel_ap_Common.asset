@@ -15,6 +15,7 @@ MonoBehaviour:
   partId: Barrel_ap_Common
   archetypeId: barrel_ap
   rarity: 0
+  branch: 5
   title:
     ru: "\u0411\u0440\u043E\u043D\u0435\u0431\u043E\u0439\u043D\u0430\u044F \u043F\u0443\u0448\u043A\u0430"
     en: AP Gun
@@ -35,8 +36,12 @@ MonoBehaviour:
     isPercent: 1
   mythicAbility: 0
   fireMode: 0
+  fireArchetype: 0
   spreadAngleDeg: 12
   recoilDistance: 0.16
   rotarySpinSpeed: 720
   activeCooldown: 10
   activeDuration: 10
+  projectilePrefabOverride: {fileID: 0}
+  allowBarrelSkin3DOverlays: 1
+  barrelSkinOverlayScale: 1

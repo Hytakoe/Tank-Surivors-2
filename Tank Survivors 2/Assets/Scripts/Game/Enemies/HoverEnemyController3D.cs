@@ -150,6 +150,17 @@ namespace Game.Enemies
             if (changed) SyncStatusVisualTint();
         }
 
+        public void ApplyVulnerability(float bonusPercent, float duration)
+        {
+            if (!_isAlive || _isDead) return;
+            bool wasVuln = _status.IsVulnerable;
+            _status.ApplyVulnerability(bonusPercent, duration);
+            if (!wasVuln && _status.IsVulnerable)
+            {
+                _hitFlash?.SetVulnerabilityTint(new Color(0.82f, 0.36f, 1f, 1f), 1.3f);
+            }
+        }
+
         public void ApplyKnockback(Vector3 worldDirectionXZ, float distance)
         {
             if (!_isAlive || _isDead || distance <= 0.001f) return;
@@ -294,6 +305,10 @@ namespace Game.Enemies
             _hitFlash?.TickFlash(dt);
 
             _status.Tick(dt, out float burnDmg, out bool statusVisualChanged);
+            if (!_status.IsVulnerable)
+            {
+                _hitFlash?.ClearVulnerabilityTint();
+            }
             if (statusVisualChanged)
             {
                 SyncStatusVisualTint();
@@ -539,6 +554,11 @@ namespace Game.Enemies
                     _shieldActive = false;
                     _shieldTimer = Mathf.Max(0.8f, _data.shieldRechargeDuration);
                 }
+            }
+
+            if (_status.IsVulnerable)
+            {
+                amount *= _status.VulnerabilityMultiplier;
             }
 
             _hp -= amount;

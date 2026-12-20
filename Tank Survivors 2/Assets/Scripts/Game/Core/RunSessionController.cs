@@ -122,6 +122,7 @@ namespace Game.Core
         private readonly int[] _abilityHitBuffer = new int[64];
         private readonly TrackDustPool3D _trackDustPool = new TrackDustPool3D();
         private readonly HitSparkPool3D _hitSparkPool = new HitSparkPool3D();
+        private readonly NewWeaponsCombatRig _newWeaponsRig = new NewWeaponsCombatRig();
 
 #if UNITY_EDITOR
         public enum TutorialPlatformOverride
@@ -230,6 +231,8 @@ namespace Game.Core
             _obstacleMask = 1 << obsLayer;
             TankMovement?.SetObstacleLayerMask(_obstacleMask);
             TankAim?.SetObstacleLayerMask(_obstacleMask);
+            _newWeaponsRig.Initialize(boot.Pools, boot.EnemyGrid, catalog, projectilePlayerPrefab, explosionPrefab, shockwaveRingPrefab, telegraphPrefab, _hitSparkPool, _obstacleMask);
+            TankAim?.SetArchetypeShotHandler(HandleArchetypeWeaponShot);
 
             if (biomeStreamer != null)
             {
@@ -423,6 +426,7 @@ namespace Game.Core
 
             _runGenerationId++;
             boot.Pools.ReleaseAllActive();
+            _newWeaponsRig.ReleaseAllActive();
             EnemyProjectile3D.ClearActiveRegistry();
             _trackDustPool.ReleaseAll();
             _hitSparkPool.ReleaseAll();
@@ -669,6 +673,7 @@ namespace Game.Core
             Waves.ClearAllEnemies();
             if (biomeStreamer != null) biomeStreamer.ClearWorld();
             GameBootstrapper.Instance?.Pools?.ReleaseAllActive();
+            _newWeaponsRig.ReleaseAllActive();
             EnemyProjectile3D.ClearActiveRegistry();
             Mythic?.ResetTacticalTurretState();
             _trackDustPool.ReleaseAll();
@@ -784,6 +789,20 @@ namespace Game.Core
             // 3. Башня, стрельба, здоровье, визуальная подвеска и мифики
             bool isMobile = boot.Platform != null && boot.Platform.IsMobile;
             TankAim.TickAimAndFire(Stats, Mythic, boot.EnemyGrid, isMobile, SpawnPlayerProjectileFromTurret, FirePlayerRailBeam, dt);
+            TankWeaponData activeWeapon = TankAssembler.WeaponData;
+            WeaponFireArchetype activeArch = activeWeapon != null ? activeWeapon.fireArchetype : WeaponFireArchetype.Kinetic;
+            bool weaponHasMythic = activeWeapon != null && activeWeapon.rarity == Rarity.Mythic && activeWeapon.mythicAbility != MythicAbilityId.None;
+            _newWeaponsRig.Tick(
+                activeArch,
+                TankAim.IsFiringActive,
+                TankAim.LastMuzzleWorldPos,
+                TankAim.AimForward,
+                Stats.Get(StatType.Damage),
+                Stats.Get(StatType.CritChance),
+                Stats.Get(StatType.CritDamage),
+                weaponHasMythic,
+                TankAssembler.TurretData,
+                dt);
             PlayerHealth.TickHealth(Stats.Get(StatType.Regen), dt);
             TankMovement.TickVisualSuspension(TankAssembler.HullRoot, PlayerHealth.CurrentRecoilPitch, dt, loco, TankAssembler.WalkerAnimator);
             Mythic.TickMythics(
@@ -875,6 +894,24 @@ namespace Game.Core
                 Mythic != null ? Mythic.PulseDefuseFireRateBonus : 0f);
 
             PlayerHealth?.SyncMaxHpAndArmor(Stats.Get(StatType.MaxHp), Stats.Get(StatType.Armor));
+        }
+
+        private void HandleArchetypeWeaponShot(
+            WeaponFireArchetype arch,
+            Vector3 muzzlePos,
+            Vector3 baseDir,
+            int count,
+            float projSpeed,
+            float damage,
+            bool isCrit,
+            float critChance,
+            float critDmgBonus,
+            bool forceCrit,
+            float blastBonus,
+            bool hasMythic,
+            bool isEcho)
+        {
+            _newWeaponsRig.FireArchetypeShot(arch, muzzlePos, baseDir, count, projSpeed, damage, isCrit, critChance, critDmgBonus, forceCrit, blastBonus, hasMythic, isEcho);
         }
 
         private void SpawnPlayerProjectileFromTurret(Vector3 pos, Vector3 velocity, float dmg, bool crit, int pierce, float blast, float scaleMult, Vector3 turretCenter)
@@ -1711,6 +1748,7 @@ namespace Game.Core
                 Achievements?.NotifyLoadoutUpdated(h.rarity, t.rarity, w.rarity);
             }
             Mythic.RefreshEquippedMythics();
+            _newWeaponsRig.ResetWeaponState();
             RebuildStats();
             PlayerHealth?.SetIncomingDamageMultiplier(Mythic.IsSiegeAnchorActive ? 0.75f : 1f);
             _pendingPartChoice = null;
@@ -1890,6 +1928,7 @@ namespace Game.Core
         {
             Achievements?.FlushCombatCounters(saveIfDirty: false);
             Achievements?.Dispose();
+            _newWeaponsRig.Dispose();
             var boot = GameBootstrapper.Instance;
             if (boot != null && boot.YandexPlatform != null)
             {
@@ -2429,6 +2468,53 @@ namespace Game.Core
 
         [ContextMenu("Turrets/Reset Equipped Turret to Default (Test)")]
         private void ContextResetTurretToDefault() => DebugEquipTurretById(catalog != null && catalog.defaultTurret != null ? catalog.defaultTurret.partId : "");
+
+        [ContextMenu("Weapons/Equip Barrel_Plasma_Pulse (Mythic Test)")]
+        private void ContextEquipPlasmaPulseMythic() => DebugEquipWeaponById("Barrel_Plasma_Pulse_Mythic");
+        [ContextMenu("Weapons/Equip Barrel_Plasma_Mortar (Mythic Test)")]
+        private void ContextEquipPlasmaMortarMythic() => DebugEquipWeaponById("Barrel_Plasma_Mortar_Mythic");
+        [ContextMenu("Weapons/Equip Barrel_Plasma_Arc (Mythic Test)")]
+        private void ContextEquipPlasmaArcMythic() => DebugEquipWeaponById("Barrel_Plasma_Arc_Mythic");
+
+        [ContextMenu("Weapons/Equip Barrel_Rocket_Swarm (Mythic Test)")]
+        private void ContextEquipRocketSwarmMythic() => DebugEquipWeaponById("Barrel_Rocket_Swarm_Mythic");
+        [ContextMenu("Weapons/Equip Barrel_Rocket_Hunter (Mythic Test)")]
+        private void ContextEquipRocketHunterMythic() => DebugEquipWeaponById("Barrel_Rocket_Hunter_Mythic");
+        [ContextMenu("Weapons/Equip Barrel_Rocket_Salvo (Mythic Test)")]
+        private void ContextEquipRocketSalvoMythic() => DebugEquipWeaponById("Barrel_Rocket_Salvo_Mythic");
+
+        [ContextMenu("Weapons/Equip Barrel_Laser_Beam (Mythic Test)")]
+        private void ContextEquipLaserBeamMythic() => DebugEquipWeaponById("Barrel_Laser_Beam_Mythic");
+        [ContextMenu("Weapons/Equip Barrel_Laser_Burst (Mythic Test)")]
+        private void ContextEquipLaserBurstMythic() => DebugEquipWeaponById("Barrel_Laser_Burst_Mythic");
+        [ContextMenu("Weapons/Equip Barrel_Laser_Prism (Mythic Test)")]
+        private void ContextEquipLaserPrismMythic() => DebugEquipWeaponById("Barrel_Laser_Prism_Mythic");
+
+        [ContextMenu("Weapons/Reset Equipped Weapon to Default (Test)")]
+        private void ContextResetWeaponToDefault() => DebugEquipWeaponById(catalog != null && catalog.defaultWeapon != null ? catalog.defaultWeapon.partId : "");
+
+        private void DebugEquipWeaponById(string weaponId)
+        {
+            if (catalog == null) return;
+            TankWeaponData weapon = string.IsNullOrEmpty(weaponId)
+                ? catalog.defaultWeapon
+                : catalog.FindWeaponByIdOrArchetype(weaponId);
+            if (weapon == null)
+            {
+                Debug.LogWarning($"[Debug] Weapon '{weaponId}' not found in catalog. Run Tools/TS2/Setup New Weapons Catalog first.");
+                return;
+            }
+
+            if (TankAssembler != null && playerTankRoot != null && playerTankRoot.gameObject.activeSelf)
+            {
+                TankAssembler.Assemble(TankAssembler.HullData ?? catalog.defaultHull, TankAssembler.TurretData ?? catalog.defaultTurret, weapon, Skins.ActiveSkin, Skins.CustomColor);
+                Mythic?.RefreshEquippedMythics();
+                _newWeaponsRig.ResetWeaponState();
+                RebuildStats();
+                EventBus.Publish(new PartsUpdatedEvent());
+            }
+            Debug.Log($"[Debug] Equipped weapon: {weapon.partId} ({weapon.branch} / {weapon.fireArchetype}, mythic={weapon.mythicAbility})");
+        }
 
         private void DebugEquipTurretById(string turretId)
         {

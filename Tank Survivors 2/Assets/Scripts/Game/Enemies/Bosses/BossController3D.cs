@@ -270,6 +270,17 @@ namespace Game.Enemies.Bosses
             if (changed) SyncStatusVisualTint();
         }
 
+        public void ApplyVulnerability(float bonusPercent, float duration)
+        {
+            if (!_isAlive || _isDead) return;
+            bool wasVuln = _status.IsVulnerable;
+            _status.ApplyVulnerability(bonusPercent, duration);
+            if (!wasVuln && _status.IsVulnerable && !_isVulnerableOverload)
+            {
+                _hitFlash?.SetVulnerabilityTint(new Color(0.82f, 0.36f, 1f, 1f), 1.3f);
+            }
+        }
+
         private void SyncStatusVisualTint()
         {
             if (_status.TryGetVisualTint(out Color col, out float intensity))
@@ -519,6 +530,10 @@ namespace Game.Enemies.Bosses
             _hitFlash?.TickFlash(dt);
 
             _status.Tick(dt, out float burnDmg, out bool statusVisualChanged);
+            if (!_status.IsVulnerable && !_isVulnerableOverload)
+            {
+                _hitFlash?.ClearVulnerabilityTint();
+            }
             if (statusVisualChanged)
             {
                 SyncStatusVisualTint();
@@ -1725,6 +1740,10 @@ namespace Game.Enemies.Bosses
             if (_isVulnerableOverload)
             {
                 amount *= ArchitectOverloadVulnerabilityMult;
+            }
+            if (_status.IsVulnerable)
+            {
+                amount *= _status.VulnerabilityMultiplier;
             }
             _hp -= amount;
             _hitFlash?.TriggerFlash(isCrit);

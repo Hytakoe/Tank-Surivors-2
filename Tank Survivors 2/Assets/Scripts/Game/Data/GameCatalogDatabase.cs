@@ -100,6 +100,33 @@ namespace Game.Data
             return null;
         }
 
+        public TankWeaponData FindWeaponByIdOrArchetype(string idOrArchetype)
+        {
+            if (string.IsNullOrEmpty(idOrArchetype) || weapons == null) return null;
+
+            for (int i = 0; i < weapons.Count; i++)
+            {
+                TankWeaponData w = weapons[i];
+                if (w == null) continue;
+                if (string.Equals(w.partId, idOrArchetype, System.StringComparison.OrdinalIgnoreCase))
+                    return w;
+            }
+
+            for (int i = 0; i < weapons.Count; i++)
+            {
+                TankWeaponData w = weapons[i];
+                if (w == null) continue;
+                if (string.Equals(w.archetypeId, idOrArchetype, System.StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(w.name, idOrArchetype, System.StringComparison.OrdinalIgnoreCase) ||
+                    (w.prefab3D != null && string.Equals(w.prefab3D.name, idOrArchetype, System.StringComparison.OrdinalIgnoreCase)))
+                {
+                    return w;
+                }
+            }
+
+            return null;
+        }
+
         public DroneData FindDroneById(string droneId)
         {
             if (string.IsNullOrEmpty(droneId) || drones == null) return null;

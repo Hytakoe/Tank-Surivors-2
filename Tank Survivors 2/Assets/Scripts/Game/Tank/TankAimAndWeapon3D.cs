@@ -71,8 +71,17 @@ namespace Game.Tank
         private float _muzzleFlashTimerMain;
         private float _muzzleFlashTimerL;
         private float _muzzleFlashTimerR;
+        private System.Action<WeaponFireArchetype, Vector3, Vector3, int, float, float, bool, float, float, bool, float, bool, bool> _onArchetypeShot;
 
         public Vector3 AimForward { get; private set; } = Vector3.forward;
+        public bool IsFiringActive { get; private set; }
+        public Vector3 LastMuzzleWorldPos { get; private set; }
+
+        public void SetArchetypeShotHandler(
+            System.Action<WeaponFireArchetype, Vector3, Vector3, int, float, float, bool, float, float, bool, float, bool, bool> handler)
+        {
+            _onArchetypeShot = handler;
+        }
 
         public void Init(ModularTankAssembler assembler, Camera cam, PlayerTankController3D playerTank = null, TopDownCameraRig3D cameraRig = null)
         {
@@ -96,6 +105,7 @@ namespace Game.Tank
             _fireCooldown = 0f;
             _echoQueueCount = 0;
             _echoShotCounter = 0;
+            IsFiringActive = false;
         }
 
         public void SetObstacleLayerMask(int mask)
@@ -166,6 +176,11 @@ namespace Game.Tank
             }
 
             if (_fireCooldown > 0f) _fireCooldown -= dt;
+            IsFiringActive = shouldFire;
+            LastMuzzleWorldPos = _assembler.FirePoint != null
+                ? _assembler.FirePoint.position
+                : (transform.position + AimForward * 1.4f + Vector3.up * 0.85f);
+
             if (_fireCooldown <= 0f && shouldFire)
             {
                 float rate = Mathf.Max(0.25f, stats.Get(StatType.FireRate));
@@ -365,11 +380,21 @@ namespace Game.Tank
             TankWeaponData weapon = _assembler.WeaponData;
             TankTurretData turret = _assembler.TurretData;
             WeaponFireMode mode = weapon != null ? weapon.fireMode : WeaponFireMode.SingleProjectile;
+            WeaponFireArchetype arch = weapon != null ? weapon.fireArchetype : WeaponFireArchetype.Kinetic;
+
+            // Непрерывные лазеры обрабатываются в NewWeaponsLaserRig (включая эхо-импульс TwinSync каждые 0.6с)
+            if (arch == WeaponFireArchetype.LaserBeam || arch == WeaponFireArchetype.LaserPrism)
+            {
+                return;
+            }
+
             float recoilDist = (weapon != null ? weapon.recoilDistance : 0.16f) * (isEcho ? 0.55f : 1f);
 
+            float critChance = stats.Get(StatType.CritChance);
+            float critDmgBonus = stats.Get(StatType.CritDamage);
             float baseDmg = stats.Get(StatType.Damage) * damageMultiplier;
-            bool isCrit = forceCrit || (Random.value < stats.Get(StatType.CritChance));
-            float finalDmg = isCrit ? baseDmg * (1f + stats.Get(StatType.CritDamage)) : baseDmg;
+            bool isCrit = forceCrit || (Random.value < critChance);
+            float finalDmg = isCrit ? baseDmg * (1f + critDmgBonus) : baseDmg;
             int count = Mathf.Max(1, stats.GetInt(StatType.Projectiles));
             int pierce = Mathf.Max(0, stats.GetInt(StatType.Pierce));
             float projSpeed = stats.Get(StatType.ProjectileSpeed);
@@ -381,7 +406,8 @@ namespace Game.Tank
             }
 
             Vector3 turretCenter = _assembler.SocketTurret != null ? _assembler.SocketTurret.position : transform.position;
-            Vector3 muzzlePos = ResolveMuzzlePosition(mode, out bool isLeft);
+            bool useDualAlternate = (mode == WeaponFireMode.AlternatingDuplex || arch == WeaponFireArchetype.PlasmaPulse || arch == WeaponFireArchetype.RocketSwarm);
+            Vector3 muzzlePos = ResolveMuzzlePosition(useDualAlternate, out bool isLeft);
             Vector3 baseDir = AimForward;
 
             if (!isEcho)
@@ -391,6 +417,18 @@ namespace Game.Tank
                 {
                     EnqueueEchoShot(turret.echoDelaySeconds);
                 }
+            }
+
+            if (arch != WeaponFireArchetype.Kinetic && _onArchetypeShot != null)
+            {
+                bool hasMythic = weapon != null && weapon.rarity == Rarity.Mythic && weapon.mythicAbility != MythicAbilityId.None;
+                TriggerRecoil(recoilDist, isLeft, useDualAlternate);
+                TriggerMuzzleFlash(isLeft, useDualAlternate, isEcho, forceCrit);
+                TriggerShotFeel(weapon, mode, baseDir, isEcho);
+                float passDmg = arch == WeaponFireArchetype.LaserBurst ? baseDmg : finalDmg;
+                _onArchetypeShot.Invoke(arch, muzzlePos, baseDir, count, projSpeed, passDmg, isCrit, critChance, critDmgBonus, forceCrit, blast, hasMythic, isEcho);
+                GameBootstrapper.Instance?.Audio?.PlayShoot(mode, arch, isEcho);
+                return;
             }
 
             if (mode == WeaponFireMode.HitscanRailBeam)
@@ -469,10 +507,10 @@ namespace Game.Tank
             GameBootstrapper.Instance?.Audio?.PlayShoot(mode, isEcho);
         }
 
-        private Vector3 ResolveMuzzlePosition(WeaponFireMode mode, out bool isLeft)
+        private Vector3 ResolveMuzzlePosition(bool useDualAlternate, out bool isLeft)
         {
             isLeft = false;
-            if (mode == WeaponFireMode.AlternatingDuplex && _assembler.FirePointL != null && _assembler.FirePointR != null)
+            if (useDualAlternate && _assembler.FirePointL != null && _assembler.FirePointR != null)
             {
                 isLeft = _duplexLeftNext;
                 _duplexLeftNext = !_duplexLeftNext;

@@ -269,14 +269,19 @@ namespace Game.UI.Modals
             TankWeaponData curWeapon = curPart as TankWeaponData;
             bool newIsRail = newWeapon != null && newWeapon.fireMode == WeaponFireMode.HitscanRailBeam;
             bool curIsRail = curWeapon != null && curWeapon.fireMode == WeaponFireMode.HitscanRailBeam;
+            bool newIsLaser = newWeapon != null && IsLaserWeapon(newWeapon);
+            bool curIsLaser = curWeapon != null && IsLaserWeapon(curWeapon);
+            bool newIsInstant = newIsRail || newIsLaser;
+            bool curIsInstant = curIsRail || curIsLaser;
             bool anyRail = newIsRail || curIsRail;
+            bool anyInstant = newIsInstant || curIsInstant;
 
             foreach (StatType t in Enum.GetValues(typeof(StatType)))
             {
                 bool hasN = _newMap.TryGetValue(t, out float nv);
                 bool hasC = _curMap.TryGetValue(t, out float cv);
-                bool isRailOverrideStat = anyRail && (t == StatType.ProjectileSpeed || t == StatType.Pierce || t == StatType.Projectiles);
-                if (!hasN && !hasC && !isRailOverrideStat) continue;
+                bool isOverrideStat = (anyInstant && t == StatType.ProjectileSpeed) || (anyRail && (t == StatType.Pierce || t == StatType.Projectiles)) || (anyInstant && t == StatType.Projectiles);
+                if (!hasN && !hasC && !isOverrideStat) continue;
 
                 var rowGo = new GameObject("StatRow_" + t, typeof(RectTransform), typeof(LayoutElement));
                 rowGo.transform.SetParent(_rowsRoot, false);
@@ -292,27 +297,31 @@ namespace Game.UI.Modals
                 bool newIsLabel = false;
                 bool curIsLabel = false;
 
-                if (anyRail && (t == StatType.ProjectileSpeed || t == StatType.Pierce))
+                if (anyInstant && t == StatType.ProjectileSpeed)
                 {
-                    // Рельсовая пушка: мгновенный луч (бесконечная скорость) и сквозное пробитие.
-                    // Используем локализованное короткое обозначение вместо символа ∞, чтобы гарантировать поддержку глифов в TMP.
-                    string railLabel = LocalizationService.T(t == StatType.ProjectileSpeed ? "stat_val_instant" : "stat_val_pierce_all");
-                    newValText = newIsRail ? railLabel : (hasN ? FormatStat(t, nv) : "0");
-                    curValText = curIsRail ? railLabel : (hasC ? FormatStat(t, cv) : "0");
+                    // Рельсовая пушка и лазеры: мгновенный луч (без символа ∞ для совместимости глифов TMP).
+                    string instLabel = LocalizationService.T("stat_val_instant");
+                    newValText = newIsInstant ? instLabel : (hasN ? FormatStat(t, nv) : "0");
+                    curValText = curIsInstant ? instLabel : (hasC ? FormatStat(t, cv) : "0");
+                    newIsLabel = newIsInstant;
+                    curIsLabel = curIsInstant;
+                    better = newIsInstant && !curIsInstant;
+                    worse = !newIsInstant && curIsInstant;
+                }
+                else if (anyRail && t == StatType.Pierce)
+                {
+                    string pierceAllLabel = LocalizationService.T("stat_val_pierce_all");
+                    newValText = newIsRail ? pierceAllLabel : (hasN ? FormatStat(t, nv) : "0");
+                    curValText = curIsRail ? pierceAllLabel : (hasC ? FormatStat(t, cv) : "0");
                     newIsLabel = newIsRail;
                     curIsLabel = curIsRail;
                     better = newIsRail && !curIsRail;
                     worse = !newIsRail && curIsRail;
                 }
-                else if (anyRail && t == StatType.Projectiles)
+                else if (anyInstant && t == StatType.Projectiles)
                 {
-                    // В реальной механике FireSalvo рельсовая пушка всегда выпускает ровно 1 луч.
-                    int newCount = newIsRail
-                        ? 1
-                        : ResolveWeaponProjectileCount(newWeapon, nv);
-                    int curCount = curIsRail
-                        ? 1
-                        : ResolveWeaponProjectileCount(curWeapon, cv);
+                    int newCount = ResolveWeaponProjectileCount(newWeapon, nv);
+                    int curCount = ResolveWeaponProjectileCount(curWeapon, cv);
                     newValText = newCount.ToString();
                     curValText = curCount.ToString();
                     better = newCount > curCount;
@@ -374,8 +383,28 @@ namespace Game.UI.Modals
             LayoutRebuilder.ForceRebuildLayoutImmediate(_rowsRoot);
         }
 
+        private static bool IsLaserWeapon(TankWeaponData weapon)
+        {
+            if (weapon == null) return false;
+            return weapon.fireArchetype == WeaponFireArchetype.LaserBeam
+                || weapon.fireArchetype == WeaponFireArchetype.LaserBurst
+                || weapon.fireArchetype == WeaponFireArchetype.LaserPrism;
+        }
+
         private static int ResolveWeaponProjectileCount(TankWeaponData weapon, float bonusValue)
         {
+            if (weapon != null)
+            {
+                if (weapon.fireMode == WeaponFireMode.HitscanRailBeam) return 1;
+                switch (weapon.fireArchetype)
+                {
+                    case WeaponFireArchetype.LaserBeam: return 1;
+                    case WeaponFireArchetype.LaserBurst: return 3;
+                    case WeaponFireArchetype.LaserPrism: return 3;
+                    case WeaponFireArchetype.RocketSwarm: return Mathf.Max(3, 1 + Mathf.RoundToInt(bonusValue));
+                    case WeaponFireArchetype.RocketSalvo: return Mathf.Max(4, 1 + Mathf.RoundToInt(bonusValue));
+                }
+            }
             int count = Mathf.Max(1, 1 + Mathf.RoundToInt(bonusValue));
             if (weapon != null && weapon.fireMode == WeaponFireMode.BuckshotSpread && count < 3)
             {

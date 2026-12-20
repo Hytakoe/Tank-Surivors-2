@@ -138,7 +138,8 @@ namespace Game.Tank
         {
             if (_assembler == null) return;
             var w = _assembler.WeaponData;
-            MythicAbilityId nextWeapon = (w != null && w.rarity == Rarity.Mythic) ? w.mythicAbility : MythicAbilityId.None;
+            bool isPassiveArchetypeWeapon = w != null && w.fireArchetype != WeaponFireArchetype.Kinetic;
+            MythicAbilityId nextWeapon = (w != null && w.rarity == Rarity.Mythic && !isPassiveArchetypeWeapon) ? w.mythicAbility : MythicAbilityId.None;
             if (nextWeapon != _activeWeaponMythic)
             {
                 _activeWeaponMythic = nextWeapon;

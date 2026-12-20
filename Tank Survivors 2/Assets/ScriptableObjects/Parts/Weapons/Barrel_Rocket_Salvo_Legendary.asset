@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6518ff4f804f97640bbff88e9ec4bb9d, type: 3}
+  m_Name: Barrel_Rocket_Salvo_Legendary
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.TankWeaponData
+  partId: Barrel_Rocket_Salvo_Legendary
+  archetypeId: barrel_rocket_salvo
+  rarity: 4
+  branch: 7
+  title:
+    ru: "\u0420\u0435\u0430\u043A\u0442\u0438\u0432\u043D\u044B\u0439 \u0437\u0430\u043B\u043F"
+    en: Salvo Barrage
+    tr: "Salvo Yayl\u0131m\u0131"
+  description:
+    ru: "+50% \u0443\u0440\u043E\u043D\n\u0412\u0435\u0435\u0440 \u0438\u0437 4 \u043D\u0435\u0443\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u043C\u044B\u0445
+      \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u043D\u044B\u0445 \u0440\u0430\u043A\u0435\u0442
+      \u0441 \u043E\u0442\u0442\u0430\u043B\u043A\u0438\u0432\u0430\u043D\u0438\u0435\u043C"
+    en: '+50% Damage
+
+      4 unguided rockets with strong knockback'
+    tr: "+50% Hasar\nG\xFC\xE7l\xFC itmeli 4 g\xFCd\xFCms\xFCz roket yayl\u0131m\u0131"
+  icon: {fileID: 21300000, guid: 1eb374b707fe1624db247e4b429ae9da, type: 3}
+  prefab3D: {fileID: 8767483089748663268, guid: 81cb9fc053725b04facaf816d7a8d29b, type: 3}
+  accentTint: {r: 1, g: 0.82, b: 0.62, a: 1}
+  mods:
+  - type: 4
+    value: 0.5
+    isPercent: 1
+  - type: 5
+    value: -0.22
+    isPercent: 1
+  - type: 14
+    value: 0.67
+    isPercent: 0
+  - type: 7
+    value: 4
+    isPercent: 0
+  mythicAbility: 0
+  fireMode: 3
+  fireArchetype: 6
+  spreadAngleDeg: 14
+  recoilDistance: 0.2
+  rotarySpinSpeed: 720
+  activeCooldown: 10
+  activeDuration: 10
+  projectilePrefabOverride: {fileID: 1130511274416058765, guid: e89bf40c5728fa543a1f6b047b990c51, type: 3}
+  allowBarrelSkin3DOverlays: 0
+  barrelSkinOverlayScale: 1

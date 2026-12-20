@@ -7,10 +7,10 @@
         false,
         false
     ],
-    "idSave": 2164,
+    "idSave": 2206,
     "schemaVersion": 1,
-    "scrapBalance": 9714,
-    "droneShards": 153,
+    "scrapBalance": 10290,
+    "droneShards": 155,
     "metaUpgradeIds": [
         "meta_armor_hull",
         "meta_ordnance",
@@ -28,11 +28,11 @@
         2
     ],
     "unlockedPartArchetypes": [],
-    "equippedHullId": "Hull_Walker_Strider_Mythic",
-    "dailyRewardTotalClaims": 1,
-    "lastDailyRewardUtcDate": "2026-12-19",
+    "equippedHullId": "Hull_Walker_Arachnid_Mythic",
+    "dailyRewardTotalClaims": 2,
+    "lastDailyRewardUtcDate": "2026-12-20",
     "hasDailyUniqueDroneReward": true,
-    "equippedSkinId": "Skin_3D_Valkyrie",
+    "equippedSkinId": "Skin_3D_Shogun",
     "ownedSkinIds": [
         "skin_default",
         "skin_cobalt",
@@ -44,7 +44,8 @@
         "Skin_3D_Victoria",
         "Skin_3D_Royal",
         "Skin_3D_Raider",
-        "Skin_3D_Valkyrie"
+        "Skin_3D_Valkyrie",
+        "Skin_3D_Shogun"
     ],
     "customSkinColorHex": "#FFE34D",
     "ownedPermanentProductIds": [
@@ -72,10 +73,10 @@
     "completedChallengeIds": [],
     "claimedChallengeRewardIds": [],
     "hasVisitedChallengesScreen": true,
-    "totalEnemiesKilled": 1576,
+    "totalEnemiesKilled": 1690,
     "totalBossesKilled": 6,
-    "totalDecorDestroyed": 229,
-    "totalScrapCollected": 2161,
+    "totalDecorDestroyed": 257,
+    "totalScrapCollected": 2181,
     "bestEndlessSeconds": 122,
     "totalMissionVictories": 2,
     "achievementIds": [
@@ -103,7 +104,7 @@
         1
     ],
     "achievementClaimedTiers": [
-        1,
+        2,
         1,
         1,
         1,
