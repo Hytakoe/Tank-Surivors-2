@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: WaveConfig_Endless_Meadow
   m_EditorClassIdentifier: Assembly-CSharp::Game.Data.LevelWaveConfig
   operationDurationSeconds: 450
-  enemyScalingPerMinute: 0.15
+  enemyScalingPerMinute: 0.075
   endlessMiniBossIntervalSeconds: 180
   miniBossTimings: []
   finalBossSpawnSeconds: -1
@@ -40,11 +40,11 @@ MonoBehaviour:
       weight: 3
   - phaseName: 1:30 - + Bombardier
     startSeconds: 90
-    spawnInterval: 0.95
+    spawnInterval: 1.05
     spawnBatchCount: 1
-    maxConcurrentEnemies: 32
-    hpMultiplier: 1.25
-    damageMultiplier: 1.1
+    maxConcurrentEnemies: 28
+    hpMultiplier: 1.15
+    damageMultiplier: 1.2
     speedMultiplier: 1.04
     enemies:
     - enemy: {fileID: 11400000, guid: 94b1dc3dc61bfa442bb87bfafabf00a2, type: 2}
@@ -63,11 +63,11 @@ MonoBehaviour:
       weight: 6
   - phaseName: 3:00 - + CrystalSniper
     startSeconds: 180
-    spawnInterval: 0.8
-    spawnBatchCount: 2
-    maxConcurrentEnemies: 40
-    hpMultiplier: 1.55
-    damageMultiplier: 1.22
+    spawnInterval: 0.96
+    spawnBatchCount: 1
+    maxConcurrentEnemies: 32
+    hpMultiplier: 1.3
+    damageMultiplier: 1.42
     speedMultiplier: 1.07
     enemies:
     - enemy: {fileID: 11400000, guid: ca4df56331f826c4d8a98c98438d1620, type: 2}
@@ -84,11 +84,11 @@ MonoBehaviour:
       weight: 6
   - phaseName: 4:30 - + CryoInterceptor
     startSeconds: 270
-    spawnInterval: 0.68
+    spawnInterval: 0.88
     spawnBatchCount: 2
-    maxConcurrentEnemies: 48
-    hpMultiplier: 1.9
-    damageMultiplier: 1.35
+    maxConcurrentEnemies: 35
+    hpMultiplier: 1.46
+    damageMultiplier: 1.64
     speedMultiplier: 1.1
     enemies:
     - enemy: {fileID: 11400000, guid: ca4df56331f826c4d8a98c98438d1620, type: 2}
@@ -107,11 +107,11 @@ MonoBehaviour:
       weight: 6
   - phaseName: 6:00 - + AcidSprayer
     startSeconds: 360
-    spawnInterval: 0.58
+    spawnInterval: 0.82
     spawnBatchCount: 2
-    maxConcurrentEnemies: 54
-    hpMultiplier: 2.3
-    damageMultiplier: 1.5
+    maxConcurrentEnemies: 38
+    hpMultiplier: 1.62
+    damageMultiplier: 1.88
     speedMultiplier: 1.13
     enemies:
     - enemy: {fileID: 11400000, guid: ca4df56331f826c4d8a98c98438d1620, type: 2}
@@ -132,11 +132,11 @@ MonoBehaviour:
       weight: 6
   - phaseName: 7:30+ - Full Mix + PrismGuard
     startSeconds: 450
-    spawnInterval: 0.5
-    spawnBatchCount: 3
-    maxConcurrentEnemies: 60
-    hpMultiplier: 2.7
-    damageMultiplier: 1.65
+    spawnInterval: 0.75
+    spawnBatchCount: 2
+    maxConcurrentEnemies: 42
+    hpMultiplier: 1.78
+    damageMultiplier: 2.1
     speedMultiplier: 1.16
     enemies:
     - enemy: {fileID: 11400000, guid: 94b1dc3dc61bfa442bb87bfafabf00a2, type: 2}
@@ -165,11 +165,11 @@ MonoBehaviour:
       weight: 4
     - enemy: {fileID: 11400000, guid: 48b7a41f42933dc46baee05ad11ba957, type: 2}
       weight: 5
-  endlessHpScalingPerMinute: 0.2
-  endlessDamageScalingPerMinute: 0.1
-  endlessMinSpawnInterval: 0.3
-  endlessSpawnIntervalDecayPerMinute: 0.04
-  endlessMaxConcurrentEnemies: 60
+  endlessHpScalingPerMinute: 0.11
+  endlessDamageScalingPerMinute: 0.14
+  endlessMinSpawnInterval: 0.45
+  endlessSpawnIntervalDecayPerMinute: 0.025
+  endlessMaxConcurrentEnemies: 45
   endlessBossIntervalSeconds: 180
   endlessBossBreatherSeconds: 18
   endlessBossCycle:

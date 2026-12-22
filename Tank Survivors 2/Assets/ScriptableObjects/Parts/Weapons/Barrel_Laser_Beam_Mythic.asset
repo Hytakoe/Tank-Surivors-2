@@ -21,24 +21,27 @@ MonoBehaviour:
     en: Thermal Beam
     tr: "Termal I\u015F\u0131n"
   description:
-    ru: "+95% \u0443\u0440\u043E\u043D\n\u041D\u0435\u043F\u0440\u0435\u0440\u044B\u0432\u043D\u044B\u0439
+    ru: "+237% \u0443\u0440\u043E\u043D\n\u041D\u0435\u043F\u0440\u0435\u0440\u044B\u0432\u043D\u044B\u0439
       \u043B\u0443\u0447 \u0441 \u0440\u0430\u0437\u043E\u0433\u0440\u0435\u0432\u043E\u043C
       1,0x->2,2x \u0437\u0430 3\u0441\n<color=#C82436>\u041C\u0418\u0424: \u041F\u0440\u043E\u0436\u0438\u0433
       \u2014 \u043D\u0430 \u043C\u0430\u043A\u0441. \u0440\u0430\u0437\u043E\u0433\u0440\u0435\u0432\u0435
       \u043F\u0440\u043E\u0431\u0438\u0432\u0430\u0435\u0442 \u043D\u0430\u0441\u043A\u0432\u043E\u0437\u044C</color>"
-    en: "+95% Damage\nContinuous beam heating 1.0x->2.2x over 3s\n<color=#C82436>MYTH:
+    en: "+237% Damage\nContinuous beam heating 1.0x->2.2x over 3s\n<color=#C82436>MYTH:
       Melt-Through \u2014 pierces full range at max heat</color>"
-    tr: "+95% Hasar\n3sn'de 1.0x->2.2x \u0131s\u0131nan s\xFCrekli \u0131\u015F\u0131n\n<color=#C82436>M\u0130T:
+    tr: "+237% Hasar\n3sn'de 1.0x->2.2x \u0131s\u0131nan s\xFCrekli \u0131\u015F\u0131n\n<color=#C82436>M\u0130T:
       Delip Ge\xE7me \u2014 tam \u0131s\u0131da t\xFCm hatt\u0131 deler</color>"
   icon: {fileID: 21300000, guid: cffa78f895fc2d8458134068b86b3413, type: 3}
   prefab3D: {fileID: 4517860588979950600, guid: ccec890216004a644bfddbe8b2d1968b, type: 3}
   accentTint: {r: 1, g: 0.78, b: 0.7, a: 1}
   mods:
   - type: 4
-    value: 0.95
+    value: 2.37
     isPercent: 1
   - type: 9
-    value: 0.12
+    value: 0.2
+    isPercent: 0
+  - type: 10
+    value: 0.75
     isPercent: 0
   mythicAbility: 33
   fireMode: 4

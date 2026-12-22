@@ -924,3 +924,521 @@ Curl error 35: Cert verify failed. Certificate could not be verified (either omi
 Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
 Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
 Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+[ScriptCompilation] Requested script compilation because: AssetDatabase observed changes in script compilation related files
+[Licensing::Client] Successfully resolved entitlement details
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping - 200 - application/grpc 0.6737ms
+Starting: C:\Program Files\Unity\Hub\Editor\6000.5.9f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/2000b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: H:/UnityProjects/Tank Survivors 2/Tank Survivors 2
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/ConfigurePostProcessors - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/ConfigurePostProcessors'
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Current configuration matches the requested one, skipping
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/ConfigurePostProcessors'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/ConfigurePostProcessors - 200 - application/grpc 4.4026ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      Processing assembly Library/Bee/artifacts/2000b0aE.dag/Assembly-CSharp.dll, with 133 defines and 349 references
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      processors: Unity.Jobs.CodeGen.JobsILPostProcessor, Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Jobs.CodeGen.JobsILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved Unity.Collections, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null with Library\Bee\artifacts\2000b0aE.dag\Unity.Collections.dll
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved UnityEditor.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null with C:\Program Files\Unity\Hub\Editor\6000.5.9f1\Editor\Data\Managed\UnityEngine\UnityEditor.CoreModule.dll
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null with C:\Program Files\Unity\Hub\Editor\6000.5.9f1\Editor\Data\Managed\UnityEngine\UnityEngine.CoreModule.dll
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved Unity.Scripting, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null with C:\Program Files\Unity\Hub\Editor\6000.5.9f1\Editor\Data\Managed\UnityEngine\Unity.Scripting.dll
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved Unity.Burst.Cecil.Rocks, Version=0.11.6.0, Culture=neutral, PublicKeyToken=50cebf1cceb9d05e with Library\PackageCache\com.unity.burst@2f3d916873ea\Unity.Burst.CodeGen\Unity.Burst.Cecil.Rocks.dll
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly - 200 - application/grpc 1813.2522ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      Processing assembly Library/Bee/artifacts/2000b0aE.dag/Assembly-CSharp-Editor.dll, with 131 defines and 377 references
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      processors: Unity.Jobs.CodeGen.JobsILPostProcessor, Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Jobs.CodeGen.JobsILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly - 200 - application/grpc 49.3850ms
+ExitCode: 0 Duration: 7s594ms
+[ 812/1037  0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[1029/1037  4s] Csc Library/Bee/artifacts/2000b0aE.dag/Assembly-CSharp.dll (+2 others)
+Assets\PluginYourGames\Example\Scripts\Scenes\DemoScenePartial.cs(43,72): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\PluginYourGames\Example\Scripts\Scenes\DemoScenePartial.cs(43,41): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\PluginYourGames\Example\Scripts\Scenes\AllDemoScenes.cs(92,93): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\PluginYourGames\Example\Scripts\Scenes\AllDemoScenes.cs(92,57): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+[1030/1037  2s] Csc Library/Bee/artifacts/2000b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\FontMasseInstallEditorWindow.cs(32,114): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\FontMasseInstallEditorWindow.cs(32,44): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\AutoLocalizationMasseWindow.cs(140,98): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\AutoLocalizationMasseWindow.cs(140,37): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+[1031/1037  1s] ILPostProcess Library/Bee/artifacts/2000b0aE.dag/post-processed/Assembly-CSharp.dll (+pdb)
+Processing assembly Library/Bee/artifacts/2000b0aE.dag/Assembly-CSharp.dll, with 133 defines and 349 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[1032/1037  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.pdb
+[1033/1037  0s] ILPostProcess Library/Bee/artifacts/2000b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/2000b0aE.dag/Assembly-CSharp-Editor.dll, with 131 defines and 377 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[1034/1037  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+[1035/1037  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.dll
+[1036/1037  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+*** Tundra build success (7.56 seconds), 9 items updated, 1037 evaluated
+Assets\PluginYourGames\Example\Scripts\Scenes\DemoScenePartial.cs(43,72): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\PluginYourGames\Example\Scripts\Scenes\DemoScenePartial.cs(43,41): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\PluginYourGames\Example\Scripts\Scenes\AllDemoScenes.cs(92,93): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\PluginYourGames\Example\Scripts\Scenes\AllDemoScenes.cs(92,57): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\FontMasseInstallEditorWindow.cs(32,114): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\FontMasseInstallEditorWindow.cs(32,44): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\AutoLocalizationMasseWindow.cs(140,98): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\AutoLocalizationMasseWindow.cs(140,37): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Total cache size 268425206
+Reloading assemblies after forced synchronous recompile.
+Total cache size after purge 268425206, took 00:00:00.6216583
+Begin MonoManager ReloadAssembly
+Pipeline Server stopped
+GPU Resident Drawer disposed.
+Symbol file LoadedFromMemory is not a mono symbol file
+Refreshing native plugins compatible for Editor in 3.65 ms, found 4 plugins.
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+Start HTTP server: port:7800
+Refreshing native plugins compatible for Editor in 2.67 ms, found 4 plugins.
+Pipeline: Descriptor written to H:\UnityProjects\Tank Survivors 2\Tank Survivors 2\Library\Pipeline\.unity-pipeline-port
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  2.058 seconds
+Domain Reload Profiling: 3672ms
+	BeginReloadAssembly (1024ms)
+		DisableScriptedObjects (167ms)
+		CreateAndSetChildDomain (452ms)
+	RebuildCommonClasses (9ms)
+	RebuildNativeTypeToScriptingClass (14ms)
+	initialDomainReloadingComplete (119ms)
+	LoadAllAssembliesAndSetupDomain (448ms)
+		LoadAssemblies (179ms)
+		AnalyzeDomain (275ms)
+			TypeCache.Refresh (15ms)
+				TypeCache.ScanAssembly (4ms)
+			BuildScriptInfoCaches (249ms)
+			ResolveRequiredComponents (10ms)
+	FinalizeReload (2059ms)
+		SetupLoadedEditorAssemblies (0ms)
+			BeforeProcessingInitializeOnLoad (192ms)
+			ProcessInitializeOnLoadAttributes (803ms)
+			ProcessInitializeOnLoadMethodAttributes (144ms)
+			AfterProcessingInitializeOnLoad (11ms)
+		AwakeInstancesAfterBackupRestoration (352ms)
+Importing 'GUID: 301c68fd01cad7841ae1e20bfd3e5350 - Path: Assets/ScriptableObjects/Parts/Weapons/Barrel_Laser_Prism_Rare.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 301c68fd01cad7841ae1e20bfd3e5350' -> (Import Result ID: 'b6e4cf1caeccf48d3eaca6163e82dfd1') in 0.011 seconds [static dependencies only]. Details - ImportResultOutputID=8635fffc79e52678a03a0e8062d646a7 DependenciesID=97f44a656e4e505af6fe8e97c5b9a790 StaticDependenciesID=2809a514cf97071136325c2cb3adc360 
+Importing 'GUID: a082b1a416089b542b1542686d4dd88f - Path: Assets/ScriptableObjects/Bosses/Boss_Industrial_Outpost.asset' with importer (NativeFormatImporter)
+Imported 'GUID: a082b1a416089b542b1542686d4dd88f' -> (Import Result ID: '225563d3c96262605343871d39fb905f') in 0.005 seconds [static dependencies only]. Details - ImportResultOutputID=05de872ddae8f0a10298800f522b0c16 DependenciesID=95a2b1b5158263c7a954ae208b4712e2 StaticDependenciesID=4094216f468990421c0f1038253863fb 
+Importing 'GUID: f04b545aeeb249b43a10c5756210c98f - Path: Assets/ScriptableObjects/Enemies/acid_sprayer.asset' with importer (NativeFormatImporter)
+Imported 'GUID: f04b545aeeb249b43a10c5756210c98f' -> (Import Result ID: '4afc344fdc9cd393889ef13700c26d19') in 0.006 seconds [static dependencies only]. Details - ImportResultOutputID=290ed7134833707eb9cf8cdcfde0888c DependenciesID=89d103d4b80d3b9ce75629a841ac7adf StaticDependenciesID=d548f9c9b4cbd12031b0949719b5142a 
+Importing 'GUID: 11803d8a6e985854ab36b50c1f1ccf4d - Path: Assets/ScriptableObjects/Parts/Weapons/Barrel_Laser_Burst_Rare.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 11803d8a6e985854ab36b50c1f1ccf4d' -> (Import Result ID: '28b82e6ace71c6160f7e70c591f2a384') in 0.005 seconds [static dependencies only]. Details - ImportResultOutputID=e602f7dc5f4e19ebc494311870ecbcff DependenciesID=725c4e32204fcf5ff55d76cab8d50dac StaticDependenciesID=873d5f21cf7ecdef859602a09efe8ff2 
+Importing 'GUID: 2171763dd6ae5c249b6d29dbc2706c75 - Path: Assets/ScriptableObjects/Bosses/Boss_Arctic_Base.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 2171763dd6ae5c249b6d29dbc2706c75' -> (Import Result ID: '72a99c7233c67d86d25d16ec6c63df35') in 0.006 seconds [static dependencies only]. Details - ImportResultOutputID=70283b24cae39e261a0748fb4d91b995 DependenciesID=d1ddeceb7bc34d95de89e62825fde9eb StaticDependenciesID=fed2f74fe3100f1e998c4e64c7ea89ae 
+Importing 'GUID: 617cc7f782d11bb4d99c920e05895fb9 - Path: Assets/ScriptableObjects/Parts/Weapons/Barrel_Laser_Beam_Rare.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 617cc7f782d11bb4d99c920e05895fb9' -> (Import Result ID: '948214e4ec4467d04063d273544200c0') in 0.006 seconds [static dependencies only]. Details - ImportResultOutputID=327eca483e9110f10ee4452882f40bc9 DependenciesID=c258338e0f6dc8cf7de23ef0d1066c7d StaticDependenciesID=07b6587107ec93b4c51ef360c1e4b63d 
+Importing 'GUID: e1ed0dd96d368bb489a46693d43e408b - Path: Assets/ScriptableObjects/Bosses/Boss_Alien_HiveCore.asset' with importer (NativeFormatImporter)
+Imported 'GUID: e1ed0dd96d368bb489a46693d43e408b' -> (Import Result ID: '73e2e421178c35fa55014d62657353d7') in 0.005 seconds [static dependencies only]. Details - ImportResultOutputID=bba13fafc547b27c52e17a54c5009e0f DependenciesID=d3b70e85a33b8a0deeeae6946f99e3ea StaticDependenciesID=fb7526b1a5b90cc8f123be223ea6774c 
+Importing 'GUID: b2069b1e8dda02e44864703e120baf6c - Path: Assets/ScriptableObjects/Enemies/crystal_sniper.asset' with importer (NativeFormatImporter)
+Imported 'GUID: b2069b1e8dda02e44864703e120baf6c' -> (Import Result ID: '2cb4b48879ae855e23ee86fe2d45b1a7') in 0.006 seconds [static dependencies only]. Details - ImportResultOutputID=87e26b0a1198d7ce6a0e2c8ce8bf9d11 DependenciesID=b906f60cb50d21178bd066e9c174dc2a StaticDependenciesID=089af0a5552d9647647891b2d6b58ffe 
+Importing 'GUID: b28d26b2e06b2e2419c0d89c797f9465 - Path: Assets/ScriptableObjects/Enemies/gunner.asset' with importer (NativeFormatImporter)
+Imported 'GUID: b28d26b2e06b2e2419c0d89c797f9465' -> (Import Result ID: '0d051d40e6b3a9813e2bcd9cff2c638a') in 0.005 seconds [static dependencies only]. Details - ImportResultOutputID=3d56d4d1ec545155bfb414dbca465cc7 DependenciesID=4307b0d2cbc021b207c9e054edd6d6ee StaticDependenciesID=9e4bf853657c2b55ea83feb027adaf7b 
+Importing 'GUID: d29e8cd4b8c785b44b573a6827b5fc24 - Path: Assets/ScriptableObjects/Bosses/Boss_Crimson_Wasteland.asset' with importer (NativeFormatImporter)
+Imported 'GUID: d29e8cd4b8c785b44b573a6827b5fc24' -> (Import Result ID: '986b90384a87853fd4d03078be7d0892') in 0.006 seconds [static dependencies only]. Details - ImportResultOutputID=a742b4d553c37f6b2aba44e10842aede DependenciesID=30fe6f54c1829cc753041a01b63cce17 StaticDependenciesID=a593b1701a2e1f3f77b9d2919b693eb4 
+Importing 'GUID: e2b4781251f5807409278a04b47cbea5 - Path: Assets/ScriptableObjects/Parts/Weapons/Barrel_Laser_Prism_Mythic.asset' with importer (NativeFormatImporter)
+Imported 'GUID: e2b4781251f5807409278a04b47cbea5' -> (Import Result ID: 'e70397adc75b2e8ec642efe6df959f2e') in 0.005 seconds [static dependencies only]. Details - ImportResultOutputID=3f0f6e934d4777e0fe87f017b05e7508 DependenciesID=1eb0badaa0d596cd6c41488e12373978 StaticDependenciesID=279bfd99ecb85221fe0b8cfa28f932a1 
+Importing 'GUID: 13389d1162ed3694888f34980aa6b838 - Path: Assets/ScriptableObjects/Levels/Waves/WaveConfig_Level_1.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 13389d1162ed3694888f34980aa6b838' -> (Import Result ID: 'aa308fa542f9c1b35d64e9fc8bad3ddf') in 0.006 seconds [static dependencies only]. Details - ImportResultOutputID=5fc030a88a4fd2f9e279c3eacd7e5087 DependenciesID=79c92b6cda488c4463c0bebc25ba51da StaticDependenciesID=0261864ac73e32da6f5f07102c796250 
+Importing 'GUID: c304326228aa71749a5ae42ce10ff9c3 - Path: Assets/ScriptableObjects/Levels/Waves/WaveConfig_Level_2.asset' with importer (NativeFormatImporter)
+Imported 'GUID: c304326228aa71749a5ae42ce10ff9c3' -> (Import Result ID: '1aacdef5cb9351eb00e97d1b13b0d876') in 0.006 seconds [static dependencies only]. Details - ImportResultOutputID=fa7009df334eae9b31c640eb178f0599 DependenciesID=b74f6ed655a839dfc9c89eee3ce6d35f StaticDependenciesID=7c436e71e1b8276b0a3400f50bdf03c1 
+Importing 'GUID: d3c435c2691ca3d4d8bc08ac245f39e4 - Path: Assets/ScriptableObjects/Parts/Weapons/Barrel_Laser_Prism_Legendary.asset' with importer (NativeFormatImporter)
+Imported 'GUID: d3c435c2691ca3d4d8bc08ac245f39e4' -> (Import Result ID: 'ced5e3e9c0dccca01fac528305faa73d') in 0.006 seconds [static dependencies only]. Details - ImportResultOutputID=0a0a1506af5fefcffaee701fcbd59ed7 DependenciesID=a7ed7d7088b9d78976f7d73041bff470 StaticDependenciesID=468a30032a29abd578eaf9b4d81e365e 
+Importing 'GUID: d34615a0d26e63a4b9c68ccb9b507bfb - Path: Assets/ScriptableObjects/Parts/Weapons/Barrel_Laser_Burst_Uncommon.asset' with importer (NativeFormatImporter)
+Imported 'GUID: d34615a0d26e63a4b9c68ccb9b507bfb' -> (Import Result ID: '078d4d93c2300a7c5685ce9589446336') in 0.006 seconds [static dependencies only]. Details - ImportResultOutputID=0684a04ce746d9086ccacf69fabef138 DependenciesID=72fde54789a54a7b15d5aa27a6ec8825 StaticDependenciesID=a30d4179ead25854bc4d508334a1b19b 
+Importing 'GUID: c469a041152b7f34db8ae27a5e3204a7 - Path: Assets/ScriptableObjects/Parts/Weapons/Barrel_Laser_Beam_Legendary.asset' with importer (NativeFormatImporter)
+Imported 'GUID: c469a041152b7f34db8ae27a5e3204a7' -> (Import Result ID: '64b4abc9b91c02f7e9b61fd9f5bbf043') in 0.007 seconds [static dependencies only]. Details - ImportResultOutputID=8131f107954a06efb0abbb4ddd341560 DependenciesID=ac981ebb087ac0563e12dc3cae0ab114 StaticDependenciesID=6097697b12287ae79862806782eae4c3 
+Importing 'GUID: d540f1f87acaf0d48a78ba7a87053372 - Path: Assets/ScriptableObjects/Levels/Waves/WaveConfig_Level_4.asset' with importer (NativeFormatImporter)
+Imported 'GUID: d540f1f87acaf0d48a78ba7a87053372' -> (Import Result ID: '19893caa89ac7fc803a78d37dd8fde3d') in 0.006 seconds [static dependencies only]. Details - ImportResultOutputID=3f99f16e4213baffc41fbdbdfad8f98d DependenciesID=57e529adf10849ebe9d7c94a46588dd8 StaticDependenciesID=df420fc37791600e0c128bf13689a78f 
+Importing 'GUID: 863f1556298cbad40b91fd5ec4febffe - Path: Assets/ScriptableObjects/Bosses/Boss_Toxic_Swamp.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 863f1556298cbad40b91fd5ec4febffe' -> (Import Result ID: '02afe58b1b9458b11b3197ee044adcbe') in 0.006 seconds [static dependencies only]. Details - ImportResultOutputID=90b51da7ece0fb7e2df313e6659fd7ce DependenciesID=69496a1109c2cbb95ee89c0ef3c34993 StaticDependenciesID=1c70b5b6a912c471280a8b688c530144 
+Importing 'GUID: e650446b44fd22848bc4152117dbc411 - Path: Assets/ScriptableObjects/Parts/Weapons/Barrel_Plasma_Pulse_Rare.asset' with importer (NativeFormatImporter)
+Imported 'GUID: e650446b44fd22848bc4152117dbc411' -> (Import Result ID: '7449e9c29833c4b736e9bb83152e5487') in 0.006 seconds [static dependencies only]. Details - ImportResultOutputID=adb6ee0799cbfd4aa8b11aaa6e3599f2 DependenciesID=aeedd3408b470274a640fac73a296d45 StaticDependenciesID=503d2833c91a569089838f36a0806f02 
+Importing 'GUID: 37fd93b1e17249a44bf57853980822a1 - Path: Assets/ScriptableObjects/Enemies/bombardier.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 37fd93b1e17249a44bf57853980822a1' -> (Import Result ID: '526b49f543ba7fc851c94caf553e2400') in 0.006 seconds [static dependencies only]. Details - ImportResultOutputID=549c12a555e39625af925b6369f04f31 DependenciesID=dcd2a23335db55a0379c39757a44162a StaticDependenciesID=1603d903b711a9201b38f5624b3410dd 
+Importing 'GUID: 572ee9318f820fc4fa9d29e51b31f178 - Path: Assets/ScriptableObjects/Parts/Weapons/Barrel_Laser_Burst_Legendary.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 572ee9318f820fc4fa9d29e51b31f178' -> (Import Result ID: '8c7fc699b41022d0f6495ab6b2dcfab6') in 0.005 seconds [static dependencies only]. Details - ImportResultOutputID=0d22499a8c11c0164cd0f906b7b566f8 DependenciesID=20f5f76d15f298b6b3f26c86a06e169e StaticDependenciesID=f245c03f0bb4d96dc2f3c2857da421eb 
+Importing 'GUID: 18445d830dd933941bbe0f4e3501d513 - Path: Assets/ScriptableObjects/Levels/Waves/WaveConfig_Level_5.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 18445d830dd933941bbe0f4e3501d513' -> (Import Result ID: 'f92e1cc0d8e760cbf9b6b36fc99d3de3') in 0.007 seconds [static dependencies only]. Details - ImportResultOutputID=0db8ce9e2f1864e5ec73cfdd3002e39b DependenciesID=7cab64d472622595976c5a68202001af StaticDependenciesID=5bca84fbdf6e8f4059ea58faece0c70b 
+Importing 'GUID: 182edcac176758e48878b6a3b33a1230 - Path: Assets/ScriptableObjects/Parts/Weapons/Barrel_Laser_Burst_Epic.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 182edcac176758e48878b6a3b33a1230' -> (Import Result ID: 'c9c693d2c7c3ed5af5648df7d5355884') in 0.006 seconds [static dependencies only]. Details - ImportResultOutputID=07db6fe0fda2e8d3a8fe5e441526fed1 DependenciesID=fba5260afae569f34955f6c6c7e2f3b6 StaticDependenciesID=f16d97e26ef221666e72d7dc5ef4c8a2 
+Importing 'GUID: 48b7a41f42933dc46baee05ad11ba957 - Path: Assets/ScriptableObjects/Enemies/prism_guard.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 48b7a41f42933dc46baee05ad11ba957' -> (Import Result ID: 'd6ec19e0c0c1ae30ae26097b1fd68556') in 0.006 seconds [static dependencies only]. Details - ImportResultOutputID=e3733a47cfa71ae0063830ae4287fb22 DependenciesID=9c68409b6fdf87e7491f9e564dde9702 StaticDependenciesID=22b14b842d95b9f6b0fb19fd189b22f4 
+Importing 'GUID: 9873a2155736fc84ebd368adf165c69e - Path: Assets/ScriptableObjects/Parts/Weapons/Barrel_Laser_Prism_Uncommon.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 9873a2155736fc84ebd368adf165c69e' -> (Import Result ID: 'f531f08fa8cb436d0c51d8b893c71404') in 0.005 seconds [static dependencies only]. Details - ImportResultOutputID=595e8cb18fcc4ef0ce8fd8d3172b41de DependenciesID=4b340c8e30c9250eedf120b9ba8bb8a8 StaticDependenciesID=98da17e65fe85cfdc4f169f77e64e230 
+Importing 'GUID: 29cbc9c884c88ad41a5dd16dce620d67 - Path: Assets/ScriptableObjects/Parts/Weapons/Barrel_Plasma_Pulse_Mythic.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 29cbc9c884c88ad41a5dd16dce620d67' -> (Import Result ID: '40e7b407caaa74d15015064f3dec1f85') in 0.006 seconds [static dependencies only]. Details - ImportResultOutputID=664797f0e1b283a5b4ee485e9cfb2e8e DependenciesID=a97c142bfaefae742298e46b798ed1b0 StaticDependenciesID=8d313c5449e5b4c5c5bdb6446855d597 
+Importing 'GUID: a953519d49535ae4885bc98e3989abeb - Path: Assets/ScriptableObjects/Enemies/shooter.asset' with importer (NativeFormatImporter)
+Imported 'GUID: a953519d49535ae4885bc98e3989abeb' -> (Import Result ID: '57cb9c88a36ceffb22e2ef1157f96616') in 0.006 seconds [static dependencies only]. Details - ImportResultOutputID=584d4b34e3548d22e685229472b32f53 DependenciesID=12e2b561089d63a06cbc333c3da0617e StaticDependenciesID=40d5ed61050cbc26c5d23e6d14fb09e0 
+Importing 'GUID: 1ab6ebd61b3162d4da03dd472c4216e9 - Path: Assets/ScriptableObjects/Parts/Weapons/Barrel_Laser_Burst_Common.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 1ab6ebd61b3162d4da03dd472c4216e9' -> (Import Result ID: 'd1dc9ddbd67f37abbae3deac702a003d') in 0.005 seconds [static dependencies only]. Details - ImportResultOutputID=a289416229bac0697aa4ef2528ceb774 DependenciesID=69a216376f9857af1f2d9c5facb2b850 StaticDependenciesID=ed6a640946327f41f5855141c663594f 
+Importing 'GUID: 5afff8f77f7abe24488b1bc857c6342c - Path: Assets/ScriptableObjects/Parts/Weapons/Barrel_Laser_Beam_Common.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 5afff8f77f7abe24488b1bc857c6342c' -> (Import Result ID: '322e167cb06e6e4e2cc738a4e00e7dab') in 0.005 seconds [static dependencies only]. Details - ImportResultOutputID=a2254297e669eb8ddc9c2830c000ef03 DependenciesID=d1e018287668314f1a578b692c2b5012 StaticDependenciesID=0b3416b717db1cc66e810bae0804eeb8 
+Importing 'GUID: 7aeab6c7b25dbf8448a153c42d1c94ed - Path: Assets/ScriptableObjects/Parts/Weapons/Barrel_Plasma_Pulse_Legendary.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 7aeab6c7b25dbf8448a153c42d1c94ed' -> (Import Result ID: 'b41557c87a7d8359ae63507e8669f00b') in 0.006 seconds [static dependencies only]. Details - ImportResultOutputID=900e3788331774e45e1a554e7a033b74 DependenciesID=0e9eb218331a118ec84f34983beb14dc StaticDependenciesID=e479b8227e582416d627b61367984ee1 
+Importing 'GUID: 7aee317ae1568434cbc31795bf22da4e - Path: Assets/ScriptableObjects/Parts/Weapons/Barrel_Laser_Beam_Uncommon.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 7aee317ae1568434cbc31795bf22da4e' -> (Import Result ID: 'fd4689c8a6bf482692750566606073b5') in 0.006 seconds [static dependencies only]. Details - ImportResultOutputID=7d50eeec88e7b50a4660b11eaff22631 DependenciesID=c675ad6d7335b080f44f30dcd36980c0 StaticDependenciesID=0f6745a8eafa8d88f121fca5fd1236ad 
+Importing 'GUID: 2bc3b8c7214c3c84889b486e2ecc2fb7 - Path: Assets/ScriptableObjects/Parts/Weapons/Barrel_Plasma_Pulse_Epic.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 2bc3b8c7214c3c84889b486e2ecc2fb7' -> (Import Result ID: '20e1fac5fadcfee876c0880da731b4cb') in 0.006 seconds [static dependencies only]. Details - ImportResultOutputID=f77dd5492a3b252c7e19ae17c1f9f099 DependenciesID=694a760f1bcea28553b43b17b76577fb StaticDependenciesID=c5043667babaa778382784c1830b56e1 
+Importing 'GUID: 6bb6ef3d71497744fb02ae8fc45bef24 - Path: Assets/ScriptableObjects/Parts/Weapons/Barrel_Plasma_Pulse_Common.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 6bb6ef3d71497744fb02ae8fc45bef24' -> (Import Result ID: '0d8342d22db8a9300f38284bb732f199') in 0.006 seconds [static dependencies only]. Details - ImportResultOutputID=333a41833f1aa085679770133e36d09f DependenciesID=ce7bfb18bfcd99a4837ef02bfa94a6cb StaticDependenciesID=969b74dcd27e9b3e1dd8327df2462e51 
+Importing 'GUID: 7b26f72699390df46bae293e2ad915cf - Path: Assets/ScriptableObjects/Parts/Weapons/Barrel_Laser_Beam_Mythic.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 7b26f72699390df46bae293e2ad915cf' -> (Import Result ID: '71fad55e29b76da9fb30f9e8523ed7d6') in 0.005 seconds [static dependencies only]. Details - ImportResultOutputID=b553c110d565744da30ba8ced79dd129 DependenciesID=6f11cfde997a554856c0058878df2093 StaticDependenciesID=5ac759f0d8283850e16b26e5025f98b9 
+Importing 'GUID: fbc7831d67e7a3649ac5eabd212cfc7a - Path: Assets/ScriptableObjects/Parts/Weapons/Barrel_Laser_Prism_Common.asset' with importer (NativeFormatImporter)
+Imported 'GUID: fbc7831d67e7a3649ac5eabd212cfc7a' -> (Import Result ID: '5f264285808f78c85cc3b165d624f5ec') in 0.008 seconds [static dependencies only]. Details - ImportResultOutputID=185baaa439a83d67e5b408bfbddbe73e DependenciesID=3ce4fbe070606b945d44c3524d218040 StaticDependenciesID=91c9516818aec3618941da7a5f14695a 
+Importing 'GUID: 0c379f96b03165142bd2496a5781c217 - Path: Assets/Settings/Build Profiles/Web - Desktop - Release.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 0c379f96b03165142bd2496a5781c217' -> (Import Result ID: 'd9addaea313a9521790704cc2fc7640e') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=992637608b86b84628758a9ae7461378 DependenciesID=ae0a440f40e002672ee55ee1e1000d0a StaticDependenciesID=d440f271524d8d2e8f173cd092cabd73 
+Importing 'GUID: 4c38e5a1691941a40823b1823a9e79a5 - Path: Assets/ScriptableObjects/Parts/Weapons/Barrel_Laser_Beam_Epic.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 4c38e5a1691941a40823b1823a9e79a5' -> (Import Result ID: '3c397ba5a4a207c9e6a36e154a1a4107') in 0.005 seconds [static dependencies only]. Details - ImportResultOutputID=b932c8b498267b24154d0ccf2925139f DependenciesID=fa9fdd8026159248df59f44087f960bf StaticDependenciesID=64db5d7896f4c7487ae2a14fa27191da 
+Importing 'GUID: 6c786753b0fa374468d00df60dad4e1a - Path: Assets/ScriptableObjects/Parts/Weapons/Barrel_Plasma_Pulse_Uncommon.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 6c786753b0fa374468d00df60dad4e1a' -> (Import Result ID: '0dd6355dbb4e9a5f79a68561edef5c44') in 0.006 seconds [static dependencies only]. Details - ImportResultOutputID=0097c0c9f771cf3197c9067fd2f5b063 DependenciesID=a9fedb6b35321abecc8f2609e65aa0a1 StaticDependenciesID=6b20d509e28582a077cd1292d6c24971 
+Importing 'GUID: ac03e2c43003397429ca04af612554a6 - Path: Assets/ScriptableObjects/Levels/Waves/WaveConfig_Level_3.asset' with importer (NativeFormatImporter)
+Imported 'GUID: ac03e2c43003397429ca04af612554a6' -> (Import Result ID: 'cb08854f5d4a970fb75de73e35ef1083') in 0.006 seconds [static dependencies only]. Details - ImportResultOutputID=d8e1fe942a62474335d5e13de7577b11 DependenciesID=a3c8818954b38fa2db09c935aa470415 StaticDependenciesID=54c6149041096f6e7125dee5c701d6bc 
+Importing 'GUID: cc4715787316e3d4da8b6c9bdff93130 - Path: Assets/ScriptableObjects/Enemies/elite.asset' with importer (NativeFormatImporter)
+Imported 'GUID: cc4715787316e3d4da8b6c9bdff93130' -> (Import Result ID: '7d32aabcbe08c1f9d1dc1492a8bc7def') in 0.006 seconds [static dependencies only]. Details - ImportResultOutputID=3cd92586a2afbde8731b23e61684afa3 DependenciesID=b4926e658d5120ac9e063cf12e9a1a84 StaticDependenciesID=fcc3b7dea794a6757cc5f827b19ff25c 
+Importing 'GUID: 9d3fca1eafc73634e9e408f693185fe0 - Path: Assets/ScriptableObjects/Parts/Weapons/Barrel_Laser_Burst_Mythic.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 9d3fca1eafc73634e9e408f693185fe0' -> (Import Result ID: '140b6764ebe8be43a357753bf52ee067') in 0.006 seconds [static dependencies only]. Details - ImportResultOutputID=64a8385cd25b096af84cacb63addcbb2 DependenciesID=9b473284083f03052567bb28470ee1e5 StaticDependenciesID=12bd367ac2c4a02b99ef36a033a96915 
+Importing 'GUID: 0eb85f23d8e64ba4d904ffb0896e46f8 - Path: Assets/ScriptableObjects/Enemies/hunter.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 0eb85f23d8e64ba4d904ffb0896e46f8' -> (Import Result ID: '36cdb13cd0036492cc3d82da6d8d9738') in 0.005 seconds [static dependencies only]. Details - ImportResultOutputID=5f9d8ea62ec16ca7d78a25c719152823 DependenciesID=51d9acc8989220a2d8c097c4709786a9 StaticDependenciesID=cf13541693f2dd36865a7c6cbadc3bd7 
+Importing 'GUID: 9e796d0ad6d1d0840a49878f98a5dce6 - Path: Assets/ScriptableObjects/Parts/Weapons/Barrel_Laser_Prism_Epic.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 9e796d0ad6d1d0840a49878f98a5dce6' -> (Import Result ID: 'f6b209a5030c3c092c915aefd2faace3') in 0.006 seconds [static dependencies only]. Details - ImportResultOutputID=ea14a14d6b20791aac282e50a24287be DependenciesID=911c1f59d34abdcebd7feaa1b01c8b13 StaticDependenciesID=97471ff97d8db8a89085f9d836cc4725 
+Importing 'GUID: 6f8a4e605c4d7db47a9ab10b5c59a18c - Path: Assets/ScriptableObjects/Enemies/cryo_interceptor.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 6f8a4e605c4d7db47a9ab10b5c59a18c' -> (Import Result ID: '3b920e312c7d3d4a0b0e24e55a577eba') in 0.005 seconds [static dependencies only]. Details - ImportResultOutputID=4af3e3eadb85cb2e507649e63546b34f DependenciesID=e8475f60c434025de3c3f4a2080d9e43 StaticDependenciesID=bfef47f6a4b9224f9859c000609c35b7 
+Importing 'GUID: 7fb762b388093544c9eb19033729cad2 - Path: Assets/ScriptableObjects/Levels/Waves/WaveConfig_Endless_Meadow.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 7fb762b388093544c9eb19033729cad2' -> (Import Result ID: '4a4d90359e1b682088e7bff87cc7c296') in 0.006 seconds [static dependencies only]. Details - ImportResultOutputID=5168fe1abfbfa35bb0c65172afa513df DependenciesID=02fd1147ed6beab041aec345ddd20822 StaticDependenciesID=0fc689bf948fd25694ef3d9fe136f32e 
+Refreshing native plugins compatible for Editor in 3.38 ms, found 4 plugins.
+
+Asset Pipeline Refresh (id=411cf265eaffd75479d379f7b3aaaa71): Total: 12.729 seconds - Initiated by RefreshV2(AllowForceSynchronousImport)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=45 (actual=45, local cache=0, cache server=0)
+		Asset DB Process Time: managed=4 ms, native=2591 ms
+		Asset DB Callback time: managed=58 ms, native=7 ms
+		Scripting: domain reloads=1, domain reload time=1704 ms, compile time=8363 ms, other=0 ms
+		Project Asset Count: scripts=1781, non-scripts=3191
+		Asset File Changes: new=0, changed=52, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 3.487ms
+	ApplyChangesToAssetFolders: 0.413ms
+	Scan: 32.018ms
+	Collect global state as custom dependencies: 4.526ms
+	OnSourceAssetsModified: 0.844ms
+	CategorizeScriptCompilationAssets: 0.155ms
+	ProcessAssetsWithTransientArtifactChanges: 5.148ms
+	CategorizeAssets: 59.378ms
+	CompileScripts: 8363.131ms
+	ImportOutOfDateAssets: 2449.532ms (2077.779ms without children)
+		ImportManagerImport: 273.816ms (2.081ms without children)
+			UpdateCategorizedAssets: 0.221ms
+		CollectScriptTypesHashes: 4.618ms
+		ReloadNativeAssets: 63.406ms
+		UnloadImportedAssets: 1.780ms
+		ReloadImportedAssets: 0.233ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.674ms
+		ImportSchedulerStart: 31.892ms
+	PostProcessAllAssets: 59.392ms
+		XRBuildSystem.XRAssetImported 0.444ms
+		PostProcessCallbackCreateDeferredMaterials 0.150ms
+		PostprocessAssetsUpdateCachedIcon 0.147ms
+		ShaderAssetModifiedCallback 0.103ms
+		MonoPostProcessAllAssets: 57.668ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 9.732ms
+			AssetChangedListener.OnPostprocessAllAssets 6.734ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 4.952ms
+			ShaderGraphAssetPostProcessor.OnPostprocessAllAssets 3.746ms
+			AssetPostprocessor.OnPostprocessAllAssets 3.698ms
+			SyncVS.PostprocessSyncProject 2.601ms
+			SpriteSlicePostprocessor.OnPostprocessAllAssets 2.432ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 1.807ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.794ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 1.233ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 1.086ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 0.867ms
+			MaterialPostprocessor.OnPostprocessAllAssets 0.825ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 0.799ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.737ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.664ms
+			SpriteEditorTexturePostprocessor.OnPostprocessAllAssets 0.615ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.531ms
+			PostProcessor.OnPostprocessAllAssets 0.524ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.516ms
+			InputActionJsonNameModifierAssetProcessor.OnPostprocessAllAssets 0.382ms
+			UVCSAssetPostprocessor.OnPostprocessAllAssets 0.373ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.352ms
+			ShaderReflectionAssetPostProcessor.OnPostprocessAllAssets 0.292ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.273ms
+			AssetEvents.OnPostprocessAllAssets 0.254ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 0.244ms
+			SampleDependencyImporterPostProcessor.OnPostprocessAllAssets 0.225ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.168ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.164ms
+			SamplePostprocessor.OnPostprocessAllAssets 0.156ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.154ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.126ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.106ms
+			AssetReloadNotifier.OnPostprocessAllAssets 0.101ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.068ms
+	PostAssetChangesProfiler: 4.156ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.304ms
+	UnloadStreamsBegin: 2.135ms
+	PersistCurrentRevisions: 0.394ms
+	GenerateScriptTypeHashes: 6.422ms
+	GenerateScriptTypeSerializationHashes: 10.570ms
+	Untracked: 1736.976ms
+
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+GPU Resident Drawer created.
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+GPU Resident Drawer disposed.
+Reloading assemblies for play mode.
+Reloading assemblies after forced synchronous recompile.
+Begin MonoManager ReloadAssembly
+Pipeline Server stopped
+Symbol file LoadedFromMemory is not a mono symbol file
+Refreshing native plugins compatible for Editor in 3.13 ms, found 4 plugins.
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Start HTTP server: port:7800
+Pipeline: Descriptor written to H:\UnityProjects\Tank Survivors 2\Tank Survivors 2\Library\Pipeline\.unity-pipeline-port
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  2.668 seconds
+Domain Reload Profiling: 3752ms
+	BeginReloadAssembly (772ms)
+		DisableScriptedObjects (75ms)
+		CreateAndSetChildDomain (429ms)
+	RebuildCommonClasses (10ms)
+	RebuildNativeTypeToScriptingClass (13ms)
+	initialDomainReloadingComplete (102ms)
+	LoadAllAssembliesAndSetupDomain (185ms)
+		LoadAssemblies (163ms)
+		AnalyzeDomain (23ms)
+			TypeCache.Refresh (9ms)
+			ResolveRequiredComponents (10ms)
+	FinalizeReload (2670ms)
+		SetupLoadedEditorAssemblies (0ms)
+			BeforeProcessingInitializeOnLoad (87ms)
+			ProcessInitializeOnLoadAttributes (1067ms)
+			ProcessInitializeOnLoadMethodAttributes (201ms)
+			AfterProcessingInitializeOnLoad (23ms)
+		AwakeInstancesAfterBackupRestoration (612ms)
+Importing 'GUID: 0c379f96b03165142bd2496a5781c217 - Path: Assets/Settings/Build Profiles/Web - Desktop - Release.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 0c379f96b03165142bd2496a5781c217' -> (Import Result ID: 'd9addaea313a9521790704cc2fc7640e') in 0.007 seconds [static dependencies only]. Details - ImportResultOutputID=992637608b86b84628758a9ae7461378 DependenciesID=ae0a440f40e002672ee55ee1e1000d0a StaticDependenciesID=d440f271524d8d2e8f173cd092cabd73 
+Refreshing native plugins compatible for Editor in 3.01 ms, found 4 plugins.
+
+Asset Pipeline Refresh (id=a5be66005c6054f4b8d2e85b2f5e3e6c): Total: 4.127 seconds - Initiated by StopAssetImportingV2(ForceSynchronousImport | ForceDomainReload)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=2 ms, native=2884 ms
+		Asset DB Callback time: managed=70 ms, native=12 ms
+		Scripting: domain reloads=1, domain reload time=1155 ms, compile time=2 ms, other=0 ms
+		Project Asset Count: scripts=1781, non-scripts=3191
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 2.545ms
+	ApplyChangesToAssetFolders: 0.307ms
+	Scan: 18.776ms
+	Collect global state as custom dependencies: 5.211ms
+	ProcessAssetsWithTransientArtifactChanges: 0.230ms
+	CategorizeAssets: 72.295ms
+	CompileScripts: 1.926ms
+	ImportOutOfDateAssets: 2749.035ms (2689.576ms without children)
+		ImportManagerImport: 8.843ms (1.537ms without children)
+		CollectScriptTypesHashes: 0.928ms
+		ReloadNativeAssets: 6.346ms
+		UnloadImportedAssets: 0.381ms
+		ReloadImportedAssets: 0.331ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.952ms
+		ImportSchedulerStart: 42.698ms
+	PostProcessAllAssets: 71.682ms
+		XRBuildSystem.XRAssetImported 1.131ms
+		MonoPostProcessAllAssets: 70.011ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 15.575ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 7.759ms
+			AssetPostprocessor.OnPostprocessAllAssets 4.661ms
+			SyncVS.PostprocessSyncProject 3.693ms
+			ShaderGraphAssetPostProcessor.OnPostprocessAllAssets 2.846ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 2.663ms
+			SpriteSlicePostprocessor.OnPostprocessAllAssets 2.565ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 2.402ms
+			AssetChangedListener.OnPostprocessAllAssets 1.834ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 1.250ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.992ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 0.856ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.825ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.825ms
+			MaterialPostprocessor.OnPostprocessAllAssets 0.783ms
+			SpriteEditorTexturePostprocessor.OnPostprocessAllAssets 0.778ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.479ms
+			UVCSAssetPostprocessor.OnPostprocessAllAssets 0.476ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 0.454ms
+			ShaderReflectionAssetPostProcessor.OnPostprocessAllAssets 0.436ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 0.433ms
+			SampleDependencyImporterPostProcessor.OnPostprocessAllAssets 0.430ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.405ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 0.354ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.353ms
+			AssetEvents.OnPostprocessAllAssets 0.350ms
+			PostProcessor.OnPostprocessAllAssets 0.308ms
+			InputActionJsonNameModifierAssetProcessor.OnPostprocessAllAssets 0.282ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.242ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.241ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.234ms
+			SamplePostprocessor.OnPostprocessAllAssets 0.228ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.217ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.196ms
+			AssetReloadNotifier.OnPostprocessAllAssets 0.152ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.080ms
+	PostAssetChangesProfiler: 10.650ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.159ms
+	UnloadStreamsBegin: 1.725ms
+	PersistCurrentRevisions: 0.138ms
+	GenerateScriptTypeHashes: 5.447ms
+	GenerateScriptTypeSerializationHashes: 9.033ms
+	Untracked: 1188.231ms
+
+Loaded scene 'Temp/__Backupscenes/0.backup'
+	Deserialize:            4.188 ms
+	Integration:            1338.899 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.064 ms
+	Total Operation Time:   1343.153 ms
+GPU Resident Drawer created.
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+Asset Pipeline Refresh (id=636bdd3e206f52f43bcfddfc1366d737): Total: 0.011 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+<color=#ffffff>Save Progress (in Editor)</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\YGInsides.cs: 11</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.Insides.YGInsides:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YGInsides.cs:11)
+YG.Insides.YGInsides:SaveEditor () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:189)
+YG.YG2:SaveProgress () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:152)
+Game.Platform.YandexPlatformService:ExecuteSaveProgressNow () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:684)
+Game.Platform.YandexPlatformService:SaveProgress (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:671)
+Game.Meta.DailyRewardService:TryClaimToday (Game.Meta.DailyClaimResult&) (at Assets/Scripts/Game/Meta/DailyRewardService.cs:255)
+Game.UI.Hangar.DailyRewardsModalView:OnClaimClicked () (at Assets/Scripts/Game/UI/Hangar/DailyRewardsModalView.cs:655)
+UnityEngine.Events.InvokableCall:Invoke ()
+UnityEngine.Events.UnityEvent:Invoke ()
+UnityEngine.UI.Button:Press () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:71)
+UnityEngine.UI.Button:OnPointerClick (UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:115)
+UnityEngine.EventSystems.ExecuteEvents:Execute (UnityEngine.EventSystems.IPointerClickHandler,UnityEngine.EventSystems.BaseEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:57)
+UnityEngine.EventSystems.ExecuteEvents:Execute<UnityEngine.EventSystems.IPointerClickHandler> (UnityEngine.GameObject,UnityEngine.EventSystems.BaseEventData,UnityEngine.EventSystems.ExecuteEvents/EventFunction`1<UnityEngine.EventSystems.IPointerClickHandler>) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:272)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointerButton (UnityEngine.InputSystem.UI.PointerModel/ButtonState&,UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:727)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointer (UnityEngine.InputSystem.UI.PointerModel&) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:486)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:Process () (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:2405)
+UnityEngine.EventSystems.EventSystem:Update () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/EventSystem.cs:516)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+

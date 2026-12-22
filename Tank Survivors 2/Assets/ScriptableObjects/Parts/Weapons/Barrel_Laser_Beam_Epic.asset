@@ -21,22 +21,25 @@ MonoBehaviour:
     en: Thermal Beam
     tr: "Termal I\u015F\u0131n"
   description:
-    ru: "+58% \u0443\u0440\u043E\u043D\n\u041D\u0435\u043F\u0440\u0435\u0440\u044B\u0432\u043D\u044B\u0439
+    ru: "+145% \u0443\u0440\u043E\u043D\n\u041D\u0435\u043F\u0440\u0435\u0440\u044B\u0432\u043D\u044B\u0439
       \u043B\u0443\u0447 \u0441 \u0440\u0430\u0437\u043E\u0433\u0440\u0435\u0432\u043E\u043C
       1,0x->2,2x \u0437\u0430 3\u0441"
-    en: '+58% Damage
+    en: '+145% Damage
 
       Continuous beam heating 1.0x->2.2x over 3s'
-    tr: "+58% Hasar\n3sn'de 1.0x->2.2x \u0131s\u0131nan s\xFCrekli \u0131\u015F\u0131n"
+    tr: "+145% Hasar\n3sn'de 1.0x->2.2x \u0131s\u0131nan s\xFCrekli \u0131\u015F\u0131n"
   icon: {fileID: 21300000, guid: cffa78f895fc2d8458134068b86b3413, type: 3}
   prefab3D: {fileID: 4517860588979950600, guid: ccec890216004a644bfddbe8b2d1968b, type: 3}
   accentTint: {r: 1, g: 0.78, b: 0.7, a: 1}
   mods:
   - type: 4
-    value: 0.58
+    value: 1.45
     isPercent: 1
   - type: 9
-    value: 0.08
+    value: 0.16
+    isPercent: 0
+  - type: 10
+    value: 0.59
     isPercent: 0
   mythicAbility: 0
   fireMode: 4

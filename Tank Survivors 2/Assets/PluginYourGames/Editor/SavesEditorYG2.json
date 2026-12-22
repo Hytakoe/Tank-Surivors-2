@@ -7,9 +7,9 @@
         false,
         false
     ],
-    "idSave": 2627,
+    "idSave": 2628,
     "schemaVersion": 1,
-    "scrapBalance": 14650,
+    "scrapBalance": 14900,
     "droneShards": 116,
     "metaUpgradeIds": [
         "meta_armor_hull",
@@ -29,8 +29,8 @@
     ],
     "unlockedPartArchetypes": [],
     "equippedHullId": "Hull_Walker_Arachnid_Mythic",
-    "dailyRewardTotalClaims": 2,
-    "lastDailyRewardUtcDate": "2026-12-20",
+    "dailyRewardTotalClaims": 3,
+    "lastDailyRewardUtcDate": "2026-12-22",
     "hasDailyUniqueDroneReward": true,
     "equippedSkinId": "Skin_3D_Shogun",
     "ownedSkinIds": [

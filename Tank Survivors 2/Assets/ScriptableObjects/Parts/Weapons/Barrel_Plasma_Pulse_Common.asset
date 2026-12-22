@@ -21,25 +21,25 @@ MonoBehaviour:
     en: Pulse Blaster
     tr: "Darbe Blaster\u0131"
   description:
-    ru: "+10% \u0443\u0440\u043E\u043D\n\u0421\u043A\u043E\u0440\u043E\u0441\u0442\u043D\u044B\u0435
+    ru: "+38% \u0443\u0440\u043E\u043D\n\u0421\u043A\u043E\u0440\u043E\u0441\u0442\u043D\u044B\u0435
       \u0446\u0438\u0430\u043D-\u0441\u0433\u0443\u0441\u0442\u043A\u0438 \u0438\u0437
       \u0434\u0432\u0443\u0445 \u0441\u0442\u0432\u043E\u043B\u043E\u0432"
-    en: '+10% Damage
+    en: '+38% Damage
 
       Rapid twin cyan plasma bolts'
-    tr: "+10% Hasar\n\xC7ift namlulu h\u0131zl\u0131 camg\xF6be\u011Fi plazma"
+    tr: "+38% Hasar\n\xC7ift namlulu h\u0131zl\u0131 camg\xF6be\u011Fi plazma"
   icon: {fileID: 21300000, guid: 02a3f71e753b44645ab2d1bac5ee0f0d, type: 3}
   prefab3D: {fileID: 1073732786157719049, guid: 0b52398ed74ba7249a485ba04f243dea, type: 3}
   accentTint: {r: 0.75, g: 0.96, b: 1, a: 1}
   mods:
   - type: 4
-    value: 0.1
+    value: 0.38
     isPercent: 1
   - type: 5
-    value: 0.55
+    value: 0.85
     isPercent: 1
   - type: 9
-    value: 0.04
+    value: 0.06
     isPercent: 0
   mythicAbility: 0
   fireMode: 1

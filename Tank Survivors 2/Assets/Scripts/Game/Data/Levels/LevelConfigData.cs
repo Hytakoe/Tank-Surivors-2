@@ -31,7 +31,7 @@ namespace Game.Data
         public float operationDurationSeconds = 450f; // 7.5 минут до Финального Босса
         public float firstMiniBossSeconds = 150f;      // 2:30
         public float secondMiniBossSeconds = 300f;     // 5:00
-        public float enemyScalingPerMinute = 0.14f;
+        public float enemyScalingPerMinute = 0.075f;
         public int completionScrapReward = 300;
 
         [Header("Waves & Boss")]

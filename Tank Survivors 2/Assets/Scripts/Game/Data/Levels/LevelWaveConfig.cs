@@ -41,7 +41,7 @@ namespace Game.Data
         [Header("Operation Timing")]
         [Tooltip("Длительность обычного уровня в секундах (например, 300-600с, по умолчанию 450с = 7.5 мин)")]
         [Min(60f)] public float operationDurationSeconds = 450f;
-        [Min(0f)] public float enemyScalingPerMinute = 0.14f;
+        [Min(0f)] public float enemyScalingPerMinute = 0.075f;
         [Min(30f)] public float endlessMiniBossIntervalSeconds = 180f;
 
         [Header("Boss & Mini-Boss Timings")]
@@ -55,16 +55,16 @@ namespace Game.Data
         public WavePhaseEntry[] phases;
 
         [Header("Endless Mode Scaling & Boss Cycle")]
-        [Tooltip("Линейный прирост HP врагов в минуту после последней фазы в бесконечном режиме (+0.20 = +20%/мин)")]
-        [Min(0f)] public float endlessHpScalingPerMinute = 0.20f;
-        [Tooltip("Линейный прирост урона врагов в минуту после последней фазы в бесконечном режиме (+0.10 = +10%/мин)")]
-        [Min(0f)] public float endlessDamageScalingPerMinute = 0.10f;
+        [Tooltip("Линейный прирост HP врагов в минуту после последней фазы в бесконечном режиме (+0.11 = +11%/мин)")]
+        [Min(0f)] public float endlessHpScalingPerMinute = 0.11f;
+        [Tooltip("Линейный прирост урона врагов в минуту после последней фазы в бесконечном режиме (+0.14 = +14%/мин)")]
+        [Min(0f)] public float endlessDamageScalingPerMinute = 0.14f;
         [Tooltip("Безопасный минимальный интервал спавна в бесконечном режиме (сек)")]
-        [Min(0.15f)] public float endlessMinSpawnInterval = 0.30f;
+        [Min(0.15f)] public float endlessMinSpawnInterval = 0.45f;
         [Tooltip("Уменьшение интервала спавна за минуту после последней фазы (сек/мин)")]
-        [Min(0f)] public float endlessSpawnIntervalDecayPerMinute = 0.04f;
+        [Min(0f)] public float endlessSpawnIntervalDecayPerMinute = 0.025f;
         [Tooltip("Жёсткий WebGL-лимит активных врагов в бесконечном режиме")]
-        [Min(1)] public int endlessMaxConcurrentEnemies = 60;
+        [Min(1)] public int endlessMaxConcurrentEnemies = 45;
         [Tooltip("Интервал спавна циклических боссов в бесконечном режиме (сек)")]
         [Min(30f)] public float endlessBossIntervalSeconds = 180f;
         [Tooltip("Передышка спавна обычных волн после убийства циклического босса (сек)")]

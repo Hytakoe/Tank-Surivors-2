@@ -22,23 +22,26 @@ MonoBehaviour:
     en: Prism Cannon
     tr: Prizma Topu
   description:
-    ru: "+48% \u0443\u0440\u043E\u043D\n\u0426\u0438\u0430\u043D-\u043B\u0443\u0447,
+    ru: "+133% \u0443\u0440\u043E\u043D\n\u0426\u0438\u0430\u043D-\u043B\u0443\u0447,
       \u0440\u0430\u0441\u0449\u0435\u043F\u043B\u044F\u044E\u0449\u0438\u0439\u0441\u044F
       \u043D\u0430 2 \u0432\u0442\u043E\u0440\u0438\u0447\u043D\u044B\u0445 \u043B\u0443\u0447\u0430"
-    en: '+48% Damage
+    en: '+133% Damage
 
       Cyan beam splitting into 2 secondary beams'
-    tr: "+48% Hasar\n2 ikincil \u0131\u015F\u0131na b\xF6l\xFCnen camg\xF6be\u011Fi
+    tr: "+133% Hasar\n2 ikincil \u0131\u015F\u0131na b\xF6l\xFCnen camg\xF6be\u011Fi
       \u0131\u015F\u0131n"
   icon: {fileID: 21300000, guid: cffa78f895fc2d8458134068b86b3413, type: 3}
   prefab3D: {fileID: 542928093784399683, guid: c5ae87684521047438ad1821c423d553, type: 3}
   accentTint: {r: 0.82, g: 0.98, b: 1, a: 1}
   mods:
   - type: 4
-    value: 0.48
+    value: 1.33
     isPercent: 1
   - type: 9
-    value: 0.11
+    value: 0.2
+    isPercent: 0
+  - type: 10
+    value: 0.64
     isPercent: 0
   mythicAbility: 0
   fireMode: 4

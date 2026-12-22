@@ -30,7 +30,7 @@ MonoBehaviour:
   moveSpeed: 2.23
   contactDamage: 91.2
   projectileDamage: 57
-  projectileSpeed: 10.5
+  projectileSpeed: 15.75
   destructibleCoreCount: 0
   coreHpFraction: 0.14
   phases:

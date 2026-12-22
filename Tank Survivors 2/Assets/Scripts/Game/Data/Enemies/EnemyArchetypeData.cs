@@ -40,7 +40,7 @@ namespace Game.Data
         public float preferredRange = 7f;
         public float shotInterval = 2.2f;
         public float shotDamage = 10f;
-        public float shotSpeed = 8f;
+        public float shotSpeed = 15f;
 
         [Header("Spawning & Drops")]
         public float startTimeSeconds = 0f;

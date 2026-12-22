@@ -21,25 +21,28 @@ MonoBehaviour:
     en: Burst Laser
     tr: Seri Lazer
   description:
-    ru: "+43% \u0443\u0440\u043E\u043D\n\u041C\u0433\u043D\u043E\u0432\u0435\u043D\u043D\u0430\u044F
+    ru: "+108% \u0443\u0440\u043E\u043D\n\u041C\u0433\u043D\u043E\u0432\u0435\u043D\u043D\u0430\u044F
       \u043E\u0447\u0435\u0440\u0435\u0434\u044C \u0438\u0437 3 \u043C\u0430\u0434\u0436\u0435\u043D\u0442\u0430-\u0438\u043C\u043F\u0443\u043B\u044C\u0441\u043E\u0432
       (\u0432\u044B\u0441\u043E\u043A\u0438\u0439 \u043A\u0440\u0438\u0442)"
-    en: '+43% Damage
+    en: '+108% Damage
 
       Instant 3-pulse magenta burst (high crit)'
-    tr: "+43% Hasar\nY\xFCksek kritikli anl\u0131k 3'l\xFC mor lazer"
+    tr: "+108% Hasar\nY\xFCksek kritikli anl\u0131k 3'l\xFC mor lazer"
   icon: {fileID: 21300000, guid: cffa78f895fc2d8458134068b86b3413, type: 3}
   prefab3D: {fileID: 5957479896455204546, guid: 59c6cfb8ac962c048b2adfb4b67de110, type: 3}
   accentTint: {r: 1, g: 0.74, b: 0.96, a: 1}
   mods:
   - type: 4
-    value: 0.43
+    value: 1.08
     isPercent: 1
   - type: 5
     value: -0.1
     isPercent: 1
   - type: 9
-    value: 0.22
+    value: 0.3
+    isPercent: 0
+  - type: 10
+    value: 0.82
     isPercent: 0
   mythicAbility: 0
   fireMode: 4

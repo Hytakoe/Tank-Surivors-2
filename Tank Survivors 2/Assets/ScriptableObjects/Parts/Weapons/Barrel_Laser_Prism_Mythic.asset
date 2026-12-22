@@ -22,15 +22,15 @@ MonoBehaviour:
     en: Prism Cannon
     tr: Prizma Topu
   description:
-    ru: "+79% \u0443\u0440\u043E\u043D\n\u0426\u0438\u0430\u043D-\u043B\u0443\u0447,
+    ru: "+217% \u0443\u0440\u043E\u043D\n\u0426\u0438\u0430\u043D-\u043B\u0443\u0447,
       \u0440\u0430\u0441\u0449\u0435\u043F\u043B\u044F\u044E\u0449\u0438\u0439\u0441\u044F
       \u043D\u0430 2 \u0432\u0442\u043E\u0440\u0438\u0447\u043D\u044B\u0445 \u043B\u0443\u0447\u0430\n<color=#C82436>\u041C\u0418\u0424:
       \u0424\u043E\u0442\u043E\u043D\u043D\u0430\u044F \u0432\u0441\u043F\u044B\u0448\u043A\u0430
       \u2014 \u0441\u043C\u0435\u0440\u0442\u044C \u0432\u0440\u0430\u0433\u0430
       \u0432\u0437\u0440\u044B\u0432\u0430\u0435\u0442 AoE</color>"
-    en: "+79% Damage\nCyan beam splitting into 2 secondary beams\n<color=#C82436>MYTH:
+    en: "+217% Damage\nCyan beam splitting into 2 secondary beams\n<color=#C82436>MYTH:
       Photon Flash \u2014 kills trigger AoE light flash</color>"
-    tr: "+79% Hasar\n2 ikincil \u0131\u015F\u0131na b\xF6l\xFCnen camg\xF6be\u011Fi
+    tr: "+217% Hasar\n2 ikincil \u0131\u015F\u0131na b\xF6l\xFCnen camg\xF6be\u011Fi
       \u0131\u015F\u0131n\n<color=#C82436>M\u0130T: Foton Parlamas\u0131 \u2014 \xF6l\xFCmde
       alan patlamas\u0131</color>"
   icon: {fileID: 21300000, guid: cffa78f895fc2d8458134068b86b3413, type: 3}
@@ -38,10 +38,13 @@ MonoBehaviour:
   accentTint: {r: 0.82, g: 0.98, b: 1, a: 1}
   mods:
   - type: 4
-    value: 0.79
+    value: 2.17
     isPercent: 1
   - type: 9
-    value: 0.15
+    value: 0.24
+    isPercent: 0
+  - type: 10
+    value: 0.8
     isPercent: 0
   mythicAbility: 35
   fireMode: 4

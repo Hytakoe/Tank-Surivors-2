@@ -49,6 +49,7 @@ namespace Game.EditorTools
             public float DmgBase;
             public float RateMod;
             public float CritBase;
+            public float CritDmgBase;
             public float BlastBase;
             public int ProjBonus;
         }
@@ -142,7 +143,7 @@ namespace Game.EditorTools
                     Mode = WeaponFireMode.AlternatingDuplex, Archetype = WeaponFireArchetype.PlasmaPulse,
                     MythicId = MythicAbilityId.WeaponPlasmaPulseOverload, Recoil = 0.09f, OverlayScale = 0.92f,
                     Tint = new Color(0.75f, 0.96f, 1f, 1f), FallbackIconAsset = "Barrel_duplex_Common.asset",
-                    DmgBase = 0.10f, RateMod = 0.55f, CritBase = 0.04f,
+                    DmgBase = 0.38f, RateMod = 0.85f, CritBase = 0.06f,
                     Title = new LocalizedText("Импульсный бластер", "Pulse Blaster", "Darbe Blasterı"),
                     Mech = new LocalizedText("Скоростные циан-сгустки из двух стволов", "Rapid twin cyan plasma bolts", "Çift namlulu hızlı camgöbeği plazma"),
                     Mythic = new LocalizedText("МИФ: Перегрузка — каждый 5-й выстрел: большой шар AoE", "MYTH: Overload — every 5th shot fires an unstable AoE sphere", "MİT: Aşırı Yük — her 5. atış alan etkili plazma küresi")
@@ -204,7 +205,7 @@ namespace Game.EditorTools
                     Mode = WeaponFireMode.HitscanRailBeam, Archetype = WeaponFireArchetype.LaserBeam,
                     MythicId = MythicAbilityId.WeaponLaserBeamMeltThrough, Recoil = 0.04f, OverlayScale = 0.90f,
                     Tint = new Color(1f, 0.78f, 0.70f, 1f), FallbackIconAsset = "Barrel_rail_Common.asset",
-                    DmgBase = 0.24f, RateMod = 0.0f, CritBase = 0.02f,
+                    DmgBase = 0.60f, RateMod = 0.0f, CritBase = 0.10f, CritDmgBase = 0.35f,
                     Title = new LocalizedText("Термический луч", "Thermal Beam", "Termal Işın"),
                     Mech = new LocalizedText("Непрерывный луч с разогревом 1,0x->2,2x за 3с", "Continuous beam heating 1.0x->2.2x over 3s", "3sn'de 1.0x->2.2x ısınan sürekli ışın"),
                     Mythic = new LocalizedText("МИФ: Прожиг — на макс. разогреве пробивает насквозь", "MYTH: Melt-Through — pierces full range at max heat", "MİT: Delip Geçme — tam ısıda tüm hattı deler")
@@ -214,7 +215,7 @@ namespace Game.EditorTools
                     Mode = WeaponFireMode.HitscanRailBeam, Archetype = WeaponFireArchetype.LaserBurst,
                     MythicId = MythicAbilityId.WeaponLaserBurstMirrorRicochet, Recoil = 0.07f, OverlayScale = 0.95f,
                     Tint = new Color(1f, 0.74f, 0.96f, 1f), FallbackIconAsset = "Barrel_rail_Common.asset",
-                    DmgBase = 0.14f, RateMod = -0.10f, CritBase = 0.14f,
+                    DmgBase = 0.35f, RateMod = -0.10f, CritBase = 0.22f, CritDmgBase = 0.50f,
                     Title = new LocalizedText("Импульсный лазер", "Burst Laser", "Seri Lazer"),
                     Mech = new LocalizedText("Мгновенная очередь из 3 маджента-импульсов (высокий крит)", "Instant 3-pulse magenta burst (high crit)", "Yüksek kritikli anlık 3'lü mor lazer"),
                     Mythic = new LocalizedText("МИФ: Зеркальный рикошет — крит бьёт 1–2 соседних врагов", "MYTH: Mirror Ricochet — crits bounce to 1–2 foes", "MİT: Ayna Sekmesi — kritik 1–2 düşmana seker")
@@ -224,7 +225,7 @@ namespace Game.EditorTools
                     Mode = WeaponFireMode.HitscanRailBeam, Archetype = WeaponFireArchetype.LaserPrism,
                     MythicId = MythicAbilityId.WeaponLaserPrismPhotonFlash, Recoil = 0.05f, AllowSkinOverlays = false,
                     Tint = new Color(0.82f, 0.98f, 1f, 1f), FallbackIconAsset = "Barrel_rail_Common.asset",
-                    DmgBase = 0.20f, RateMod = 0.0f, CritBase = 0.05f,
+                    DmgBase = 0.55f, RateMod = 0.0f, CritBase = 0.14f, CritDmgBase = 0.40f,
                     Title = new LocalizedText("Призматическая пушка", "Prism Cannon", "Prizma Topu"),
                     Mech = new LocalizedText("Циан-луч, расщепляющийся на 2 вторичных луча", "Cyan beam splitting into 2 secondary beams", "2 ikincil ışına bölünen camgöbeği ışın"),
                     Mythic = new LocalizedText("МИФ: Фотонная вспышка — смерть врага взрывает AoE", "MYTH: Photon Flash — kills trigger AoE light flash", "MİT: Foton Parlaması — ölümde alan patlaması")
@@ -341,6 +342,7 @@ namespace Game.EditorTools
             data.mods.Add(new StatModifier { type = StatType.Damage, value = dmgPct, isPercent = true });
             if (Mathf.Abs(s.RateMod) > 0.001f) data.mods.Add(new StatModifier { type = StatType.FireRate, value = s.RateMod, isPercent = true });
             if (s.CritBase > 0f) data.mods.Add(new StatModifier { type = StatType.CritChance, value = Mathf.Round((s.CritBase + rIdx * 0.02f) * 100f) / 100f, isPercent = false });
+            if (s.CritDmgBase > 0f) data.mods.Add(new StatModifier { type = StatType.CritDamage, value = Mathf.Round((s.CritDmgBase + rIdx * 0.08f) * 100f) / 100f, isPercent = false });
             if (s.BlastBase > 0f) data.mods.Add(new StatModifier { type = StatType.BlastRadius, value = Mathf.Round((s.BlastBase + rIdx * 0.08f) * 100f) / 100f, isPercent = false });
             if (s.ProjBonus > 0) data.mods.Add(new StatModifier { type = StatType.Projectiles, value = s.ProjBonus + (rIdx >= 3 ? 1 : 0), isPercent = false });
 

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: WaveConfig_Level_3
   m_EditorClassIdentifier: Assembly-CSharp::Game.Data.LevelWaveConfig
   operationDurationSeconds: 450
-  enemyScalingPerMinute: 0.17999999
+  enemyScalingPerMinute: 0.085
   endlessMiniBossIntervalSeconds: 180
   miniBossTimings:
   - triggerSeconds: 140
@@ -49,11 +49,11 @@ MonoBehaviour:
   - phaseName: "1:30 - \u041F\u0435\u0440\u0435\u043A\u0440\u0451\u0441\u0442\u043D\u044B\u0439
       \u043E\u0433\u043E\u043D\u044C"
     startSeconds: 90
-    spawnInterval: 0.9
-    spawnBatchCount: 2
-    maxConcurrentEnemies: 32
-    hpMultiplier: 1.85
-    damageMultiplier: 1.35
+    spawnInterval: 0.98
+    spawnBatchCount: 1
+    maxConcurrentEnemies: 28
+    hpMultiplier: 1.66
+    damageMultiplier: 1.48
     speedMultiplier: 1.1
     enemies:
     - enemy: {fileID: 11400000, guid: a953519d49535ae4885bc98e3989abeb, type: 2}
@@ -68,11 +68,11 @@ MonoBehaviour:
       weight: 5
   - phaseName: "3:00 - \u041B\u0435\u0434\u044F\u043D\u043E\u0439 \u0431\u0430\u0441\u0442\u0438\u043E\u043D"
     startSeconds: 180
-    spawnInterval: 0.78
-    spawnBatchCount: 2
-    maxConcurrentEnemies: 40
-    hpMultiplier: 2.25
-    damageMultiplier: 1.5
+    spawnInterval: 0.9
+    spawnBatchCount: 1
+    maxConcurrentEnemies: 30
+    hpMultiplier: 1.82
+    damageMultiplier: 1.74
     speedMultiplier: 1.14
     enemies:
     - enemy: {fileID: 11400000, guid: b28d26b2e06b2e2419c0d89c797f9465, type: 2}
@@ -88,11 +88,11 @@ MonoBehaviour:
   - phaseName: "4:30 - \u0410\u0440\u0442\u0438\u043B\u043B\u0435\u0440\u0438\u0439\u0441\u043A\u0438\u0439
       \u0432\u0430\u043B"
     startSeconds: 270
-    spawnInterval: 0.65
+    spawnInterval: 0.82
     spawnBatchCount: 2
-    maxConcurrentEnemies: 48
-    hpMultiplier: 2.75
-    damageMultiplier: 1.65
+    maxConcurrentEnemies: 33
+    hpMultiplier: 1.98
+    damageMultiplier: 2
     speedMultiplier: 1.18
     enemies:
     - enemy: {fileID: 11400000, guid: b28d26b2e06b2e2419c0d89c797f9465, type: 2}
@@ -107,11 +107,11 @@ MonoBehaviour:
       weight: 6
   - phaseName: "6:00 - \u041F\u0440\u043E\u0440\u044B\u0432 \u043E\u0431\u043E\u0440\u043E\u043D\u044B"
     startSeconds: 360
-    spawnInterval: 0.52
+    spawnInterval: 0.75
     spawnBatchCount: 2
-    maxConcurrentEnemies: 54
-    hpMultiplier: 3.3
-    damageMultiplier: 1.85
+    maxConcurrentEnemies: 36
+    hpMultiplier: 2.15
+    damageMultiplier: 2.3
     speedMultiplier: 1.22
     enemies:
     - enemy: {fileID: 11400000, guid: cc4715787316e3d4da8b6c9bdff93130, type: 2}

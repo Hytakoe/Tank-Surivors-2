@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: WaveConfig_Level_5
   m_EditorClassIdentifier: Assembly-CSharp::Game.Data.LevelWaveConfig
   operationDurationSeconds: 450
-  enemyScalingPerMinute: 0.24
+  enemyScalingPerMinute: 0.11
   endlessMiniBossIntervalSeconds: 180
   miniBossTimings:
   - triggerSeconds: 120
@@ -50,11 +50,11 @@ MonoBehaviour:
       weight: 5
   - phaseName: "1:30 - \u041C\u0443\u0442\u0430\u043D\u0442\u044B \u0431\u043E\u043B\u043E\u0442"
     startSeconds: 90
-    spawnInterval: 0.75
+    spawnInterval: 0.86
     spawnBatchCount: 2
-    maxConcurrentEnemies: 40
-    hpMultiplier: 2.95
-    damageMultiplier: 1.8
+    maxConcurrentEnemies: 33
+    hpMultiplier: 2.65
+    damageMultiplier: 1.95
     speedMultiplier: 1.18
     enemies:
     - enemy: {fileID: 11400000, guid: 0eb85f23d8e64ba4d904ffb0896e46f8, type: 2}
@@ -69,11 +69,11 @@ MonoBehaviour:
       weight: 5
   - phaseName: "3:00 - \u0422\u044F\u0436\u0451\u043B\u0430\u044F \u0433\u0432\u0430\u0440\u0434\u0438\u044F"
     startSeconds: 180
-    spawnInterval: 0.65
-    spawnBatchCount: 3
-    maxConcurrentEnemies: 50
-    hpMultiplier: 3.6
-    damageMultiplier: 2
+    spawnInterval: 0.8
+    spawnBatchCount: 2
+    maxConcurrentEnemies: 36
+    hpMultiplier: 2.9
+    damageMultiplier: 2.3
     speedMultiplier: 1.22
     enemies:
     - enemy: {fileID: 11400000, guid: cc4715787316e3d4da8b6c9bdff93130, type: 2}
@@ -88,11 +88,11 @@ MonoBehaviour:
       weight: 6
   - phaseName: "4:30 - \u0427\u0443\u043C\u043D\u043E\u0439 \u043D\u0430\u0442\u0438\u0441\u043A"
     startSeconds: 270
-    spawnInterval: 0.55
-    spawnBatchCount: 3
-    maxConcurrentEnemies: 58
-    hpMultiplier: 4.4
-    damageMultiplier: 2.25
+    spawnInterval: 0.74
+    spawnBatchCount: 2
+    maxConcurrentEnemies: 39
+    hpMultiplier: 3.15
+    damageMultiplier: 2.68
     speedMultiplier: 1.26
     enemies:
     - enemy: {fileID: 11400000, guid: cc4715787316e3d4da8b6c9bdff93130, type: 2}
@@ -108,11 +108,11 @@ MonoBehaviour:
   - phaseName: "6:00 - \u0410\u043F\u043E\u043A\u0430\u043B\u0438\u043F\u0441\u0438\u0441
       \u0441\u0435\u043A\u0442\u043E\u0440\u0430"
     startSeconds: 360
-    spawnInterval: 0.45
-    spawnBatchCount: 3
-    maxConcurrentEnemies: 65
-    hpMultiplier: 5.3
-    damageMultiplier: 2.5
+    spawnInterval: 0.68
+    spawnBatchCount: 2
+    maxConcurrentEnemies: 42
+    hpMultiplier: 3.4
+    damageMultiplier: 3.1
     speedMultiplier: 1.32
     enemies:
     - enemy: {fileID: 11400000, guid: e3c3e186c56fdd9419c41f0d1fac4157, type: 2}

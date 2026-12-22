@@ -333,7 +333,7 @@ namespace Game.Enemies
                             {
                                 float minFactor = runTime / 60f;
                                 float hpMult = Mathf.Max(0.1f, mb.hpMultiplier) * (1f + minFactor * scalingPerMin);
-                                float dmgMult = Mathf.Max(0.1f, mb.damageMultiplier) * (1f + minFactor * scalingPerMin * 0.4f);
+                                float dmgMult = Mathf.Max(0.1f, mb.damageMultiplier) * (1f + minFactor * scalingPerMin * 0.75f);
                                 float spdMult = Mathf.Max(0.1f, mb.speedMultiplier);
                                 SpawnSingleEnemy(mbArch, hpMult, dmgMult, spdMult);
                                 if (mb.showToastWarning)
@@ -475,7 +475,7 @@ namespace Game.Enemies
         {
             float minFactor = runTime / 60f;
             float hpScale = 1f + minFactor * scalingPerMin;
-            float dmgScale = 1f + minFactor * scalingPerMin * 0.45f;
+            float dmgScale = 1f + minFactor * scalingPerMin * 0.85f;
             SpawnFromPhaseWithMultipliers(phase, hpScale, dmgScale);
         }
 
@@ -525,8 +525,8 @@ namespace Game.Enemies
             if (cfg == null || cfg.phases == null || cfg.phases.Length == 0)
             {
                 float min = Mathf.Max(0f, runTime / 60f);
-                hpScale = 1f + min * (cfg != null ? cfg.endlessHpScalingPerMinute : 0.20f);
-                dmgScale = 1f + min * (cfg != null ? cfg.endlessDamageScalingPerMinute : 0.10f);
+                hpScale = 1f + min * (cfg != null ? cfg.endlessHpScalingPerMinute : 0.11f);
+                dmgScale = 1f + min * (cfg != null ? cfg.endlessDamageScalingPerMinute : 0.14f);
                 extraMinutes = min;
                 inPostPhase = true;
                 return;
@@ -537,7 +537,7 @@ namespace Game.Enemies
             {
                 float min = Mathf.Max(0f, runTime / 60f);
                 hpScale = 1f + min * baseScalingPerMin;
-                dmgScale = 1f + min * baseScalingPerMin * 0.45f;
+                dmgScale = 1f + min * baseScalingPerMin * 0.85f;
                 extraMinutes = 0f;
                 inPostPhase = false;
                 return;
@@ -546,7 +546,7 @@ namespace Game.Enemies
             float baseMinutes = Mathf.Max(0f, lastPhaseStart / 60f);
             extraMinutes = (runTime - lastPhaseStart) / 60f;
             float baseHp = 1f + baseMinutes * baseScalingPerMin;
-            float baseDmg = 1f + baseMinutes * baseScalingPerMin * 0.45f;
+            float baseDmg = 1f + baseMinutes * baseScalingPerMin * 0.85f;
             hpScale = baseHp * (1f + extraMinutes * cfg.endlessHpScalingPerMinute);
             dmgScale = baseDmg * (1f + extraMinutes * cfg.endlessDamageScalingPerMinute);
             inPostPhase = true;
@@ -599,7 +599,7 @@ namespace Game.Enemies
 
             float minFactor = runTime / 60f;
             float hpMult = wave.enemyHpMultiplier * (1f + minFactor * _level.enemyScalingPerMinute);
-            float dmgMult = wave.enemyDamageMultiplier * (1f + minFactor * _level.enemyScalingPerMinute * 0.45f);
+            float dmgMult = wave.enemyDamageMultiplier * (1f + minFactor * _level.enemyScalingPerMinute * 0.85f);
             SpawnSingleEnemy(chosen, hpMult, dmgMult);
         }
 

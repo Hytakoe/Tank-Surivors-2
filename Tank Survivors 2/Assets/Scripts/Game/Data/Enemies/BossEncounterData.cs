@@ -36,7 +36,7 @@ namespace Game.Data
         public float moveSpeed = 1.7f;
         public float contactDamage = 35f;
         public float projectileDamage = 24f;
-        public float projectileSpeed = 10f;
+        public float projectileSpeed = 15f;
 
         [Header("Phases & Weakpoints")]
         public int destructibleCoreCount = 3;

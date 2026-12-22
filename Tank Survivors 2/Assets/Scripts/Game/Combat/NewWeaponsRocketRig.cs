@@ -24,6 +24,7 @@ namespace Game.Combat
         private const int MaxClusters = 24;
         private const int QueryCap = 64;
         private const int CandCap = 24;
+        private const float MaxRocketKnockbackDist = 0.40f;
 
         private struct RocketSlot
         {
@@ -285,7 +286,7 @@ namespace Game.Combat
                     _swarmPool, ref _swarmCursor, origin, dir,
                     Mathf.Clamp(speed * 0.85f, 13f, 22f), 280f,
                     cascadeDepth == 0 ? damage : damage * 0.72f,
-                    blast, 0.5f, 2.8f, targetId, cascadeDepth,
+                    blast, 0.14f, 2.8f, targetId, cascadeDepth,
                     WeaponFireArchetype.RocketSwarm, isCrit, true, mythicCascade);
             }
         }
@@ -308,7 +309,7 @@ namespace Game.Combat
                 SpawnInPool(
                     _hunterPool, ref _hunterCursor, origin, dir,
                     Mathf.Clamp(speed * 0.72f, 11f, 18f), 190f,
-                    damage, blast, 1.1f, 3.6f, priorityTargetId, 0,
+                    damage, blast, 0.28f, 3.6f, priorityTargetId, 0,
                     WeaponFireArchetype.RocketHunter, isCrit, true, mythicCluster);
             }
         }
@@ -331,7 +332,7 @@ namespace Game.Combat
                 SpawnInPool(
                     _salvoPool, ref _salvoCursor, origin, dir,
                     Mathf.Clamp(speed * 1.1f, 18f, 28f), 0f,
-                    damage, blast, 2.85f, 2.2f, -1, 0,
+                    damage, blast, 0.35f, 2.2f, -1, 0,
                     WeaponFireArchetype.RocketSalvo, isCrit, false, mythicScorchedEarth);
             }
         }
@@ -402,7 +403,7 @@ namespace Game.Combat
             s.TurnRateDeg = turnRateDeg;
             s.Damage = dmg;
             s.BlastRadius = blast;
-            s.KnockbackDist = knockback;
+            s.KnockbackDist = Mathf.Clamp(knockback, 0f, MaxRocketKnockbackDist);
             s.Life = life;
             s.TargetId = targetId;
             s.CascadeDepth = cascadeDepth;

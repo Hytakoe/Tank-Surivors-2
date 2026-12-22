@@ -30,7 +30,7 @@ MonoBehaviour:
   preferredRange: 8.4
   shotInterval: 3
   shotDamage: 14
-  shotSpeed: 10.5
+  shotSpeed: 18.5
   startTimeSeconds: 90
   spawnWeight: 5.5
   xpReward: 11

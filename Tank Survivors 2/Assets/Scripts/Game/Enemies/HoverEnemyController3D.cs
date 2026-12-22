@@ -170,7 +170,8 @@ namespace Game.Enemies
             worldDirectionXZ /= Mathf.Sqrt(sqrMag);
 
             bool isMiniBoss = _data != null && _data.isMiniBoss;
-            float effectiveDist = isMiniBoss ? distance * 0.30f : distance;
+            float clampedDist = Mathf.Clamp(distance, 0f, 3.5f);
+            float effectiveDist = isMiniBoss ? clampedDist * 0.30f : clampedDist;
             Vector3 nextPos = transform.position + worldDirectionXZ * effectiveDist;
             ObstacleCollisionHelper.PushOutOfObstacles(ref nextPos, TargetHitRadius * 0.85f, _obstacleMask);
             nextPos.y = _data != null ? _data.hoverMinY : transform.position.y;
