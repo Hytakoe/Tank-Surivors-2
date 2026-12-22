@@ -156,7 +156,8 @@ namespace Game.Data
         ScrapPack = 0,
         SkinUnlock = 1,
         PermanentBooster = 2,
-        StarterBundle = 3
+        StarterBundle = 3,
+        ShardPack = 4
     }
 
     public enum BossAttackPattern

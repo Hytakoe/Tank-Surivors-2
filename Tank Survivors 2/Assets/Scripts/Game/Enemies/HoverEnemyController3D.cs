@@ -104,6 +104,7 @@ namespace Game.Enemies
         public float TargetHitRadius => _data != null ? _data.hitRadius : 0.9f;
         public EnemyArchetypeData Data => _data;
         public bool IsBossTarget => false;
+        public bool IsFrozen => _status.IsFrozen;
 
         public void ApplyBurn(float dps, float duration)
         {

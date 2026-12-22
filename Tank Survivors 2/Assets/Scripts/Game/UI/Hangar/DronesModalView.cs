@@ -31,6 +31,7 @@ namespace Game.UI.Hangar
         private static readonly float[] IrisCooldown = { 1.2f, 1.05f, 0.9f, 0.775f, 0.65f };
         private static readonly float[] IrisDamage = { 10f, 16f, 24f, 34f, 48f };
         private static readonly float[] IrisFreezeDur = { 1.3f, 1.65f, 2.0f, 2.4f, 2.9f };
+        private static readonly float[] IrisSplashRadius = { 2.1f, 2.6f, 3.1f, 3.7f, 4.4f };
         private static readonly float[] IrisTankSlowPct = { 22f, 27f, 32f, 37f, 42f, 48f };
         private static readonly float[] IrisTankSlowDur = { 1.8f, 2.2f, 2.6f, 3.0f, 3.5f, 4.0f };
         private static readonly float[] NovaRechargeSec = { 5.6f, 4.6f, 3.68f, 2.88f, 2.2f };
@@ -889,8 +890,8 @@ namespace Game.UI.Hangar
                         : LocalizationService.Format("drone_stat_kira_dmg", p0, KiraBurnDps[i0], KiraCooldown[i0]);
                 case DroneType.Cryo:
                     return showNext
-                        ? string.Format(LocalizationService.T("drone_stat_iris_dmg_next"), IrisDamage[i0], IrisDamage[i1], IrisFreezeDur[i0], IrisFreezeDur[i1], IrisCooldown[i0], IrisCooldown[i1])
-                        : LocalizationService.Format("drone_stat_iris_dmg", IrisDamage[i0], IrisFreezeDur[i0], IrisCooldown[i0]);
+                        ? string.Format(LocalizationService.T("drone_stat_iris_dmg_next"), IrisDamage[i0], IrisDamage[i1], IrisFreezeDur[i0], IrisFreezeDur[i1], IrisSplashRadius[i0], IrisSplashRadius[i1], IrisCooldown[i0], IrisCooldown[i1])
+                        : string.Format(LocalizationService.T("drone_stat_iris_dmg"), IrisDamage[i0], IrisFreezeDur[i0], IrisSplashRadius[i0], IrisCooldown[i0]);
                 case DroneType.Shield:
                     return showNext
                         ? LocalizationService.Format("drone_stat_nova_shield_next", NovaRechargeSec[i0], NovaRechargeSec[i1])

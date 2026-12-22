@@ -98,6 +98,8 @@ namespace Game.Core
         public bool ReviveUsedThisRun { get; private set; }
         public bool DoubleScrapClaimedThisRun { get; private set; }
         public bool LastRunVictory { get; private set; }
+        public bool DroneParticipatedThisRun { get; private set; }
+        public DroneData RunActiveDroneData { get; private set; }
 
         // Состояние активного испытания (сбрасывается при выходе/обычном запуске)
         public bool HasActiveChallenge => _hasActiveChallenge;
@@ -460,6 +462,8 @@ namespace Game.Core
             ReviveUsedThisRun = false;
             DoubleScrapClaimedThisRun = false;
             LastRunVictory = false;
+            DroneParticipatedThisRun = false;
+            RunActiveDroneData = null;
 
             TankHullData startHull = ResolveStartingHull();
             TankTurretData startTurret = catalog.defaultTurret;
@@ -687,6 +691,8 @@ namespace Game.Core
             _hitSparkPool.ReleaseAll();
             CombatTargetRegistry.ClearAll();
             DroneController?.Deactivate();
+            DroneParticipatedThisRun = false;
+            RunActiveDroneData = null;
             EventBus.Publish(new BossStateEvent { IsActive = false });
             if (playerTankRoot != null) playerTankRoot.gameObject.SetActive(false);
         }
@@ -2184,6 +2190,8 @@ namespace Game.Core
             if (!dronesUnlocked || droneService == null)
             {
                 DroneController.Deactivate();
+                DroneParticipatedThisRun = false;
+                RunActiveDroneData = null;
                 return;
             }
 
@@ -2192,6 +2200,8 @@ namespace Game.Core
             if (equipped == null)
             {
                 DroneController.Deactivate();
+                DroneParticipatedThisRun = false;
+                RunActiveDroneData = null;
                 return;
             }
 
@@ -2208,7 +2218,10 @@ namespace Game.Core
                 boot != null ? boot.EnemyGrid : null,
                 explosionPrefab,
                 projectilePlayerPrefab,
-                _hitSparkPool);
+                _hitSparkPool,
+                shockwaveRingPrefab);
+            DroneParticipatedThisRun = DroneController.IsDroneActive && DroneController.ActiveDroneData != null;
+            RunActiveDroneData = DroneParticipatedThisRun ? DroneController.ActiveDroneData : null;
         }
 
         private static T GetOrAdd<T>(GameObject go) where T : Component
@@ -2217,18 +2230,22 @@ namespace Game.Core
             return comp != null ? comp : go.AddComponent<T>();
         }
 
+        private const float BossShardDropMultiplier = 1.5f;
+
         private int RollMiniBossShardCount()
         {
             int min = Mathf.Max(0, miniBossMinShards);
             int max = Mathf.Max(min, miniBossMaxShards);
-            return Random.Range(min, max + 1);
+            int baseRoll = Random.Range(min, max + 1);
+            return baseRoll > 0 ? Mathf.CeilToInt(baseRoll * BossShardDropMultiplier) : 0;
         }
 
         private int RollFinalBossShardCount()
         {
             int min = Mathf.Max(0, finalBossMinShards);
             int max = Mathf.Max(min, finalBossMaxShards);
-            return Random.Range(min, max + 1);
+            int baseRoll = Random.Range(min, max + 1);
+            return baseRoll > 0 ? Mathf.CeilToInt(baseRoll * BossShardDropMultiplier) : 0;
         }
 
         private void SpawnDroneShardsBurst(Vector3 centerPos, int count)

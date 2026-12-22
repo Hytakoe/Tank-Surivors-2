@@ -14,6 +14,8 @@ namespace Game.Data
 
         [Header("Reward Payload")]
         public int grantScrapAmount;
+        public int grantDroneShardsAmount;
+        public int bonusPercentBadge;
         public TankSkinData unlockSkin;
         public bool grantDoubleScrapMultiplier;
         public bool startRunWithEpicBlueprint;

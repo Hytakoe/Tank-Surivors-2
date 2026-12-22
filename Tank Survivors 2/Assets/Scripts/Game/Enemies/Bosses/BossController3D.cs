@@ -237,6 +237,7 @@ namespace Game.Enemies.Bosses
         public float Hp => _hp;
         public float MaxHp => _maxHp;
         public bool IsBossTarget => true;
+        public bool IsFrozen => _status.IsFrozen;
 
         public void ApplyBurn(float dps, float duration)
         {

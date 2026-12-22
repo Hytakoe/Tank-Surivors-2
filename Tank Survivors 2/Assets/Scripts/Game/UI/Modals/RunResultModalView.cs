@@ -267,7 +267,7 @@ namespace Game.UI.Modals
                                        !string.IsNullOrEmpty(run.LastRunCompletedChallengeId) &&
                                        SpecialChallengeService.TryGetById(run.LastRunCompletedChallengeId, out SpecialChallengeDefinition chDef);
 
-            DroneData equippedDrone = !_isReviveMode ? run.Drones?.GetEquippedDrone() : null;
+            DroneData equippedDrone = (!_isReviveMode && run.DroneParticipatedThisRun) ? run.RunActiveDroneData : null;
             bool showDroneQuote = equippedDrone != null;
 
             float panelHeight = 570f;

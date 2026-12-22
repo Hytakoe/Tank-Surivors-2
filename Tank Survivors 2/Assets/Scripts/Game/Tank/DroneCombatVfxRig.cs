@@ -40,6 +40,7 @@ namespace Game.Tank
             public int LockedTargetId;
             public float Damage;
             public float FreezeDuration;
+            public float SplashRadius;
             public float Life;
             public bool Active;
         }
@@ -57,7 +58,7 @@ namespace Game.Tank
         private MaterialPropertyBlock _mpb;
         private readonly CryoShotSlot[] _cryoShots = new CryoShotSlot[MaxCryoShots];
         private readonly LightningArcSlot[] _lightningArcs = new LightningArcSlot[MaxLightningArcs];
-        private readonly int[] _cryoHitBuffer = new int[24];
+        private readonly int[] _cryoHitBuffer = new int[48];
 
         private Transform _vfxRoot;
         private Material _shieldMaterial;
@@ -159,7 +160,7 @@ namespace Game.Tank
             UpdateFlameConeVisual(1f);
         }
 
-        public void SpawnCryoShot(Vector3 origin, Vector3 dir, int lockedTargetId, float speed, float damage, float freezeDuration)
+        public void SpawnCryoShot(Vector3 origin, Vector3 dir, int lockedTargetId, float speed, float damage, float freezeDuration, float splashRadius = 0f)
         {
             int idx = _nextCryoCursor;
             _nextCryoCursor = (_nextCryoCursor + 1) % MaxCryoShots;
@@ -176,6 +177,7 @@ namespace Game.Tank
             s.LockedTargetId = lockedTargetId;
             s.Damage = damage;
             s.FreezeDuration = freezeDuration;
+            s.SplashRadius = splashRadius;
             s.Life = 1.6f;
 
             s.Tr.position = origin;
@@ -279,13 +281,14 @@ namespace Game.Tank
             SpatialHashGridXZ enemyGrid,
             HitSparkPool3D sparks,
             PoolService pools,
-            GameObject explosionPrefab)
+            GameObject explosionPrefab,
+            GameObject shockwaveRingPrefab = null)
         {
             _pulsePhase += dt;
             if (_pulsePhase > 62.83185f) _pulsePhase -= 62.83185f;
 
             TickFlameCone(dt);
-            TickCryoShots(dt, enemyGrid, sparks, pools, explosionPrefab);
+            TickCryoShots(dt, enemyGrid, sparks, pools, explosionPrefab, shockwaveRingPrefab);
             TickLightningArcs(dt);
             TickSphereShield(dt, tankPos, showSphereShield, sphereShieldReady);
             TickFrontalShield(dt, turretPos, turretRot, showFrontalShield, frontalArcAngleDeg);
@@ -366,7 +369,7 @@ namespace Game.Tank
             }
         }
 
-        private void TickCryoShots(float dt, SpatialHashGridXZ enemyGrid, HitSparkPool3D sparks, PoolService pools, GameObject explosionPrefab)
+        private void TickCryoShots(float dt, SpatialHashGridXZ enemyGrid, HitSparkPool3D sparks, PoolService pools, GameObject explosionPrefab, GameObject shockwaveRingPrefab)
         {
             for (int i = 0; i < MaxCryoShots; i++)
             {
@@ -414,14 +417,42 @@ namespace Game.Tank
                     ICombatTarget t = CombatTargetRegistry.Get(_cryoHitBuffer[h]);
                     if (t == null || !t.IsTargetAlive) continue;
 
-                    t.ApplyDamage(s.Damage, false);
+                    int primaryId = t.CombatTargetId;
+                    Vector3 hitPos = s.Pos;
+                    float damage = s.Damage;
+                    float freezeDur = s.FreezeDuration;
+                    float splashRadius = s.SplashRadius;
+
+                    t.ApplyDamage(damage, false);
                     if (t.IsTargetAlive && t is IStatusEffectTarget statusTarget)
                     {
-                        statusTarget.ApplyFreeze(s.FreezeDuration);
+                        statusTarget.ApplyFreeze(freezeDur);
                     }
 
-                    Vector3 hitPos = s.Pos;
+                    if (splashRadius > 0.05f)
+                    {
+                        int splashHits = enemyGrid.QueryRadiusNonAlloc(hitPos.x, hitPos.z, splashRadius, _cryoHitBuffer);
+                        for (int sh = 0; sh < splashHits; sh++)
+                        {
+                            int candId = _cryoHitBuffer[sh];
+                            if (candId == primaryId) continue;
+                            ICombatTarget splashTarget = CombatTargetRegistry.Get(candId);
+                            if (splashTarget == null || !splashTarget.IsTargetAlive || !(splashTarget is IStatusEffectTarget splashStatus)) continue;
+                            splashTarget.ApplyDamage(damage, false);
+                            if (splashTarget.IsTargetAlive)
+                            {
+                                splashStatus.ApplyFreeze(freezeDur);
+                            }
+                        }
+                    }
+
                     sparks?.SpawnColoredHit(hitPos, s.Velocity, new Color(0.28f, 0.94f, 1.0f, 1.0f), Color.white, 6, 1.05f);
+                    if (shockwaveRingPrefab != null && pools != null && splashRadius > 0.05f)
+                    {
+                        Vector3 ringPos = new Vector3(hitPos.x, 0.14f, hitPos.z);
+                        ShockwaveRingVfx3D ring = pools.Get<ShockwaveRingVfx3D>(shockwaveRingPrefab, ringPos, Quaternion.Euler(90f, 0f, 0f));
+                        ring?.Play(pools, 0.55f, Mathf.Max(1.0f, splashRadius * 2f), new Color(0.28f, 0.90f, 1.0f, 1.0f), 0.24f);
+                    }
                     if (explosionPrefab != null && pools != null)
                     {
                         Explosion3D fx = pools.Get<Explosion3D>(explosionPrefab, hitPos, Quaternion.identity);

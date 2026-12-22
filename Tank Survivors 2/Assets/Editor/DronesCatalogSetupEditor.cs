@@ -204,9 +204,9 @@ namespace Game.EditorTools
             d.displayName = new LocalizedText("Айрис", "Iris", "Iris");
             d.roleTitle = new LocalizedText("Крио-оператор", "Cryo Operator", "Kriyo Operatörü");
             d.description = new LocalizedText(
-                "Замораживает врагов точными импульсами, снижая скорость наступления орды.",
-                "Freezes enemies with precision pulses, slowing the advancing horde.",
-                "Hassas darbelerle düşmanları dondurarak sürünün hızını keser.");
+                "Замораживает врагов по области крио-снарядами и не тратит выстрелы на уже замёрзшие цели.",
+                "Freezes enemies in an area with cryo shots and skips already frozen targets.",
+                "Kriyo mermilerle alan içinde düşmanları dondurur ve donmuş hedefleri atlar.");
             d.abilityName = new LocalizedText("Абсолютный скол", "Absolute Shatter", "Mutlak Parçalanma");
             d.abilityDescription = new LocalizedText(
                 "На 5-м уровне критические выстрелы танка замедляют цели и раскалывают замёрзших врагов.",

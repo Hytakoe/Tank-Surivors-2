@@ -1442,3 +1442,1744 @@ UnityEngine.EventSystems.EventSystem:Update () (at ./Library/PackageCache/com.un
 
 (Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
 
+<color=#ffffff>Gameplay Start</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\GameplayAPI.cs: 23</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.YG2:GameplayStart (bool) (at Assets/PluginYourGames/Scripts/Basic/GameplayAPI.cs:23)
+Game.Platform.YandexPlatformService:EvaluateGameplayMarkup () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:302)
+Game.Platform.YandexPlatformService:SetGameplayState (bool,bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:294)
+Game.Core.GameBootstrapper:SetAppState (Game.Core.AppState) (at Assets/Scripts/Game/Core/GameBootstrapper.cs:120)
+Game.Core.RunSessionController/<>c__DisplayClass232_0:<BeginOperationInternal>b__1 () (at Assets/Scripts/Game/Core/RunSessionController.cs:532)
+Game.Dialogue.DialogueDirector:TryPlaySequence (Game.Data.DialogueSequenceData,bool,System.Action) (at Assets/Scripts/Game/Dialogue/DialogueDirector.cs:75)
+Game.Core.RunSessionController:BeginOperationInternal () (at Assets/Scripts/Game/Core/RunSessionController.cs:528)
+Game.Core.RunSessionController:<StartSelectedOperation>b__228_0 () (at Assets/Scripts/Game/Core/RunSessionController.cs:346)
+Game.Platform.YandexPlatformService:ShowInterstitialAtLogicalPause (System.Action) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:388)
+Game.Core.RunSessionController:StartSelectedOperation () (at Assets/Scripts/Game/Core/RunSessionController.cs:346)
+Game.UI.Hangar.HangarScreenView/<>c:<BuildMainDock>b__119_0 () (at Assets/Scripts/Game/UI/Hangar/HangarScreenView.cs:685)
+UnityEngine.Events.InvokableCall:Invoke ()
+UnityEngine.Events.UnityEvent:Invoke ()
+UnityEngine.UI.Button:Press () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:71)
+UnityEngine.UI.Button:OnPointerClick (UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:115)
+UnityEngine.EventSystems.ExecuteEvents:Execute (UnityEngine.EventSystems.IPointerClickHandler,UnityEngine.EventSystems.BaseEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:57)
+UnityEngine.EventSystems.ExecuteEvents:Execute<UnityEngine.EventSystems.IPointerClickHandler> (UnityEngine.GameObject,UnityEngine.EventSystems.BaseEventData,UnityEngine.EventSystems.ExecuteEvents/EventFunction`1<UnityEngine.EventSystems.IPointerClickHandler>) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:272)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointerButton (UnityEngine.InputSystem.UI.PointerModel/ButtonState&,UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:727)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointer (UnityEngine.InputSystem.UI.PointerModel&) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:486)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:Process () (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:2405)
+UnityEngine.EventSystems.EventSystem:Update () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/EventSystem.cs:516)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Gameplay Stop</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\GameplayAPI.cs: 36</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.YG2:GameplayStop (bool) (at Assets/PluginYourGames/Scripts/Basic/GameplayAPI.cs:36)
+Game.Platform.YandexPlatformService:EvaluateGameplayMarkup () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:306)
+Game.Platform.YandexPlatformService:HandleWindowFocus (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:322)
+YG.YG2:SetFocusWindowGame (bool) (at Assets/PluginYourGames/Scripts/Basic/WindowGame.cs:61)
+UnityEngine.Application:InvokeFocusChanged (bool)
+UnityEditor.PlayModeView:SetFocus (bool)
+UnityEditor.GameView:OnLostFocus ()
+UnityEditor.HostView:OnLostFocus ()
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+GPU Resident Drawer disposed.
+Unloading 27 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Temp/__Backupscenes/0.backup'
+	Deserialize:            2.078 ms
+	Integration:            226.115 ms
+	Integration of assets:  0.003 ms
+	Thread Wait Time:       0.014 ms
+	Total Operation Time:   228.210 ms
+Unloading 90 unused Assets / (0.6 MB). Loaded Objects now: 11678.
+Memory consumption went from 0.71 GB to 0.71 GB.
+Total: 22.652300 ms (FindLiveObjects: 0.527400 ms CreateObjectMapping: 1.736300 ms MarkObjects: 20.061300 ms  DeleteObjects: 0.325500 ms)
+
+[ScriptCompilation] Requested script compilation because: Player settings modified
+[Licensing::Client] Successfully resolved entitlement details
+GPU Resident Drawer created.
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping - 200 - application/grpc 0.1676ms
+Starting: C:\Program Files\Unity\Hub\Editor\6000.5.9f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/2000b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: H:/UnityProjects/Tank Survivors 2/Tank Survivors 2
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/ConfigurePostProcessors - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/ConfigurePostProcessors'
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Current configuration matches the requested one, skipping
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/ConfigurePostProcessors'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/ConfigurePostProcessors - 200 - application/grpc 0.8460ms
+ExitCode: 0 Duration: 0s221ms
+[ 814/1037  0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra build success (0.19 seconds), 1 items updated, 1037 evaluated
+Reloading assemblies after finishing script compilation.
+Reloading assemblies after forced synchronous recompile.
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Begin MonoManager ReloadAssembly
+Pipeline Server stopped
+GPU Resident Drawer disposed.
+Total cache size 268425206
+Total cache size after purge 268425206, took 00:00:00.5316320
+Symbol file LoadedFromMemory is not a mono symbol file
+Refreshing native plugins compatible for Editor in 2.81 ms, found 4 plugins.
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+Start HTTP server: port:7800
+Refreshing native plugins compatible for Editor in 2.78 ms, found 4 plugins.
+Pipeline: Descriptor written to H:\UnityProjects\Tank Survivors 2\Tank Survivors 2\Library\Pipeline\.unity-pipeline-port
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  2.129 seconds
+Domain Reload Profiling: 3387ms
+	BeginReloadAssembly (944ms)
+		DisableScriptedObjects (115ms)
+		CreateAndSetChildDomain (445ms)
+	RebuildCommonClasses (10ms)
+	RebuildNativeTypeToScriptingClass (16ms)
+	initialDomainReloadingComplete (103ms)
+	LoadAllAssembliesAndSetupDomain (186ms)
+		LoadAssemblies (163ms)
+		AnalyzeDomain (23ms)
+			TypeCache.Refresh (8ms)
+			ResolveRequiredComponents (11ms)
+	FinalizeReload (2129ms)
+		SetupLoadedEditorAssemblies (0ms)
+			BeforeProcessingInitializeOnLoad (171ms)
+			ProcessInitializeOnLoadAttributes (796ms)
+			ProcessInitializeOnLoadMethodAttributes (145ms)
+			AfterProcessingInitializeOnLoad (12ms)
+		AwakeInstancesAfterBackupRestoration (361ms)
+Importing 'GUID: 0c379f96b03165142bd2496a5781c217 - Path: Assets/Settings/Build Profiles/Web - Desktop - Release.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 0c379f96b03165142bd2496a5781c217' -> (Import Result ID: 'd9addaea313a9521790704cc2fc7640e') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=992637608b86b84628758a9ae7461378 DependenciesID=ae0a440f40e002672ee55ee1e1000d0a StaticDependenciesID=d440f271524d8d2e8f173cd092cabd73 
+Refreshing native plugins compatible for Editor in 2.69 ms, found 4 plugins.
+
+Asset Pipeline Refresh (id=8eb23f7d8ff4a6d4aa06f9f39a3ea583): Total: 3.736 seconds - Initiated by StopAssetImportingV2(ForceSynchronousImport | ForceDomainReload)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=1 ms, native=2302 ms
+		Asset DB Callback time: managed=62 ms, native=4 ms
+		Scripting: domain reloads=1, domain reload time=1363 ms, compile time=1 ms, other=0 ms
+		Project Asset Count: scripts=1781, non-scripts=3191
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 2.339ms
+	ApplyChangesToAssetFolders: 0.313ms
+	Scan: 11.180ms
+	Collect global state as custom dependencies: 4.601ms
+	ProcessAssetsWithTransientArtifactChanges: 0.165ms
+	CategorizeAssets: 58.708ms
+	CompileScripts: 1.333ms
+	ImportOutOfDateAssets: 2189.574ms (2146.281ms without children)
+		ImportManagerImport: 5.836ms (1.057ms without children)
+		CollectScriptTypesHashes: 1.289ms
+		ReloadNativeAssets: 4.102ms
+		UnloadImportedAssets: 0.385ms
+		ReloadImportedAssets: 0.199ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.668ms
+		ImportSchedulerStart: 32.106ms
+	PostProcessAllAssets: 62.933ms
+		XRBuildSystem.XRAssetImported 0.391ms
+		MonoPostProcessAllAssets: 62.163ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 9.986ms
+			AssetChangedListener.OnPostprocessAllAssets 5.705ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 5.431ms
+			AssetPostprocessor.OnPostprocessAllAssets 4.552ms
+			SyncVS.PostprocessSyncProject 3.887ms
+			SpriteSlicePostprocessor.OnPostprocessAllAssets 2.741ms
+			ShaderGraphAssetPostProcessor.OnPostprocessAllAssets 1.760ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 1.706ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.646ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 1.283ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 1.142ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 1.073ms
+			SpriteEditorTexturePostprocessor.OnPostprocessAllAssets 0.953ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 0.898ms
+			MaterialPostprocessor.OnPostprocessAllAssets 0.778ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.706ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.644ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 0.599ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.409ms
+			InputActionJsonNameModifierAssetProcessor.OnPostprocessAllAssets 0.352ms
+			ShaderReflectionAssetPostProcessor.OnPostprocessAllAssets 0.339ms
+			UVCSAssetPostprocessor.OnPostprocessAllAssets 0.315ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.313ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.253ms
+			SampleDependencyImporterPostProcessor.OnPostprocessAllAssets 0.250ms
+			AssetEvents.OnPostprocessAllAssets 0.217ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 0.212ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.199ms
+			PostProcessor.OnPostprocessAllAssets 0.197ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.162ms
+			SamplePostprocessor.OnPostprocessAllAssets 0.157ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.155ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.134ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.117ms
+			AssetReloadNotifier.OnPostprocessAllAssets 0.110ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.056ms
+	PostAssetChangesProfiler: 3.360ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.167ms
+	UnloadStreamsBegin: 0.146ms
+	PersistCurrentRevisions: 0.151ms
+	GenerateScriptTypeHashes: 4.134ms
+	GenerateScriptTypeSerializationHashes: 6.843ms
+	Untracked: 1395.972ms
+
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+GPU Resident Drawer created.
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+[Licensing::Client] Successfully resolved entitlement details
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+[ScriptCompilation] Requested script compilation because: AssetDatabase observed changes in script compilation related files
+[Licensing::Client] Successfully resolved entitlement details
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping - 200 - application/grpc 0.4802ms
+Starting: C:\Program Files\Unity\Hub\Editor\6000.5.9f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/2000b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: H:/UnityProjects/Tank Survivors 2/Tank Survivors 2
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/ConfigurePostProcessors - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/ConfigurePostProcessors'
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Current configuration matches the requested one, skipping
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/ConfigurePostProcessors'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/ConfigurePostProcessors - 200 - application/grpc 1.1466ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      Processing assembly Library/Bee/artifacts/2000b0aE.dag/Assembly-CSharp.dll, with 133 defines and 349 references
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      processors: Unity.Jobs.CodeGen.JobsILPostProcessor, Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Jobs.CodeGen.JobsILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly - 200 - application/grpc 173.0594ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly - application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      Processing assembly Library/Bee/artifacts/2000b0aE.dag/Assembly-CSharp-Editor.dll, with 131 defines and 377 references
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      processors: Unity.Jobs.CodeGen.JobsILPostProcessor, Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Jobs.CodeGen.JobsILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly - 200 - application/grpc 31.6187ms
+ExitCode: 0 Duration: 4s63ms
+[ 812/1037  0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[1029/1037  2s] Csc Library/Bee/artifacts/2000b0aE.dag/Assembly-CSharp.dll (+2 others)
+Assets\PluginYourGames\Example\Scripts\Scenes\DemoScenePartial.cs(43,72): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\PluginYourGames\Example\Scripts\Scenes\DemoScenePartial.cs(43,41): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\PluginYourGames\Example\Scripts\Scenes\AllDemoScenes.cs(92,93): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\PluginYourGames\Example\Scripts\Scenes\AllDemoScenes.cs(92,57): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+[1030/1037  0s] Csc Library/Bee/artifacts/2000b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\FontMasseInstallEditorWindow.cs(32,114): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\FontMasseInstallEditorWindow.cs(32,44): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\AutoLocalizationMasseWindow.cs(140,98): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\AutoLocalizationMasseWindow.cs(140,37): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+[1031/1037  0s] ILPostProcess Library/Bee/artifacts/2000b0aE.dag/post-processed/Assembly-CSharp.dll (+pdb)
+Processing assembly Library/Bee/artifacts/2000b0aE.dag/Assembly-CSharp.dll, with 133 defines and 349 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[1032/1037  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.pdb
+[1033/1037  0s] ILPostProcess Library/Bee/artifacts/2000b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/2000b0aE.dag/Assembly-CSharp-Editor.dll, with 131 defines and 377 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[1034/1037  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+[1035/1037  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+[1036/1037  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.dll
+*** Tundra build success (4.03 seconds), 9 items updated, 1037 evaluated
+Assets\PluginYourGames\Example\Scripts\Scenes\DemoScenePartial.cs(43,72): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\PluginYourGames\Example\Scripts\Scenes\DemoScenePartial.cs(43,41): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\PluginYourGames\Example\Scripts\Scenes\AllDemoScenes.cs(92,93): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\PluginYourGames\Example\Scripts\Scenes\AllDemoScenes.cs(92,57): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\FontMasseInstallEditorWindow.cs(32,114): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\FontMasseInstallEditorWindow.cs(32,44): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\AutoLocalizationMasseWindow.cs(140,98): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\PluginYourGames\Modules\AutoTranslateLangs\Scripts\Editor\AutoLocalizationMasseWindow.cs(140,37): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Total cache size 268425206
+Total cache size after purge 268425206, took 00:00:00.4199469
+Reloading assemblies after forced synchronous recompile.
+Begin MonoManager ReloadAssembly
+Pipeline Server stopped
+GPU Resident Drawer disposed.
+Symbol file LoadedFromMemory is not a mono symbol file
+Refreshing native plugins compatible for Editor in 3.03 ms, found 4 plugins.
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+Start HTTP server: port:7800
+Pipeline: Descriptor written to H:\UnityProjects\Tank Survivors 2\Tank Survivors 2\Library\Pipeline\.unity-pipeline-port
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  2.093 seconds
+Domain Reload Profiling: 3727ms
+	BeginReloadAssembly (1047ms)
+		DisableScriptedObjects (151ms)
+		CreateAndSetChildDomain (461ms)
+	RebuildCommonClasses (11ms)
+	RebuildNativeTypeToScriptingClass (15ms)
+	initialDomainReloadingComplete (109ms)
+	LoadAllAssembliesAndSetupDomain (452ms)
+		LoadAssemblies (176ms)
+		AnalyzeDomain (280ms)
+			TypeCache.Refresh (14ms)
+				TypeCache.ScanAssembly (4ms)
+			BuildScriptInfoCaches (254ms)
+			ResolveRequiredComponents (10ms)
+	FinalizeReload (2094ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (3ms)
+			BeforeProcessingInitializeOnLoad (194ms)
+			ProcessInitializeOnLoadAttributes (793ms)
+			ProcessInitializeOnLoadMethodAttributes (149ms)
+			AfterProcessingInitializeOnLoad (12ms)
+		AwakeInstancesAfterBackupRestoration (371ms)
+Importing 'GUID: 0c379f96b03165142bd2496a5781c217 - Path: Assets/Settings/Build Profiles/Web - Desktop - Release.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 0c379f96b03165142bd2496a5781c217' -> (Import Result ID: 'd9addaea313a9521790704cc2fc7640e') in 0.005 seconds [static dependencies only]. Details - ImportResultOutputID=992637608b86b84628758a9ae7461378 DependenciesID=ae0a440f40e002672ee55ee1e1000d0a StaticDependenciesID=d440f271524d8d2e8f173cd092cabd73 
+Importing 'GUID: 369607932ff7bf5428f35087576ecc53 - Path: Assets/PluginYourGames/Editor/SavesEditorYG2.json' with importer (TextScriptImporter)
+Imported 'GUID: 369607932ff7bf5428f35087576ecc53' -> (Import Result ID: 'ca08f7752251669ea23037162af4a631') in 0.008 seconds [static dependencies only]. Details - ImportResultOutputID=b2984e2a12167883111a4cc1c498fc9d DependenciesID=083181d19de9cbeb998c58901bc1919a StaticDependenciesID=d47a2b97374fb433f14fde878b3c258e 
+Refreshing native plugins compatible for Editor in 2.99 ms, found 4 plugins.
+
+Asset Pipeline Refresh (id=f72992b391c85d34e8781ee879d2260b): Total: 9.046 seconds - Initiated by RefreshV2(AllowForceSynchronousImport)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=2 (actual=2, local cache=0, cache server=0)
+		Asset DB Process Time: managed=1 ms, native=2350 ms
+		Asset DB Callback time: managed=60 ms, native=5 ms
+		Scripting: domain reloads=1, domain reload time=1734 ms, compile time=4893 ms, other=0 ms
+		Project Asset Count: scripts=1781, non-scripts=3191
+		Asset File Changes: new=0, changed=11, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 3.111ms
+	ApplyChangesToAssetFolders: 0.512ms
+	Scan: 28.862ms
+	Collect global state as custom dependencies: 4.823ms
+	OnSourceAssetsModified: 1.457ms
+	CategorizeScriptCompilationAssets: 0.152ms
+	ProcessAssetsWithTransientArtifactChanges: 6.522ms
+	CategorizeAssets: 60.375ms
+	CompileScripts: 4892.789ms
+	ImportOutOfDateAssets: 2214.512ms (2109.290ms without children)
+		ImportManagerImport: 14.899ms (1.351ms without children)
+		CollectScriptTypesHashes: 1.548ms
+		ReloadNativeAssets: 57.276ms
+		UnloadImportedAssets: 0.276ms
+		ReloadImportedAssets: 0.212ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.766ms
+		ImportSchedulerStart: 31.808ms
+	PostProcessAllAssets: 60.736ms
+		XRBuildSystem.XRAssetImported 0.440ms
+		PostProcessCallbackCreateDeferredMaterials 0.134ms
+		MonoPostProcessAllAssets: 59.596ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 11.269ms
+			AssetChangedListener.OnPostprocessAllAssets 5.801ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 5.692ms
+			AssetPostprocessor.OnPostprocessAllAssets 3.303ms
+			SyncVS.PostprocessSyncProject 3.053ms
+			SpriteSlicePostprocessor.OnPostprocessAllAssets 3.019ms
+			ShaderGraphAssetPostProcessor.OnPostprocessAllAssets 1.937ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.798ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 1.629ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 1.203ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 1.034ms
+			SpriteEditorTexturePostprocessor.OnPostprocessAllAssets 0.964ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 0.944ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 0.835ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.791ms
+			MaterialPostprocessor.OnPostprocessAllAssets 0.762ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 0.746ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.737ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.440ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 0.392ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.370ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.368ms
+			InputActionJsonNameModifierAssetProcessor.OnPostprocessAllAssets 0.365ms
+			PostProcessor.OnPostprocessAllAssets 0.296ms
+			ShaderReflectionAssetPostProcessor.OnPostprocessAllAssets 0.296ms
+			SampleDependencyImporterPostProcessor.OnPostprocessAllAssets 0.273ms
+			UVCSAssetPostprocessor.OnPostprocessAllAssets 0.271ms
+			SamplePostprocessor.OnPostprocessAllAssets 0.264ms
+			AssetEvents.OnPostprocessAllAssets 0.231ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.184ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.171ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.133ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.122ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.106ms
+			AssetReloadNotifier.OnPostprocessAllAssets 0.095ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.064ms
+	PostAssetChangesProfiler: 3.889ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.359ms
+	UnloadStreamsBegin: 0.243ms
+	PersistCurrentRevisions: 0.236ms
+	GenerateScriptTypeHashes: 3.862ms
+	GenerateScriptTypeSerializationHashes: 6.607ms
+	Untracked: 1763.607ms
+
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+GPU Resident Drawer created.
+GPU Resident Drawer disposed.
+Reloading assemblies for play mode.
+Reloading assemblies after forced synchronous recompile.
+Begin MonoManager ReloadAssembly
+Pipeline Server stopped
+Symbol file LoadedFromMemory is not a mono symbol file
+Refreshing native plugins compatible for Editor in 3.41 ms, found 4 plugins.
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Start HTTP server: port:7800
+Pipeline: Descriptor written to H:\UnityProjects\Tank Survivors 2\Tank Survivors 2\Library\Pipeline\.unity-pipeline-port
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  2.695 seconds
+Domain Reload Profiling: 3816ms
+	BeginReloadAssembly (783ms)
+		DisableScriptedObjects (72ms)
+		CreateAndSetChildDomain (429ms)
+	RebuildCommonClasses (11ms)
+	RebuildNativeTypeToScriptingClass (15ms)
+	initialDomainReloadingComplete (109ms)
+	LoadAllAssembliesAndSetupDomain (202ms)
+		LoadAssemblies (181ms)
+		AnalyzeDomain (24ms)
+			TypeCache.Refresh (9ms)
+			ResolveRequiredComponents (11ms)
+	FinalizeReload (2697ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (3ms)
+			BeforeProcessingInitializeOnLoad (124ms)
+			ProcessInitializeOnLoadAttributes (1088ms)
+			ProcessInitializeOnLoadMethodAttributes (159ms)
+			AfterProcessingInitializeOnLoad (12ms)
+		AwakeInstancesAfterBackupRestoration (507ms)
+Importing 'GUID: 0c379f96b03165142bd2496a5781c217 - Path: Assets/Settings/Build Profiles/Web - Desktop - Release.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 0c379f96b03165142bd2496a5781c217' -> (Import Result ID: 'd9addaea313a9521790704cc2fc7640e') in 0.007 seconds [static dependencies only]. Details - ImportResultOutputID=992637608b86b84628758a9ae7461378 DependenciesID=ae0a440f40e002672ee55ee1e1000d0a StaticDependenciesID=d440f271524d8d2e8f173cd092cabd73 
+Refreshing native plugins compatible for Editor in 3.74 ms, found 4 plugins.
+
+Asset Pipeline Refresh (id=b96061472e5bafa41bf017f1fc9c6229): Total: 4.195 seconds - Initiated by StopAssetImportingV2(ForceSynchronousImport | ForceDomainReload)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=2 ms, native=2906 ms
+		Asset DB Callback time: managed=78 ms, native=11 ms
+		Scripting: domain reloads=1, domain reload time=1195 ms, compile time=2 ms, other=0 ms
+		Project Asset Count: scripts=1781, non-scripts=3191
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 3.140ms
+	ApplyChangesToAssetFolders: 0.367ms
+	Scan: 15.444ms
+	Collect global state as custom dependencies: 4.205ms
+	ProcessAssetsWithTransientArtifactChanges: 0.183ms
+	CategorizeAssets: 72.604ms
+	CompileScripts: 1.752ms
+	ImportOutOfDateAssets: 2775.213ms (2717.031ms without children)
+		ImportManagerImport: 8.933ms (1.538ms without children)
+		CollectScriptTypesHashes: 1.001ms
+		ReloadNativeAssets: 5.095ms
+		UnloadImportedAssets: 0.366ms
+		ReloadImportedAssets: 0.334ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.876ms
+		ImportSchedulerStart: 42.675ms
+	PostProcessAllAssets: 79.489ms
+		XRBuildSystem.XRAssetImported 0.850ms
+		MonoPostProcessAllAssets: 78.140ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 15.836ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 8.996ms
+			AssetPostprocessor.OnPostprocessAllAssets 5.021ms
+			SyncVS.PostprocessSyncProject 4.939ms
+			SpriteSlicePostprocessor.OnPostprocessAllAssets 3.436ms
+			ShaderGraphAssetPostProcessor.OnPostprocessAllAssets 2.609ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 2.517ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 2.436ms
+			AssetChangedListener.OnPostprocessAllAssets 2.368ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 1.656ms
+			MaterialPostprocessor.OnPostprocessAllAssets 1.034ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.980ms
+			SpriteEditorTexturePostprocessor.OnPostprocessAllAssets 0.931ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.856ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 0.846ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.683ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 0.494ms
+			UVCSAssetPostprocessor.OnPostprocessAllAssets 0.487ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.462ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.457ms
+			ShaderReflectionAssetPostProcessor.OnPostprocessAllAssets 0.455ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 0.444ms
+			InputActionJsonNameModifierAssetProcessor.OnPostprocessAllAssets 0.426ms
+			SampleDependencyImporterPostProcessor.OnPostprocessAllAssets 0.424ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.406ms
+			AssetEvents.OnPostprocessAllAssets 0.396ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 0.359ms
+			PostProcessor.OnPostprocessAllAssets 0.301ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.249ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.232ms
+			SamplePostprocessor.OnPostprocessAllAssets 0.229ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.223ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.217ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.200ms
+			AssetReloadNotifier.OnPostprocessAllAssets 0.179ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.095ms
+	PostAssetChangesProfiler: 9.278ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.176ms
+	UnloadStreamsBegin: 0.097ms
+	PersistCurrentRevisions: 0.168ms
+	GenerateScriptTypeHashes: 5.080ms
+	GenerateScriptTypeSerializationHashes: 8.761ms
+	Untracked: 1228.313ms
+
+Loaded scene 'Temp/__Backupscenes/0.backup'
+	Deserialize:            3.857 ms
+	Integration:            1083.363 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.033 ms
+	Total Operation Time:   1087.255 ms
+GPU Resident Drawer created.
+Asset Pipeline Refresh (id=3867ff9a5f783aa45a1bfd8c104c6014): Total: 0.010 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=03527355cc963aa4d960ccaca187bcf6): Total: 0.003 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=e5453319f080a314b9baad0b945778e0): Total: 0.003 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+<color=#ffffff>Save Progress (in Editor)</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\YGInsides.cs: 11</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.Insides.YGInsides:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YGInsides.cs:11)
+YG.Insides.YGInsides:SaveEditor () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:189)
+YG.YG2:SaveProgress () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:152)
+Game.Platform.YandexPlatformService:ExecuteSaveProgressNow () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:684)
+Game.Platform.YandexPlatformService:SaveProgress (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:671)
+Game.Core.RunSessionController:ContextResetHullToDefault () (at Assets/Scripts/Game/Core/RunSessionController.cs:2756)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Save Progress (in Editor)</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\YGInsides.cs: 11</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.Insides.YGInsides:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YGInsides.cs:11)
+YG.Insides.YGInsides:SaveEditor () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:189)
+YG.YG2:SaveProgress () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:152)
+Game.Platform.YandexPlatformService:ExecuteSaveProgressNow () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:684)
+Game.Platform.YandexPlatformService:SaveProgress (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:671)
+Game.Core.RunSessionController:DebugEquipHullById (string) (at Assets/Scripts/Game/Core/RunSessionController.cs:2871)
+Game.Core.RunSessionController:ContextResetHullToDefault () (at Assets/Scripts/Game/Core/RunSessionController.cs:2758)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+[Debug] Equipped hull: Hull_standard_Common (Tracked)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Core.RunSessionController:DebugEquipHullById (string) (at Assets/Scripts/Game/Core/RunSessionController.cs:2888)
+Game.Core.RunSessionController:ContextResetHullToDefault () (at Assets/Scripts/Game/Core/RunSessionController.cs:2758)
+
+(Filename: Assets/Scripts/Game/Core/RunSessionController.cs Line: 2888)
+
+[Debug] Equipped turret: Turret_standard_Common (StandardTurret / None, mythic=None)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Core.RunSessionController:DebugEquipTurretById (string) (at Assets/Scripts/Game/Core/RunSessionController.cs:2853)
+Game.Core.RunSessionController:ContextResetTurretToDefault () (at Assets/Scripts/Game/Core/RunSessionController.cs:2780)
+
+(Filename: Assets/Scripts/Game/Core/RunSessionController.cs Line: 2853)
+
+<color=#ffffff>Save Progress (in Editor)</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\YGInsides.cs: 11</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.Insides.YGInsides:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YGInsides.cs:11)
+YG.Insides.YGInsides:SaveEditor () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:189)
+YG.YG2:SaveProgress () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:152)
+Game.Platform.YandexPlatformService:ExecuteSaveProgressNow () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:684)
+Game.Platform.YandexPlatformService:SaveProgress (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:671)
+Game.Meta.DroneService:EquipDrone (string) (at Assets/Scripts/Game/Meta/DroneService.cs:327)
+Game.UI.Hangar.DronesModalView:OnEquipClicked () (at Assets/Scripts/Game/UI/Hangar/DronesModalView.cs:830)
+UnityEngine.Events.InvokableCall:Invoke ()
+UnityEngine.Events.UnityEvent:Invoke ()
+UnityEngine.UI.Button:Press () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:71)
+UnityEngine.UI.Button:OnPointerClick (UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:115)
+UnityEngine.EventSystems.ExecuteEvents:Execute (UnityEngine.EventSystems.IPointerClickHandler,UnityEngine.EventSystems.BaseEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:57)
+UnityEngine.EventSystems.ExecuteEvents:Execute<UnityEngine.EventSystems.IPointerClickHandler> (UnityEngine.GameObject,UnityEngine.EventSystems.BaseEventData,UnityEngine.EventSystems.ExecuteEvents/EventFunction`1<UnityEngine.EventSystems.IPointerClickHandler>) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:272)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointerButton (UnityEngine.InputSystem.UI.PointerModel/ButtonState&,UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:727)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointer (UnityEngine.InputSystem.UI.PointerModel&) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:486)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:Process () (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:2405)
+UnityEngine.EventSystems.EventSystem:Update () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/EventSystem.cs:516)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Gameplay Start</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\GameplayAPI.cs: 23</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.YG2:GameplayStart (bool) (at Assets/PluginYourGames/Scripts/Basic/GameplayAPI.cs:23)
+Game.Platform.YandexPlatformService:EvaluateGameplayMarkup () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:302)
+Game.Platform.YandexPlatformService:SetGameplayState (bool,bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:294)
+Game.Core.GameBootstrapper:SetAppState (Game.Core.AppState) (at Assets/Scripts/Game/Core/GameBootstrapper.cs:120)
+Game.Core.RunSessionController/<>c__DisplayClass240_0:<BeginOperationInternal>b__1 () (at Assets/Scripts/Game/Core/RunSessionController.cs:536)
+Game.Dialogue.DialogueDirector:TryPlaySequence (Game.Data.DialogueSequenceData,bool,System.Action) (at Assets/Scripts/Game/Dialogue/DialogueDirector.cs:75)
+Game.Core.RunSessionController:BeginOperationInternal () (at Assets/Scripts/Game/Core/RunSessionController.cs:532)
+Game.Core.RunSessionController:<StartSelectedOperation>b__236_0 () (at Assets/Scripts/Game/Core/RunSessionController.cs:348)
+Game.Platform.YandexPlatformService:ShowInterstitialAtLogicalPause (System.Action) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:388)
+Game.Core.RunSessionController:StartSelectedOperation () (at Assets/Scripts/Game/Core/RunSessionController.cs:348)
+Game.UI.Hangar.HangarScreenView/<>c:<BuildMainDock>b__119_0 () (at Assets/Scripts/Game/UI/Hangar/HangarScreenView.cs:685)
+UnityEngine.Events.InvokableCall:Invoke ()
+UnityEngine.Events.UnityEvent:Invoke ()
+UnityEngine.UI.Button:Press () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:71)
+UnityEngine.UI.Button:OnPointerClick (UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:115)
+UnityEngine.EventSystems.ExecuteEvents:Execute (UnityEngine.EventSystems.IPointerClickHandler,UnityEngine.EventSystems.BaseEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:57)
+UnityEngine.EventSystems.ExecuteEvents:Execute<UnityEngine.EventSystems.IPointerClickHandler> (UnityEngine.GameObject,UnityEngine.EventSystems.BaseEventData,UnityEngine.EventSystems.ExecuteEvents/EventFunction`1<UnityEngine.EventSystems.IPointerClickHandler>) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:272)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointerButton (UnityEngine.InputSystem.UI.PointerModel/ButtonState&,UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:727)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointer (UnityEngine.InputSystem.UI.PointerModel&) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:486)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:Process () (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:2405)
+UnityEngine.EventSystems.EventSystem:Update () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/EventSystem.cs:516)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Gameplay Stop</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\GameplayAPI.cs: 36</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.YG2:GameplayStop (bool) (at Assets/PluginYourGames/Scripts/Basic/GameplayAPI.cs:36)
+Game.Platform.YandexPlatformService:EvaluateGameplayMarkup () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:306)
+Game.Platform.YandexPlatformService:SetGameplayState (bool,bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:294)
+Game.Core.GameBootstrapper:SetAppState (Game.Core.AppState) (at Assets/Scripts/Game/Core/GameBootstrapper.cs:120)
+Game.Core.RunSessionController:Update () (at Assets/Scripts/Game/Core/RunSessionController.cs:710)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Save Progress (in Editor)</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\YGInsides.cs: 11</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.Insides.YGInsides:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YGInsides.cs:11)
+YG.Insides.YGInsides:SaveEditor () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:189)
+YG.YG2:SaveProgress () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:152)
+Game.Platform.YandexPlatformService:ExecuteSaveProgressNow () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:684)
+Game.Platform.YandexPlatformService:SaveProgress (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:671)
+Game.Meta.AchievementService:FlushCombatCounters (bool) (at Assets/Scripts/Game/Meta/AchievementService.cs:362)
+Game.Core.RunSessionController/<>c__DisplayClass245_0:<ReturnToHangar>g__GoHangar|0 () (at Assets/Scripts/Game/Core/RunSessionController.cs:656)
+Game.Platform.YandexPlatformService:ShowInterstitialAtLogicalPause (System.Action) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:388)
+Game.Core.RunSessionController:ReturnToHangar (bool) (at Assets/Scripts/Game/Core/RunSessionController.cs:671)
+Game.UI.Modals.PauseModalView/<>c:<Build>b__21_7 () (at Assets/Scripts/Game/UI/Modals/PauseModalView.cs:172)
+UnityEngine.Events.InvokableCall:Invoke ()
+UnityEngine.Events.UnityEvent:Invoke ()
+UnityEngine.UI.Button:Press () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:71)
+UnityEngine.UI.Button:OnPointerClick (UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:115)
+UnityEngine.EventSystems.ExecuteEvents:Execute (UnityEngine.EventSystems.IPointerClickHandler,UnityEngine.EventSystems.BaseEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:57)
+UnityEngine.EventSystems.ExecuteEvents:Execute<UnityEngine.EventSystems.IPointerClickHandler> (UnityEngine.GameObject,UnityEngine.EventSystems.BaseEventData,UnityEngine.EventSystems.ExecuteEvents/EventFunction`1<UnityEngine.EventSystems.IPointerClickHandler>) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:272)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointerButton (UnityEngine.InputSystem.UI.PointerModel/ButtonState&,UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:727)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointer (UnityEngine.InputSystem.UI.PointerModel&) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:486)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:Process () (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:2405)
+UnityEngine.EventSystems.EventSystem:Update () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/EventSystem.cs:516)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Gameplay Start</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\GameplayAPI.cs: 23</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.YG2:GameplayStart (bool) (at Assets/PluginYourGames/Scripts/Basic/GameplayAPI.cs:23)
+Game.Platform.YandexPlatformService:EvaluateGameplayMarkup () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:302)
+Game.Platform.YandexPlatformService:SetGameplayState (bool,bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:294)
+Game.Core.GameBootstrapper:SetAppState (Game.Core.AppState) (at Assets/Scripts/Game/Core/GameBootstrapper.cs:120)
+Game.Core.RunSessionController/<>c__DisplayClass240_0:<BeginOperationInternal>b__1 () (at Assets/Scripts/Game/Core/RunSessionController.cs:536)
+Game.Dialogue.DialogueDirector:TryPlaySequence (Game.Data.DialogueSequenceData,bool,System.Action) (at Assets/Scripts/Game/Dialogue/DialogueDirector.cs:75)
+Game.Core.RunSessionController:BeginOperationInternal () (at Assets/Scripts/Game/Core/RunSessionController.cs:532)
+Game.Core.RunSessionController:<StartSelectedOperation>b__236_0 () (at Assets/Scripts/Game/Core/RunSessionController.cs:348)
+Game.Platform.YandexPlatformService:ShowInterstitialAtLogicalPause (System.Action) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:388)
+Game.Core.RunSessionController:StartSelectedOperation () (at Assets/Scripts/Game/Core/RunSessionController.cs:348)
+Game.UI.Hangar.HangarScreenView/<>c:<BuildMainDock>b__119_0 () (at Assets/Scripts/Game/UI/Hangar/HangarScreenView.cs:685)
+UnityEngine.Events.InvokableCall:Invoke ()
+UnityEngine.Events.UnityEvent:Invoke ()
+UnityEngine.UI.Button:Press () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:71)
+UnityEngine.UI.Button:OnPointerClick (UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:115)
+UnityEngine.EventSystems.ExecuteEvents:Execute (UnityEngine.EventSystems.IPointerClickHandler,UnityEngine.EventSystems.BaseEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:57)
+UnityEngine.EventSystems.ExecuteEvents:Execute<UnityEngine.EventSystems.IPointerClickHandler> (UnityEngine.GameObject,UnityEngine.EventSystems.BaseEventData,UnityEngine.EventSystems.ExecuteEvents/EventFunction`1<UnityEngine.EventSystems.IPointerClickHandler>) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:272)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointerButton (UnityEngine.InputSystem.UI.PointerModel/ButtonState&,UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:727)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointer (UnityEngine.InputSystem.UI.PointerModel&) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:486)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:Process () (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:2405)
+UnityEngine.EventSystems.EventSystem:Update () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/EventSystem.cs:516)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Save Progress (in Editor)</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\YGInsides.cs: 11</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.Insides.YGInsides:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YGInsides.cs:11)
+YG.Insides.YGInsides:SaveEditor () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:189)
+YG.YG2:SaveProgress () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:152)
+Game.Platform.YandexPlatformService:ExecuteSaveProgressNow () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:684)
+Game.Platform.YandexPlatformService:SaveProgress (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:671)
+Game.Meta.HangarUpgradeService:AddScrap (long,bool) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:42)
+Game.Meta.HangarUpgradeService:AddScrap (long) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:32)
+Game.Core.RunSessionController:<HandleEnemyKilled>b__267_0 (int) (at Assets/Scripts/Game/Core/RunSessionController.cs:1344)
+Game.Loot.SimplePickup3D:Collect () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:225)
+Game.Loot.SimplePickup3D:Update () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:202)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Save Progress (in Editor)</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\YGInsides.cs: 11</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.Insides.YGInsides:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YGInsides.cs:11)
+YG.Insides.YGInsides:SaveEditor () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:189)
+YG.YG2:SaveProgress () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:152)
+Game.Platform.YandexPlatformService:ExecuteSaveProgressNow () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:684)
+Game.Platform.YandexPlatformService:SaveProgress (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:671)
+Game.Meta.HangarUpgradeService:AddScrap (long,bool) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:42)
+Game.Meta.HangarUpgradeService:AddScrap (long) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:32)
+Game.Core.RunSessionController:<HandleEnemyKilled>b__267_0 (int) (at Assets/Scripts/Game/Core/RunSessionController.cs:1344)
+Game.Loot.SimplePickup3D:Collect () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:225)
+Game.Loot.SimplePickup3D:Update () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:202)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Gameplay Stop</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\GameplayAPI.cs: 36</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.YG2:GameplayStop (bool) (at Assets/PluginYourGames/Scripts/Basic/GameplayAPI.cs:36)
+Game.Platform.YandexPlatformService:EvaluateGameplayMarkup () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:306)
+Game.Platform.YandexPlatformService:SetGameplayState (bool,bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:294)
+Game.Core.GameBootstrapper:SetAppState (Game.Core.AppState) (at Assets/Scripts/Game/Core/GameBootstrapper.cs:120)
+Game.Core.RunSessionController:OpenLevelUpCards () (at Assets/Scripts/Game/Core/RunSessionController.cs:1698)
+Game.Core.RunSessionController:AddXp (single) (at Assets/Scripts/Game/Core/RunSessionController.cs:1689)
+Game.Loot.SimplePickup3D:Collect () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:213)
+Game.Loot.SimplePickup3D:Update () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:202)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Gameplay Start</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\GameplayAPI.cs: 23</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.YG2:GameplayStart (bool) (at Assets/PluginYourGames/Scripts/Basic/GameplayAPI.cs:23)
+Game.Platform.YandexPlatformService:EvaluateGameplayMarkup () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:302)
+Game.Platform.YandexPlatformService:SetGameplayState (bool,bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:294)
+Game.Core.GameBootstrapper:SetAppState (Game.Core.AppState) (at Assets/Scripts/Game/Core/GameBootstrapper.cs:120)
+Game.Core.RunSessionController:SelectUpgradeCard (int) (at Assets/Scripts/Game/Core/RunSessionController.cs:1726)
+Game.UI.Modals.LevelUpCardsModalView/<>c__DisplayClass11_0:<Build>b__1 () (at Assets/Scripts/Game/UI/Modals/LevelUpCardsModalView.cs:69)
+UnityEngine.Events.InvokableCall:Invoke ()
+UnityEngine.Events.UnityEvent:Invoke ()
+UnityEngine.UI.Button:Press () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:71)
+UnityEngine.UI.Button:OnPointerClick (UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:115)
+UnityEngine.EventSystems.ExecuteEvents:Execute (UnityEngine.EventSystems.IPointerClickHandler,UnityEngine.EventSystems.BaseEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:57)
+UnityEngine.EventSystems.ExecuteEvents:Execute<UnityEngine.EventSystems.IPointerClickHandler> (UnityEngine.GameObject,UnityEngine.EventSystems.BaseEventData,UnityEngine.EventSystems.ExecuteEvents/EventFunction`1<UnityEngine.EventSystems.IPointerClickHandler>) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:272)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointerButton (UnityEngine.InputSystem.UI.PointerModel/ButtonState&,UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:727)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointer (UnityEngine.InputSystem.UI.PointerModel&) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:486)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:Process () (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:2405)
+UnityEngine.EventSystems.EventSystem:Update () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/EventSystem.cs:516)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Save Progress (in Editor)</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\YGInsides.cs: 11</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.Insides.YGInsides:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YGInsides.cs:11)
+YG.Insides.YGInsides:SaveEditor () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:189)
+YG.YG2:SaveProgress () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:152)
+Game.Platform.YandexPlatformService:ExecuteSaveProgressNow () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:684)
+Game.Platform.YandexPlatformService:SaveProgress (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:671)
+Game.Meta.HangarUpgradeService:AddScrap (long,bool) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:42)
+Game.Meta.HangarUpgradeService:AddScrap (long) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:32)
+Game.Core.RunSessionController:<HandleEnemyKilled>b__267_0 (int) (at Assets/Scripts/Game/Core/RunSessionController.cs:1344)
+Game.Loot.SimplePickup3D:Collect () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:225)
+Game.Loot.SimplePickup3D:Update () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:202)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Save Progress (in Editor)</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\YGInsides.cs: 11</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.Insides.YGInsides:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YGInsides.cs:11)
+YG.Insides.YGInsides:SaveEditor () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:189)
+YG.YG2:SaveProgress () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:152)
+Game.Platform.YandexPlatformService:ExecuteSaveProgressNow () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:684)
+Game.Platform.YandexPlatformService:SaveProgress (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:671)
+Game.Meta.HangarUpgradeService:AddScrap (long,bool) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:42)
+Game.Meta.HangarUpgradeService:AddScrap (long) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:32)
+Game.Core.RunSessionController:<HandleEnemyKilled>b__267_0 (int) (at Assets/Scripts/Game/Core/RunSessionController.cs:1344)
+Game.Loot.SimplePickup3D:Collect () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:225)
+Game.Loot.SimplePickup3D:Update () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:202)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Save Progress (in Editor)</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\YGInsides.cs: 11</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.Insides.YGInsides:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YGInsides.cs:11)
+YG.Insides.YGInsides:SaveEditor () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:189)
+YG.YG2:SaveProgress () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:152)
+Game.Platform.YandexPlatformService:ExecuteSaveProgressNow () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:684)
+Game.Platform.YandexPlatformService:SaveProgress (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:671)
+Game.Meta.HangarUpgradeService:AddScrap (long,bool) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:42)
+Game.Meta.HangarUpgradeService:AddScrap (long) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:32)
+Game.Core.RunSessionController:<HandleEnemyKilled>b__267_0 (int) (at Assets/Scripts/Game/Core/RunSessionController.cs:1344)
+Game.Loot.SimplePickup3D:Collect () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:225)
+Game.Loot.SimplePickup3D:Update () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:202)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Save Progress (in Editor)</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\YGInsides.cs: 11</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.Insides.YGInsides:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YGInsides.cs:11)
+YG.Insides.YGInsides:SaveEditor () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:189)
+YG.YG2:SaveProgress () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:152)
+Game.Platform.YandexPlatformService:ExecuteSaveProgressNow () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:684)
+Game.Platform.YandexPlatformService:SaveProgress (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:671)
+Game.Meta.HangarUpgradeService:AddScrap (long,bool) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:42)
+Game.Meta.HangarUpgradeService:AddScrap (long) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:32)
+Game.Core.RunSessionController:<HandleEnemyKilled>b__267_0 (int) (at Assets/Scripts/Game/Core/RunSessionController.cs:1344)
+Game.Loot.SimplePickup3D:Collect () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:225)
+Game.Loot.SimplePickup3D:Update () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:202)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Gameplay Stop</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\GameplayAPI.cs: 36</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.YG2:GameplayStop (bool) (at Assets/PluginYourGames/Scripts/Basic/GameplayAPI.cs:36)
+Game.Platform.YandexPlatformService:EvaluateGameplayMarkup () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:306)
+Game.Platform.YandexPlatformService:SetGameplayState (bool,bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:294)
+Game.Core.GameBootstrapper:SetAppState (Game.Core.AppState) (at Assets/Scripts/Game/Core/GameBootstrapper.cs:120)
+Game.Core.RunSessionController:OpenLevelUpCards () (at Assets/Scripts/Game/Core/RunSessionController.cs:1698)
+Game.Core.RunSessionController:AddXp (single) (at Assets/Scripts/Game/Core/RunSessionController.cs:1689)
+Game.Loot.SimplePickup3D:Collect () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:213)
+Game.Loot.SimplePickup3D:Update () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:202)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Gameplay Start</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\GameplayAPI.cs: 23</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.YG2:GameplayStart (bool) (at Assets/PluginYourGames/Scripts/Basic/GameplayAPI.cs:23)
+Game.Platform.YandexPlatformService:EvaluateGameplayMarkup () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:302)
+Game.Platform.YandexPlatformService:SetGameplayState (bool,bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:294)
+Game.Core.GameBootstrapper:SetAppState (Game.Core.AppState) (at Assets/Scripts/Game/Core/GameBootstrapper.cs:120)
+Game.Core.RunSessionController:SelectUpgradeCard (int) (at Assets/Scripts/Game/Core/RunSessionController.cs:1726)
+Game.UI.Modals.LevelUpCardsModalView/<>c__DisplayClass11_0:<Build>b__1 () (at Assets/Scripts/Game/UI/Modals/LevelUpCardsModalView.cs:69)
+UnityEngine.Events.InvokableCall:Invoke ()
+UnityEngine.Events.UnityEvent:Invoke ()
+UnityEngine.UI.Button:Press () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:71)
+UnityEngine.UI.Button:OnPointerClick (UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:115)
+UnityEngine.EventSystems.ExecuteEvents:Execute (UnityEngine.EventSystems.IPointerClickHandler,UnityEngine.EventSystems.BaseEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:57)
+UnityEngine.EventSystems.ExecuteEvents:Execute<UnityEngine.EventSystems.IPointerClickHandler> (UnityEngine.GameObject,UnityEngine.EventSystems.BaseEventData,UnityEngine.EventSystems.ExecuteEvents/EventFunction`1<UnityEngine.EventSystems.IPointerClickHandler>) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:272)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointerButton (UnityEngine.InputSystem.UI.PointerModel/ButtonState&,UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:727)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointer (UnityEngine.InputSystem.UI.PointerModel&) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:486)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:Process () (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:2405)
+UnityEngine.EventSystems.EventSystem:Update () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/EventSystem.cs:516)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Save Progress (in Editor)</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\YGInsides.cs: 11</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.Insides.YGInsides:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YGInsides.cs:11)
+YG.Insides.YGInsides:SaveEditor () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:189)
+YG.YG2:SaveProgress () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:152)
+Game.Platform.YandexPlatformService:ExecuteSaveProgressNow () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:684)
+Game.Platform.YandexPlatformService:SaveProgress (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:671)
+Game.Meta.HangarUpgradeService:AddScrap (long,bool) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:42)
+Game.Meta.HangarUpgradeService:AddScrap (long) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:32)
+Game.Core.RunSessionController:<HandleEnemyKilled>b__267_0 (int) (at Assets/Scripts/Game/Core/RunSessionController.cs:1344)
+Game.Loot.SimplePickup3D:Collect () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:225)
+Game.Loot.SimplePickup3D:Update () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:202)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Save Progress (in Editor)</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\YGInsides.cs: 11</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.Insides.YGInsides:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YGInsides.cs:11)
+YG.Insides.YGInsides:SaveEditor () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:189)
+YG.YG2:SaveProgress () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:152)
+Game.Platform.YandexPlatformService:ExecuteSaveProgressNow () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:684)
+Game.Platform.YandexPlatformService:SaveProgress (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:671)
+Game.Meta.HangarUpgradeService:AddScrap (long,bool) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:42)
+Game.Meta.HangarUpgradeService:AddScrap (long) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:32)
+Game.Core.RunSessionController:<HandleEnemyKilled>b__267_0 (int) (at Assets/Scripts/Game/Core/RunSessionController.cs:1344)
+Game.Loot.SimplePickup3D:Collect () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:225)
+Game.Loot.SimplePickup3D:Update () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:202)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Save Progress (in Editor)</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\YGInsides.cs: 11</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.Insides.YGInsides:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YGInsides.cs:11)
+YG.Insides.YGInsides:SaveEditor () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:189)
+YG.YG2:SaveProgress () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:152)
+Game.Platform.YandexPlatformService:ExecuteSaveProgressNow () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:684)
+Game.Platform.YandexPlatformService:SaveProgress (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:671)
+Game.Meta.HangarUpgradeService:AddScrap (long,bool) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:42)
+Game.Meta.HangarUpgradeService:AddScrap (long) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:32)
+Game.Core.RunSessionController:<HandleEnemyKilled>b__267_0 (int) (at Assets/Scripts/Game/Core/RunSessionController.cs:1344)
+Game.Loot.SimplePickup3D:Collect () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:225)
+Game.Loot.SimplePickup3D:Update () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:202)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Gameplay Stop</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\GameplayAPI.cs: 36</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.YG2:GameplayStop (bool) (at Assets/PluginYourGames/Scripts/Basic/GameplayAPI.cs:36)
+Game.Platform.YandexPlatformService:EvaluateGameplayMarkup () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:306)
+Game.Platform.YandexPlatformService:SetGameplayState (bool,bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:294)
+Game.Core.GameBootstrapper:SetAppState (Game.Core.AppState) (at Assets/Scripts/Game/Core/GameBootstrapper.cs:120)
+Game.Core.RunSessionController:OpenLevelUpCards () (at Assets/Scripts/Game/Core/RunSessionController.cs:1698)
+Game.Core.RunSessionController:AddXp (single) (at Assets/Scripts/Game/Core/RunSessionController.cs:1689)
+Game.Loot.SimplePickup3D:Collect () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:213)
+Game.Loot.SimplePickup3D:Update () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:202)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Gameplay Start</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\GameplayAPI.cs: 23</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.YG2:GameplayStart (bool) (at Assets/PluginYourGames/Scripts/Basic/GameplayAPI.cs:23)
+Game.Platform.YandexPlatformService:EvaluateGameplayMarkup () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:302)
+Game.Platform.YandexPlatformService:SetGameplayState (bool,bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:294)
+Game.Core.GameBootstrapper:SetAppState (Game.Core.AppState) (at Assets/Scripts/Game/Core/GameBootstrapper.cs:120)
+Game.Core.RunSessionController:SelectUpgradeCard (int) (at Assets/Scripts/Game/Core/RunSessionController.cs:1726)
+Game.UI.Modals.LevelUpCardsModalView/<>c__DisplayClass11_0:<Build>b__1 () (at Assets/Scripts/Game/UI/Modals/LevelUpCardsModalView.cs:69)
+UnityEngine.Events.InvokableCall:Invoke ()
+UnityEngine.Events.UnityEvent:Invoke ()
+UnityEngine.UI.Button:Press () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:71)
+UnityEngine.UI.Button:OnPointerClick (UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:115)
+UnityEngine.EventSystems.ExecuteEvents:Execute (UnityEngine.EventSystems.IPointerClickHandler,UnityEngine.EventSystems.BaseEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:57)
+UnityEngine.EventSystems.ExecuteEvents:Execute<UnityEngine.EventSystems.IPointerClickHandler> (UnityEngine.GameObject,UnityEngine.EventSystems.BaseEventData,UnityEngine.EventSystems.ExecuteEvents/EventFunction`1<UnityEngine.EventSystems.IPointerClickHandler>) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:272)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointerButton (UnityEngine.InputSystem.UI.PointerModel/ButtonState&,UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:727)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointer (UnityEngine.InputSystem.UI.PointerModel&) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:486)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:Process () (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:2405)
+UnityEngine.EventSystems.EventSystem:Update () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/EventSystem.cs:516)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Save Progress (in Editor)</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\YGInsides.cs: 11</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.Insides.YGInsides:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YGInsides.cs:11)
+YG.Insides.YGInsides:SaveEditor () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:189)
+YG.YG2:SaveProgress () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:152)
+Game.Platform.YandexPlatformService:ExecuteSaveProgressNow () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:684)
+Game.Platform.YandexPlatformService:SaveProgress (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:671)
+Game.Meta.HangarUpgradeService:AddScrap (long,bool) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:42)
+Game.Meta.HangarUpgradeService:AddScrap (long) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:32)
+Game.Core.RunSessionController:<HandleEnemyKilled>b__267_0 (int) (at Assets/Scripts/Game/Core/RunSessionController.cs:1344)
+Game.Loot.SimplePickup3D:Collect () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:225)
+Game.Loot.SimplePickup3D:Update () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:202)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Save Progress (in Editor)</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\YGInsides.cs: 11</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.Insides.YGInsides:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YGInsides.cs:11)
+YG.Insides.YGInsides:SaveEditor () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:189)
+YG.YG2:SaveProgress () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:152)
+Game.Platform.YandexPlatformService:ExecuteSaveProgressNow () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:684)
+Game.Platform.YandexPlatformService:SaveProgress (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:671)
+Game.Meta.HangarUpgradeService:AddScrap (long,bool) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:42)
+Game.Meta.HangarUpgradeService:AddScrap (long) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:32)
+Game.Core.RunSessionController:<HandleEnemyKilled>b__267_0 (int) (at Assets/Scripts/Game/Core/RunSessionController.cs:1344)
+Game.Loot.SimplePickup3D:Collect () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:225)
+Game.Loot.SimplePickup3D:Update () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:202)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Save Progress (in Editor)</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\YGInsides.cs: 11</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.Insides.YGInsides:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YGInsides.cs:11)
+YG.Insides.YGInsides:SaveEditor () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:189)
+YG.YG2:SaveProgress () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:152)
+Game.Platform.YandexPlatformService:ExecuteSaveProgressNow () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:684)
+Game.Platform.YandexPlatformService:SaveProgress (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:671)
+Game.Meta.HangarUpgradeService:AddScrap (long,bool) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:42)
+Game.Meta.HangarUpgradeService:AddScrap (long) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:32)
+Game.Core.RunSessionController:<HandleEnemyKilled>b__267_0 (int) (at Assets/Scripts/Game/Core/RunSessionController.cs:1344)
+Game.Loot.SimplePickup3D:Collect () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:225)
+Game.Loot.SimplePickup3D:Update () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:202)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Save Progress (in Editor)</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\YGInsides.cs: 11</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.Insides.YGInsides:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YGInsides.cs:11)
+YG.Insides.YGInsides:SaveEditor () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:189)
+YG.YG2:SaveProgress () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:152)
+Game.Platform.YandexPlatformService:ExecuteSaveProgressNow () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:684)
+Game.Platform.YandexPlatformService:SaveProgress (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:671)
+Game.Meta.HangarUpgradeService:AddScrap (long,bool) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:42)
+Game.Meta.HangarUpgradeService:AddScrap (long) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:32)
+Game.Core.RunSessionController:<HandleEnemyKilled>b__267_0 (int) (at Assets/Scripts/Game/Core/RunSessionController.cs:1344)
+Game.Loot.SimplePickup3D:Collect () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:225)
+Game.Loot.SimplePickup3D:Update () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:202)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Save Progress (in Editor)</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\YGInsides.cs: 11</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.Insides.YGInsides:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YGInsides.cs:11)
+YG.Insides.YGInsides:SaveEditor () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:189)
+YG.YG2:SaveProgress () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:152)
+Game.Platform.YandexPlatformService:ExecuteSaveProgressNow () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:684)
+Game.Platform.YandexPlatformService:SaveProgress (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:671)
+Game.Meta.HangarUpgradeService:AddScrap (long,bool) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:42)
+Game.Meta.HangarUpgradeService:AddScrap (long) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:32)
+Game.Core.RunSessionController:<HandleEnemyKilled>b__267_0 (int) (at Assets/Scripts/Game/Core/RunSessionController.cs:1344)
+Game.Loot.SimplePickup3D:Collect () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:225)
+Game.Loot.SimplePickup3D:Update () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:202)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Save Progress (in Editor)</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\YGInsides.cs: 11</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.Insides.YGInsides:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YGInsides.cs:11)
+YG.Insides.YGInsides:SaveEditor () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:189)
+YG.YG2:SaveProgress () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:152)
+Game.Platform.YandexPlatformService:ExecuteSaveProgressNow () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:684)
+Game.Platform.YandexPlatformService:SaveProgress (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:671)
+Game.Meta.HangarUpgradeService:AddScrap (long,bool) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:42)
+Game.Meta.HangarUpgradeService:AddScrap (long) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:32)
+Game.Core.RunSessionController:<HandleEnemyKilled>b__267_0 (int) (at Assets/Scripts/Game/Core/RunSessionController.cs:1344)
+Game.Loot.SimplePickup3D:Collect () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:225)
+Game.Loot.SimplePickup3D:Update () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:202)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Gameplay Stop</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\GameplayAPI.cs: 36</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.YG2:GameplayStop (bool) (at Assets/PluginYourGames/Scripts/Basic/GameplayAPI.cs:36)
+Game.Platform.YandexPlatformService:EvaluateGameplayMarkup () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:306)
+Game.Platform.YandexPlatformService:SetGameplayState (bool,bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:294)
+Game.Core.GameBootstrapper:SetAppState (Game.Core.AppState) (at Assets/Scripts/Game/Core/GameBootstrapper.cs:120)
+Game.Core.RunSessionController:OpenLevelUpCards () (at Assets/Scripts/Game/Core/RunSessionController.cs:1698)
+Game.Core.RunSessionController:AddXp (single) (at Assets/Scripts/Game/Core/RunSessionController.cs:1689)
+Game.Loot.SimplePickup3D:Collect () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:213)
+Game.Loot.SimplePickup3D:Update () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:202)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Gameplay Start</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\GameplayAPI.cs: 23</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.YG2:GameplayStart (bool) (at Assets/PluginYourGames/Scripts/Basic/GameplayAPI.cs:23)
+Game.Platform.YandexPlatformService:EvaluateGameplayMarkup () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:302)
+Game.Platform.YandexPlatformService:SetGameplayState (bool,bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:294)
+Game.Core.GameBootstrapper:SetAppState (Game.Core.AppState) (at Assets/Scripts/Game/Core/GameBootstrapper.cs:120)
+Game.Core.RunSessionController:SelectUpgradeCard (int) (at Assets/Scripts/Game/Core/RunSessionController.cs:1726)
+Game.UI.Modals.LevelUpCardsModalView/<>c__DisplayClass11_0:<Build>b__1 () (at Assets/Scripts/Game/UI/Modals/LevelUpCardsModalView.cs:69)
+UnityEngine.Events.InvokableCall:Invoke ()
+UnityEngine.Events.UnityEvent:Invoke ()
+UnityEngine.UI.Button:Press () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:71)
+UnityEngine.UI.Button:OnPointerClick (UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:115)
+UnityEngine.EventSystems.ExecuteEvents:Execute (UnityEngine.EventSystems.IPointerClickHandler,UnityEngine.EventSystems.BaseEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:57)
+UnityEngine.EventSystems.ExecuteEvents:Execute<UnityEngine.EventSystems.IPointerClickHandler> (UnityEngine.GameObject,UnityEngine.EventSystems.BaseEventData,UnityEngine.EventSystems.ExecuteEvents/EventFunction`1<UnityEngine.EventSystems.IPointerClickHandler>) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:272)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointerButton (UnityEngine.InputSystem.UI.PointerModel/ButtonState&,UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:727)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointer (UnityEngine.InputSystem.UI.PointerModel&) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:486)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:Process () (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:2405)
+UnityEngine.EventSystems.EventSystem:Update () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/EventSystem.cs:516)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Save Progress (in Editor)</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\YGInsides.cs: 11</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.Insides.YGInsides:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YGInsides.cs:11)
+YG.Insides.YGInsides:SaveEditor () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:189)
+YG.YG2:SaveProgress () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:152)
+Game.Platform.YandexPlatformService:ExecuteSaveProgressNow () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:684)
+Game.Platform.YandexPlatformService:SaveProgress (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:671)
+Game.Meta.HangarUpgradeService:AddScrap (long,bool) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:42)
+Game.Meta.HangarUpgradeService:AddScrap (long) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:32)
+Game.Core.RunSessionController:<HandleEnemyKilled>b__267_0 (int) (at Assets/Scripts/Game/Core/RunSessionController.cs:1344)
+Game.Loot.SimplePickup3D:Collect () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:225)
+Game.Loot.SimplePickup3D:Update () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:202)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Save Progress (in Editor)</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\YGInsides.cs: 11</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.Insides.YGInsides:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YGInsides.cs:11)
+YG.Insides.YGInsides:SaveEditor () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:189)
+YG.YG2:SaveProgress () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:152)
+Game.Platform.YandexPlatformService:ExecuteSaveProgressNow () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:684)
+Game.Platform.YandexPlatformService:SaveProgress (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:671)
+Game.Meta.HangarUpgradeService:AddScrap (long,bool) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:42)
+Game.Meta.HangarUpgradeService:AddScrap (long) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:32)
+Game.Core.RunSessionController:<HandleEnemyKilled>b__267_0 (int) (at Assets/Scripts/Game/Core/RunSessionController.cs:1344)
+Game.Loot.SimplePickup3D:Collect () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:225)
+Game.Loot.SimplePickup3D:Update () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:202)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Gameplay Stop</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\GameplayAPI.cs: 36</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.YG2:GameplayStop (bool) (at Assets/PluginYourGames/Scripts/Basic/GameplayAPI.cs:36)
+Game.Platform.YandexPlatformService:EvaluateGameplayMarkup () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:306)
+Game.Platform.YandexPlatformService:SetGameplayState (bool,bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:294)
+Game.Core.GameBootstrapper:SetAppState (Game.Core.AppState) (at Assets/Scripts/Game/Core/GameBootstrapper.cs:120)
+Game.Core.RunSessionController:OpenPartComparison (Game.Data.TankPartData) (at Assets/Scripts/Game/Core/RunSessionController.cs:1735)
+Game.Loot.LootPartCrate3D:Update () (at Assets/Scripts/Game/Loot/LootPartCrate3D.cs:68)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Save Progress (in Editor)</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\YGInsides.cs: 11</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.Insides.YGInsides:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YGInsides.cs:11)
+YG.Insides.YGInsides:SaveEditor () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:189)
+YG.YG2:SaveProgress () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:152)
+Game.Platform.YandexPlatformService:ExecuteSaveProgressNow () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:684)
+Game.Platform.YandexPlatformService:SaveProgress (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:671)
+Game.Meta.HangarUpgradeService:AddScrap (long,bool) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:42)
+Game.Meta.HangarUpgradeService:AddScrap (long) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:32)
+Game.Core.RunSessionController:ScrapPendingPart () (at Assets/Scripts/Game/Core/RunSessionController.cs:1778)
+Game.UI.Modals.PartComparisonModalView/<>c:<Build>b__16_1 () (at Assets/Scripts/Game/UI/Modals/PartComparisonModalView.cs:189)
+UnityEngine.Events.InvokableCall:Invoke ()
+UnityEngine.Events.UnityEvent:Invoke ()
+UnityEngine.UI.Button:Press () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:71)
+UnityEngine.UI.Button:OnPointerClick (UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:115)
+UnityEngine.EventSystems.ExecuteEvents:Execute (UnityEngine.EventSystems.IPointerClickHandler,UnityEngine.EventSystems.BaseEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:57)
+UnityEngine.EventSystems.ExecuteEvents:Execute<UnityEngine.EventSystems.IPointerClickHandler> (UnityEngine.GameObject,UnityEngine.EventSystems.BaseEventData,UnityEngine.EventSystems.ExecuteEvents/EventFunction`1<UnityEngine.EventSystems.IPointerClickHandler>) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:272)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointerButton (UnityEngine.InputSystem.UI.PointerModel/ButtonState&,UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:727)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointer (UnityEngine.InputSystem.UI.PointerModel&) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:486)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:Process () (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:2405)
+UnityEngine.EventSystems.EventSystem:Update () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/EventSystem.cs:516)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Gameplay Start</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\GameplayAPI.cs: 23</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.YG2:GameplayStart (bool) (at Assets/PluginYourGames/Scripts/Basic/GameplayAPI.cs:23)
+Game.Platform.YandexPlatformService:EvaluateGameplayMarkup () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:302)
+Game.Platform.YandexPlatformService:SetGameplayState (bool,bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:294)
+Game.Core.GameBootstrapper:SetAppState (Game.Core.AppState) (at Assets/Scripts/Game/Core/GameBootstrapper.cs:120)
+Game.Core.RunSessionController:ScrapPendingPart () (at Assets/Scripts/Game/Core/RunSessionController.cs:1780)
+Game.UI.Modals.PartComparisonModalView/<>c:<Build>b__16_1 () (at Assets/Scripts/Game/UI/Modals/PartComparisonModalView.cs:189)
+UnityEngine.Events.InvokableCall:Invoke ()
+UnityEngine.Events.UnityEvent:Invoke ()
+UnityEngine.UI.Button:Press () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:71)
+UnityEngine.UI.Button:OnPointerClick (UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:115)
+UnityEngine.EventSystems.ExecuteEvents:Execute (UnityEngine.EventSystems.IPointerClickHandler,UnityEngine.EventSystems.BaseEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:57)
+UnityEngine.EventSystems.ExecuteEvents:Execute<UnityEngine.EventSystems.IPointerClickHandler> (UnityEngine.GameObject,UnityEngine.EventSystems.BaseEventData,UnityEngine.EventSystems.ExecuteEvents/EventFunction`1<UnityEngine.EventSystems.IPointerClickHandler>) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:272)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointerButton (UnityEngine.InputSystem.UI.PointerModel/ButtonState&,UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:727)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointer (UnityEngine.InputSystem.UI.PointerModel&) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:486)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:Process () (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:2405)
+UnityEngine.EventSystems.EventSystem:Update () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/EventSystem.cs:516)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Save Progress (in Editor)</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\YGInsides.cs: 11</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.Insides.YGInsides:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YGInsides.cs:11)
+YG.Insides.YGInsides:SaveEditor () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:189)
+YG.YG2:SaveProgress () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:152)
+Game.Platform.YandexPlatformService:ExecuteSaveProgressNow () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:684)
+Game.Platform.YandexPlatformService:SaveProgress (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:671)
+Game.Meta.HangarUpgradeService:AddScrap (long,bool) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:42)
+Game.Meta.HangarUpgradeService:AddScrap (long) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:32)
+Game.Core.RunSessionController:<HandleEnemyKilled>b__267_0 (int) (at Assets/Scripts/Game/Core/RunSessionController.cs:1344)
+Game.Loot.SimplePickup3D:Collect () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:225)
+Game.Loot.SimplePickup3D:Update () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:202)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Gameplay Stop</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\GameplayAPI.cs: 36</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.YG2:GameplayStop (bool) (at Assets/PluginYourGames/Scripts/Basic/GameplayAPI.cs:36)
+Game.Platform.YandexPlatformService:EvaluateGameplayMarkup () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:306)
+Game.Platform.YandexPlatformService:SetGameplayState (bool,bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:294)
+Game.Core.GameBootstrapper:SetAppState (Game.Core.AppState) (at Assets/Scripts/Game/Core/GameBootstrapper.cs:120)
+Game.Core.RunSessionController:OpenPartComparison (Game.Data.TankPartData) (at Assets/Scripts/Game/Core/RunSessionController.cs:1735)
+Game.Loot.LootPartCrate3D:Update () (at Assets/Scripts/Game/Loot/LootPartCrate3D.cs:68)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Save Progress (in Editor)</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\YGInsides.cs: 11</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.Insides.YGInsides:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YGInsides.cs:11)
+YG.Insides.YGInsides:SaveEditor () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:189)
+YG.YG2:SaveProgress () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:152)
+Game.Platform.YandexPlatformService:ExecuteSaveProgressNow () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:684)
+Game.Platform.YandexPlatformService:SaveProgress (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:671)
+Game.Meta.HangarUpgradeService:AddScrap (long,bool) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:42)
+Game.Meta.HangarUpgradeService:AddScrap (long) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:32)
+Game.Core.RunSessionController:ScrapPendingPart () (at Assets/Scripts/Game/Core/RunSessionController.cs:1778)
+Game.UI.Modals.PartComparisonModalView/<>c:<Build>b__16_1 () (at Assets/Scripts/Game/UI/Modals/PartComparisonModalView.cs:189)
+UnityEngine.Events.InvokableCall:Invoke ()
+UnityEngine.Events.UnityEvent:Invoke ()
+UnityEngine.UI.Button:Press () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:71)
+UnityEngine.UI.Button:OnPointerClick (UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:115)
+UnityEngine.EventSystems.ExecuteEvents:Execute (UnityEngine.EventSystems.IPointerClickHandler,UnityEngine.EventSystems.BaseEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:57)
+UnityEngine.EventSystems.ExecuteEvents:Execute<UnityEngine.EventSystems.IPointerClickHandler> (UnityEngine.GameObject,UnityEngine.EventSystems.BaseEventData,UnityEngine.EventSystems.ExecuteEvents/EventFunction`1<UnityEngine.EventSystems.IPointerClickHandler>) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:272)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointerButton (UnityEngine.InputSystem.UI.PointerModel/ButtonState&,UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:727)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointer (UnityEngine.InputSystem.UI.PointerModel&) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:486)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:Process () (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:2405)
+UnityEngine.EventSystems.EventSystem:Update () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/EventSystem.cs:516)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Gameplay Start</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\GameplayAPI.cs: 23</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.YG2:GameplayStart (bool) (at Assets/PluginYourGames/Scripts/Basic/GameplayAPI.cs:23)
+Game.Platform.YandexPlatformService:EvaluateGameplayMarkup () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:302)
+Game.Platform.YandexPlatformService:SetGameplayState (bool,bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:294)
+Game.Core.GameBootstrapper:SetAppState (Game.Core.AppState) (at Assets/Scripts/Game/Core/GameBootstrapper.cs:120)
+Game.Core.RunSessionController:ScrapPendingPart () (at Assets/Scripts/Game/Core/RunSessionController.cs:1780)
+Game.UI.Modals.PartComparisonModalView/<>c:<Build>b__16_1 () (at Assets/Scripts/Game/UI/Modals/PartComparisonModalView.cs:189)
+UnityEngine.Events.InvokableCall:Invoke ()
+UnityEngine.Events.UnityEvent:Invoke ()
+UnityEngine.UI.Button:Press () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:71)
+UnityEngine.UI.Button:OnPointerClick (UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:115)
+UnityEngine.EventSystems.ExecuteEvents:Execute (UnityEngine.EventSystems.IPointerClickHandler,UnityEngine.EventSystems.BaseEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:57)
+UnityEngine.EventSystems.ExecuteEvents:Execute<UnityEngine.EventSystems.IPointerClickHandler> (UnityEngine.GameObject,UnityEngine.EventSystems.BaseEventData,UnityEngine.EventSystems.ExecuteEvents/EventFunction`1<UnityEngine.EventSystems.IPointerClickHandler>) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:272)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointerButton (UnityEngine.InputSystem.UI.PointerModel/ButtonState&,UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:727)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointer (UnityEngine.InputSystem.UI.PointerModel&) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:486)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:Process () (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:2405)
+UnityEngine.EventSystems.EventSystem:Update () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/EventSystem.cs:516)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Gameplay Stop</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\GameplayAPI.cs: 36</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.YG2:GameplayStop (bool) (at Assets/PluginYourGames/Scripts/Basic/GameplayAPI.cs:36)
+Game.Platform.YandexPlatformService:EvaluateGameplayMarkup () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:306)
+Game.Platform.YandexPlatformService:SetGameplayState (bool,bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:294)
+Game.Core.GameBootstrapper:SetAppState (Game.Core.AppState) (at Assets/Scripts/Game/Core/GameBootstrapper.cs:120)
+Game.Core.RunSessionController:OpenLevelUpCards () (at Assets/Scripts/Game/Core/RunSessionController.cs:1698)
+Game.Core.RunSessionController:AddXp (single) (at Assets/Scripts/Game/Core/RunSessionController.cs:1689)
+Game.Core.RunSessionController:ScrapPendingPart () (at Assets/Scripts/Game/Core/RunSessionController.cs:1781)
+Game.UI.Modals.PartComparisonModalView/<>c:<Build>b__16_1 () (at Assets/Scripts/Game/UI/Modals/PartComparisonModalView.cs:189)
+UnityEngine.Events.InvokableCall:Invoke ()
+UnityEngine.Events.UnityEvent:Invoke ()
+UnityEngine.UI.Button:Press () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:71)
+UnityEngine.UI.Button:OnPointerClick (UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:115)
+UnityEngine.EventSystems.ExecuteEvents:Execute (UnityEngine.EventSystems.IPointerClickHandler,UnityEngine.EventSystems.BaseEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:57)
+UnityEngine.EventSystems.ExecuteEvents:Execute<UnityEngine.EventSystems.IPointerClickHandler> (UnityEngine.GameObject,UnityEngine.EventSystems.BaseEventData,UnityEngine.EventSystems.ExecuteEvents/EventFunction`1<UnityEngine.EventSystems.IPointerClickHandler>) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:272)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointerButton (UnityEngine.InputSystem.UI.PointerModel/ButtonState&,UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:727)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointer (UnityEngine.InputSystem.UI.PointerModel&) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:486)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:Process () (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:2405)
+UnityEngine.EventSystems.EventSystem:Update () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/EventSystem.cs:516)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Gameplay Start</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\GameplayAPI.cs: 23</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.YG2:GameplayStart (bool) (at Assets/PluginYourGames/Scripts/Basic/GameplayAPI.cs:23)
+Game.Platform.YandexPlatformService:EvaluateGameplayMarkup () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:302)
+Game.Platform.YandexPlatformService:SetGameplayState (bool,bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:294)
+Game.Core.GameBootstrapper:SetAppState (Game.Core.AppState) (at Assets/Scripts/Game/Core/GameBootstrapper.cs:120)
+Game.Core.RunSessionController:SelectUpgradeCard (int) (at Assets/Scripts/Game/Core/RunSessionController.cs:1726)
+Game.UI.Modals.LevelUpCardsModalView/<>c__DisplayClass11_0:<Build>b__1 () (at Assets/Scripts/Game/UI/Modals/LevelUpCardsModalView.cs:69)
+UnityEngine.Events.InvokableCall:Invoke ()
+UnityEngine.Events.UnityEvent:Invoke ()
+UnityEngine.UI.Button:Press () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:71)
+UnityEngine.UI.Button:OnPointerClick (UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:115)
+UnityEngine.EventSystems.ExecuteEvents:Execute (UnityEngine.EventSystems.IPointerClickHandler,UnityEngine.EventSystems.BaseEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:57)
+UnityEngine.EventSystems.ExecuteEvents:Execute<UnityEngine.EventSystems.IPointerClickHandler> (UnityEngine.GameObject,UnityEngine.EventSystems.BaseEventData,UnityEngine.EventSystems.ExecuteEvents/EventFunction`1<UnityEngine.EventSystems.IPointerClickHandler>) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:272)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointerButton (UnityEngine.InputSystem.UI.PointerModel/ButtonState&,UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:727)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointer (UnityEngine.InputSystem.UI.PointerModel&) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:486)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:Process () (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:2405)
+UnityEngine.EventSystems.EventSystem:Update () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/EventSystem.cs:516)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Save Progress (in Editor)</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\YGInsides.cs: 11</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.Insides.YGInsides:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YGInsides.cs:11)
+YG.Insides.YGInsides:SaveEditor () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:189)
+YG.YG2:SaveProgress () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:152)
+Game.Platform.YandexPlatformService:ExecuteSaveProgressNow () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:684)
+Game.Platform.YandexPlatformService:SaveProgress (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:671)
+Game.Meta.HangarUpgradeService:AddScrap (long,bool) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:42)
+Game.Meta.HangarUpgradeService:AddScrap (long) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:32)
+Game.Core.RunSessionController:<HandleEnemyKilled>b__267_0 (int) (at Assets/Scripts/Game/Core/RunSessionController.cs:1344)
+Game.Loot.SimplePickup3D:Collect () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:225)
+Game.Loot.SimplePickup3D:Update () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:202)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Save Progress (in Editor)</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\YGInsides.cs: 11</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.Insides.YGInsides:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YGInsides.cs:11)
+YG.Insides.YGInsides:SaveEditor () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:189)
+YG.YG2:SaveProgress () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:152)
+Game.Platform.YandexPlatformService:ExecuteSaveProgressNow () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:684)
+Game.Platform.YandexPlatformService:SaveProgress (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:671)
+Game.Meta.HangarUpgradeService:AddScrap (long,bool) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:42)
+Game.Meta.HangarUpgradeService:AddScrap (long) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:32)
+Game.Core.RunSessionController:<HandleEnemyKilled>b__267_0 (int) (at Assets/Scripts/Game/Core/RunSessionController.cs:1344)
+Game.Loot.SimplePickup3D:Collect () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:225)
+Game.Loot.SimplePickup3D:Update () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:202)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Save Progress (in Editor)</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\YGInsides.cs: 11</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.Insides.YGInsides:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YGInsides.cs:11)
+YG.Insides.YGInsides:SaveEditor () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:189)
+YG.YG2:SaveProgress () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:152)
+Game.Platform.YandexPlatformService:ExecuteSaveProgressNow () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:684)
+Game.Platform.YandexPlatformService:SaveProgress (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:671)
+Game.Meta.HangarUpgradeService:AddScrap (long,bool) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:42)
+Game.Meta.HangarUpgradeService:AddScrap (long) (at Assets/Scripts/Game/Meta/HangarUpgradeService.cs:32)
+Game.Core.RunSessionController:<HandleEnemyKilled>b__267_0 (int) (at Assets/Scripts/Game/Core/RunSessionController.cs:1344)
+Game.Loot.SimplePickup3D:Collect () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:225)
+Game.Loot.SimplePickup3D:Update () (at Assets/Scripts/Game/Loot/SimplePickup3D.cs:202)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Gameplay Stop</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\GameplayAPI.cs: 36</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.YG2:GameplayStop (bool) (at Assets/PluginYourGames/Scripts/Basic/GameplayAPI.cs:36)
+Game.Platform.YandexPlatformService:EvaluateGameplayMarkup () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:306)
+Game.Platform.YandexPlatformService:SetGameplayState (bool,bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:294)
+Game.Core.GameBootstrapper:SetAppState (Game.Core.AppState) (at Assets/Scripts/Game/Core/GameBootstrapper.cs:120)
+Game.Core.RunSessionController:Update () (at Assets/Scripts/Game/Core/RunSessionController.cs:710)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+<color=#ffffff>Save Progress (in Editor)</color>
+<color=#6b6b6b>Assets\PluginYourGames\Scripts\Basic\YGInsides.cs: 11</color>
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+YG.YG2:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YG2.cs:182)
+YG.Insides.YGInsides:Message (string) (at Assets/PluginYourGames/Scripts/Basic/YGInsides.cs:11)
+YG.Insides.YGInsides:SaveEditor () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:189)
+YG.YG2:SaveProgress () (at Assets/PluginYourGames/Modules/Storage/Scripts/Storage_yg.cs:152)
+Game.Platform.YandexPlatformService:ExecuteSaveProgressNow () (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:684)
+Game.Platform.YandexPlatformService:SaveProgress (bool) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:671)
+Game.Meta.AchievementService:FlushCombatCounters (bool) (at Assets/Scripts/Game/Meta/AchievementService.cs:362)
+Game.Core.RunSessionController/<>c__DisplayClass245_0:<ReturnToHangar>g__GoHangar|0 () (at Assets/Scripts/Game/Core/RunSessionController.cs:656)
+Game.Platform.YandexPlatformService:ShowInterstitialAtLogicalPause (System.Action) (at Assets/Scripts/Game/Platform/YandexPlatformService.cs:402)
+Game.Core.RunSessionController:ReturnToHangar (bool) (at Assets/Scripts/Game/Core/RunSessionController.cs:671)
+Game.UI.Modals.PauseModalView/<>c:<Build>b__21_7 () (at Assets/Scripts/Game/UI/Modals/PauseModalView.cs:172)
+UnityEngine.Events.InvokableCall:Invoke ()
+UnityEngine.Events.UnityEvent:Invoke ()
+UnityEngine.UI.Button:Press () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:71)
+UnityEngine.UI.Button:OnPointerClick (UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/UI/Core/Button.cs:115)
+UnityEngine.EventSystems.ExecuteEvents:Execute (UnityEngine.EventSystems.IPointerClickHandler,UnityEngine.EventSystems.BaseEventData) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:57)
+UnityEngine.EventSystems.ExecuteEvents:Execute<UnityEngine.EventSystems.IPointerClickHandler> (UnityEngine.GameObject,UnityEngine.EventSystems.BaseEventData,UnityEngine.EventSystems.ExecuteEvents/EventFunction`1<UnityEngine.EventSystems.IPointerClickHandler>) (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/ExecuteEvents.cs:272)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointerButton (UnityEngine.InputSystem.UI.PointerModel/ButtonState&,UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:727)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:ProcessPointer (UnityEngine.InputSystem.UI.PointerModel&) (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:486)
+UnityEngine.InputSystem.UI.InputSystemUIInputModule:Process () (at ./Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs:2405)
+UnityEngine.EventSystems.EventSystem:Update () (at ./Library/PackageCache/com.unity.ugui@1c4864518158/Runtime/UGUI/EventSystem/EventSystem.cs:516)
+
+(Filename: Assets/PluginYourGames/Scripts/Basic/YG2.cs Line: 182)
+
+GPU Resident Drawer disposed.
+Unloading 50 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Temp/__Backupscenes/0.backup'
+	Deserialize:            2.000 ms
+	Integration:            235.503 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.000 ms
+	Total Operation Time:   237.506 ms
+Unloading 72 unused Assets / (355.9 KB). Loaded Objects now: 11750.
+Memory consumption went from 0.78 GB to 0.78 GB.
+Total: 34.537900 ms (FindLiveObjects: 0.704600 ms CreateObjectMapping: 1.738900 ms MarkObjects: 31.965600 ms  DeleteObjects: 0.127200 ms)
+
+[Licensing::Client] Successfully resolved entitlement details
+GPU Resident Drawer created.
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7

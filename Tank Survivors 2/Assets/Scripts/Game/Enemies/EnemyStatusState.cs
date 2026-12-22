@@ -9,6 +9,7 @@ namespace Game.Enemies
     public interface IStatusEffectTarget
     {
         bool IsBossTarget { get; }
+        bool IsFrozen { get; }
         void ApplyBurn(float dps, float duration);
         void ApplySlow(float speedMultiplier, float duration);
         void ApplyFreeze(float duration);

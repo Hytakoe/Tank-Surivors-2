@@ -171,6 +171,14 @@ namespace Game.Core
             ["shop_retry_btn"] = new[] { "ПОВТОРИТЬ", "RETRY", "TEKRAR" },
             ["shop_editor_mock_hint"] = new[] { "Тестовые цены редактора", "Editor test prices", "Editör test fiyatları" },
             ["shop_premium_badge"] = new[] { "ПРЕМИУМ", "PREMIUM", "PREMİUM" },
+            ["shop_section_skins"] = new[] { "ПРЕМИУМ-СКИНЫ", "PREMIUM SKINS", "PREMİUM KAPLAMALAR" },
+            ["shop_section_shards"] = new[] { "ПАКЕТЫ ОСКОЛКОВ", "SHARD PACKS", "PARÇA PAKETLERİ" },
+            ["shop_shards_pack_title"] = new[] { "{0} Осколков", "{0} Shards", "{0} Parça" },
+            ["shop_shards_pack_desc_base"] = new[] { "Для прокачки дронов и дерева технологий.", "For upgrading drones and the Tech Tree.", "Dronları ve Teknoloji Ağacını geliştirmek için." },
+            ["shop_shards_pack_desc_bonus"] = new[] { "Выгодный набор: +{0}% бонус Осколков!", "Value pack: +{0}% bonus Shards!", "Avantajlı paket: +%{0} bonus Parça!" },
+            ["shop_shards_locked_hint"] = new[] { "Осколки сохранятся на балансе и пригодятся после открытия Дронов и Дерева технологий.", "Shards are saved to your balance for Drones and the Tech Tree.", "Parçalar bakiyene kaydedilir ve Dronlar ile Teknoloji Ağacı için kullanılır." },
+            ["shop_bonus_badge"] = new[] { "+{0}%", "+{0}%", "+%{0}" },
+            ["toast_shards_purchased"] = new[] { "Получено +{0} Осколков!", "Received +{0} Shards!", "+{0} Parça alındı!" },
             ["daily_supply_ad"] = new[] { "ЯЩИК +120 ЛОМА (ВИДЕО)", "SUPPLY +120 SCRAP (VIDEO)", "SANDIK +120 HURDA (REKLAM)" },
 
             // Настройки, авторизация, поддержка (пп. 1.2.1, 6.1, 6.9)
@@ -705,8 +713,8 @@ namespace Game.Core
             ["drone_stat_kira_mastery"] = new[] { "Поджог снарядов: {0:0} DPS ({1:0.#}с)", "Ignite Shots: {0:0} DPS ({1:0.#}s)", "Ateşli Mermi: {0:0} DPS ({1:0.#}sn)" },
             ["drone_stat_kira_mastery_next"] = new[] { "Поджог снарядов: {0:0} → {1:0} DPS ({2:0.#} → {3:0.#}с)", "Ignite Shots: {0:0} → {1:0} DPS ({2:0.#} → {3:0.#}s)", "Ateşli Mermi: {0:0} → {1:0} DPS ({2:0.#} → {3:0.#}sn)" },
 
-            ["drone_stat_iris_dmg"] = new[] { "Урон: {0:0.#} | Заморозка: {1:0.#}с | КД: {2:0.0}с", "Damage: {0:0.#} | Freeze: {1:0.#}s | CD: {2:0.0}s", "Hasar: {0:0.#} | Donma: {1:0.#}sn | BS: {2:0.0}sn" },
-            ["drone_stat_iris_dmg_next"] = new[] { "Урон: {0:0.#} → {1:0.#} | Заморозка: {2:0.#} → {3:0.#}с | КД: {4:0.0} → {5:0.0}с", "Damage: {0:0.#} → {1:0.#} | Freeze: {2:0.#} → {3:0.#}s | CD: {4:0.0} → {5:0.0}s", "Hasar: {0:0.#} → {1:0.#} | Donma: {2:0.#} → {3:0.#}sn | BS: {4:0.0} → {5:0.0}sn" },
+            ["drone_stat_iris_dmg"] = new[] { "Урон: {0:0.#} | Заморозка: {1:0.#}с | Радиус: {2:0.#}м | КД: {3:0.0}с", "Damage: {0:0.#} | Freeze: {1:0.#}s | Radius: {2:0.#}m | CD: {3:0.0}s", "Hasar: {0:0.#} | Donma: {1:0.#}sn | Yarıçap: {2:0.#}m | BS: {3:0.0}sn" },
+            ["drone_stat_iris_dmg_next"] = new[] { "Урон: {0:0.#} → {1:0.#} | Заморозка: {2:0.#} → {3:0.#}с | Радиус: {4:0.#} → {5:0.#}м | КД: {6:0.0} → {7:0.0}с", "Damage: {0:0.#} → {1:0.#} | Freeze: {2:0.#} → {3:0.#}s | Radius: {4:0.#} → {5:0.#}m | CD: {6:0.0} → {7:0.0}s", "Hasar: {0:0.#} → {1:0.#} | Donma: {2:0.#} → {3:0.#}sn | Yarıçap: {4:0.#} → {5:0.#}m | BS: {6:0.0} → {7:0.0}sn" },
             ["drone_stat_iris_mastery"] = new[] { "Замедление снарядов: -{0:0}% ({1:0.#}с)", "Slowing Shots: -{0:0}% ({1:0.#}s)", "Yavaşlatma: -%{0:0} ({1:0.#}sn)" },
             ["drone_stat_iris_mastery_next"] = new[] { "Замедление снарядов: -{0:0}% → -{1:0}% ({2:0.#} → {3:0.#}с)", "Slowing Shots: -{0:0}% → -{1:0}% ({2:0.#} → {3:0.#}s)", "Yavaşlatma: -%{0:0} → -%{1:0} ({2:0.#} → {3:0.#}sn)" },
 

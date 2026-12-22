@@ -7,10 +7,10 @@
         false,
         false
     ],
-    "idSave": 2628,
+    "idSave": 2658,
     "schemaVersion": 1,
-    "scrapBalance": 14900,
-    "droneShards": 116,
+    "scrapBalance": 14992,
+    "droneShards": 841,
     "metaUpgradeIds": [
         "meta_armor_hull",
         "meta_ordnance",
@@ -28,7 +28,7 @@
         2
     ],
     "unlockedPartArchetypes": [],
-    "equippedHullId": "Hull_Walker_Arachnid_Mythic",
+    "equippedHullId": "Hull_standard_Common",
     "dailyRewardTotalClaims": 3,
     "lastDailyRewardUtcDate": "2026-12-22",
     "hasDailyUniqueDroneReward": true,
@@ -74,10 +74,10 @@
     "completedChallengeIds": [],
     "claimedChallengeRewardIds": [],
     "hasVisitedChallengesScreen": true,
-    "totalEnemiesKilled": 3293,
+    "totalEnemiesKilled": 3402,
     "totalBossesKilled": 8,
-    "totalDecorDestroyed": 326,
-    "totalScrapCollected": 5631,
+    "totalDecorDestroyed": 329,
+    "totalScrapCollected": 5723,
     "bestEndlessSeconds": 619,
     "totalMissionVictories": 2,
     "achievementIds": [
@@ -137,7 +137,7 @@
     "hasPickedUpFirstDroneShard": true,
     "hasSeenDroneShardDialogue": true,
     "hasCompletedDroneHangarTutorial": true,
-    "equippedDroneId": "drone_volta",
+    "equippedDroneId": "drone_iris",
     "droneProgress": [
         {
             "id": "drone_mira",

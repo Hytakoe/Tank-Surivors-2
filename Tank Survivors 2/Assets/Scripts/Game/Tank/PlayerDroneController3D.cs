@@ -44,6 +44,7 @@ namespace Game.Tank
         private static readonly float[] IrisCooldown = { 1.2f, 1.05f, 0.9f, 0.775f, 0.65f };
         private static readonly float[] IrisDamage = { 10f, 16f, 24f, 34f, 48f };
         private static readonly float[] IrisFreezeDur = { 1.3f, 1.65f, 2.0f, 2.4f, 2.9f };
+        private static readonly float[] IrisSplashRadius = { 2.1f, 2.6f, 3.1f, 3.7f, 4.4f };
         private static readonly float[] IrisTankSlowMult = { 0.78f, 0.73f, 0.68f, 0.63f, 0.58f, 0.52f };
         private static readonly float[] IrisTankSlowDur = { 1.8f, 2.2f, 2.6f, 3.0f, 3.5f, 4.0f };
 
@@ -78,6 +79,7 @@ namespace Game.Tank
         private PoolService _pools;
         private SpatialHashGridXZ _enemyGrid;
         private GameObject _explosionPrefab;
+        private GameObject _shockwaveRingPrefab;
         private HitSparkPool3D _sparks;
 
         private Transform _worldContainer;
@@ -142,7 +144,8 @@ namespace Game.Tank
             SpatialHashGridXZ enemyGrid,
             GameObject explosionPrefab,
             GameObject projectilePlayerPrefab,
-            HitSparkPool3D sparks)
+            HitSparkPool3D sparks,
+            GameObject shockwaveRingPrefab = null)
         {
             Deactivate();
             if (data == null) return;
@@ -156,6 +159,7 @@ namespace Game.Tank
             _pools = pools;
             _enemyGrid = enemyGrid;
             _explosionPrefab = explosionPrefab;
+            _shockwaveRingPrefab = shockwaveRingPrefab;
             _sparks = sparks;
 
             EnsureContainerAndVfx(projectilePlayerPrefab, explosionPrefab);
@@ -356,7 +360,8 @@ namespace Game.Tank
                 _enemyGrid,
                 _sparks,
                 _pools,
-                _explosionPrefab);
+                _explosionPrefab,
+                _shockwaveRingPrefab);
         }
 
         private void TickMira(float dt)
@@ -435,7 +440,7 @@ namespace Game.Tank
         private void TickIris(float dt)
         {
             int idx = _level - 1;
-            ICombatTarget target = FindOrKeepCombatTarget(IrisDetectRange[idx]);
+            ICombatTarget target = FindOrKeepCombatTarget(IrisDetectRange[idx], skipFrozen: true);
             if (target == null)
             {
                 MoveDroneToOrbit(dt, Vector3.zero, faceTarget: false);
@@ -451,7 +456,7 @@ namespace Game.Tank
             Vector3 dir = targetPos - origin;
             dir.y = 0f;
             origin.y = 0.85f;
-            _vfx.SpawnCryoShot(origin, dir, target.CombatTargetId, 28f, IrisDamage[idx], IrisFreezeDur[idx]);
+            _vfx.SpawnCryoShot(origin, dir, target.CombatTargetId, 28f, IrisDamage[idx], IrisFreezeDur[idx], IrisSplashRadius[idx]);
         }
 
         private void TickNova(float dt)
@@ -619,7 +624,7 @@ namespace Game.Tank
             return null;
         }
 
-        private ICombatTarget FindOrKeepCombatTarget(float detectRange)
+        private ICombatTarget FindOrKeepCombatTarget(float detectRange, bool skipFrozen = false)
         {
             Vector3 playerPos = transform.position;
             float maxSq = detectRange * detectRange;
@@ -627,11 +632,15 @@ namespace Game.Tank
             if (_currentTargetId >= 0)
             {
                 ICombatTarget cur = CombatTargetRegistry.Get(_currentTargetId);
-                if (cur != null && cur.IsTargetAlive && cur is IStatusEffectTarget)
+                if (cur != null && cur.IsTargetAlive && cur is IStatusEffectTarget curStatus)
                 {
-                    Vector3 d = cur.TargetPosition - playerPos;
-                    d.y = 0f;
-                    if (d.sqrMagnitude <= maxSq) return cur;
+                    bool frozenBlocked = skipFrozen && curStatus.IsFrozen && !curStatus.IsBossTarget;
+                    if (!frozenBlocked)
+                    {
+                        Vector3 d = cur.TargetPosition - playerPos;
+                        d.y = 0f;
+                        if (d.sqrMagnitude <= maxSq) return cur;
+                    }
                 }
                 _currentTargetId = -1;
             }
@@ -641,11 +650,11 @@ namespace Game.Tank
             for (int i = 0; i < count; i++)
             {
                 ICombatTarget cand = CombatTargetRegistry.Get(_candidateIds[i]);
-                if (cand != null && cand.IsTargetAlive && cand is IStatusEffectTarget)
-                {
-                    _currentTargetId = cand.CombatTargetId;
-                    return cand;
-                }
+                if (cand == null || !cand.IsTargetAlive || !(cand is IStatusEffectTarget candStatus)) continue;
+                if (skipFrozen && candStatus.IsFrozen && !candStatus.IsBossTarget) continue;
+
+                _currentTargetId = cand.CombatTargetId;
+                return cand;
             }
             return null;
         }
