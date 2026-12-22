@@ -15,8 +15,10 @@
 - `Game/World/InfiniteBiomeChunkStreamer.cs` — процедурная подгрузка и переработка чанков бесконечной арены.
 - `Game/World/TopDownCameraRig3D.cs` — управление 3D-камерой вида сверху и следование за танком.
 - `Game/World/ExplosiveObstacle3D.cs` — разрушаемые/взрывные препятствия на арене.
+- `Game/World/DestructibleProp.cs` — разрушаемые пропы окружения на арене.
 - `Game/World/ObstacleCollisionHelper.cs` — вспомогательная логика коллизий с препятствиями на арене.
 - `Game/Dialogue/DialogueDirector.cs` — управление диалоговыми последовательностями и репликами.
+- `Game/Dialogue/DialoguePortraitProvider.cs` — провайдер портретов персонажей для диалогов.
 
 ## Audio
 - `Game/Core/AudioService.cs` — воспроизведение звуковых эффектов (SFX), музыки и управление громкостью.
@@ -30,6 +32,8 @@
 - `Game/Tank/PlayerDroneController3D.cs` — боевой контроллер 5 дронов-помощников (Мира, Кира, Айрис, Нова, Вольта): спавн, орбита/подлёт, уровни 1..5 и способности танка ур. 5 с масштабированием mastery 0..5.
 - `Game/Tank/DroneCombatVfxRig.cs` — переиспользуемый Zero-Allocation набор VFX дронов (луч хила, конус огня, пул крио-снарядов, Fresnel-сфера и фронтальная дуга щита, пул молний).
 - `Game/Tank/ModularTankAssembler.cs` — сборка 3D-модели танка из корпуса, башни, орудия и скина.
+- `Game/Tank/TacticalTurretAnimator3D.cs` — процедурная анимация тактической башни.
+- `Game/Tank/WalkerLegAnimator3D.cs` — процедурная анимация ног шагохода.
 - `Game/Tank/TankAimAndWeapon3D.cs` — наведение башни на ближайшую цель и автоматическая стрельба.
 - `Game/Tank/RunStatsCalculator.cs` — расчёт итоговых характеристик танка с учётом деталей, мета-апгрейдов и карточек.
 - `Game/Tank/MythicAbilityController3D.cs` — управление мифическими/уникальными способностями танка в бою.
@@ -47,12 +51,17 @@
 ## Projectiles / Combat
 - `Game/Combat/Projectile3D.cs` — полёт, столкновения и нанесение урона снарядами игрока.
 - `Game/Combat/EnemyProjectile3D.cs` — снаряды врагов и боссов.
+- `Game/Combat/NewWeaponsCombatRig.cs` — боевой риг новых типов оружия.
+- `Game/Combat/NewWeaponsLaserRig.cs` — боевой риг лазерного оружия.
+- `Game/Combat/NewWeaponsPlasmaRig.cs` — боевой риг плазменного оружия.
+- `Game/Combat/NewWeaponsRocketRig.cs` — боевой риг ракетного оружия.
 - `Game/Combat/RailBeam3D.cs` — рельсовый луч (мгновенный линейный урон и визуализация).
 - `Game/Combat/Mine3D.cs` — мины на арене, срабатывание по триггеру и взрыв.
 - `Game/Combat/Explosion3D.cs` — логика взрыва, урон по радиусу и визуальный эффект.
 - `Game/Combat/TelegraphZone3D.cs` — зоны предупреждения (телеграфы) перед атаками врагов/боссов.
 - `Game/Combat/ShockwaveRingVfx3D.cs` — визуальный эффект ударной волны.
 - `Game/Combat/EnemyDebrisVfx3D.cs` — разлёт обломков при уничтожении врага.
+- `Game/Combat/HitSparkPool3D.cs` — пул искр при попадании снарядов.
 - `Game/Combat/TrackDustPool3D.cs` — пул эффектов пыли из-под гусениц.
 - `Game/Combat/TrackDustVfx3D.cs` — отдельный эффект пыли гусениц.
 
@@ -62,18 +71,32 @@
 - `Game/UI/Common/SafeAreaFitter.cs` — адаптация UI под вырезы экрана (Safe Area).
 - `Game/UI/Common/BeveledBorder.cs` — процедурная/графическая рамка со скошенными углами для UI.
 - `Game/UI/Common/ToastNotificationView.cs` — всплывающие уведомления (тосты).
+- `Game/UI/Common/AchievementToastView.cs` — всплывающее уведомление о получении достижения.
 - `Game/UI/Hangar/HangarScreenView.cs` — экран ангара: выбор уровня, старт боя, магазин и улучшения.
+- `Game/UI/Hangar/DronesModalView.cs` — модальное окно управления, экипировки и прокачки дронов.
+- `Game/UI/Hangar/AchievementsModalView.cs` — модальное окно достижений.
+- `Game/UI/Hangar/ChallengesModalView.cs` — модальное окно специальных испытаний.
+- `Game/UI/Hangar/DailyRewardsModalView.cs` — модальное окно ежедневных наград.
+- `Game/UI/Hangar/LeaderboardPreviewPanelView.cs` — панель Лидерборда 2.0 с 3D-превью сборки танка.
+- `Game/UI/Hangar/TitlePickerOverlayView.cs` — оверлей выбора титула игрока.
 - `Game/UI/Hangar/FeatureUnlockBannerView.cs` — процедурное модальное уведомление «Новая возможность открыта!» в ангаре.
 - `Game/UI/Hud/BattleHudView.cs` — боевой HUD: HP, опыт, уровень, таймер, счётчик убийств.
 - `Game/UI/Modals/LevelUpCardsModalView.cs` — окно выбора карточек улучшений при повышении уровня.
 - `Game/UI/Modals/PartComparisonModalView.cs` — окно сравнения найденной детали танка с текущей.
 - `Game/UI/Modals/PauseModalView.cs` — меню паузы в бою.
 - `Game/UI/Modals/RunResultModalView.cs` — экран результатов забега (победа/поражение, награды).
+- `Game/UI/Modals/SkillTreeModalView.cs` — модальное окно дерева навыков (`SkillTree`).
 - `Game/UI/Modals/DialogueOverlayView.cs` — оверлей диалогов.
 - `Game/UI/Modals/TutorialOverlayView.cs` — оверлей обучения.
 
 ## Upgrades / Inventory / Meta
 - `Game/Meta/DroneService.cs` — мета-сервис боевых дронов: синхронизация, разблокировка, экипировка, прокачка уровней 1..5 и mastery 0..5 за Осколки.
+- `Game/Meta/AchievementCatalog.cs` — каталог достижений.
+- `Game/Meta/AchievementService.cs` — сервис отслеживания прогресса и выдачи наград за достижения.
+- `Game/Meta/DailyRewardService.cs` — сервис ежедневных наград.
+- `Game/Meta/SkillTreeService.cs` — сервис дерева навыков (`SkillTree`) и их прокачки.
+- `Game/Meta/SpecialChallengeService.cs` — сервис специальных испытаний.
+- `Game/Meta/LeaderboardTankPreview3D.cs` — 3D-превью сборки танка для Лидерборда 2.0.
 - `Game/Meta/HangarUpgradeService.cs` — покупка и прокачка мета-улучшений в ангаре.
 - `Game/Meta/LevelProgressionService.cs` — прогрессия уровней, разблокировка локаций и наград.
 - `Game/Meta/FeatureUnlockService.cs` — единый реестр (`GameFeatureId`) и сервис поэтапной разблокировки возможностей, хуков дронов и уведомлений.
@@ -98,12 +121,23 @@
 - `Game/Data/Levels/BiomeVisualConfigData.cs` — визуальные настройки биомов.
 - `Game/Data/Dialogue/CharacterProfileData.cs` — профили персонажей для диалогов.
 - `Game/Data/Dialogue/DialogueSequenceData.cs` — данные диалоговых сцен.
+- `Game/Data/Drones/DroneData.cs` — ScriptableObject-данные боевого дрона.
 - `Game/Data/Shop/ShopProductData.cs` — описания товаров магазина.
 
 ## YG2 / Saves
 - `Game/Platform/IPlatformService.cs` — интерфейс платформенного сервиса (сейвы, реклама, лидерборды).
 - `Game/Platform/YandexPlatformService.cs` — реализация `IPlatformService` поверх PluginYG2 (Яндекс Игры).
+- `Game/Platform/LeaderboardExtraDataHelper.cs` — сериализация и разбор доп. данных сборки танка для Лидерборда 2.0.
 - `Game/Platform/SavesYG_TS2.cs` — структура сохранений игрока для YG2 (прогресс, инвентарь, валюта, настройки).
+
+## Editor
+- `Assets/Editor/DronesCatalogSetupEditor.cs` — Editor-скрипт настройки каталога дронов.
+- `Assets/Editor/NewHullsCatalogSetupEditor.cs` — Editor-скрипт настройки каталога новых корпусов.
+- `Assets/Editor/NewTurretsCatalogSetupEditor.cs` — Editor-скрипт настройки каталога новых башен.
+- `Assets/Editor/NewWeaponsCatalogSetupEditor.cs` — Editor-скрипт настройки каталога новых орудий.
+- `Game/Editor/TS2CombatPrefabsBuilder.cs` — сборщик боевых префабов.
+- `Game/Editor/TS2ContentGenerator.cs` — генератор контента и ScriptableObject-ассетов проекта.
+- `Game/Editor/TS2SceneBuilder.cs` — сборщик игровых сцен.
 
 ## WebGL
 - Отдельных WebGL-специфичных скриптов в `Assets/Scripts` нет; интеграция с WebGL и браузерной платформой выполняется через `YandexPlatformService.cs` и `YandexShopService.cs` (PluginYG2).
