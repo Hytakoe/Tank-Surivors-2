@@ -62,6 +62,10 @@ namespace Game.UI.Hangar
         private TMP_Text _dailyRewardsBtnLabel;
         private GameObject _dailyRewardsBadgeDot;
         private DailyRewardsModalView _dailyRewardsModal;
+        private DailyContractsModalView _dailyContractsModal;
+        private UnityEngine.UI.Button _contractsBtn;
+        private TMP_Text _contractsBtnLabel;
+        private GameObject _contractsBadgeDot;
         private ChallengesModalView _challengesModal;
         private AchievementsModalView _achievementsModal;
         private DronesModalView _dronesModal;
@@ -217,6 +221,7 @@ namespace Game.UI.Hangar
             BuildMainDock();
             BuildSettingsModal();
             BuildDailyRewardsModal();
+            BuildDailyContractsModal();
             BuildChallengesModal();
             BuildAchievementsModal();
             BuildDronesModal();
@@ -231,6 +236,8 @@ namespace Game.UI.Hangar
             EventBus.Subscribe<DroneStateChangedEvent>(OnDroneStateChanged);
             EventBus.Subscribe<SkillTreeStateChangedEvent>(OnSkillTreeStateChanged);
             EventBus.Subscribe<DailyRewardStateChangedEvent>(OnDailyRewardStateChanged);
+            EventBus.Subscribe<DailyContractStateChangedEvent>(OnDailyContractStateChanged);
+            EventBus.Subscribe<ThreatLevelChangedEvent>(OnThreatLevelChanged);
             EventBus.Subscribe<ChallengeStateChangedEvent>(OnChallengeStateChanged);
             EventBus.Subscribe<AchievementStateChangedEvent>(OnAchievementStateChanged);
             EventBus.Subscribe<EquippedTitleChangedEvent>(OnEquippedTitleChanged);
@@ -304,8 +311,12 @@ namespace Game.UI.Hangar
             if (_featureUnlockBanner != null && _featureUnlockBanner.IsShowing) return;
             if (_dailyRewardsModal != null && _dailyRewardsModal.gameObject.activeSelf) return;
 
-            // Строго 5 полноэкранных окон (магазин, лидерборд и ежедневные награды не затрагиваются)
-            if (_skillTreeModal != null && _skillTreeModal.gameObject.activeSelf)
+            // Закрытие полноэкранных модалок по Esc
+            if (_dailyContractsModal != null && _dailyContractsModal.gameObject.activeSelf)
+            {
+                _dailyContractsModal.Hide();
+            }
+            else if (_skillTreeModal != null && _skillTreeModal.gameObject.activeSelf)
             {
                 boot.Audio?.PlayUiClick();
                 _skillTreeModal.Hide();
@@ -354,6 +365,8 @@ namespace Game.UI.Hangar
             EventBus.Unsubscribe<DroneStateChangedEvent>(OnDroneStateChanged);
             EventBus.Unsubscribe<SkillTreeStateChangedEvent>(OnSkillTreeStateChanged);
             EventBus.Unsubscribe<DailyRewardStateChangedEvent>(OnDailyRewardStateChanged);
+            EventBus.Unsubscribe<DailyContractStateChangedEvent>(OnDailyContractStateChanged);
+            EventBus.Unsubscribe<ThreatLevelChangedEvent>(OnThreatLevelChanged);
             EventBus.Unsubscribe<ChallengeStateChangedEvent>(OnChallengeStateChanged);
             EventBus.Unsubscribe<AchievementStateChangedEvent>(OnAchievementStateChanged);
             EventBus.Unsubscribe<EquippedTitleChangedEvent>(OnEquippedTitleChanged);
@@ -471,8 +484,8 @@ namespace Game.UI.Hangar
             // Светлая тёплая капсула баланса техно-лома (кликабельна с «+» -> Магазин / Пакеты лома)
             var scrapBox = UIThemeConfig.CreatePanel(rightRow, "ScrapBox", UIThemeConfig.ScrapBadgeBg, UIThemeConfig.ActionAmber, false, true);
             var scrapLe = scrapBox.gameObject.AddComponent<LayoutElement>();
-            scrapLe.preferredWidth = 264f;
-            scrapLe.minWidth = 186f;
+            scrapLe.preferredWidth = 232f;
+            scrapLe.minWidth = 148f;
             scrapLe.flexibleWidth = 0f;
             _scrapText = UIThemeConfig.CreateText(scrapBox.transform, "ScrapVal", "0", UITypography.Body, UIThemeConfig.ScrapGold, TextAlignmentOptions.Center, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_scrapText, UITypography.Body, UITypography.Caption);
@@ -492,8 +505,8 @@ namespace Game.UI.Hangar
             var shardsBox = UIThemeConfig.CreatePanel(rightRow, "ShardsBox", new Color(0.14f, 0.11f, 0.24f, 0.95f), new Color(0.56f, 0.42f, 1f, 1f), false, true);
             _shardsBox = shardsBox.gameObject;
             var shardsLe = shardsBox.gameObject.AddComponent<LayoutElement>();
-            shardsLe.preferredWidth = 208f;
-            shardsLe.minWidth = 156f;
+            shardsLe.preferredWidth = 182f;
+            shardsLe.minWidth = 128f;
             shardsLe.flexibleWidth = 0f;
             _shardsText = UIThemeConfig.CreateText(shardsBox.transform, "ShardsVal", "0", UITypography.Body, new Color(0.80f, 0.72f, 1f, 1f), TextAlignmentOptions.Center, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_shardsText, UITypography.Body, UITypography.Caption);
@@ -511,7 +524,7 @@ namespace Game.UI.Hangar
 
             // Кнопка ежедневных наград с индикатором доступной награды
             var dailyBtn = UIThemeConfig.CreateButton(rightRow, "DailyRewardsBtn", "", UIThemeConfig.TacticalCyan, Color.white, UITypography.Body, UIThemeConfig.ScrapGold);
-            dailyBtn.button.gameObject.AddComponent<LayoutElement>().preferredWidth = 152f;
+            dailyBtn.button.gameObject.AddComponent<LayoutElement>().preferredWidth = 138f;
             _dailyRewardsBtn = dailyBtn.button;
             _dailyRewardsBtnBg = dailyBtn.bg;
             _dailyRewardsBtnLabel = dailyBtn.label;
@@ -537,9 +550,39 @@ namespace Game.UI.Hangar
             _dailyRewardsBadgeDot.SetActive(false);
             _dailyRewardsBtn.onClick.AddListener(OpenDailyRewardsModal);
 
+            // Кнопка ежедневных контрактов (появляется после 1-го сыгранного боя)
+            var contractsBtn = UIThemeConfig.CreateButton(rightRow, "DailyContractsBtn", "", new Color(0.08f, 0.44f, 0.62f, 1f), Color.white, UITypography.Body, UIThemeConfig.TacticalCyan);
+            var ctLe = contractsBtn.button.gameObject.AddComponent<LayoutElement>();
+            ctLe.preferredWidth = 148f;
+            ctLe.minWidth = 104f;
+            _contractsBtn = contractsBtn.button;
+            _contractsBtnLabel = contractsBtn.label;
+            UITypography.ApplyAutoSize(_contractsBtnLabel, UITypography.Body, UITypography.Caption);
+            _contractsBtnLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            var cBadgeGo = new GameObject("ContractsBadgeDot", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            cBadgeGo.transform.SetParent(contractsBtn.button.transform, false);
+            cBadgeGo.GetComponent<LayoutElement>().ignoreLayout = true;
+            var cBadgeImg = cBadgeGo.GetComponent<Image>();
+            cBadgeImg.color = UIThemeConfig.DangerRed;
+            cBadgeImg.raycastTarget = false;
+            if (UIThemeConfig.Assets.CircleSprite != null) cBadgeImg.sprite = UIThemeConfig.Assets.CircleSprite;
+            var cBadgeOutline = cBadgeGo.AddComponent<Outline>();
+            cBadgeOutline.effectColor = Color.white;
+            cBadgeOutline.effectDistance = new Vector2(1.5f, -1.5f);
+            var cBadgeRt = cBadgeImg.rectTransform;
+            cBadgeRt.anchorMin = new Vector2(1f, 1f);
+            cBadgeRt.anchorMax = new Vector2(1f, 1f);
+            cBadgeRt.pivot = new Vector2(0.5f, 0.5f);
+            cBadgeRt.anchoredPosition = new Vector2(-6f, -6f);
+            cBadgeRt.sizeDelta = new Vector2(18f, 18f);
+            _contractsBadgeDot = cBadgeGo;
+            _contractsBadgeDot.SetActive(false);
+            _contractsBtn.onClick.AddListener(OpenDailyContractsModal);
+            _contractsBtn.gameObject.SetActive(false);
+
             // Бесплатный ящик снабжения за видеорекламу (п. 4.5.1, скейлинг от уровня и лимит 5/UTC)
             var freeBtn = UIThemeConfig.CreateButton(rightRow, "FreeSupplyAdBtn", "", UIThemeConfig.HpGreen, Color.white, UITypography.Body);
-            freeBtn.button.gameObject.AddComponent<LayoutElement>().preferredWidth = 216f;
+            freeBtn.button.gameObject.AddComponent<LayoutElement>().preferredWidth = 192f;
             _freeSupplyBtn = freeBtn.button;
             _freeSupplyBtnLabel = freeBtn.label;
             UITypography.ApplyAutoSize(_freeSupplyBtnLabel, UITypography.Body, UITypography.Caption);
@@ -1475,6 +1518,7 @@ namespace Game.UI.Hangar
                 {
                     SetDeployHighlightActive(true);
                 }
+                run?.TryStartCampaignEpilogueIfNeeded();
                 TryShowPendingFeatureUnlockBanner();
                 TryAutoOpenDailyRewards();
                 TryShowStarterOfferPopupIfEligible();
@@ -1487,6 +1531,14 @@ namespace Game.UI.Hangar
             go.transform.SetParent(transform, false);
             _dailyRewardsModal = go.AddComponent<DailyRewardsModalView>();
             _dailyRewardsModal.Build(transform);
+        }
+
+        private void BuildDailyContractsModal()
+        {
+            var go = new GameObject("DailyContractsModal", typeof(RectTransform));
+            go.transform.SetParent(transform, false);
+            _dailyContractsModal = go.AddComponent<DailyContractsModalView>();
+            _dailyContractsModal.Build(transform);
         }
 
         private void BuildChallengesModal()
@@ -1719,6 +1771,7 @@ namespace Game.UI.Hangar
             _challengesModal?.Hide();
             _achievementsModal?.Hide();
             _dailyRewardsModal?.Hide();
+            _dailyContractsModal?.Hide();
             CloseSettingsModal();
             CloseStarterOfferModal();
 
@@ -1942,6 +1995,12 @@ namespace Game.UI.Hangar
             _dailyRewardsModal?.Show();
         }
 
+        public void OpenDailyContractsModal()
+        {
+            GameBootstrapper.Instance?.Audio?.PlayUiClick();
+            _dailyContractsModal?.Show();
+        }
+
         private void TryAutoOpenDailyRewards()
         {
             if (_autoOpenedDailyThisSession) return;
@@ -2019,6 +2078,7 @@ namespace Game.UI.Hangar
                 _dockPanel.offsetMax = Vector2.zero;
             }
             _dailyRewardsModal?.ApplyResponsiveLayout(isPortrait);
+            _dailyContractsModal?.ApplyResponsiveLayout(isPortrait);
             _challengesModal?.ApplyResponsiveLayout(isPortrait);
             _achievementsModal?.ApplyResponsiveLayout(isPortrait);
             _dronesModal?.ApplyResponsiveLayout(isPortrait);
@@ -2039,6 +2099,7 @@ namespace Game.UI.Hangar
             if (_settingsModal != null && _settingsModal.activeSelf) RefreshSettingsModal();
             if (_starterOfferModal != null && _starterOfferModal.activeSelf) RefreshStarterOfferModal();
             if (_dailyRewardsModal != null && _dailyRewardsModal.gameObject.activeSelf) _dailyRewardsModal.RefreshLocalization();
+            if (_dailyContractsModal != null && _dailyContractsModal.gameObject.activeSelf) _dailyContractsModal.RefreshLocalization();
             if (_challengesModal != null && _challengesModal.gameObject.activeSelf) _challengesModal.RefreshLocalization();
             if (_achievementsModal != null && _achievementsModal.gameObject.activeSelf) _achievementsModal.RefreshLocalization();
             if (_dronesModal != null && _dronesModal.gameObject.activeSelf) _dronesModal.RefreshLocalization();
@@ -2141,6 +2202,7 @@ namespace Game.UI.Hangar
 
             bool canClaimDaily = dailyUnlocked && (RunSessionController.Instance?.DailyRewards?.CanClaimToday ?? false);
             if (_dailyRewardsBadgeDot != null) _dailyRewardsBadgeDot.SetActive(canClaimDaily);
+            RefreshContractsButtonState();
             var hangarUpgrades = RunSessionController.Instance?.HangarUpgrades;
             if (hangarUpgrades != null)
             {
@@ -2476,6 +2538,125 @@ namespace Game.UI.Hangar
                 {
                     run.LevelProgression.SelectedLevelIndex = idx;
                     run.LevelProgression.SelectedEndlessMode = lvl.isEndlessMode;
+                    RebuildActiveTabContent();
+                });
+
+                if (selected && unlocked && !lvl.isEndlessMode)
+                {
+                    BuildThreatLevelSelectorCard(run, lvl.levelIndex);
+                }
+            }
+        }
+
+        private void BuildThreatLevelSelectorCard(RunSessionController run, int storyLevelIndex)
+        {
+            var prog = run.LevelProgression;
+            if (prog == null) return;
+
+            int activeThreat = prog.GetSelectedThreatForLevel(storyLevelIndex);
+            Color accent = activeThreat switch
+            {
+                2 => UIThemeConfig.ActionAmber,
+                3 => UIThemeConfig.DangerRed,
+                _ => UIThemeConfig.TacticalCyan
+            };
+
+            var card = CreateRowCard(92f, accent);
+            card.color = new Color(
+                Mathf.Lerp(UIThemeConfig.SurfaceCard.r, accent.r, 0.14f),
+                Mathf.Lerp(UIThemeConfig.SurfaceCard.g, accent.g, 0.10f),
+                Mathf.Lerp(UIThemeConfig.SurfaceCard.b, accent.b, 0.10f),
+                0.96f);
+
+            string headerKey = activeThreat switch
+            {
+                2 => "threat_selector_title_2",
+                3 => "threat_selector_title_3",
+                _ => "threat_selector_title_1"
+            };
+            var header = UIThemeConfig.CreateText(card.transform, "ThreatHeader", LocalizationService.T(headerKey), UITypography.Body, accent, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(header, UITypography.Body, UITypography.Caption);
+            header.textWrappingMode = TextWrappingModes.NoWrap;
+            header.rectTransform.anchorMin = new Vector2(0f, 0.54f);
+            header.rectTransform.anchorMax = new Vector2(0.56f, 0.94f);
+            header.rectTransform.offsetMin = new Vector2(16f, 0f);
+            header.rectTransform.offsetMax = new Vector2(-6f, 0f);
+
+            string infoKey = activeThreat switch
+            {
+                2 => "threat_info_2",
+                3 => "threat_info_3",
+                _ => (prog.IsThreatUnlocked(storyLevelIndex, 2) ? "threat_info_1" : "threat_info_1_unlock_hint")
+            };
+            var infoTxt = UIThemeConfig.CreateText(card.transform, "ThreatInfo", LocalizationService.T(infoKey), UITypography.Caption, activeThreat >= 2 ? UIThemeConfig.TextPrimary : UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, false);
+            UITypography.ApplyAutoSize(infoTxt, UITypography.Caption, UITypography.Caption);
+            infoTxt.rectTransform.anchorMin = new Vector2(0f, 0.08f);
+            infoTxt.rectTransform.anchorMax = new Vector2(0.58f, 0.54f);
+            infoTxt.rectTransform.offsetMin = new Vector2(16f, 0f);
+            infoTxt.rectTransform.offsetMax = new Vector2(-6f, 0f);
+
+            var btnRow = UIThemeConfig.CreateRect(card.transform, "ThreatButtons");
+            btnRow.anchorMin = new Vector2(0.59f, 0.16f);
+            btnRow.anchorMax = new Vector2(0.98f, 0.84f);
+            btnRow.offsetMin = Vector2.zero;
+            btnRow.offsetMax = Vector2.zero;
+            var hl = btnRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            hl.spacing = 8f;
+            hl.childControlWidth = true;
+            hl.childControlHeight = true;
+            hl.childForceExpandWidth = true;
+            hl.childForceExpandHeight = true;
+
+            string[] roman = { "I", "II", "III" };
+            for (int tier = 1; tier <= LevelProgressionService.MaxThreatLevel; tier++)
+            {
+                int capturedTier = tier;
+                bool tierUnlocked = prog.IsThreatUnlocked(storyLevelIndex, tier);
+                bool tierSelected = activeThreat == tier;
+
+                Color tierAccent = tier switch
+                {
+                    2 => UIThemeConfig.ActionAmber,
+                    3 => UIThemeConfig.DangerRed,
+                    _ => UIThemeConfig.TacticalCyan
+                };
+                Color bgCol = tierSelected
+                    ? tierAccent
+                    : (tierUnlocked ? UIThemeConfig.SurfaceElevated : new Color(0.10f, 0.11f, 0.14f, 0.88f));
+                Color txtCol = tierSelected
+                    ? (tier == 2 ? UIThemeConfig.TextOnLight : Color.white)
+                    : (tierUnlocked ? UIThemeConfig.TextPrimary : UIThemeConfig.TextDisabled);
+                Color? borderCol = tierSelected ? Color.white : (tierUnlocked ? (Color?)tierAccent : UIThemeConfig.BorderSubtle);
+
+                var tb = UIThemeConfig.CreateButton(btnRow, "ThreatBtn_" + tier, roman[tier - 1], bgCol, txtCol, UITypography.Subtitle, borderCol);
+                UITypography.ApplyAutoSize(tb.label, UITypography.Subtitle, UITypography.Body);
+                tb.button.interactable = true;
+
+                if (!tierUnlocked && UIThemeConfig.Assets.LockIcon != null)
+                {
+                    var lockImg = UIThemeConfig.CreateIconImage(tb.button.transform, "LockIcon", UIThemeConfig.Assets.LockIcon, UIThemeConfig.TextSecondary, new Vector2(18f, 18f));
+                    var le = lockImg.gameObject.AddComponent<LayoutElement>();
+                    le.ignoreLayout = true;
+                    lockImg.rectTransform.anchorMin = new Vector2(1f, 1f);
+                    lockImg.rectTransform.anchorMax = new Vector2(1f, 1f);
+                    lockImg.rectTransform.pivot = new Vector2(1f, 1f);
+                    lockImg.rectTransform.anchoredPosition = new Vector2(-4f, -4f);
+                }
+
+                tb.button.onClick.AddListener(() =>
+                {
+                    GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                    if (!tierUnlocked)
+                    {
+                        string lockKey = capturedTier == 2 ? "threat_lock_need_1" : "threat_lock_need_2";
+                        EventBus.Publish(new ToastEvent
+                        {
+                            Message = LocalizationService.T(lockKey),
+                            AccentColor = UIThemeConfig.DangerRed
+                        });
+                        return;
+                    }
+                    prog.SetSelectedThreatForLevel(storyLevelIndex, capturedTier);
                     RebuildActiveTabContent();
                 });
             }
@@ -3943,6 +4124,28 @@ namespace Game.UI.Hangar
             bool canClaim = RunSessionController.Instance?.DailyRewards?.CanClaimToday ?? false;
             if (_dailyRewardsBadgeDot != null) _dailyRewardsBadgeDot.SetActive(canClaim);
             if (_activeTab == HangarTab.Skins) RebuildActiveTabContent();
+        }
+
+        private void OnDailyContractStateChanged(DailyContractStateChangedEvent e)
+        {
+            RefreshContractsButtonState();
+        }
+
+        private void OnThreatLevelChanged(ThreatLevelChangedEvent e)
+        {
+            if (_activeTab == HangarTab.Operations) RebuildActiveTabContent();
+        }
+
+        private void RefreshContractsButtonState()
+        {
+            if (_contractsBtn == null) return;
+            bool showBtn = RunSessionController.GetEffectiveRunsCompleted() >= 1;
+            _contractsBtn.gameObject.SetActive(showBtn);
+            if (!showBtn) return;
+
+            UIThemeConfig.SetDualText(_contractsBtnLabel, LocalizationService.T("daily_contracts_btn"));
+            bool hasClaimable = RunSessionController.Instance?.DailyContracts?.HasClaimableRewards() ?? false;
+            if (_contractsBadgeDot != null) _contractsBadgeDot.SetActive(hasClaimable);
         }
 
         private void OnChallengeStateChanged(ChallengeStateChangedEvent e)

@@ -455,6 +455,51 @@ namespace Game.Dialogue
             return TryPlayRuntimeSequence(null, _droneDialogueBuffer, false, onCompleted);
         }
 
+        /// <summary>
+        /// Короткий торжественный 3-репличный эпилог после первой победы над 5-м боссом (Токсичные болота).
+        /// </summary>
+        public bool TryPlayCampaignEpilogueDialogue(Action onBeforePlayGranted = null, Action onCompleted = null)
+        {
+            if (YG2.saves == null || YG2.saves.hasSeenCampaignEpilogue || IsPlaying)
+            {
+                onCompleted?.Invoke();
+                return false;
+            }
+
+            // Помечаем флаг и выдаём награду ДО старта показа, чтобы перезагрузка вкладки не дублировала награду.
+            YG2.saves.hasSeenCampaignEpilogue = true;
+            onBeforePlayGranted?.Invoke();
+            _platform?.SaveProgress(true);
+
+            _droneDialogueBuffer.Clear();
+            _droneDialogueBuffer.Add(new RuntimeDialogueLine
+            {
+                SpeakerNameLocKey = "speaker_commander_name",
+                SpeakerRoleLocKey = "speaker_commander_role",
+                TextLocKey = "epilogue_dlg_line1",
+                PortraitKey = DialoguePortraitProvider.CommanderNeutral,
+                AccentColor = DefaultGold
+            });
+            _droneDialogueBuffer.Add(new RuntimeDialogueLine
+            {
+                SpeakerNameLocKey = "speaker_engineer_name",
+                SpeakerRoleLocKey = "speaker_engineer_role",
+                TextLocKey = "epilogue_dlg_line2",
+                PortraitKey = DialoguePortraitProvider.EngineerHappy,
+                AccentColor = DefaultCyan
+            });
+            _droneDialogueBuffer.Add(new RuntimeDialogueLine
+            {
+                SpeakerNameLocKey = "speaker_commander_name",
+                SpeakerRoleLocKey = "speaker_commander_role",
+                TextLocKey = "epilogue_dlg_line3",
+                PortraitKey = DialoguePortraitProvider.CommanderNeutral,
+                AccentColor = DefaultGreen
+            });
+
+            return TryPlayRuntimeSequence(null, _droneDialogueBuffer, false, onCompleted);
+        }
+
         private void EmitCurrentLine()
         {
             if (!_usingRuntimeLines && _activeSequence != null)

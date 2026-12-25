@@ -226,21 +226,21 @@ namespace Game.UI.Hangar
             UITypography.ApplyAutoSize(refs.TitleLabel, UITypography.Subtitle, UITypography.Body);
             refs.TitleLabel.textWrappingMode = TextWrappingModes.NoWrap;
             refs.TitleLabel.rectTransform.anchorMin = new Vector2(0f, 0.68f);
-            refs.TitleLabel.rectTransform.anchorMax = new Vector2(0.68f, 1f);
+            refs.TitleLabel.rectTransform.anchorMax = new Vector2(0.52f, 1f);
             refs.TitleLabel.rectTransform.offsetMin = Vector2.zero;
             refs.TitleLabel.rectTransform.offsetMax = Vector2.zero;
 
             var targetPill = UIThemeConfig.CreatePanel(refs.TextBlock, "TargetPill", UIThemeConfig.SurfaceElevated, UIThemeConfig.BorderSubtle, false, true);
             refs.TargetPillBg = targetPill;
             var tpRt = targetPill.rectTransform;
-            tpRt.anchorMin = new Vector2(0.69f, 0.71f);
+            tpRt.anchorMin = new Vector2(0.54f, 0.71f);
             tpRt.anchorMax = new Vector2(1f, 0.97f);
             tpRt.offsetMin = Vector2.zero;
             tpRt.offsetMax = Vector2.zero;
 
             refs.TargetLabel = UIThemeConfig.CreateText(targetPill.transform, "TargetText", "", UITypography.Caption, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
             refs.TargetLabel.textWrappingMode = TextWrappingModes.NoWrap;
-            UIThemeConfig.StretchFull(refs.TargetLabel.rectTransform, 6f, 2f, 6f, 2f);
+            UIThemeConfig.StretchFull(refs.TargetLabel.rectTransform, 8f, 2f, 8f, 2f);
 
             refs.ConditionLabel = UIThemeConfig.CreateText(refs.TextBlock, "Condition", "", UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, false);
             refs.ConditionLabel.rectTransform.anchorMin = new Vector2(0f, 0.34f);

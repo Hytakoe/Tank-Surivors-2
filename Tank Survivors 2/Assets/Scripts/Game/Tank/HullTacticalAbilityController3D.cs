@@ -322,6 +322,7 @@ namespace Game.Tank
                 transform.rotation = Quaternion.LookRotation(_dashDir, Vector3.up);
             }
 
+            RunSessionController.Instance?.DailyContracts?.RecordHullAbilityUsed();
             return true;
         }
 

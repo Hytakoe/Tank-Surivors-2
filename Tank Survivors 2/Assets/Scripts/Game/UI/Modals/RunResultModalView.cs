@@ -23,6 +23,8 @@ namespace Game.UI.Modals
         private TMP_Text _recordPillLabel;
         private GameObject _challengeBanner;
         private TMP_Text _challengeBannerLabel;
+        private GameObject _contractsBanner;
+        private TMP_Text _contractsBannerLabel;
         private GameObject _droneQuoteBlock;
         private Image _droneQuoteBorderImg;
         private BeveledBorder _droneQuoteBorder;
@@ -117,6 +119,22 @@ namespace Game.UI.Modals
             UITypography.ApplyAutoSize(_challengeBannerLabel, UITypography.Body, UITypography.Caption);
             UIThemeConfig.StretchFull(_challengeBannerLabel.rectTransform, 46f, 4f, 14f, 4f);
             _challengeBanner.SetActive(false);
+
+            // Компактная 1-строчная плашка выполненных за забег контрактов
+            var ctBanner = UIThemeConfig.CreatePanel(rt, "ContractsCompletedBanner", new Color(0.06f, 0.22f, 0.26f, 0.96f), UIThemeConfig.TacticalCyan, false, true);
+            _contractsBanner = ctBanner.gameObject;
+            var ctRt = ctBanner.rectTransform;
+            ctRt.anchorMin = new Vector2(0.08f, 1f);
+            ctRt.anchorMax = new Vector2(0.92f, 1f);
+            ctRt.pivot = new Vector2(0.5f, 1f);
+            ctRt.anchoredPosition = new Vector2(0f, -280f);
+            ctRt.sizeDelta = new Vector2(0f, 38f);
+
+            _contractsBannerLabel = UIThemeConfig.CreateText(ctBanner.transform, "ContractsBannerText", "", UITypography.Caption, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_contractsBannerLabel, UITypography.Body, UITypography.Caption);
+            _contractsBannerLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            UIThemeConfig.StretchFull(_contractsBannerLabel.rectTransform, 14f, 2f, 14f, 2f);
+            _contractsBanner.SetActive(false);
 
             // Компактный блок реплики экипированного дрона
             var quote = UIThemeConfig.CreatePanel(rt, "DroneQuoteBlock", new Color(0.08f, 0.11f, 0.19f, 0.96f), UIThemeConfig.TacticalCyan, false);
@@ -338,6 +356,26 @@ namespace Game.UI.Modals
                         ? LocalizationService.Format("ch_result_banner_new", LocalizationService.T(chDef.TitleKey))
                         : LocalizationService.Format("ch_result_banner_repeat", LocalizationService.T(chDef.TitleKey));
                     UIThemeConfig.SetDualText(_challengeBannerLabel, bannerText);
+                }
+            }
+
+            int completedContractsCount = (!isOfferMode && run.DailyContracts != null)
+                ? run.DailyContracts.LastRunNewlyCompletedCount
+                : 0;
+            bool showContractsBanner = completedContractsCount > 0;
+            if (_contractsBanner != null)
+            {
+                _contractsBanner.SetActive(showContractsBanner);
+                if (showContractsBanner)
+                {
+                    var ctRt = _contractsBanner.GetComponent<RectTransform>();
+                    if (ctRt != null)
+                    {
+                        ctRt.anchoredPosition = new Vector2(0f, -topContentBottomY - 8f);
+                        ctRt.sizeDelta = new Vector2(0f, 38f);
+                    }
+                    topContentBottomY += 46f;
+                    UIThemeConfig.SetDualText(_contractsBannerLabel, LocalizationService.Format("result_contracts_completed_banner", completedContractsCount));
                 }
             }
 

@@ -7,9 +7,9 @@
         false,
         false
     ],
-    "idSave": 3844,
+    "idSave": 3866,
     "schemaVersion": 1,
-    "scrapBalance": 1081,
+    "scrapBalance": 1113,
     "droneShards": 682,
     "metaUpgradeIds": [
         "meta_armor_hull",
@@ -76,6 +76,20 @@
         "level_1_industrial_outpost",
         "level_2_crimson_wasteland"
     ],
+    "maxClearedThreatPerLevel": [
+        1,
+        1,
+        0,
+        0,
+        0
+    ],
+    "selectedThreatPerLevel": [
+        2,
+        1,
+        1,
+        1,
+        1
+    ],
     "seenDialogueIds": [
         "diag_hangar_welcome",
         "diag_level_1_intro",
@@ -84,19 +98,38 @@
         "diag_level_2_intro",
         "diag_level_3_intro",
         "diag_level_4_intro",
-        "diag_boss_4_victory"
+        "diag_boss_4_victory",
+        "diag_level_5_intro"
     ],
     "endlessModeUnlocked": true,
     "tutorialCompleted": true,
     "hasCompletedIntroDialogue": true,
+    "hasSeenCampaignEpilogue": false,
+    "dailyContractsUtcDate": "2026-12-25",
+    "dailyContractIds": [
+        7,
+        1,
+        10
+    ],
+    "dailyContractProgress": [
+        52,
+        62,
+        0
+    ],
+    "dailyContractClaimed": [
+        false,
+        false,
+        false
+    ],
+    "dailyContractBonusChestClaimed": false,
     "shownFeatureUnlockMask": 108,
     "completedChallengeIds": [],
     "claimedChallengeRewardIds": [],
     "hasVisitedChallengesScreen": true,
-    "totalEnemiesKilled": 7274,
+    "totalEnemiesKilled": 7336,
     "totalBossesKilled": 18,
-    "totalDecorDestroyed": 698,
-    "totalScrapCollected": 15708,
+    "totalDecorDestroyed": 705,
+    "totalScrapCollected": 15740,
     "bestEndlessSeconds": 619,
     "totalMissionVictories": 4,
     "achievementIds": [
@@ -198,7 +231,7 @@
     "bestSurvivalTime": 1203.3499755859375,
     "bestKills": 1603,
     "bestRunLevel": 52,
-    "manualLanguageCode": "ru",
+    "manualLanguageCode": "tr",
     "masterVolume": 1.0,
     "musicVolume": 0.0,
     "sfxVolume": 0.15000000596046449,

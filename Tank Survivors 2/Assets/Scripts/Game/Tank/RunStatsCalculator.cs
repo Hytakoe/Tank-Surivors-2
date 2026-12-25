@@ -42,7 +42,8 @@ namespace Game.Tank
             float pulseDefuseFireRateBonus = 0f,
             float mechanicFireRateBonus = 0f,
             float killStreakFireRateBonus = 0f,
-            BuildSynergyBonuses synergyBonuses = default)
+            BuildSynergyBonuses synergyBonuses = default,
+            float threatScrapMult = 1f)
         {
             Array.Clear(_flat, 0, StatCount);
             Array.Clear(_percent, 0, StatCount);
@@ -199,6 +200,10 @@ namespace Game.Tank
             if (hasDoubleScrapIap)
             {
                 _final[(int)StatType.ScrapGain] *= 2f;
+            }
+            if (threatScrapMult > 0f && !Mathf.Approximately(threatScrapMult, 1f))
+            {
+                _final[(int)StatType.ScrapGain] *= threatScrapMult;
             }
 
             // 7.5 Постоянные пассивные бонусы от пройденных испытаний

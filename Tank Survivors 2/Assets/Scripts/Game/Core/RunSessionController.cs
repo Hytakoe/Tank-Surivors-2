@@ -105,6 +105,7 @@ namespace Game.Core
         public AchievementService Achievements { get; private set; }
         public SkinLoadoutService Skins { get; private set; }
         public DailyRewardService DailyRewards { get; private set; }
+        public DailyContractService DailyContracts { get; private set; }
         public YandexShopService YandexShop { get; private set; }
         public TestDriveService TestDrive { get; private set; }
         public DialogueDirector Dialogues { get; private set; }
@@ -175,6 +176,9 @@ namespace Game.Core
         public bool LastRunVictory { get; private set; }
         public bool DroneParticipatedThisRun { get; private set; }
         public DroneData RunActiveDroneData { get; private set; }
+        public int ActiveRunThreatLevel { get; private set; } = 1;
+        public const int CampaignEpilogueScrapReward = 2000;
+        public const int CampaignEpilogueShardsReward = 25;
 
         // Состояние активного испытания (сбрасывается при выходе/обычном запуске)
         public bool HasActiveChallenge => _hasActiveChallenge;
@@ -240,6 +244,8 @@ namespace Game.Core
         private SpecialChallengeDefinition _activeChallengeDef;
         private LevelConfigData _activeChallengeLevelOverride;
         private LevelConfigData _currentRunLevel;
+        private ThreatLevelModifiers _activeRunThreatMods = LevelProgressionService.GetThreatModifiers(1);
+        private bool _pendingCampaignEpilogue;
         private string _lastRunChallengeId;
         private int _runGenerationId;
         private int _endlessBossKillsThisRun;
@@ -323,6 +329,9 @@ namespace Game.Core
             Drones?.SyncFromSaves(saveIfChanged: true);
             boot.EnsureSkillTreeServiceInitialized(catalog);
             SkillTree?.SyncFromSaves(saveIfChanged: true);
+            LevelProgression.EnsureThreatProgressMigrated(saveIfChanged: true);
+            DailyContracts ??= new DailyContractService(boot.Platform, HangarUpgrades, FeatureUnlocks, SkillTree, Drones);
+            DailyContracts.EnsureDailyContractsCurrent(saveIfChanged: true);
             TestDrive ??= new TestDriveService(catalog, boot.Platform, Skins, Drones, SkillTree, FeatureUnlocks);
             Skins.RefreshFromSaves();
             if (boot.YandexPlatform != null)
@@ -441,15 +450,15 @@ namespace Game.Core
 
             if (catalog != null && catalog.firstHangarDialogue != null)
             {
-                bool playedFirst = Dialogues.TryPlaySequence(catalog.firstHangarDialogue, true, TryStartDroneHangarTutorialIfNeeded);
+                bool playedFirst = Dialogues.TryPlaySequence(catalog.firstHangarDialogue, true, TryStartHangarPostDialogueChain);
                 if (!playedFirst)
                 {
-                    TryStartDroneHangarTutorialIfNeeded();
+                    TryStartHangarPostDialogueChain();
                 }
             }
             else
             {
-                TryStartDroneHangarTutorialIfNeeded();
+                TryStartHangarPostDialogueChain();
             }
         }
 
@@ -622,6 +631,9 @@ namespace Game.Core
                 _lastRunChallengeId = null;
             }
             Waves.ResetChallengeModifiers();
+            Waves.ResetThreatModifiers();
+            ActiveRunThreatLevel = 1;
+            _activeRunThreatMods = LevelProgressionService.GetThreatModifiers(1);
             PlayerHealth?.SetHealingDisabled(false);
         }
 
@@ -640,10 +652,24 @@ namespace Game.Core
 
             // Всегда сбрасываем боевые модификаторы перед новым забегом (исключает утечку правил между режимами)
             Waves.ResetChallengeModifiers();
+            Waves.ResetThreatModifiers();
             PlayerHealth?.SetHealingDisabled(false);
             ActiveChallengeBossKills = 0;
             LastRunCompletedChallengeId = null;
             LastRunChallengeNewlyCompleted = false;
+
+            // Для Endless и Особых испытаний всегда принудительно ThreatLevel = 1
+            if (_hasActiveChallenge || isEndlessRun || lvl.isEndlessMode)
+            {
+                ActiveRunThreatLevel = 1;
+            }
+            else
+            {
+                ActiveRunThreatLevel = LevelProgression.GetSelectedThreatForLevel(lvl.levelIndex);
+            }
+            _activeRunThreatMods = LevelProgressionService.GetThreatModifiers(ActiveRunThreatLevel);
+            Waves.SetThreatModifiers(_activeRunThreatMods.EnemyHpMult, _activeRunThreatMods.EnemyDamageMult, _activeRunThreatMods.EnemySpeedMult);
+            DailyContracts?.BeginRun();
 
             if (_hasActiveChallenge)
             {
@@ -920,6 +946,7 @@ namespace Game.Core
             void GoHangar()
             {
                 Achievements?.FlushCombatCounters(saveIfDirty: true);
+                DailyContracts?.FlushRunProgress(RunTime, GetRunDroneDamage(), isRunEnd: false, saveImmediately: true);
                 CleanupRunEntities();
                 TestDrive?.RollNewOfferForHangarVisit();
                 if (hangarPodium != null)
@@ -930,7 +957,7 @@ namespace Game.Core
                 if (cameraRig != null) cameraRig.SetHangarMode(true);
                 boot.SetAppState(AppState.HangarHub);
                 Drones?.SyncFromSaves(saveIfChanged: true);
-                TryStartDroneHangarTutorialIfNeeded();
+                TryStartHangarPostDialogueChain();
             }
 
             if (withInterstitialPause)
@@ -1233,6 +1260,7 @@ namespace Game.Core
             KillStreakTimer = KillStreakDecaySeconds;
 
             int tier = ResolveKillStreakTier(CurrentKillStreak);
+            DailyContracts?.RecordKillStreak(CurrentKillStreak);
             if (tier != _lastKillStreakTier)
             {
                 _lastKillStreakTier = tier;
@@ -1268,6 +1296,10 @@ namespace Game.Core
             }
             Synergies.Evaluate(h, t, w, d, notifyChanges);
             ActiveSynergyBonuses = Synergies.Bonuses;
+            if (Synergies.ActiveCount > 0)
+            {
+                DailyContracts?.RecordSynergyActivated();
+            }
             HullAbility?.SetCooldownMultiplier(1f - ActiveSynergyBonuses.HullAbilityCooldownReductionPct);
         }
 
@@ -1301,7 +1333,8 @@ namespace Game.Core
                 Mythic != null ? Mythic.PulseDefuseFireRateBonus : 0f,
                 RunMechanics != null ? RunMechanics.KillAdrenalineFireRateBonus : 0f,
                 GetKillStreakFireRateBonus(),
-                Synergies.Bonuses);
+                Synergies.Bonuses,
+                _activeRunThreatMods.ScrapMult);
 
             PlayerHealth?.SyncMaxHpAndArmor(Stats.Get(StatType.MaxHp), Stats.Get(StatType.Armor));
         }
@@ -1725,6 +1758,14 @@ namespace Game.Core
             int baseKillScore = Mathf.RoundToInt(10 + data.xpReward * 5f + (data.isMiniBoss ? 250f : 0f));
             Score += Mathf.RoundToInt(baseKillScore * GetKillStreakScoreMultiplier());
             Achievements?.NotifyEnemyKilled();
+            if (DailyContracts != null)
+            {
+                TankWeaponData curWep = TankAssembler != null ? TankAssembler.WeaponData : null;
+                bool isExpWeapon = curWep != null && (curWep.branch == PartBranch.Laser || curWep.branch == PartBranch.Plasma || curWep.branch == PartBranch.Rocket);
+                HullLocomotionType curLoco = TankAssembler != null ? TankAssembler.CurrentLocomotionType : HullLocomotionType.Tracked;
+                bool isWalkerOrHover = curLoco == HullLocomotionType.Walker || curLoco == HullLocomotionType.Hover;
+                DailyContracts.RecordEnemyKill(data != null && data.isMiniBoss, isExpWeapon, isWalkerOrHover);
+            }
             RunMechanics?.NotifyEnemyKilled(pos);
 
             if (data != null && data.isMiniBoss)
@@ -1878,6 +1919,7 @@ namespace Game.Core
             RegisterKillForStreak();
             FeatureUnlocks?.NotifyFirstBossOrMiniBossDefeated();
             Achievements?.NotifyBossKilled();
+            DailyContracts?.RecordFinalBossKill();
             RunMechanics?.NotifyEnemyKilled(deathPos);
 
             if (Waves.IsEndlessMode)
@@ -1944,7 +1986,11 @@ namespace Game.Core
                 bonusScrap += Mathf.RoundToInt(lvl.completionScrapReward * Stats.Get(StatType.ScrapGain));
                 if (!_hasActiveChallenge)
                 {
-                    LevelProgression.MarkLevelCompleted(lvl);
+                    LevelProgression.MarkLevelCompleted(lvl, ActiveRunThreatLevel);
+                    if (!lvl.isEndlessMode && lvl.levelIndex == 4 && YG2.saves != null && !YG2.saves.hasSeenCampaignEpilogue)
+                    {
+                        _pendingCampaignEpilogue = true;
+                    }
                 }
             }
 
@@ -1966,6 +2012,7 @@ namespace Game.Core
             }
             RecordRunCompletedIfNeeded();
             ClearAppliedTestDriveIfNeeded();
+            DailyContracts?.FlushRunProgress(RunTime, GetRunDroneDamage(), isRunEnd: true, saveImmediately: false);
             SaveRunRecords();
 
             LastRunVictory = true;
@@ -2023,6 +2070,7 @@ namespace Game.Core
 
             RecordRunCompletedIfNeeded();
             ClearAppliedTestDriveIfNeeded();
+            DailyContracts?.FlushRunProgress(RunTime, GetRunDroneDamage(), isRunEnd: true, saveImmediately: false);
             SaveRunRecords();
             LastRunVictory = true;
             GameBootstrapper.Instance.SetAppState(AppState.VictoryResult);
@@ -2057,6 +2105,7 @@ namespace Game.Core
             PlayerHealth?.SetHealingDisabled(false);
             RecordRunCompletedIfNeeded();
             ClearAppliedTestDriveIfNeeded();
+            DailyContracts?.FlushRunProgress(RunTime, GetRunDroneDamage(), isRunEnd: true, saveImmediately: false);
             SaveRunRecords();
             LastRunVictory = false;
             GameBootstrapper.Instance.SetAppState(AppState.DefeatResult);
@@ -2104,6 +2153,7 @@ namespace Game.Core
                 GrantDefeatConsolationIfEligible();
                 RecordRunCompletedIfNeeded();
                 ClearAppliedTestDriveIfNeeded();
+                DailyContracts?.FlushRunProgress(RunTime, GetRunDroneDamage(), isRunEnd: true, saveImmediately: false);
                 SaveRunRecords();
                 Waves.ResetAllBossesAndTimers();
                 Waves.ResetChallengeModifiers();
@@ -2138,6 +2188,7 @@ namespace Game.Core
             GrantDefeatConsolationIfEligible();
             RecordRunCompletedIfNeeded();
             ClearAppliedTestDriveIfNeeded();
+            DailyContracts?.FlushRunProgress(RunTime, GetRunDroneDamage(), isRunEnd: true, saveImmediately: false);
             SaveRunRecords();
             Waves.ResetAllBossesAndTimers();
             Waves.ResetChallengeModifiers();
@@ -2732,7 +2783,8 @@ namespace Game.Core
         {
             SkillTreeService tree = SkillTree;
             float highMult = tree != null ? tree.GetHighRarityWeightMultiplier(partId) : 1f;
-            if (highMult <= 1.0001f)
+            float threatCrateMult = 1f + _activeRunThreatMods.HighRarityCrateBonus;
+            if (highMult <= 1.0001f && threatCrateMult <= 1.0001f)
             {
                 return RollRarity(guaranteedHigh);
             }
@@ -2740,10 +2792,10 @@ namespace Game.Core
             if (guaranteedHigh)
             {
                 // На гарантированно высоком дропе (босс/мини-босс) бонус повышает веса Legendary и Mythic без 100% гарантии Mythic.
-                float legMult = 1f + (highMult - 1f) * 0.5f;
+                float legMult = (1f + (highMult - 1f) * 0.5f) * threatCrateMult;
                 float wE = 0.55f;
                 float wL = 0.29f * legMult;
-                float wM = 0.16f * highMult;
+                float wM = 0.16f * highMult * threatCrateMult;
                 float total = wE + wL + wM;
                 float roll = Random.value * total;
                 if (roll < wM) return Rarity.Mythic;
@@ -2759,9 +2811,9 @@ namespace Game.Core
             float bU = 0.28f;
             float bC = 0.26f;
 
-            float boostM = bM * highMult;
-            float boostL = bL * highMult;
-            float boostE = bE * highMult;
+            float boostM = bM * highMult * threatCrateMult;
+            float boostL = bL * highMult * threatCrateMult;
+            float boostE = bE * highMult * threatCrateMult;
             float boostR = bR * highMult;
             float sum = bC + bU + boostR + boostE + boostL + boostM;
 
@@ -2915,6 +2967,8 @@ namespace Game.Core
         private void HandleSdkDataUpdated()
         {
             FeatureUnlocks?.RefreshFromSaves();
+            LevelProgression?.EnsureThreatProgressMigrated(saveIfChanged: false);
+            DailyContracts?.EnsureDailyContractsCurrent(saveIfChanged: false);
             Drones?.SyncFromSaves(saveIfChanged: false);
             SkillTree?.SyncFromSaves(saveIfChanged: false);
             SpecialChallenges?.RefreshFromSaves();
@@ -2925,11 +2979,16 @@ namespace Game.Core
             EventBus.Publish(new ChallengeStateChangedEvent());
             EventBus.Publish(new AchievementStateChangedEvent());
             EventBus.Publish(new SkillTreeStateChangedEvent());
+            EventBus.Publish(new DailyContractStateChangedEvent());
         }
 
         private void OnApplicationPause(bool paused)
         {
-            if (paused) Achievements?.FlushCombatCounters(saveIfDirty: true);
+            if (paused)
+            {
+                Achievements?.FlushCombatCounters(saveIfDirty: true);
+                DailyContracts?.FlushRunProgress(RunTime, GetRunDroneDamage(), isRunEnd: false, saveImmediately: true);
+            }
         }
 
         private void OnDestroy()
@@ -3044,7 +3103,12 @@ namespace Game.Core
 
             LevelConfigData lvl = _currentRunLevel != null ? _currentRunLevel : LevelProgression?.GetSelectedLevel();
             int levelIndex = lvl != null ? Mathf.Clamp(lvl.levelIndex, 0, 4) : 0;
-            return 1.0f + 0.2f * levelIndex;
+            return (1.0f + 0.2f * levelIndex) * _activeRunThreatMods.ShardsMult;
+        }
+
+        private float GetRunDroneDamage()
+        {
+            return DamageStats != null ? DamageStats.Get(DamageSourceCategory.Drone) : 0f;
         }
 
         private void GrantDefeatConsolationIfEligible()
@@ -3202,6 +3266,7 @@ namespace Game.Core
 
         private void HandleDropZoneCompleted(Vector3 pos, bool isEpicPlus)
         {
+            DailyContracts?.RecordDynamicEventCompleted();
             int scrapTotal = Random.Range(25, 46);
             SpawnScrapBurst(pos, scrapTotal, 4);
 
@@ -3224,6 +3289,7 @@ namespace Game.Core
 
         private void HandleLootCourierKilled(Vector3 pos)
         {
+            DailyContracts?.RecordDynamicEventCompleted();
             int scrapTotal = Random.Range(40, 81);
             SpawnScrapBurst(pos, scrapTotal, 6);
 
@@ -3254,6 +3320,7 @@ namespace Game.Core
 
         private void HandleOverloadCompleted(Vector3 pos)
         {
+            DailyContracts?.RecordDynamicEventCompleted();
             int scrapTotal = Random.Range(40, 71);
             SpawnScrapBurst(pos, scrapTotal, 5);
 
@@ -3337,7 +3404,7 @@ namespace Game.Core
                 {
                     string chosenArch = unlockedArchs[Random.Range(0, unlockedArchs.Count)];
                     float highMult = tree.GetHighRarityWeightMultiplier(chosenArch);
-                    Rarity rolledRarity = RollRarityFromFloor(minRarity, boostLegendary, highMult);
+                    Rarity rolledRarity = RollRarityFromFloor(minRarity, boostLegendary, highMult, _activeRunThreatMods.HighRarityCrateBonus);
                     if (rolledRarity > maxAllowed) rolledRarity = maxAllowed;
 
                     TankPartData exact = tree.GetExactPartForRarity(chosenArch, rolledRarity);
@@ -3368,13 +3435,14 @@ namespace Game.Core
             return RollPartForDrop(minRarity >= Rarity.Epic);
         }
 
-        private static Rarity RollRarityFromFloor(Rarity minRarity, bool boostLegendary, float highMult)
+        private static Rarity RollRarityFromFloor(Rarity minRarity, bool boostLegendary, float highMult, float threatCrateBonus = 0f)
         {
-            float mBoost = Mathf.Max(1f, highMult);
-            float lBoost = 1f + (mBoost - 1f) * 0.55f;
+            float mBoost = Mathf.Max(1f, highMult) * (1f + Mathf.Max(0f, threatCrateBonus));
+            float lBoost = (1f + (Mathf.Max(1f, highMult) - 1f) * 0.55f) * (1f + Mathf.Max(0f, threatCrateBonus));
+            float eBoost = 1f + Mathf.Max(0f, threatCrateBonus);
 
             float wR = minRarity <= Rarity.Rare ? 58f : 0f;
-            float wE = minRarity <= Rarity.Epic ? (boostLegendary ? 38f : (minRarity == Rarity.Rare ? 30f : 55f)) : 0f;
+            float wE = minRarity <= Rarity.Epic ? (boostLegendary ? 38f : (minRarity == Rarity.Rare ? 30f : 55f)) * eBoost : 0f;
             float wL = (boostLegendary ? 44f : (minRarity == Rarity.Rare ? 10f : 31f)) * lBoost;
             float wM = (boostLegendary ? 18f : (minRarity == Rarity.Rare ? 2f : 14f)) * mBoost;
 
@@ -3386,6 +3454,56 @@ namespace Game.Core
             r -= wL;
             if (r < wE) return Rarity.Epic;
             return Rarity.Rare;
+        }
+
+        private void TryStartHangarPostDialogueChain()
+        {
+            if (TryStartCampaignEpilogueIfNeeded(TryStartDroneHangarTutorialIfNeeded))
+            {
+                return;
+            }
+            TryStartDroneHangarTutorialIfNeeded();
+        }
+
+        public bool TryStartCampaignEpilogueIfNeeded(System.Action onCompleted = null)
+        {
+            var boot = GameBootstrapper.Instance;
+            if (boot == null || boot.CurrentState != AppState.HangarHub)
+            {
+                onCompleted?.Invoke();
+                return false;
+            }
+            if (Dialogues == null || Dialogues.IsPlaying)
+            {
+                onCompleted?.Invoke();
+                return false;
+            }
+            if (YG2.saves == null || YG2.saves.hasSeenCampaignEpilogue)
+            {
+                onCompleted?.Invoke();
+                return false;
+            }
+
+            bool clearedMission5 = _pendingCampaignEpilogue || (FeatureUnlocks != null && FeatureUnlocks.IsStoryMissionCompleted(5));
+            if (!clearedMission5)
+            {
+                onCompleted?.Invoke();
+                return false;
+            }
+
+            _pendingCampaignEpilogue = false;
+            return Dialogues.TryPlayCampaignEpilogueDialogue(
+                onBeforePlayGranted: () =>
+                {
+                    HangarUpgrades?.AddScrap(CampaignEpilogueScrapReward, saveImmediately: false);
+                    HangarUpgrades?.AddDroneShards(CampaignEpilogueShardsReward, saveImmediately: false);
+                    EventBus.Publish(new ToastEvent
+                    {
+                        Message = LocalizationService.T("toast_campaign_epilogue_reward"),
+                        AccentColor = new Color(0.984f, 0.749f, 0.141f, 1f)
+                    });
+                },
+                onCompleted: onCompleted);
         }
 
         private void TryStartDroneHangarTutorialIfNeeded()

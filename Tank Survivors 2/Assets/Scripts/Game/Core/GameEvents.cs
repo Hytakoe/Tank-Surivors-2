@@ -226,4 +226,14 @@ namespace Game.Core
     public struct TestDriveStateChangedEvent
     {
     }
+
+    public struct DailyContractStateChangedEvent
+    {
+    }
+
+    public struct ThreatLevelChangedEvent
+    {
+        public int LevelIndex;
+        public int ThreatLevel;
+    }
 }

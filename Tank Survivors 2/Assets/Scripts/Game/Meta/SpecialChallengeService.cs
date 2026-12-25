@@ -175,7 +175,7 @@ namespace Game.Meta
                 targetLevelLabelKey: "ch_target_mission_1",
                 isEndlessTarget: false,
                 targetStoryLevelIndex: 0,
-                preferredLevelId: null,
+                preferredLevelId: "level_1_industrial_outpost",
                 playerMaxHpMult: 0.50f,
                 playerDamageMult: 1.40f,
                 disableHealing: false,
@@ -193,41 +193,15 @@ namespace Game.Meta
                 rewardDroneShards: 10),
 
             new SpecialChallengeDefinition(
-                id: IdNoRepairs,
-                titleKey: "ch_no_repairs_title",
-                conditionKey: "ch_no_repairs_cond",
-                hudLabelKey: "ch_no_repairs_hud",
-                rewardDescKey: "ch_no_repairs_reward",
-                targetLevelLabelKey: "ch_target_mission_1",
-                isEndlessTarget: false,
-                targetStoryLevelIndex: 0,
-                preferredLevelId: null,
-                playerMaxHpMult: 1f,
-                playerDamageMult: 1f,
-                disableHealing: true,
-                enemyHpMult: 1f,
-                enemyDamageMult: 1f,
-                enemySpeedMult: 1f,
-                enemyAttackRateMult: 1f,
-                bossTimerMult: 1f,
-                hasMaxPartRarityLimit: false,
-                maxPartRarity: Rarity.Mythic,
-                targetBossKills: 0,
-                passiveBonusType: ChallengePassiveBonusType.MaxHpPct,
-                passiveBonusValue: 0.25f,
-                rewardScrap: 350,
-                rewardDroneShards: 15),
-
-            new SpecialChallengeDefinition(
                 id: IdOverdrive,
                 titleKey: "ch_overdrive_title",
                 conditionKey: "ch_overdrive_cond",
                 hudLabelKey: "ch_overdrive_hud",
                 rewardDescKey: "ch_overdrive_reward",
-                targetLevelLabelKey: "ch_target_mission_1",
+                targetLevelLabelKey: "ch_target_mission_2",
                 isEndlessTarget: false,
-                targetStoryLevelIndex: 0,
-                preferredLevelId: null,
+                targetStoryLevelIndex: 1,
+                preferredLevelId: "level_2_crimson_wasteland",
                 playerMaxHpMult: 1f,
                 playerDamageMult: 1f,
                 disableHealing: false,
@@ -245,15 +219,41 @@ namespace Game.Meta
                 rewardDroneShards: 20),
 
             new SpecialChallengeDefinition(
+                id: IdNoRepairs,
+                titleKey: "ch_no_repairs_title",
+                conditionKey: "ch_no_repairs_cond",
+                hudLabelKey: "ch_no_repairs_hud",
+                rewardDescKey: "ch_no_repairs_reward",
+                targetLevelLabelKey: "ch_target_mission_3",
+                isEndlessTarget: false,
+                targetStoryLevelIndex: 2,
+                preferredLevelId: "level_3_arctic_base",
+                playerMaxHpMult: 1f,
+                playerDamageMult: 1f,
+                disableHealing: true,
+                enemyHpMult: 1f,
+                enemyDamageMult: 1f,
+                enemySpeedMult: 1f,
+                enemyAttackRateMult: 1f,
+                bossTimerMult: 1f,
+                hasMaxPartRarityLimit: false,
+                maxPartRarity: Rarity.Mythic,
+                targetBossKills: 0,
+                passiveBonusType: ChallengePassiveBonusType.MaxHpPct,
+                passiveBonusValue: 0.25f,
+                rewardScrap: 350,
+                rewardDroneShards: 15),
+
+            new SpecialChallengeDefinition(
                 id: IdStockTank,
                 titleKey: "ch_stock_tank_title",
                 conditionKey: "ch_stock_tank_cond",
                 hudLabelKey: "ch_stock_tank_hud",
                 rewardDescKey: "ch_stock_tank_reward",
-                targetLevelLabelKey: "ch_target_mission_1",
+                targetLevelLabelKey: "ch_target_mission_4",
                 isEndlessTarget: false,
-                targetStoryLevelIndex: 0,
-                preferredLevelId: null,
+                targetStoryLevelIndex: 3,
+                preferredLevelId: "level_4_alien_hivecore",
                 playerMaxHpMult: 1f,
                 playerDamageMult: 1f,
                 disableHealing: false,
@@ -276,10 +276,10 @@ namespace Game.Meta
                 conditionKey: "ch_titan_slayer_cond",
                 hudLabelKey: "ch_titan_slayer_hud",
                 rewardDescKey: "ch_titan_slayer_reward",
-                targetLevelLabelKey: "ch_target_endless_meadow",
-                isEndlessTarget: true,
-                targetStoryLevelIndex: -1,
-                preferredLevelId: "Endless_Meadow",
+                targetLevelLabelKey: "ch_target_mission_5",
+                isEndlessTarget: false,
+                targetStoryLevelIndex: 4,
+                preferredLevelId: "level_5_toxic_swamp",
                 playerMaxHpMult: 1f,
                 playerDamageMult: 1f,
                 disableHealing: false,
@@ -290,7 +290,7 @@ namespace Game.Meta
                 bossTimerMult: 1f,
                 hasMaxPartRarityLimit: false,
                 maxPartRarity: Rarity.Mythic,
-                targetBossKills: 2,
+                targetBossKills: 0,
                 passiveBonusType: ChallengePassiveBonusType.MagnetRadiusPct,
                 passiveBonusValue: 0.20f,
                 rewardScrap: 1000,
@@ -514,26 +514,26 @@ namespace Game.Meta
         }
 
         /// <summary>
-        /// Находит подходящий LevelConfigData для испытания (1-я локация для сюжетных испытаний, Endless_Meadow для «Охотника на титанов»).
+        /// Находит подходящий LevelConfigData для испытания (по preferredLevelId или сюжетному индексу 0..4).
         /// </summary>
         public LevelConfigData FindTargetLevel(in SpecialChallengeDefinition def)
         {
             if (_catalog == null || _catalog.levels == null || _catalog.levels.Count == 0) return null;
 
-            if (def.IsEndlessTarget)
+            if (!string.IsNullOrEmpty(def.PreferredLevelId))
             {
-                if (!string.IsNullOrEmpty(def.PreferredLevelId))
+                for (int i = 0; i < _catalog.levels.Count; i++)
                 {
-                    for (int i = 0; i < _catalog.levels.Count; i++)
+                    LevelConfigData lvl = _catalog.levels[i];
+                    if (lvl != null && string.Equals(lvl.levelId, def.PreferredLevelId, StringComparison.OrdinalIgnoreCase))
                     {
-                        LevelConfigData lvl = _catalog.levels[i];
-                        if (lvl != null && string.Equals(lvl.levelId, def.PreferredLevelId, StringComparison.OrdinalIgnoreCase))
-                        {
-                            return lvl;
-                        }
+                        return lvl;
                     }
                 }
+            }
 
+            if (def.IsEndlessTarget)
+            {
                 for (int i = 0; i < _catalog.levels.Count; i++)
                 {
                     LevelConfigData lvl = _catalog.levels[i];

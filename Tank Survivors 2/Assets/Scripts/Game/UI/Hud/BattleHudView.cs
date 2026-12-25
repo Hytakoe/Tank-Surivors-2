@@ -90,6 +90,13 @@ namespace Game.UI.Hud
         private TMP_Text _challengeConditionText;
         private readonly char[] _challengeProgressChars = { '0', '/', '2' };
 
+        // Микро-бейдж Уровня угрозы II / III рядом с таймером
+        private GameObject _threatBadgeRoot;
+        private RectTransform _threatBadgeRt;
+        private BeveledBorder _threatBadgeBorder;
+        private Image _threatBadgeBg;
+        private TMP_Text _threatBadgeLabel;
+
         // Компактный ряд бейджей активных синергий сборки и ненавязчивый тост на 2.5с
         private const int MaxSynergyPills = (int)BuildSynergyId.Count;
         private RectTransform _synergyRowRt;
@@ -235,6 +242,25 @@ namespace Game.UI.Hud
             _killsScoreText.rectTransform.anchorMax = new Vector2(1f, 0.48f);
             _killsScoreText.rectTransform.offsetMin = new Vector2(12f, 4f);
             _killsScoreText.rectTransform.offsetMax = new Vector2(-12f, 0f);
+
+            // 4b. Микро-бейдж Уровня угрозы II / III рядом с таймером
+            var threatPill = UIThemeConfig.CreatePanel(transform, "ThreatLevelMicroBadge", UIThemeConfig.HudPillBg, UIThemeConfig.ActionAmber, false, true);
+            threatPill.raycastTarget = false;
+            _threatBadgeRoot = threatPill.gameObject;
+            _threatBadgeBg = threatPill;
+            _threatBadgeBorder = threatPill.GetComponent<BeveledBorder>();
+            _threatBadgeRt = threatPill.rectTransform;
+            _threatBadgeRt.anchorMin = new Vector2(0.5f, 1f);
+            _threatBadgeRt.anchorMax = new Vector2(0.5f, 1f);
+            _threatBadgeRt.pivot = new Vector2(1f, 1f);
+            _threatBadgeRt.anchoredPosition = new Vector2(-190f, -28f);
+            _threatBadgeRt.sizeDelta = new Vector2(126f, 34f);
+
+            _threatBadgeLabel = UIThemeConfig.CreateText(_threatBadgeRt, "ThreatLabel", "", UITypography.Caption, UIThemeConfig.ActionAmber, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _threatBadgeLabel.raycastTarget = false;
+            _threatBadgeLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            UIThemeConfig.StretchFull(_threatBadgeLabel.rectTransform, 8f, 2f, 8f, 2f);
+            _threatBadgeRoot.SetActive(false);
 
             // 5. Полоса Финального босса под капсулой таймера
             var bossPanel = UIThemeConfig.CreatePanel(transform, "BossHealthBar", UIThemeConfig.SurfaceDark, UIThemeConfig.DangerRed, false);
@@ -421,6 +447,7 @@ namespace Game.UI.Hud
             RefreshSynergyPills();
             RefreshHullAbilityVisual(forceRefresh: true);
             RefreshChallengeBadge();
+            RefreshThreatBadge();
             RefreshTutorialHintVisibility();
         }
 
@@ -455,6 +482,26 @@ namespace Game.UI.Hud
             {
                 _topCenterRt.anchoredPosition = new Vector2(0f, -28f);
                 _topCenterRt.sizeDelta = new Vector2(isPortrait ? 252f : 356f, isPortrait ? 66f : 70f);
+            }
+
+            if (_threatBadgeRt != null)
+            {
+                if (isPortrait)
+                {
+                    _threatBadgeRt.anchorMin = new Vector2(1f, 1f);
+                    _threatBadgeRt.anchorMax = new Vector2(1f, 1f);
+                    _threatBadgeRt.pivot = new Vector2(1f, 1f);
+                    _threatBadgeRt.anchoredPosition = new Vector2(-16f, -154f);
+                    _threatBadgeRt.sizeDelta = new Vector2(126f, 30f);
+                }
+                else
+                {
+                    _threatBadgeRt.anchorMin = new Vector2(0.5f, 1f);
+                    _threatBadgeRt.anchorMax = new Vector2(0.5f, 1f);
+                    _threatBadgeRt.pivot = new Vector2(1f, 1f);
+                    _threatBadgeRt.anchoredPosition = new Vector2(-190f, -28f);
+                    _threatBadgeRt.sizeDelta = new Vector2(126f, 34f);
+                }
             }
 
             if (_bossRt != null)
@@ -500,8 +547,29 @@ namespace Game.UI.Hud
             RefreshSynergyPills();
             RefreshHullAbilityVisual(forceRefresh: true);
             RefreshChallengeBadge();
+            RefreshThreatBadge();
             _midRunEventHud.RefreshLocalization();
             if (_tutHintActive) RefreshTutorialHintTexts();
+        }
+
+        private void RefreshThreatBadge()
+        {
+            if (_threatBadgeRoot == null) return;
+            var run = RunSessionController.Instance;
+            int threat = run != null ? run.ActiveRunThreatLevel : 1;
+            bool show = threat >= 2 && run != null && !run.HasActiveChallenge && (run.Waves == null || !run.Waves.IsEndlessMode);
+            _threatBadgeRoot.SetActive(show);
+            if (!show) return;
+
+            bool isExtreme = threat >= 3;
+            Color accent = isExtreme ? UIThemeConfig.DangerRed : UIThemeConfig.ActionAmber;
+            if (_threatBadgeBorder != null) _threatBadgeBorder.effectColor = accent;
+            if (_threatBadgeBg != null) _threatBadgeBg.color = new Color(accent.r * 0.22f, accent.g * 0.16f, accent.b * 0.12f, 0.92f);
+            if (_threatBadgeLabel != null)
+            {
+                _threatBadgeLabel.color = accent;
+                UIThemeConfig.SetDualText(_threatBadgeLabel, LocalizationService.T(isExtreme ? "hud_threat_3" : "hud_threat_2"));
+            }
         }
 
         private void OnChallengeProgressChanged(ChallengeProgressChangedEvent e)

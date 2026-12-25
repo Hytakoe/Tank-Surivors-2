@@ -65,10 +65,29 @@ namespace Game.Enemies
         private float _challengeEnemyAttackRateMult = 1f;
         private float _challengeBossTimerMult = 1f;
 
+        // Модификаторы Уровня угрозы I-III (применяются только в рантайме, ScriptableObject не мутируются)
+        private float _threatEnemyHpMult = 1f;
+        private float _threatEnemyDamageMult = 1f;
+        private float _threatEnemySpeedMult = 1f;
+
         // Временные модификаторы динамического события (Терминал перегрузки)
         private float _eventSpawnRateMult = 1f;
         private int _eventExtraMaxConcurrent;
         private float _eventEnemySpeedMult = 1f;
+
+        public void SetThreatModifiers(float enemyHpMult, float enemyDamageMult, float enemySpeedMult)
+        {
+            _threatEnemyHpMult = Mathf.Max(0.1f, enemyHpMult);
+            _threatEnemyDamageMult = Mathf.Max(0.1f, enemyDamageMult);
+            _threatEnemySpeedMult = Mathf.Max(0.1f, enemySpeedMult);
+        }
+
+        public void ResetThreatModifiers()
+        {
+            _threatEnemyHpMult = 1f;
+            _threatEnemyDamageMult = 1f;
+            _threatEnemySpeedMult = 1f;
+        }
 
         public void SetEventOverloadModifiers(float spawnRateMult, int extraMaxConcurrent, float enemySpeedMult)
         {
@@ -461,8 +480,9 @@ namespace Game.Enemies
 
                 if (_eventExtraMaxConcurrent > 0)
                 {
-                    maxConcurrent = Mathf.Min(WebGLHardEnemyCap, maxConcurrent + _eventExtraMaxConcurrent);
+                    maxConcurrent = maxConcurrent + _eventExtraMaxConcurrent;
                 }
+                maxConcurrent = Mathf.Min(WebGLHardEnemyCap, maxConcurrent);
                 if (_eventSpawnRateMult > 1.001f)
                 {
                     spawnInterval = Mathf.Max(0.15f, spawnInterval / _eventSpawnRateMult);
@@ -493,8 +513,9 @@ namespace Game.Enemies
             {
                 WaveScheduleEntry wave = ResolveWave(runTime);
                 int maxConcurrent = _eventExtraMaxConcurrent > 0
-                    ? Mathf.Min(WebGLHardEnemyCap, wave.maxConcurrent + _eventExtraMaxConcurrent)
+                    ? wave.maxConcurrent + _eventExtraMaxConcurrent
                     : wave.maxConcurrent;
+                maxConcurrent = Mathf.Min(WebGLHardEnemyCap, Mathf.Max(1, maxConcurrent));
                 float spawnInterval = Mathf.Max(0.25f, wave.spawnInterval);
                 if (_eventSpawnRateMult > 1.001f)
                 {
@@ -663,13 +684,13 @@ namespace Game.Enemies
                 _grid,
                 _player,
                 archetype,
-                hpMult * _challengeEnemyHpMult,
-                dmgMult * _challengeEnemyDamageMult,
+                hpMult * _challengeEnemyHpMult * _threatEnemyHpMult,
+                dmgMult * _challengeEnemyDamageMult * _threatEnemyDamageMult,
                 _cachedOnEnemyKilled,
                 _cachedOnEnemyShot,
                 _cachedOnSpawnDeathBurst,
                 _obstacleMask,
-                speedMult * _challengeEnemySpeedMult,
+                speedMult * _challengeEnemySpeedMult * _threatEnemySpeedMult,
                 _combatPrefabs,
                 _challengeEnemyAttackRateMult);
 
@@ -779,10 +800,10 @@ namespace Game.Enemies
                 _shockwaveRingPrefab,
                 SpawnKamikazeMinionsForBoss,
                 SpawnHoverSkiffMinionsForBoss,
-                hpMultiplier * _challengeEnemyHpMult,
-                damageMultiplier * _challengeEnemyDamageMult,
+                hpMultiplier * _challengeEnemyHpMult * _threatEnemyHpMult,
+                damageMultiplier * _challengeEnemyDamageMult * _threatEnemyDamageMult,
                 isEndlessCyclicBoss,
-                _challengeEnemySpeedMult,
+                _challengeEnemySpeedMult * _threatEnemySpeedMult,
                 _challengeEnemyAttackRateMult,
                 _challengeBossTimerMult);
 

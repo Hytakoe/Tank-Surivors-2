@@ -82,6 +82,7 @@
 - `Game/UI/Hangar/AchievementsModalView.cs` — модальное окно достижений.
 - `Game/UI/Hangar/ChallengesModalView.cs` — модальное окно специальных испытаний.
 - `Game/UI/Hangar/DailyRewardsModalView.cs` — модальное окно ежедневных наград.
+- `Game/UI/Hangar/DailyContractsModalView.cs` — модальное окно ежедневных боевых контрактов (3 квеста/день UTC + бонусный сундук 3/3).
 - `Game/UI/Hangar/LeaderboardPreviewPanelView.cs` — панель Лидерборда 2.0 с 3D-превью сборки танка.
 - `Game/UI/Hangar/TitlePickerOverlayView.cs` — оверлей выбора титула игрока.
 - `Game/UI/Hangar/FeatureUnlockBannerView.cs` — процедурное модальное уведомление «Новая возможность открыта!» в ангаре.
@@ -101,6 +102,7 @@
 - `Game/Meta/AchievementCatalog.cs` — каталог достижений.
 - `Game/Meta/AchievementService.cs` — сервис отслеживания прогресса и выдачи наград за достижения.
 - `Game/Meta/DailyRewardService.cs` — сервис ежедневных наград.
+- `Game/Meta/DailyContractService.cs` — сервис ежедневных боевых контрактов (умный фильтр пула, Zero-Allocation учёт, бонусный сундук 3/3, хук для Пропуска Командира).
 - `Game/Meta/SkillTreeService.cs` — сервис дерева навыков (`SkillTree`) и их прокачки.
 - `Game/Meta/SpecialChallengeService.cs` — сервис специальных испытаний.
 - `Game/Meta/LeaderboardTankPreview3D.cs` — 3D-превью сборки танка для Лидерборда 2.0.

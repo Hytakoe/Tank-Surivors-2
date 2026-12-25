@@ -69,13 +69,23 @@ namespace YG
         public int runsCompleted = 0;
         public List<string> processedPurchaseTokens = new List<string>();
 
-        // Уровни (5 биомов) и диалоги
+        // Уровни (5 биомов), Уровни угрозы (I-III) и диалоги
         public int highestUnlockedLevelIndex = 0;
         public List<string> completedLevelIds = new List<string>();
+        public int[] maxClearedThreatPerLevel = new int[5];
+        public int[] selectedThreatPerLevel = new int[] { 1, 1, 1, 1, 1 };
         public List<string> seenDialogueIds = new List<string>();
         public bool endlessModeUnlocked = false;
         public bool tutorialCompleted = false;
         public bool hasCompletedIntroDialogue = false;
+        public bool hasSeenCampaignEpilogue = false;
+
+        // Ежедневные боевые контракты (3 квеста/день + бонусный сундук 3/3, UTC)
+        public string dailyContractsUtcDate = "";
+        public int[] dailyContractIds = new int[] { -1, -1, -1 };
+        public int[] dailyContractProgress = new int[3];
+        public bool[] dailyContractClaimed = new bool[3];
+        public bool dailyContractBonusChestClaimed = false;
 
         // Система разблокировки возможностей (FeatureUnlockService)
         public int shownFeatureUnlockMask = 0;

@@ -558,10 +558,11 @@ namespace Game.Core
             ["ch_progress_counter"] = new[] { "Пройдено: {0}/{1}", "Cleared: {0}/{1}", "Tamamlanan: {0}/{1}" },
             ["ch_passive_summary_empty"] = new[] { "Пройдите испытания, чтобы открыть постоянные бонусы", "Clear challenges to unlock permanent bonuses", "Kalıcı bonuslar için görevleri tamamla" },
             ["ch_passive_summary_prefix"] = new[] { "Бонусы: {0}", "Bonuses: {0}", "Bonuslar: {0}" },
-            ["ch_target_mission_1"] = new[] { "Миссия 1", "Mission 1", "Görev 1" },
-            ["ch_target_mission_2"] = new[] { "Миссия 2", "Mission 2", "Görev 2" },
-            ["ch_target_mission_3"] = new[] { "Миссия 3", "Mission 3", "Görev 3" },
-            ["ch_target_mission_4"] = new[] { "Миссия 4", "Mission 4", "Görev 4" },
+            ["ch_target_mission_1"] = new[] { "Промышленный аванпост", "Industrial Outpost", "Endüstriyel Karakol" },
+            ["ch_target_mission_2"] = new[] { "Багровые пустоши", "Crimson Wasteland", "Kızıl Çorak Topraklar" },
+            ["ch_target_mission_3"] = new[] { "Арктическая база", "Arctic Base", "Arktik Üssü" },
+            ["ch_target_mission_4"] = new[] { "Ядро улья", "Alien Hive Core", "Uzaylı Kovan Çekirdeği" },
+            ["ch_target_mission_5"] = new[] { "Токсичные болота", "Toxic Swamp", "Zehirli Bataklık" },
             ["ch_target_endless_meadow"] = new[] { "Бесконечный: Луг", "Endless: Meadow", "Sonsuz: Çayır" },
             ["ch_reward_line"] = new[] { "Награда: {0}  /  +{1} Лома  /  +{2} Осколков", "Reward: {0}  /  +{1} Scrap  /  +{2} Shards", "Ödül: {0}  /  +{1} Hurda  /  +{2} Parça" },
             ["ch_start_btn"] = new[] { "НАЧАТЬ", "START", "BAŞLA" },
@@ -593,8 +594,8 @@ namespace Game.Core
             ["ch_stock_tank_reward"] = new[] { "+20% к лому навсегда", "+20% permanent Scrap Gain", "+20% kalıcı Hurda" },
 
             ["ch_titan_slayer_title"] = new[] { "Охотник на титанов", "Titan Slayer", "Titan Avcısı" },
-            ["ch_titan_slayer_cond"] = new[] { "Победите 2 боссов за один забег. Враги усилены на +25%.", "Defeat 2 bosses in one run. Enemies +25% stronger.", "Tek turda 2 boss yen. Düşmanlar +25% daha güçlü." },
-            ["ch_titan_slayer_hud"] = new[] { "Боссы: 0/2", "Bosses: 0/2", "Boss: 0/2" },
+            ["ch_titan_slayer_cond"] = new[] { "Победите финального босса в Токсичных болотах. Враги усилены на +25%.", "Defeat the final boss in Toxic Swamp. Enemies +25% stronger.", "Zehirli Bataklıktaki son bossu yen. Düşmanlar +25% daha güçlü." },
+            ["ch_titan_slayer_hud"] = new[] { "Враги +25% HP/Урон", "Foes +25% HP/DMG", "Düşman +%25 HP/Hasar" },
             ["ch_titan_slayer_reward"] = new[] { "+20% к магниту сбора навсегда", "+20% permanent Magnet Radius", "+20% kalıcı Mıknatıs" },
 
             // Система достижений и званий (AchievementService)
@@ -1370,7 +1371,89 @@ namespace Game.Core
             ["test_drive_item_mythic"] = new[] { "Мифик-орудие: {0}", "Mythic Weapon: {0}", "Mitik Silah: {0}" },
             ["test_drive_item_drone"] = new[] { "Дрон {0} (Ур. {1})", "Drone {0} (Lv. {1})", "Dron {0} (Sv. {1})" },
             ["test_drive_item_skin_hull"] = new[] { "3D-скин «{0}» + Эпик-корпус", "3D Skin \"{0}\" + Epic Hull", "3D Kaplama \"{0}\" + Epik Gövde" },
-            ["toast_test_drive_activated"] = new[] { "Тест-драйв активирован на 1 бой: {0}!", "Test Drive active for 1 battle: {0}!", "Test Sürüşü 1 savaş için aktif: {0}!" }
+            ["toast_test_drive_activated"] = new[] { "Тест-драйв активирован на 1 бой: {0}!", "Test Drive active for 1 battle: {0}!", "Test Sürüşü 1 savaş için aktif: {0}!" },
+
+            // Ежедневные контракты (Этап 7, Чат 9)
+            ["daily_contracts_btn"] = new[] { "КОНТРАКТЫ", "CONTRACTS", "SÖZLEŞMELER" },
+            ["daily_contracts_title"] = new[] { "ЕЖЕДНЕВНЫЕ КОНТРАКТЫ", "DAILY CONTRACTS", "GÜNLÜK SÖZLEŞMELER" },
+            ["daily_contracts_subtitle"] = new[] { "Новые боевые задачи каждый день в 00:00 UTC", "New combat tasks daily at 00:00 UTC", "Her gün 00:00 UTC'de yeni savaş görevleri" },
+            ["daily_contracts_timer_prefix"] = new[] { "До обновления:", "Resets in:", "Yenilenme:" },
+            ["daily_contracts_claim_btn"] = new[] { "ЗАБРАТЬ", "CLAIM", "AL" },
+            ["daily_contracts_status_done"] = new[] { "ВЫПОЛНЕНО", "COMPLETED", "TAMAMLANDI" },
+            ["daily_contracts_status_active"] = new[] { "В ПРОЦЕССЕ", "IN PROGRESS", "DEVAM EDİYOR" },
+            ["daily_contracts_reward_pair"] = new[] { "+{0} Лома  /  +{1} Оск.", "+{0} Scrap  /  +{1} Shards", "+{0} Hurda  /  +{1} Parça" },
+            ["daily_contracts_reward_scrap_only"] = new[] { "+{0} Лома", "+{0} Scrap", "+{0} Hurda" },
+            ["daily_contracts_bonus_title"] = new[] { "БОНУСНЫЙ СУНДУК ДНЯ ({0}/3)", "DAILY BONUS CHEST ({0}/3)", "GÜNLÜK BONUS SANDIĞI ({0}/3)" },
+            ["daily_contracts_bonus_desc_shards"] = new[] { "Выполните все 3 контракта: +{0} Лома и +{1} Осколков", "Complete all 3 contracts: +{0} Scrap & +{1} Shards", "3 sözleşmeyi tamamla: +{0} Hurda ve +{1} Parça" },
+            ["daily_contracts_bonus_desc_scrap"] = new[] { "Выполните все 3 контракта: +{0} Лома", "Complete all 3 contracts: +{0} Scrap", "3 sözleşmeyi tamamla: +{0} Hurda" },
+            ["daily_contracts_bonus_claim_btn"] = new[] { "ОТКРЫТЬ СУНДУК", "CLAIM CHEST", "SANDIĞI AÇ" },
+            ["daily_contracts_bonus_claimed"] = new[] { "ПОЛУЧЕНО", "CLAIMED", "ALINDI" },
+            ["daily_contracts_bonus_locked"] = new[] { "ВЫПОЛНЕНО {0}/3", "DONE {0}/3", "{0}/3 HAZIR" },
+            ["daily_contracts_toast_claimed_shards"] = new[] { "Контракт выполнен: +{0} Лома и +{1} Осколков!", "Contract claimed: +{0} Scrap & +{1} Shards!", "Sözleşme ödülü: +{0} Hurda ve +{1} Parça!" },
+            ["daily_contracts_toast_claimed_scrap"] = new[] { "Контракт выполнен: +{0} Лома!", "Contract claimed: +{0} Scrap!", "Sözleşme ödülü: +{0} Hurda!" },
+            ["daily_contracts_toast_bonus_shards"] = new[] { "Бонусный сундук 3/3: +{0} Лома и +{1} Осколков!", "3/3 Bonus Chest: +{0} Scrap & +{1} Shards!", "3/3 Bonus Sandığı: +{0} Hurda ve +{1} Parça!" },
+            ["daily_contracts_toast_bonus_scrap"] = new[] { "Бонусный сундук 3/3: +{0} Лома!", "3/3 Bonus Chest: +{0} Scrap!", "3/3 Bonus Sandığı: +{0} Hurda!" },
+            ["result_contracts_completed_banner"] = new[] { "Выполнено контрактов: {0} (заберите в Ангаре)", "Contracts completed: {0} (claim in Hangar)", "Tamamlanan sözleşme: {0} (Hangarda al)" },
+
+            ["dc_kills_120_title"] = new[] { "Зачистка периметра", "Perimeter Sweep", "Çevre Temizliği" },
+            ["dc_kills_120_desc"] = new[] { "Уничтожить {0} врагов", "Destroy {0} enemies", "{0} düşman imha et" },
+            ["dc_kills_250_title"] = new[] { "Стальной шторм", "Steel Storm", "Çelik Fırtına" },
+            ["dc_kills_250_desc"] = new[] { "Уничтожить {0} врагов", "Destroy {0} enemies", "{0} düşman imha et" },
+            ["dc_miniboss_2_title"] = new[] { "Охота на офицеров", "Officer Hunt", "Subay Avı" },
+            ["dc_miniboss_2_desc"] = new[] { "Уничтожить {0} мини-боссов", "Defeat {0} mini-bosses", "{0} mini-boss yen" },
+            ["dc_finalboss_1_title"] = new[] { "Ликвидация флагмана", "Flagship Takedown", "Amiral İmhası" },
+            ["dc_finalboss_1_desc"] = new[] { "Победить {0} Финального Босса", "Defeat {0} Final Boss", "{0} Son Boss yen" },
+            ["dc_streak_25_title"] = new[] { "Непрерывный натиск", "Relentless Streak", "Kesintisiz Seri" },
+            ["dc_streak_25_desc"] = new[] { "Набить серию убийств {0}+ (Kill Streak)", "Reach a {0}+ Kill Streak", "{0}+ İmhaya (Seri) ulaş" },
+            ["dc_hull_ability_15_title"] = new[] { "Тактический манёвр", "Tactical Maneuver", "Taktik Manevra" },
+            ["dc_hull_ability_15_desc"] = new[] { "Применить способность корпуса (Space / Рывок) {0} раз", "Use hull tactical ability (Space / Dash) {0} times", "Gövde yeteneğini (Space / Atılım) {0} kez kullan" },
+            ["dc_events_2_title"] = new[] { "Полевой перехват", "Field Intercept", "Saha Müdahalesi" },
+            ["dc_events_2_desc"] = new[] { "Завершить {0} динамических события посреди забега", "Complete {0} mid-run dynamic events", "Savaş ortasında {0} dinamik etkinlik tamamla" },
+            ["dc_survive_10m_title"] = new[] { "Стойкость на рубеже", "Frontline Endurance", "Cephe Direnci" },
+            ["dc_survive_10m_desc"] = new[] { "Продержаться 10 минут ({0} сек) суммарно в бою", "Survive 10 minutes ({0} sec) total in combat", "Savaşta toplam 10 dakika ({0} sn) hayatta kal" },
+            ["dc_exp_weapon_80_title"] = new[] { "Экспериментальный калибр", "Experimental Caliber", "Deneysel Kalibre" },
+            ["dc_exp_weapon_80_desc"] = new[] { "Уничтожить {0} врагов с Лазером, Плазмой или Ракетами", "Destroy {0} enemies using Laser, Plasma or Rockets", "Lazer, Plazma veya Roket ile {0} düşman imha et" },
+            ["dc_walker_hover_100_title"] = new[] { "Испытание шасси", "Chassis Trial", "Şasi Testi" },
+            ["dc_walker_hover_100_desc"] = new[] { "Уничтожить {0} врагов на Шагоходе или Ховере", "Destroy {0} enemies piloting a Walker or Hover hull", "Yürüyen veya Hover gövdeyle {0} düşman imha et" },
+            ["dc_synergy_1_title"] = new[] { "Боевой резонанс", "Combat Resonance", "Savaş Rezonansı" },
+            ["dc_synergy_1_desc"] = new[] { "Активировать любую Синергию сборки (2/3 или 3/3) в бою", "Activate any Build Synergy (2/3 or 3/3) in combat", "Savaşta herhangi bir Sinerjiyi (2/3 veya 3/3) etkinleştir" },
+            ["dc_drone_dmg_15k_title"] = new[] { "Огневая поддержка", "Drone Firepower", "Dron Ateş Desteği" },
+            ["dc_drone_dmg_15k_desc"] = new[] { "Нанести {0} урона боевым дроном", "Deal {0} damage with a combat drone", "Savaş dronu ile {0} hasar ver" },
+
+            // Уровни угрозы I-III на 5 сюжетных биомах
+            ["threat_selector_title_1"] = new[] { "УГРОЗА: I  (Стандарт)", "THREAT: I  (Standard)", "TEHDİT: I  (Standart)" },
+            ["threat_selector_title_2"] = new[] { "УГРОЗА: II  (Высокая)", "THREAT: II  (High)", "TEHDİT: II  (Yüksek)" },
+            ["threat_selector_title_3"] = new[] { "УГРОЗА: III  (Экстрим)", "THREAT: III  (Extreme)", "TEHDİT: III  (Ekstrem)" },
+            ["threat_info_1"] = new[] { "Враги x1.0  |  Лом x1.0  /  Осколки x1.0", "Enemies x1.0  |  Scrap x1.0  /  Shards x1.0", "Düşman x1.0  |  Hurda x1.0  /  Parça x1.0" },
+            ["threat_info_1_unlock_hint"] = new[] { "Лом x1.0 / Осколки x1.0  |  Пройдите Угрозу I, чтобы открыть II", "Scrap x1.0 / Shards x1.0  |  Clear Threat I to unlock II", "Hurda x1.0 / Parça x1.0  |  II'yi açmak için Tehdit I'i geç" },
+            ["threat_info_2"] = new[] { "Лом x1.4  /  Осколки x1.4  /  Редкие ящики +15%  (Враги: HP x1.45, Урон x1.3)", "Scrap x1.4  /  Shards x1.4  /  Rare crates +15%  (Foes: HP x1.45, DMG x1.3)", "Hurda x1.4  /  Parça x1.4  /  Nadir sandık +%15  (Düşman: HP x1.45, Hasar x1.3)" },
+            ["threat_info_3"] = new[] { "Лом x1.85  /  Осколки x1.85  /  Редкие ящики +30%  (Враги: HP x2.1, Урон x1.7)", "Scrap x1.85  /  Shards x1.85  /  Rare crates +30%  (Foes: HP x2.1, DMG x1.7)", "Hurda x1.85  /  Parça x1.85  /  Nadir sandık +%30  (Düşman: HP x2.1, Hasar x1.7)" },
+            ["threat_lock_need_1"] = new[] { "Пройдите Угрозу I в этом секторе", "Complete Threat I in this sector", "Bu sektörde Tehdit I'i tamamla" },
+            ["threat_lock_need_2"] = new[] { "Пройдите Угрозу II в этом секторе", "Complete Threat II in this sector", "Bu sektörde Tehdit II'yi tamamla" },
+            ["hud_threat_2"] = new[] { "УГРОЗА II", "THREAT II", "TEHDİT II" },
+            ["hud_threat_3"] = new[] { "УГРОЗА III", "THREAT III", "TEHDİT III" },
+
+            // Торжественный эпилог после победы над 5-м боссом кампании
+            ["epilogue_dlg_line1"] = new[] {
+                "Победа, командир! Финальный владыка в Токсичных болотах повержен - все 5 секторов вторжения освобождены! Штаб начислил вам особую премию: +2 000 Лома и +25 Осколков.",
+                "Victory, Commander! The apex sovereign in the Toxic Swamp has fallen - all 5 invasion sectors are liberated! Command has awarded you +2,000 Scrap and +25 Shards.",
+                "Zafer Komutan! Zehirli Bataklıktaki son hükümdar düştü - 5 istila sektörünün tamamı kurtarıldı! Karargah sana +2.000 Hurda ve +25 Parça ödül verdi."
+            },
+            ["epilogue_dlg_line2"] = new[] {
+                "Во всех зачищенных секторах теперь открыты повышенные Уровни угрозы II и III! Враги там опаснее, но вы получите до x1.85 Лома и Осколков и повышенный шанс редких модулей!",
+                "Elevated Threat Levels II and III are now unlocked across cleared sectors! Tougher enemies await, yielding up to x1.85 Scrap and Shards plus boosted high-rarity crates!",
+                "Temizlenen tüm sektörlerde artık Tehdit Seviyesi II ve III açık! Daha tehlikeli düşmanlar var ama x1.85'e kadar Hurda ve Parça ile daha çok nadir modül kazanırsın!"
+            },
+            ["epilogue_dlg_line3"] = new[] {
+                "Соберите идеальную боевую машину, прокачайте дронов и бросьте вызов Бесконечному режиму в борьбе за топ Лидерборда! Честь и слава, командир!",
+                "Assemble your ultimate war machine, max out your drones, and take on Endless Mode to claim the top of the Leaderboard! Honor and glory, Commander!",
+                "Kusursuz savaş makineni kur, dronlarını zirveye taşı ve Sıralamanın tepesi için Sonsuz Modda meydan oku! Şan ve şeref seninle Komutan!"
+            },
+            ["toast_campaign_epilogue_reward"] = new[] {
+                "Победа в кампании: +2 000 Лома и +25 Осколков!",
+                "Campaign Victory: +2,000 Scrap & +25 Shards!",
+                "Sefer Zaferi: +2.000 Hurda ve +25 Parça!"
+            }
         };
     }
 }
