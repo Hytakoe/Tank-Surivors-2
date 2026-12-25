@@ -114,6 +114,7 @@ namespace Game.Core
                                    || newState == AppState.PartCompareChoice
                                    || newState == AppState.Paused
                                    || newState == AppState.ReviveOffer
+                                   || newState == AppState.BossOvertimeOffer
                                    || newState == AppState.IntroDialogue
                                    || newState == AppState.BossIntroDialogue;
 

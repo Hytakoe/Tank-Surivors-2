@@ -33,9 +33,9 @@ MonoBehaviour:
   phases:
   - phaseName: "0:00 - \u0420\u0430\u0437\u0432\u0435\u0434\u043A\u0430"
     startSeconds: 0
-    spawnInterval: 1.25
+    spawnInterval: 0.85
     spawnBatchCount: 1
-    maxConcurrentEnemies: 18
+    maxConcurrentEnemies: 22
     hpMultiplier: 1
     damageMultiplier: 1
     speedMultiplier: 1

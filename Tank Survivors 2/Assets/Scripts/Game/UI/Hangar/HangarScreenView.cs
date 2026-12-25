@@ -1514,6 +1514,11 @@ namespace Game.UI.Hangar
             {
                 return;
             }
+            // Отложенный авто-попап для новых игроков: не открываем до первого сыгранного боя.
+            if (!RunSessionController.HasPlayedAnyRun())
+            {
+                return;
+            }
             if (!run.DailyRewards.CanClaimToday)
             {
                 _autoOpenedDailyThisSession = true;

@@ -9,9 +9,10 @@ namespace Game.EditorTools
 {
     /// <summary>
     /// Настраивает импорт 6 новых FBX корпусов (3 Шагохода + 3 Ховера) из Assets/Models/Tank/Hulls/,
-    /// привязывает материал Mat_MasterPalette, создаёт/обновляет префабы и 6 TankHullData-ассетов
-    /// (RU/EN/TR локализация, ветка, тип шасси, статы, мифик) и регистрирует их в GameCatalogDatabase.
-    /// Заодно гарантирует Tracked-дефолты у всех существующих гусеничных корпусов.
+    /// привязывает материал Mat_MasterPalette, создаёт/обновляет префабы и 6x6 = 36 TankHullData-ассетов
+    /// по всем редкостям Common..Mythic (RU/EN/TR локализация, ветка, тип шасси, статы, мифик только на Mythic)
+    /// и регистрирует их в GameCatalogDatabase.
+    /// Сохраняет существующие Mythic-ассеты и их GUID. Заодно гарантирует Tracked-дефолты у гусеничных корпусов.
     /// </summary>
     public static class NewHullsCatalogSetupEditor
     {
@@ -21,10 +22,23 @@ namespace Game.EditorTools
         private const string CatalogPath = "Assets/Resources/Configs/GameCatalogDatabase.asset";
         private const string MasterPalettePath = "Assets/Materials/Mat_MasterPalette.mat";
 
+        private static readonly Rarity[] AllRarities =
+        {
+            Rarity.Common,
+            Rarity.Uncommon,
+            Rarity.Rare,
+            Rarity.Epic,
+            Rarity.Legendary,
+            Rarity.Mythic
+        };
+
+        // Эталонная шкала редкостей (синхронизирована с NewTurretsCatalogSetupEditor и SkillTreeService).
+        private static readonly float[] RarityScale = { 1.0f, 1.4f, 1.9f, 2.5f, 3.2f, 4.1f };
+
         private sealed class HullSpec
         {
             public string FbxName;
-            public string PartId;
+            public string PartIdPrefix;
             public string ArchetypeId;
             public PartBranch Branch;
             public HullLocomotionType Locomotion;
@@ -36,9 +50,8 @@ namespace Game.EditorTools
             public Color AccentTint;
             public string FallbackIconAsset;
             public LocalizedText Title;
-            public LocalizedText StatsSummary;
             public LocalizedText MythicLine;
-            public StatModifier[] Mods;
+            public StatModifier[] MythicMods;
         }
 
         [MenuItem("Tools/TS2/Setup New Hulls Catalog")]
@@ -62,10 +75,10 @@ namespace Game.EditorTools
             }
 
             HullSpec[] specs = BuildSpecs();
-            var newHullIds = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+            var newArchetypes = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
             for (int i = 0; i < specs.Length; i++)
             {
-                newHullIds.Add(specs[i].PartId);
+                newArchetypes.Add(specs[i].ArchetypeId);
             }
 
             // 1. Гарантируем branch = Tracked и locomotionType = Tracked для существующих гусеничных корпусов
@@ -75,7 +88,7 @@ namespace Game.EditorTools
                 for (int i = 0; i < catalog.hulls.Count; i++)
                 {
                     TankHullData existing = catalog.hulls[i];
-                    if (existing == null || newHullIds.Contains(existing.partId)) continue;
+                    if (existing == null || newArchetypes.Contains(existing.archetypeId)) continue;
                     if (existing.branch != PartBranch.Tracked || existing.locomotionType != HullLocomotionType.Tracked)
                     {
                         existing.branch = PartBranch.Tracked;
@@ -90,7 +103,7 @@ namespace Game.EditorTools
                 catalog.hulls = new List<TankHullData>();
             }
 
-            // 2. Импорт FBX, префабы и создание/обновление 6 TankHullData
+            // 2. Импорт FBX, префабы и создание/обновление 6x6 = 36 TankHullData (Common..Mythic)
             int createdOrUpdated = 0;
             for (int i = 0; i < specs.Length; i++)
             {
@@ -104,19 +117,21 @@ namespace Game.EditorTools
                 }
 
                 GameObject prefabAsset = CreateOrUpdateHullPrefab(spec, fbxAsset, masterPalette);
-                TankHullData hullAsset = CreateOrUpdateHullData(spec, prefabAsset);
-
-                if (hullAsset != null)
+                for (int r = 0; r < AllRarities.Length; r++)
                 {
-                    UpsertCatalogHull(catalog.hulls, hullAsset);
-                    createdOrUpdated++;
+                    TankHullData hullAsset = CreateOrUpdateHullData(spec, AllRarities[r], r, prefabAsset);
+                    if (hullAsset != null)
+                    {
+                        UpsertCatalogHull(catalog.hulls, hullAsset);
+                        createdOrUpdated++;
+                    }
                 }
             }
 
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log($"[SetupNewHullsCatalog] Configured {createdOrUpdated}/6 new hulls (updated {trackedUpdated} existing tracked hulls) in {CatalogPath}.");
+            Debug.Log($"[SetupNewHullsCatalog] Configured {createdOrUpdated}/36 new hull assets (updated {trackedUpdated} existing tracked hulls) in {CatalogPath}.");
         }
 
         private static HullSpec[] BuildSpecs()
@@ -126,7 +141,7 @@ namespace Game.EditorTools
                 new HullSpec
                 {
                     FbxName = "Hull_Walker_Strider",
-                    PartId = "Hull_Walker_Strider_Mythic",
+                    PartIdPrefix = "Hull_Walker_Strider",
                     ArchetypeId = "hull_walker_strider",
                     Branch = PartBranch.Walker,
                     Locomotion = HullLocomotionType.Walker,
@@ -138,15 +153,11 @@ namespace Game.EditorTools
                     AccentTint = new Color(0.75f, 0.92f, 0.85f, 1f),
                     FallbackIconAsset = "Hull_light_Mythic.asset",
                     Title = new LocalizedText("Страйдер", "Strider", "Strider"),
-                    StatsSummary = new LocalizedText(
-                        "+65 прочность, +28% скорость, +8% броня, +2,5 регенерация, +8% скорострельность",
-                        "+65 HP, +28% Speed, +8% Armor, +2.5 Regen, +8% Fire Rate",
-                        "+65 Can, +28% Hız, +8% Zırh, +2.5 Yenilenme, +8% Atış Hızı"),
                     MythicLine = new LocalizedText(
                         "МИФ: Кинетический шаг — в движении скорострельность плавно растёт до +20%",
                         "MYTH: Kinetic Stride — moving ramps weapon fire rate up to +20%",
                         "MİT: Kinetik Adım — hareket halinde atış hızı kademeli olarak +20% artar"),
-                    Mods = new[]
+                    MythicMods = new[]
                     {
                         new StatModifier { type = StatType.MaxHp, value = 65f, isPercent = false },
                         new StatModifier { type = StatType.MoveSpeed, value = 0.28f, isPercent = true },
@@ -158,7 +169,7 @@ namespace Game.EditorTools
                 new HullSpec
                 {
                     FbxName = "Hull_Walker_Arachnid",
-                    PartId = "Hull_Walker_Arachnid_Mythic",
+                    PartIdPrefix = "Hull_Walker_Arachnid",
                     ArchetypeId = "hull_walker_arachnid",
                     Branch = PartBranch.Walker,
                     Locomotion = HullLocomotionType.Walker,
@@ -170,15 +181,11 @@ namespace Game.EditorTools
                     AccentTint = new Color(0.82f, 0.88f, 0.72f, 1f),
                     FallbackIconAsset = "Hull_standard_Mythic.asset",
                     Title = new LocalizedText("Арахнид", "Arachnid", "Arachnid"),
-                    StatsSummary = new LocalizedText(
-                        "+150 прочность, +18% броня, +14% скорость, +4,5 регенерация, +1 магнит",
-                        "+150 HP, +18% Armor, +14% Speed, +4.5 Regen, +1 Magnet",
-                        "+150 Can, +18% Zırh, +14% Hız, +4.5 Yenilenme, +1 Mıknatıs"),
                     MythicLine = new LocalizedText(
                         "МИФ: Сейсмоудар — каждые 4,5с удар по земле вокруг танка (урон и отталкивание)",
                         "MYTH: Seismic Slam — every 4.5s slams nearby enemies (AoE damage and knockback)",
                         "MİT: Sismik Darbe — 4.5sn'de bir yakındaki düşmanlara alan hasarı ve itme"),
-                    Mods = new[]
+                    MythicMods = new[]
                     {
                         new StatModifier { type = StatType.MaxHp, value = 150f, isPercent = false },
                         new StatModifier { type = StatType.Armor, value = 0.18f, isPercent = false },
@@ -190,7 +197,7 @@ namespace Game.EditorTools
                 new HullSpec
                 {
                     FbxName = "Hull_Walker_Colossus",
-                    PartId = "Hull_Walker_Colossus_Mythic",
+                    PartIdPrefix = "Hull_Walker_Colossus",
                     ArchetypeId = "hull_walker_colossus",
                     Branch = PartBranch.Walker,
                     Locomotion = HullLocomotionType.Walker,
@@ -202,15 +209,11 @@ namespace Game.EditorTools
                     AccentTint = new Color(0.92f, 0.76f, 0.58f, 1f),
                     FallbackIconAsset = "Hull_fortress_Mythic.asset",
                     Title = new LocalizedText("Колосс", "Colossus", "Colossus"),
-                    StatsSummary = new LocalizedText(
-                        "+460 прочность, +38% броня, -8% скорость, +9 регенерация",
-                        "+460 HP, +38% Armor, -8% Speed, +9 Regen",
-                        "+460 Can, +38% Zırh, -8% Hız, +9 Yenilenme"),
                     MythicLine = new LocalizedText(
                         "МИФ: Осадная опора — стоя >0,8с: -25% входящего урона и +25% урона оружия",
                         "MYTH: Siege Anchor — standing still >0.8s: -25% damage taken and +25% weapon damage",
                         "MİT: Kuşatma Çapası — 0.8sn sabit durunca: -25% alınan hasar ve +25% silah hasarı"),
-                    Mods = new[]
+                    MythicMods = new[]
                     {
                         new StatModifier { type = StatType.MaxHp, value = 460f, isPercent = false },
                         new StatModifier { type = StatType.Armor, value = 0.38f, isPercent = false },
@@ -221,7 +224,7 @@ namespace Game.EditorTools
                 new HullSpec
                 {
                     FbxName = "Hull_Hover_Dart",
-                    PartId = "Hull_Hover_Dart_Mythic",
+                    PartIdPrefix = "Hull_Hover_Dart",
                     ArchetypeId = "hull_hover_dart",
                     Branch = PartBranch.Hover,
                     Locomotion = HullLocomotionType.Hover,
@@ -233,15 +236,11 @@ namespace Game.EditorTools
                     AccentTint = new Color(0.68f, 0.90f, 1.00f, 1f),
                     FallbackIconAsset = "Hull_scout_h_Mythic.asset",
                     Title = new LocalizedText("Дарт", "Dart", "Dart"),
-                    StatsSummary = new LocalizedText(
-                        "+35 прочность, +48% скорость, +2 регенерация, +1,5 магнит",
-                        "+35 HP, +48% Speed, +2 Regen, +1.5 Magnet",
-                        "+35 Can, +48% Hız, +2 Yenilenme, +1.5 Mıknatıs"),
                     MythicLine = new LocalizedText(
                         "МИФ: Ионный след — на высокой скорости оставляет энергозоны с периодическим уроном",
                         "MYTH: Ion Trail — at high speed leaves energy zones that damage pursuers over time",
                         "MİT: İyon İzi — yüksek hızda takip edenlere süreli hasar veren enerji alanları bırakır"),
-                    Mods = new[]
+                    MythicMods = new[]
                     {
                         new StatModifier { type = StatType.MaxHp, value = 35f, isPercent = false },
                         new StatModifier { type = StatType.MoveSpeed, value = 0.48f, isPercent = true },
@@ -252,7 +251,7 @@ namespace Game.EditorTools
                 new HullSpec
                 {
                     FbxName = "Hull_Hover_Manta",
-                    PartId = "Hull_Hover_Manta_Mythic",
+                    PartIdPrefix = "Hull_Hover_Manta",
                     ArchetypeId = "hull_hover_manta",
                     Branch = PartBranch.Hover,
                     Locomotion = HullLocomotionType.Hover,
@@ -264,15 +263,11 @@ namespace Game.EditorTools
                     AccentTint = new Color(0.72f, 0.86f, 1.00f, 1f),
                     FallbackIconAsset = "Hull_scout_h_Mythic.asset",
                     Title = new LocalizedText("Манта", "Manta", "Manta"),
-                    StatsSummary = new LocalizedText(
-                        "+120 прочность, +22% скорость, +12% броня, +4 регенерация, +4 магнит",
-                        "+120 HP, +22% Speed, +12% Armor, +4 Regen, +4 Magnet",
-                        "+120 Can, +22% Hız, +12% Zırh, +4 Yenilenme, +4 Mıknatıs"),
                     MythicLine = new LocalizedText(
                         "МИФ: Репульсорный рывок — резкий разворот выпускает ударную волну (КД 4с)",
                         "MYTH: Repulsor Dash — sharp turn emits a knockback shockwave (4s CD)",
                         "MİT: İtici Atılım — keskin dönüşte itici şok dalgası yayar (4sn BS)"),
-                    Mods = new[]
+                    MythicMods = new[]
                     {
                         new StatModifier { type = StatType.MaxHp, value = 120f, isPercent = false },
                         new StatModifier { type = StatType.MoveSpeed, value = 0.22f, isPercent = true },
@@ -284,7 +279,7 @@ namespace Game.EditorTools
                 new HullSpec
                 {
                     FbxName = "Hull_Hover_Aegis",
-                    PartId = "Hull_Hover_Aegis_Mythic",
+                    PartIdPrefix = "Hull_Hover_Aegis",
                     ArchetypeId = "hull_hover_aegis",
                     Branch = PartBranch.Hover,
                     Locomotion = HullLocomotionType.Hover,
@@ -296,15 +291,11 @@ namespace Game.EditorTools
                     AccentTint = new Color(0.78f, 0.85f, 0.98f, 1f),
                     FallbackIconAsset = "Hull_heavy_Mythic.asset",
                     Title = new LocalizedText("Эгида", "Aegis", "Aegis"),
-                    StatsSummary = new LocalizedText(
-                        "+340 прочность, +32% броня, +6% скорость, +7 регенерация",
-                        "+340 HP, +32% Armor, +6% Speed, +7 Regen",
-                        "+340 Can, +32% Zırh, +6% Hız, +7 Yenilenme"),
                     MythicLine = new LocalizedText(
                         "МИФ: Кинетический контур — в движении копит энергощит до 25% макс. HP",
                         "MYTH: Kinetic Circuit — moving charges an absorbing shield up to 25% Max HP",
                         "MİT: Kinetik Devre — hareket halinde maks. HP'nin %25'ine kadar kalkan şarj eder"),
-                    Mods = new[]
+                    MythicMods = new[]
                     {
                         new StatModifier { type = StatType.MaxHp, value = 340f, isPercent = false },
                         new StatModifier { type = StatType.Armor, value = 0.32f, isPercent = false },
@@ -418,9 +409,10 @@ namespace Game.EditorTools
             return savedPrefab;
         }
 
-        private static TankHullData CreateOrUpdateHullData(HullSpec spec, GameObject prefabAsset)
+        private static TankHullData CreateOrUpdateHullData(HullSpec spec, Rarity rarity, int rarityIndex, GameObject prefabAsset)
         {
-            string assetPath = $"{AssetsFolder}/{spec.PartId}.asset";
+            string partId = $"{spec.PartIdPrefix}_{rarity}";
+            string assetPath = $"{AssetsFolder}/{partId}.asset";
             TankHullData data = AssetDatabase.LoadAssetAtPath<TankHullData>(assetPath);
             if (data == null)
             {
@@ -428,19 +420,17 @@ namespace Game.EditorTools
                 AssetDatabase.CreateAsset(data, assetPath);
             }
 
-            data.partId = spec.PartId;
+            float ratio = RarityScale[rarityIndex] / RarityScale[RarityScale.Length - 1];
+
+            data.partId = partId;
             data.archetypeId = spec.ArchetypeId;
-            data.rarity = Rarity.Mythic;
+            data.rarity = rarity;
             data.branch = spec.Branch;
             data.locomotionType = spec.Locomotion;
             data.title = spec.Title;
-            data.description = new LocalizedText(
-                $"{spec.StatsSummary.ru}\n<color=#C82436>{spec.MythicLine.ru}</color>",
-                $"{spec.StatsSummary.en}\n<color=#C82436>{spec.MythicLine.en}</color>",
-                $"{spec.StatsSummary.tr}\n<color=#C82436>{spec.MythicLine.tr}</color>");
             data.prefab3D = prefabAsset;
             data.accentTint = spec.AccentTint;
-            data.mythicAbility = spec.Mythic;
+            data.mythicAbility = rarity == Rarity.Mythic ? spec.Mythic : MythicAbilityId.None;
             data.colliderHalfExtent = spec.ColliderHalfExtent;
             data.turnSpeedDegPerSec = spec.TurnSpeedDegPerSec;
             data.baseMoveSpeed = spec.BaseMoveSpeed;
@@ -448,16 +438,135 @@ namespace Game.EditorTools
 
             if (data.mods == null) data.mods = new List<StatModifier>();
             data.mods.Clear();
-            if (spec.Mods != null) data.mods.AddRange(spec.Mods);
 
-            if (data.icon == null && !string.IsNullOrEmpty(spec.FallbackIconAsset))
+            var sbRu = new System.Text.StringBuilder(128);
+            var sbEn = new System.Text.StringBuilder(128);
+            var sbTr = new System.Text.StringBuilder(128);
+
+            if (spec.MythicMods != null)
             {
-                TankHullData refHull = AssetDatabase.LoadAssetAtPath<TankHullData>($"{AssetsFolder}/{spec.FallbackIconAsset}");
-                if (refHull != null) data.icon = refHull.icon;
+                for (int i = 0; i < spec.MythicMods.Length; i++)
+                {
+                    StatModifier src = spec.MythicMods[i];
+                    float scaledVal = ScaleHullStatValue(src, ratio, rarity == Rarity.Mythic);
+                    var mod = new StatModifier
+                    {
+                        type = src.type,
+                        value = scaledVal,
+                        isPercent = src.isPercent
+                    };
+                    data.mods.Add(mod);
+                    AppendHullModSummary(sbRu, sbEn, sbTr, mod);
+                }
+            }
+
+            if (rarity == Rarity.Mythic)
+            {
+                data.description = new LocalizedText(
+                    $"{sbRu}\n<color=#C82436>{spec.MythicLine.ru}</color>",
+                    $"{sbEn}\n<color=#C82436>{spec.MythicLine.en}</color>",
+                    $"{sbTr}\n<color=#C82436>{spec.MythicLine.tr}</color>");
+            }
+            else
+            {
+                data.description = new LocalizedText(sbRu.ToString(), sbEn.ToString(), sbTr.ToString());
+            }
+
+            if (data.icon == null)
+            {
+                // Сохраняем единую иконку с существующим Mythic-ассетом этого же корпуса.
+                TankHullData mythicSelf = AssetDatabase.LoadAssetAtPath<TankHullData>($"{AssetsFolder}/{spec.PartIdPrefix}_Mythic.asset");
+                if (mythicSelf != null && mythicSelf.icon != null)
+                {
+                    data.icon = mythicSelf.icon;
+                }
+                else if (!string.IsNullOrEmpty(spec.FallbackIconAsset))
+                {
+                    TankHullData refHull = AssetDatabase.LoadAssetAtPath<TankHullData>($"{AssetsFolder}/{spec.FallbackIconAsset}");
+                    if (refHull != null) data.icon = refHull.icon;
+                }
             }
 
             EditorUtility.SetDirty(data);
             return data;
+        }
+
+        private static float ScaleHullStatValue(StatModifier src, float ratio, bool isMythic)
+        {
+            if (isMythic) return src.value;
+            if (src.value < 0f) return src.value; // Отрицательные штрафы (напр. скорость Колосса) остаются константными.
+
+            switch (src.type)
+            {
+                case StatType.MaxHp:
+                    return Mathf.Max(5f, Mathf.Round(src.value * ratio));
+                case StatType.MoveSpeed:
+                case StatType.Armor:
+                case StatType.FireRate:
+                    return Mathf.Max(0.01f, Mathf.Round(src.value * ratio * 100f) / 100f);
+                case StatType.Regen:
+                case StatType.MagnetRadius:
+                    return Mathf.Max(0.2f, Mathf.Round(src.value * ratio * 10f) / 10f);
+                default:
+                    return Mathf.Round(src.value * ratio * 100f) / 100f;
+            }
+        }
+
+        private static void AppendHullModSummary(
+            System.Text.StringBuilder sbRu,
+            System.Text.StringBuilder sbEn,
+            System.Text.StringBuilder sbTr,
+            StatModifier mod)
+        {
+            if (sbRu.Length > 0)
+            {
+                sbRu.Append(", ");
+                sbEn.Append(", ");
+                sbTr.Append(", ");
+            }
+
+            string sign = mod.value >= 0f ? "+" : string.Empty;
+            switch (mod.type)
+            {
+                case StatType.MaxHp:
+                    int hp = Mathf.RoundToInt(mod.value);
+                    sbRu.Append(sign).Append(hp).Append(" прочность");
+                    sbEn.Append(sign).Append(hp).Append(" HP");
+                    sbTr.Append(sign).Append(hp).Append(" Can");
+                    break;
+                case StatType.MoveSpeed:
+                    int spdPct = Mathf.RoundToInt(mod.value * 100f);
+                    sbRu.Append(sign).Append(spdPct).Append("% скорость");
+                    sbEn.Append(sign).Append(spdPct).Append("% Speed");
+                    sbTr.Append(sign).Append(spdPct).Append("% Hız");
+                    break;
+                case StatType.Armor:
+                    int armPct = Mathf.RoundToInt(mod.value * 100f);
+                    sbRu.Append(sign).Append(armPct).Append("% броня");
+                    sbEn.Append(sign).Append(armPct).Append("% Armor");
+                    sbTr.Append(sign).Append(armPct).Append("% Zırh");
+                    break;
+                case StatType.Regen:
+                    string regenRu = mod.value.ToString("0.#").Replace('.', ',');
+                    string regenEn = mod.value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+                    sbRu.Append(sign).Append(regenRu).Append(" регенерация");
+                    sbEn.Append(sign).Append(regenEn).Append(" Regen");
+                    sbTr.Append(sign).Append(regenEn).Append(" Yenilenme");
+                    break;
+                case StatType.FireRate:
+                    int frPct = Mathf.RoundToInt(mod.value * 100f);
+                    sbRu.Append(sign).Append(frPct).Append("% скорострельность");
+                    sbEn.Append(sign).Append(frPct).Append("% Fire Rate");
+                    sbTr.Append(sign).Append(frPct).Append("% Atış Hızı");
+                    break;
+                case StatType.MagnetRadius:
+                    string magRu = mod.value.ToString("0.#").Replace('.', ',');
+                    string magEn = mod.value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+                    sbRu.Append(sign).Append(magRu).Append(" магнит");
+                    sbEn.Append(sign).Append(magEn).Append(" Magnet");
+                    sbTr.Append(sign).Append(magEn).Append(" Mıknatıs");
+                    break;
+            }
         }
 
         private static void UpsertCatalogHull(List<TankHullData> hulls, TankHullData target)

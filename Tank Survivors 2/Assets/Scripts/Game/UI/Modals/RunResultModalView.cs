@@ -46,6 +46,7 @@ namespace Game.UI.Modals
         private TMP_Text _hangarLabel;
 
         private bool _isReviveMode;
+        private bool _isBossOvertimeMode;
         private bool _isVictory;
 
         public void Build(Transform parent)
@@ -171,7 +172,11 @@ namespace Game.UI.Modals
             PlaceBtn(revBtn.button, 174f);
             _reviveAdBtn = revBtn.button;
             _reviveAdLabel = revBtn.label;
-            _reviveAdBtn.onClick.AddListener(() => RunSessionController.Instance?.TryReviveViaRewardedAd());
+            _reviveAdBtn.onClick.AddListener(() =>
+            {
+                if (_isBossOvertimeMode) RunSessionController.Instance?.TryBossOvertimeViaRewardedAd();
+                else RunSessionController.Instance?.TryReviveViaRewardedAd();
+            });
 
             var dblBtn = UIThemeConfig.CreateButton(rt, "DoubleScrapBtn", "", UIThemeConfig.ActionAmber, Color.white, UITypography.Body);
             PlaceBtn(dblBtn.button, 174f);
@@ -191,7 +196,8 @@ namespace Game.UI.Modals
             _hangarLabel = hangar.label;
             _hangarBtn.onClick.AddListener(() =>
             {
-                if (_isReviveMode) RunSessionController.Instance?.DeclineReviveAndFinish();
+                if (_isBossOvertimeMode) RunSessionController.Instance?.DeclineBossOvertimeAndFinish();
+                else if (_isReviveMode) RunSessionController.Instance?.DeclineReviveAndFinish();
                 else RunSessionController.Instance?.ReturnToHangar(true);
             });
 
@@ -211,6 +217,19 @@ namespace Game.UI.Modals
         public void ShowReviveOffer()
         {
             _isReviveMode = true;
+            _isBossOvertimeMode = false;
+            _hasCachedLineForCurrentShow = false;
+            _reviveAdBtn.gameObject.SetActive(true);
+            _doubleScrapAdBtn.gameObject.SetActive(false);
+            _retryBtn.gameObject.SetActive(false);
+            RefreshLocalization();
+            gameObject.SetActive(true);
+        }
+
+        public void ShowBossOvertimeOffer()
+        {
+            _isReviveMode = false;
+            _isBossOvertimeMode = true;
             _hasCachedLineForCurrentShow = false;
             _reviveAdBtn.gameObject.SetActive(true);
             _doubleScrapAdBtn.gameObject.SetActive(false);
@@ -222,6 +241,7 @@ namespace Game.UI.Modals
         public void ShowResult(bool victory)
         {
             _isReviveMode = false;
+            _isBossOvertimeMode = false;
             _isVictory = victory;
             _hasCachedLineForCurrentShow = false;
             _reviveAdBtn.gameObject.SetActive(false);
@@ -241,10 +261,12 @@ namespace Game.UI.Modals
             var run = RunSessionController.Instance;
             if (run == null) return;
 
-            UIThemeConfig.SetDualText(_titleText, _isReviveMode
-                ? LocalizationService.T("defeat_title")
-                : (_isVictory ? LocalizationService.T("victory_title") : LocalizationService.T("defeat_title")));
-            _titleText.color = _isVictory ? UIThemeConfig.HpGreen : UIThemeConfig.DangerRed;
+            bool isOfferMode = _isReviveMode || _isBossOvertimeMode;
+            string titleKey = _isBossOvertimeMode
+                ? "boss_overtime_title"
+                : (_isReviveMode ? "defeat_title" : (_isVictory ? "victory_title" : "defeat_title"));
+            UIThemeConfig.SetDualText(_titleText, LocalizationService.T(titleKey));
+            _titleText.color = _isVictory ? UIThemeConfig.HpGreen : (_isBossOvertimeMode ? UIThemeConfig.ActionAmber : UIThemeConfig.DangerRed);
 
             int min = Mathf.FloorToInt(run.RunTime) / 60;
             int sec = Mathf.FloorToInt(run.RunTime) % 60;
@@ -258,12 +280,12 @@ namespace Game.UI.Modals
                 $"{LocalizationService.Format("hud_kills", run.Kills)}   /   {LocalizationService.Format("hud_score", run.Score)}\n" +
                 rewardLine);
 
-            bool showChallengeBanner = !_isReviveMode &&
+            bool showChallengeBanner = !isOfferMode &&
                                        _isVictory &&
                                        !string.IsNullOrEmpty(run.LastRunCompletedChallengeId) &&
                                        SpecialChallengeService.TryGetById(run.LastRunCompletedChallengeId, out SpecialChallengeDefinition chDef);
 
-            DroneData equippedDrone = (!_isReviveMode && run.DroneParticipatedThisRun) ? run.RunActiveDroneData : null;
+            DroneData equippedDrone = (!isOfferMode && run.DroneParticipatedThisRun) ? run.RunActiveDroneData : null;
             bool showDroneQuote = equippedDrone != null;
 
             float panelHeight = 570f;
@@ -330,13 +352,15 @@ namespace Game.UI.Modals
                 }
             }
 
-            _recordPill.SetActive(run.IsNewRecord && !_isReviveMode);
+            _recordPill.SetActive(run.IsNewRecord && !isOfferMode);
             if (run.IsNewRecord) UIThemeConfig.SetDualText(_recordPillLabel, LocalizationService.T("new_record_badge"));
 
-            UIThemeConfig.SetDualText(_reviveAdLabel, LocalizationService.T("revive_ad_btn"));
+            UIThemeConfig.SetDualText(_reviveAdLabel, LocalizationService.T(_isBossOvertimeMode ? "boss_overtime_ad_btn" : "revive_ad_btn"));
             UIThemeConfig.SetDualText(_doubleScrapAdLabel, LocalizationService.Format("double_scrap_ad_btn", run.RunScrapEarned));
             UIThemeConfig.SetDualText(_retryLabel, LocalizationService.T("play_again_btn"));
-            UIThemeConfig.SetDualText(_hangarLabel, _isReviveMode ? LocalizationService.T("close_btn") : LocalizationService.T("hangar_return_btn"));
+            UIThemeConfig.SetDualText(_hangarLabel, _isBossOvertimeMode
+                ? LocalizationService.T("boss_overtime_decline_btn")
+                : (_isReviveMode ? LocalizationService.T("close_btn") : LocalizationService.T("hangar_return_btn")));
         }
 
         private string PickNonRepeatingLine(DroneData drone, bool victory)

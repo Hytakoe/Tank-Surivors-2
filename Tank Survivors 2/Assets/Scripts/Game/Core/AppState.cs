@@ -13,6 +13,7 @@ namespace Game.Core
         BossIntroDialogue,
         Paused,
         ReviveOffer,
+        BossOvertimeOffer,
         VictoryResult,
         DefeatResult
     }

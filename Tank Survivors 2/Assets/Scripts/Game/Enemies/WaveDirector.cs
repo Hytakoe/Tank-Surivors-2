@@ -720,16 +720,19 @@ namespace Game.Enemies
                 _obstacleMask,
                 data =>
                 {
-                    if (boss != null)
-                    {
-                        DespawnTrackedBoss(boss.BossTrackerId, false);
-                    }
-                    ActiveBoss = null;
                     if (isEndlessCyclicBoss && _level != null && _level.waveConfig != null)
                     {
+                        if (boss != null)
+                        {
+                            DespawnTrackedBoss(boss.BossTrackerId, false);
+                        }
+                        ActiveBoss = null;
                         _endlessBossCooldownTimer = Mathf.Max(30f, _level.waveConfig.endlessBossIntervalSeconds);
                         return;
                     }
+                    // Не очищаем ActiveBoss и трекер до ответа игрока на BossOvertimeOffer:
+                    // при принятии RV таймер босса продлится на +30с, а при отказе/повторном таймауте
+                    // FinalizeBossTimeoutDefeat() вызовет ResetAllBossesAndTimers() и корректно уберёт босса.
                     OnFinalBossTimedOut?.Invoke(data);
                 },
                 _shockwaveRingPrefab,

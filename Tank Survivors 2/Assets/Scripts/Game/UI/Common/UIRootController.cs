@@ -230,7 +230,7 @@ namespace Game.UI.Common
             bool showHud = state == AppState.Playing || state == AppState.Paused ||
                            state == AppState.LevelUpChoice || state == AppState.PartCompareChoice ||
                            state == AppState.BossIntroDialogue || state == AppState.IntroDialogue ||
-                           state == AppState.ReviveOffer;
+                           state == AppState.ReviveOffer || state == AppState.BossOvertimeOffer;
 
             _hangarView?.SetVisible(inHangar);
             _hudView?.SetVisible(showHud);
@@ -248,6 +248,7 @@ namespace Game.UI.Common
             if (state == AppState.Paused) _pauseModal?.Show(); else _pauseModal?.Hide();
 
             if (state == AppState.ReviveOffer) _resultModal?.ShowReviveOffer();
+            else if (state == AppState.BossOvertimeOffer) _resultModal?.ShowBossOvertimeOffer();
             else if (state == AppState.VictoryResult) _resultModal?.ShowResult(true);
             else if (state == AppState.DefeatResult) _resultModal?.ShowResult(false);
             else _resultModal?.Hide();

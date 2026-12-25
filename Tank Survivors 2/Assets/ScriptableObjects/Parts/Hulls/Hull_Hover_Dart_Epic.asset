@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2d73120ff665c1418c5bb437a75b607, type: 3}
+  m_Name: Hull_Hover_Dart_Epic
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.TankHullData
+  partId: Hull_Hover_Dart_Epic
+  archetypeId: hull_hover_dart
+  rarity: 3
+  branch: 2
+  title:
+    ru: "\u0414\u0430\u0440\u0442"
+    en: Dart
+    tr: Dart
+  description:
+    ru: "+21 \u043F\u0440\u043E\u0447\u043D\u043E\u0441\u0442\u044C, +29% \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u044C,
+      +1,2 \u0440\u0435\u0433\u0435\u043D\u0435\u0440\u0430\u0446\u0438\u044F, +0,9
+      \u043C\u0430\u0433\u043D\u0438\u0442"
+    en: +21 HP, +29% Speed, +1.2 Regen, +0.9 Magnet
+    tr: "+21 Can, +29% H\u0131z, +1.2 Yenilenme, +0.9 M\u0131knat\u0131s"
+  icon: {fileID: 21300000, guid: 9ede6a5920258ff439f390af34de4058, type: 3}
+  prefab3D: {fileID: 8722221053696326177, guid: 485f54f5c1a3e67448bb2ab241149d2c, type: 3}
+  accentTint: {r: 0.68, g: 0.9, b: 1, a: 1}
+  mods:
+  - type: 0
+    value: 21
+    isPercent: 0
+  - type: 1
+    value: 0.29
+    isPercent: 1
+  - type: 3
+    value: 1.2
+    isPercent: 0
+  - type: 12
+    value: 0.9
+    isPercent: 0
+  mythicAbility: 0
+  locomotionType: 2
+  colliderHalfExtent: 1.05
+  turnSpeedDegPerSec: 560
+  baseMoveSpeed: 6.9
+  baseMaxHp: 85

@@ -155,7 +155,7 @@ namespace Game.Core
             ["selected_short"] = new[] { "ВЫБРАН", "ACTIVE", "SEÇİLİ" },
             ["select_short"] = new[] { "ВЫБРАТЬ", "SELECT", "SEÇ" },
             ["locked_short"] = new[] { "ЗАКРЫТО", "LOCKED", "KİLİTLİ" },
-            ["operation_duration"] = new[] { "Время: 20:00  /  Финальный Босс", "Time: 20:00  /  Final Boss", "Süre: 20:00  /  Son Boss" },
+            ["operation_duration"] = new[] { "Время: 07:30  /  Финальный Босс", "Time: 07:30  /  Final Boss", "Süre: 07:30  /  Son Boss" },
 
             // Мастерская / Скины / Магазин
             ["upgrade_btn"] = new[] { "УЛУЧШИТЬ", "UPGRADE", "GELİŞTİR" },
@@ -239,6 +239,14 @@ namespace Game.Core
             ["defeat_title"] = new[] { "ТАНК УНИЧТОЖЕН", "TANK DESTROYED", "TANK İMHA EDİLDİ" },
             ["victory_title"] = new[] { "СЕКТОР ЗАЧИЩЕН!", "SECTOR CLEARED!", "SEKTÖR TEMİZLENDİ!" },
             ["new_record_badge"] = new[] { "НОВЫЙ РЕКОРД!", "NEW RECORD!", "YENİ REKOR!" },
+            ["boss_overtime_title"] = new[] { "ВРЕМЯ ВЫШЛО!", "TIME'S UP!", "SÜRE DOLDU!" },
+            ["boss_overtime_ad_btn"] = new[] { "+30 СЕК К БОЮ (ВИДЕО)", "+30 SEC TO FIGHT (VIDEO)", "+30 SN SAVAŞA (REKLAM)" },
+            ["boss_overtime_decline_btn"] = new[] { "ЗАВЕРШИТЬ БОЙ", "END BATTLE", "SAVAŞI BİTİR" },
+            ["hud_tut_desktop_autoaim"] = new[] { "WASD / Стрелки — движение  •  Башня стреляет сама", "WASD / Arrows — move  •  Turret auto-aims & fires", "WASD / Ok tuşları — hareket  •  Kule otomatik ateş eder" },
+            ["hud_tut_desktop_twinstick"] = new[] { "WASD / Стрелки — движение  •  Мышь — прицел", "WASD / Arrows — move  •  Mouse — aim & fire", "WASD / Ok tuşları — hareket  •  Fare — nişan ve ateş" },
+            ["hud_tut_mobile_autoaim"] = new[] { "Левый джойстик — движение  •  Башня стреляет сама", "Left joystick — move  •  Turret auto-aims & fires", "Sol joystick — hareket  •  Kule otomatik ateş eder" },
+            ["hud_tut_mobile_twinstick"] = new[] { "Левый стик — движение  •  Правый стик — прицел", "Left stick — move  •  Right stick — aim & fire", "Sol çubuk — hareket  •  Sağ çubuk — nişan ve ateş" },
+            ["hud_tut_goal"] = new[] { "Уничтожай врагов, собирай опыт и ящики", "Destroy enemies, collect XP and crates", "Düşmanları yok et, XP ve sandıkları topla" },
             ["revive_ad_btn"] = new[] { "ВОЗРОДИТЬСЯ 100% HP (ВИДЕО)", "REVIVE 100% HP (VIDEO)", "CANLAN %100 HP (REKLAM)" },
             ["double_scrap_ad_btn"] = new[] { "УДВОИТЬ ЛОМ: +{0} (ВИДЕО)", "DOUBLE SCRAP: +{0} (VIDEO)", "HURDAYI İKİYE KATLA: +{0} (REKLAM)" },
             ["play_again_btn"] = new[] { "ПОВТОРИТЬ", "RETRY", "TEKRAR" },
@@ -391,9 +399,9 @@ namespace Game.Core
             },
             ["tutorial_title"] = new[] { "КАК ИГРАТЬ", "HOW TO PLAY", "NASIL OYNANIR" },
             ["tutorial_desktop"] = new[] {
-                "1. Движение: WASD или стрелки (в любой раскладке).\n2. Прицел: Автоприцел или Твин-стик (мышь + ЛКМ) в настройках.\n3. Собирайте опыт и ящики модулей (Корпус / Башня / Орудие).\n4. Взрывайте цистерны против орды и победите Босса сектора на 20:00.\n5. Активный мифический навык: клавиша Q.",
-                "1. Move: WASD or Arrow keys (layout-independent).\n2. Aim: Auto-Aim or Twin-Stick (mouse + LMB) in settings.\n3. Collect XP crystals and module crates (Hull / Turret / Weapon).\n4. Detonate fuel tanks against swarms and defeat the 20:00 Sector Boss.\n5. Active mythic ability: Q key.",
-                "1. Hareket: WASD veya Ok tuşları.\n2. Nişan: Ayarlarda Otomatik Nişan veya Çift Çubuk (fare + sol tık).\n3. XP kristalleri ve parça sandıkları topla.\n4. Patlayıcı varilleri kullan ve 20:00 Sektör Bossunu yok et.\n5. Mitik yetenek: Q tuşu."
+                "1. Движение: WASD или стрелки (в любой раскладке).\n2. Прицел: Автоприцел или Твин-стик (мышь + ЛКМ) в настройках.\n3. Собирайте опыт и ящики модулей (Корпус / Башня / Орудие).\n4. Взрывайте цистерны против орды и победите Босса сектора на 07:30.\n5. Активный мифический навык: клавиша Q.",
+                "1. Move: WASD or Arrow keys (layout-independent).\n2. Aim: Auto-Aim or Twin-Stick (mouse + LMB) in settings.\n3. Collect XP crystals and module crates (Hull / Turret / Weapon).\n4. Detonate fuel tanks against swarms and defeat the 07:30 Sector Boss.\n5. Active mythic ability: Q key.",
+                "1. Hareket: WASD veya Ok tuşları.\n2. Nişan: Ayarlarda Otomatik Nişan veya Çift Çubuk (fare + sol tık).\n3. XP kristalleri ve parça sandıkları topla.\n4. Patlayıcı varilleri kullan ve 07:30 Sektör Bossunu yok et.\n5. Mitik yetenek: Q tuşu."
             },
             ["tutorial_mobile"] = new[] {
                 "1. Движение: левый виртуальный джойстик.\n2. Прицел: Автоприцел или Твин-стик (правый стик) в настройках.\n3. Подбирайте опыт и контейнеры модулей танка.\n4. Уклоняйтесь от зон удара Босса и взрывайте цистерны.\n5. Активный мифический навык: кнопка справа внизу.",
@@ -502,7 +510,7 @@ namespace Game.Core
             ["daily_reward_shards_val"] = new[] { "+{0} Осколков", "+{0} Shards", "+{0} Parça" },
             ["daily_reward_shogun_desc"] = new[] { "Уникальный 3D-скин для танка", "Unique 3D tank skin", "Özel 3D tank kaplaması" },
             ["daily_reward_compensation"] = new[] { "Уже есть: +{0} Лома", "Owned: +{0} Scrap", "Mevcut: +{0} Hurda" },
-            ["daily_reward_unique_drone_name"] = new[] { "Дрон «Эгида-7»", "Drone Aegis-7", "Aegis-7 Dronu" },
+            ["daily_reward_unique_drone_name"] = new[] { "Дрон Вольта", "Drone Volta", "Volta Dronu" },
             ["daily_reward_unique_drone_desc"] = new[] { "Уникальный дрон + {0} Осколков", "Unique drone + {0} Shards", "Özel dron + {0} Parça" },
             ["daily_reward_drone_unlocked_tag"] = new[] { "АКТИВИРОВАН", "UNLOCKED", "AÇILDI" },
             ["daily_claimed_toast_scrap"] = new[] { "Награда дня {0}: +{1} Лома", "Day {0} reward: +{1} Scrap", "Gün {0} ödülü: +{1} Hurda" },

@@ -229,6 +229,19 @@ namespace Game.Enemies.Bosses
         public bool IsEnraged => _enrageProgress > 0.01f || _isDeadlyEnraged;
         public bool IsDeadlyEnraged => _isDeadlyEnraged;
 
+        public void ExtendTimer(float extraSeconds, System.Action<BossEncounterData> onTimedOut)
+        {
+            if (extraSeconds <= 0f || _isDead) return;
+            _remainingTime += extraSeconds;
+            _totalTime = Mathf.Max(_totalTime, _remainingTime);
+            _timeoutTriggered = false;
+            _isDeadlyEnraged = false;
+            _enrageProgress = 0f;
+            _onBossTimedOut = onTimedOut;
+            _hitFlash?.ResetFlash();
+            PublishBossHud();
+        }
+
         public int CombatTargetId => _combatTargetId;
         public bool IsTargetAlive => _isAlive && !_isDead && gameObject.activeInHierarchy;
         public bool IsDying => _isDying;

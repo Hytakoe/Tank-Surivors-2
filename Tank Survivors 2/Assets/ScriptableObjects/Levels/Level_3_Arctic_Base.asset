@@ -20,12 +20,12 @@ MonoBehaviour:
     en: 'Operation 3: Arctic Research Base'
     tr: "Operasyon 3: Arktik \xDCss\xFC"
   briefingText:
-    ru: "\u0412\u044B\u0434\u0435\u0440\u0436\u0438\u0442\u0435 20-\u043C\u0438\u043D\u0443\u0442\u043D\u044B\u0439
+    ru: "\u0412\u044B\u0434\u0435\u0440\u0436\u0438\u0442\u0435 07:30
       \u043D\u0430\u0442\u0438\u0441\u043A \u0432\u043E\u043B\u043D \u0438 \u0443\u043D\u0438\u0447\u0442\u043E\u0436\u044C\u0442\u0435
       \u0431\u043E\u0441\u0441\u0430: \u041A\u0440\u0438\u043E-\u041A\u043E\u043B\u043E\u0441\u0441
       \xAB\u0417\u0435\u0440\u043E\xBB."
-    en: Survive 20 minutes of escalating waves and defeat Cryo Colossus Zero.
-    tr: "20 dakikal\u0131k dalgalara direnin ve Kriyo Dev S\u0131f\u0131r d\xFC\u015Fman\u0131n\u0131
+    en: Survive 07:30 of escalating waves and defeat Cryo Colossus Zero.
+    tr: "07:30 dalgalara direnin ve Kriyo Dev S\u0131f\u0131r d\xFC\u015Fman\u0131n\u0131
       yok edin."
   biome: {fileID: 11400000, guid: 61a402bb4825cc44eb52a9952b8f7c68, type: 2}
   waveConfig: {fileID: 11400000, guid: ac03e2c43003397429ca04af612554a6, type: 2}

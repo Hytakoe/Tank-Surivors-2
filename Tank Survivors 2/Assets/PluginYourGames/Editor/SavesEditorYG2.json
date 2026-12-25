@@ -7,10 +7,10 @@
         false,
         false
     ],
-    "idSave": 2714,
+    "idSave": 3092,
     "schemaVersion": 1,
-    "scrapBalance": 2775,
-    "droneShards": 841,
+    "scrapBalance": 6356,
+    "droneShards": 857,
     "metaUpgradeIds": [
         "meta_armor_hull",
         "meta_ordnance",
@@ -54,10 +54,11 @@
     ],
     "hasDoubleScrapMultiplier": false,
     "processedPurchaseTokens": [],
-    "highestUnlockedLevelIndex": 2,
+    "highestUnlockedLevelIndex": 3,
     "completedLevelIds": [
         "level_1_industrial_outpost",
-        "level_2_crimson_wasteland"
+        "level_2_crimson_wasteland",
+        "level_3_arctic_base"
     ],
     "seenDialogueIds": [
         "diag_hangar_welcome",
@@ -75,18 +76,19 @@
     "completedChallengeIds": [],
     "claimedChallengeRewardIds": [],
     "hasVisitedChallengesScreen": true,
-    "totalEnemiesKilled": 3460,
-    "totalBossesKilled": 8,
-    "totalDecorDestroyed": 346,
-    "totalScrapCollected": 5741,
+    "totalEnemiesKilled": 4939,
+    "totalBossesKilled": 13,
+    "totalDecorDestroyed": 524,
+    "totalScrapCollected": 9322,
     "bestEndlessSeconds": 619,
-    "totalMissionVictories": 2,
+    "totalMissionVictories": 3,
     "achievementIds": [
         "ach_kills",
         "ach_bosses",
         "ach_decor",
         "ach_scrap",
         "ach_endless",
+        "ach_victories",
         "ach_mission1",
         "ach_mythic_one",
         "ach_mythic_full",
@@ -107,6 +109,7 @@
         1,
         1,
         1,
+        1,
         1
     ],
     "achievementClaimedTiers": [
@@ -115,6 +118,7 @@
         2,
         1,
         2,
+        0,
         1,
         1,
         1,

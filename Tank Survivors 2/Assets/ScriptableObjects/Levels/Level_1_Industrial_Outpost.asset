@@ -20,12 +20,12 @@ MonoBehaviour:
     en: 'Operation 1: Industrial Outpost'
     tr: "Operasyon 1: End\xFCstriyel Karakol"
   briefingText:
-    ru: "\u0412\u044B\u0434\u0435\u0440\u0436\u0438\u0442\u0435 20-\u043C\u0438\u043D\u0443\u0442\u043D\u044B\u0439
+    ru: "\u0412\u044B\u0434\u0435\u0440\u0436\u0438\u0442\u0435 07:30
       \u043D\u0430\u0442\u0438\u0441\u043A \u0432\u043E\u043B\u043D \u0438 \u0443\u043D\u0438\u0447\u0442\u043E\u0436\u044C\u0442\u0435
       \u0431\u043E\u0441\u0441\u0430: \u041E\u0441\u0430\u0434\u043D\u044B\u0439
       \u0414\u0440\u0435\u0434\u043D\u043E\u0443\u0442 \xAB\u0410\u0432\u0430\u043D\u0433\u0430\u0440\u0434\xBB."
-    en: Survive 20 minutes of escalating waves and defeat Vanguard Siege Dreadnought.
-    tr: "20 dakikal\u0131k dalgalara direnin ve \xD6nc\xFC Ku\u015Fatma Dretnotu
+    en: Survive 07:30 of escalating waves and defeat Vanguard Siege Dreadnought.
+    tr: "07:30 dalgalara direnin ve \xD6nc\xFC Ku\u015Fatma Dretnotu
       d\xFC\u015Fman\u0131n\u0131 yok edin."
   biome: {fileID: 11400000, guid: 2db7609d4645fa647b61cf6327acf2b2, type: 2}
   waveConfig: {fileID: 11400000, guid: 13389d1162ed3694888f34980aa6b838, type: 2}

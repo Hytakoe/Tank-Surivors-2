@@ -52,6 +52,36 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5af580916276a0e4984fd13a17696bb8, type: 2}
   - {fileID: 11400000, guid: 88b53bd942d5c2f4e93b6a392687758c, type: 2}
   - {fileID: 11400000, guid: a52707279455b0e47acb44add27c412e, type: 2}
+  - {fileID: 11400000, guid: 3c96266b8107feb438d451f8d7cf941d, type: 2}
+  - {fileID: 11400000, guid: f692c080e3197824aa3135a898ca23c4, type: 2}
+  - {fileID: 11400000, guid: 7d66c2633429c50459dc1b18d58137ee, type: 2}
+  - {fileID: 11400000, guid: 39dbc0ae7ea48a04d8f8a611585f0163, type: 2}
+  - {fileID: 11400000, guid: 7d5358157ef3c7b4f9833da5462bb1cc, type: 2}
+  - {fileID: 11400000, guid: 6eebd40ad5744e94e8e4269d80330951, type: 2}
+  - {fileID: 11400000, guid: 67c7c2023ae442a47a35d66e31e86080, type: 2}
+  - {fileID: 11400000, guid: 283e94d5cde2ae24fba7581218f573b8, type: 2}
+  - {fileID: 11400000, guid: ed59a2bbdfe0c8a43aa4d9436a9f3bde, type: 2}
+  - {fileID: 11400000, guid: f0804b4922e22e74d9b70cef48adaf5c, type: 2}
+  - {fileID: 11400000, guid: 5b3e43d0028c4c548a4240ec29ac616f, type: 2}
+  - {fileID: 11400000, guid: 105ece342bd1ded4a9e453875bfbf833, type: 2}
+  - {fileID: 11400000, guid: 888ec0d9f55090a408d43d4789bf2bfe, type: 2}
+  - {fileID: 11400000, guid: 477968c26d2cf49409e3d4f004412930, type: 2}
+  - {fileID: 11400000, guid: f91c3093eb0749b4fb173078f99808f4, type: 2}
+  - {fileID: 11400000, guid: 4c4f4737e84aef64a97dbf221d1de185, type: 2}
+  - {fileID: 11400000, guid: 057730f2c08b28048905977c14c77b71, type: 2}
+  - {fileID: 11400000, guid: 9d4fad70760bf474ebac3e32d93ce069, type: 2}
+  - {fileID: 11400000, guid: 9dc0143a6e5d61745a929d59b0c955eb, type: 2}
+  - {fileID: 11400000, guid: 1397a6fbd8110f54ca6f3f5782bc7025, type: 2}
+  - {fileID: 11400000, guid: 50510bf1ef84efa41b31f3bf6627ab91, type: 2}
+  - {fileID: 11400000, guid: 8b17a1d617a336c449c66383d0a8cc4e, type: 2}
+  - {fileID: 11400000, guid: 7a6c10f36bbfb774fb771e40cbea0d89, type: 2}
+  - {fileID: 11400000, guid: 255e65fb9c06d354d8efe18585fad763, type: 2}
+  - {fileID: 11400000, guid: cebd644d67a277449926f5be9bf0babb, type: 2}
+  - {fileID: 11400000, guid: b68c68089cabd6b48b51f77b996b2390, type: 2}
+  - {fileID: 11400000, guid: 42c7d7b9ea8fa1c4db66fc962e592a5f, type: 2}
+  - {fileID: 11400000, guid: 4e7b3210b4a6da84bbce6936efe4006f, type: 2}
+  - {fileID: 11400000, guid: 5d6a72f5df6ef37408a6dddd4563d89f, type: 2}
+  - {fileID: 11400000, guid: 41524be89456010469eb924ff8ea5e57, type: 2}
   turrets:
   - {fileID: 11400000, guid: 180cd5d6d147953439f5d5ea40265ee8, type: 2}
   - {fileID: 11400000, guid: a9440b77e43e73743a085b2c2a374003, type: 2}

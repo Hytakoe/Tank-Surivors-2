@@ -240,6 +240,11 @@ namespace Game.Tank
             return gained;
         }
 
+        public void GrantInvulnerability(float seconds)
+        {
+            if (seconds > _invulnTimer) _invulnTimer = seconds;
+        }
+
         public void ReviveFull()
         {
             IsDead = false;

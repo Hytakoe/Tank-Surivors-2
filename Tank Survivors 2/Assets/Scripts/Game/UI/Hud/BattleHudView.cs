@@ -55,6 +55,22 @@ namespace Game.UI.Hud
         private TMP_Text _challengeConditionText;
         private readonly char[] _challengeProgressChars = { '0', '/', '2' };
 
+        // Неблокирующая подсказка управления для 1-го боя (0 аллокаций в Update)
+        private GameObject _tutHintRoot;
+        private RectTransform _tutHintRt;
+        private CanvasGroup _tutHintCg;
+        private TMP_Text _tutHintControlsText;
+        private TMP_Text _tutHintGoalText;
+        private bool _tutHintActive;
+        private float _tutHintElapsed;
+        private bool _tutHintMoved;
+        private float _tutHintFiredSeconds;
+        private bool _tutHintEarlyFade;
+        private float _tutHintFadeElapsed;
+        private const float TutHintMaxDuration = 7.0f;
+        private const float TutHintFadeDuration = 0.6f;
+        private const float TutHintEarlyFireThreshold = 1.5f;
+
         private RectTransform _xpRt;
         private RectTransform _levelRt;
         private RectTransform _hpRt;
@@ -152,7 +168,7 @@ namespace Game.UI.Hud
             topCenter.anchoredPosition = new Vector2(0f, -28f);
             topCenter.sizeDelta = new Vector2(356f, 70f);
 
-            _timerText = UIThemeConfig.CreateText(topCenter, "Timer", "20:00", UITypography.Subtitle, UIThemeConfig.TextPrimary, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _timerText = UIThemeConfig.CreateText(topCenter, "Timer", "07:30", UITypography.Subtitle, UIThemeConfig.TextPrimary, TextAlignmentOptions.Center, true, FontStyles.Bold);
             _timerText.textWrappingMode = TextWrappingModes.NoWrap;
             UITypography.ApplyAutoSize(_timerText, UITypography.Subtitle, UITypography.Body);
             _timerText.rectTransform.anchorMin = new Vector2(0f, 0.48f);
@@ -271,6 +287,39 @@ namespace Game.UI.Hud
             _mythicBtn.onClick.AddListener(() => RunSessionController.Instance?.TriggerActiveMythicButton());
             _mythicBtnRoot.SetActive(false);
 
+            // 8. Неблокирующая подсказка управления для 1-го боя (внизу по центру, raycastTarget = false)
+            var tutPanel = UIThemeConfig.CreatePanel(transform, "NonBlockingTutorialHint", UIThemeConfig.HudPillBg, UIThemeConfig.TacticalCyan, false, true);
+            tutPanel.raycastTarget = false;
+            _tutHintRoot = tutPanel.gameObject;
+            _tutHintRt = tutPanel.rectTransform;
+            _tutHintRt.anchorMin = new Vector2(0.5f, 0f);
+            _tutHintRt.anchorMax = new Vector2(0.5f, 0f);
+            _tutHintRt.pivot = new Vector2(0.5f, 0f);
+            _tutHintRt.anchoredPosition = new Vector2(0f, 108f);
+            _tutHintRt.sizeDelta = new Vector2(680f, 80f);
+
+            _tutHintCg = _tutHintRoot.AddComponent<CanvasGroup>();
+            _tutHintCg.blocksRaycasts = false;
+            _tutHintCg.interactable = false;
+            _tutHintCg.alpha = 1f;
+
+            _tutHintControlsText = UIThemeConfig.CreateText(_tutHintRt, "ControlsText", "", UITypography.Body, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _tutHintControlsText.raycastTarget = false;
+            UITypography.ApplyAutoSize(_tutHintControlsText, UITypography.Body, UITypography.Caption);
+            _tutHintControlsText.rectTransform.anchorMin = new Vector2(0f, 0.48f);
+            _tutHintControlsText.rectTransform.anchorMax = new Vector2(1f, 1f);
+            _tutHintControlsText.rectTransform.offsetMin = new Vector2(18f, 0f);
+            _tutHintControlsText.rectTransform.offsetMax = new Vector2(-18f, -6f);
+
+            _tutHintGoalText = UIThemeConfig.CreateText(_tutHintRt, "GoalText", "", UITypography.Caption, UIThemeConfig.TextPrimary, TextAlignmentOptions.Center, false);
+            _tutHintGoalText.raycastTarget = false;
+            UITypography.ApplyAutoSize(_tutHintGoalText, UITypography.Caption, UITypography.Caption);
+            _tutHintGoalText.rectTransform.anchorMin = new Vector2(0f, 0f);
+            _tutHintGoalText.rectTransform.anchorMax = new Vector2(1f, 0.50f);
+            _tutHintGoalText.rectTransform.offsetMin = new Vector2(18f, 6f);
+            _tutHintGoalText.rectTransform.offsetMax = new Vector2(-18f, 0f);
+            _tutHintRoot.SetActive(false);
+
             ApplyResponsiveLayout(Screen.width < Screen.height);
 
             EventBus.Subscribe<PlayerHpChangedEvent>(OnHpChanged);
@@ -300,11 +349,13 @@ namespace Game.UI.Hud
             {
                 HideBossTimer();
                 if (_bossBarRoot != null) _bossBarRoot.SetActive(false);
+                HideTutorialHintImmediate();
                 return;
             }
             ApplyResponsiveLayout(Screen.width < Screen.height);
             RefreshParts();
             RefreshChallengeBadge();
+            RefreshTutorialHintVisibility();
         }
 
         public void ApplyResponsiveLayout(bool isPortrait)
@@ -363,6 +414,12 @@ namespace Game.UI.Hud
                 _mythicRt.anchoredPosition = new Vector2(isPortrait ? -18f : -24f, isPortrait ? 96f : 84f);
                 _mythicRt.sizeDelta = new Vector2(isPortrait ? 152f : 160f, isPortrait ? 98f : 104f);
             }
+
+            if (_tutHintRt != null)
+            {
+                _tutHintRt.anchoredPosition = new Vector2(0f, isPortrait ? 116f : 108f);
+                _tutHintRt.sizeDelta = new Vector2(isPortrait ? 480f : 680f, isPortrait ? 88f : 80f);
+            }
         }
 
         public void RefreshLocalization()
@@ -370,6 +427,7 @@ namespace Game.UI.Hud
             UIThemeConfig.SetDualText(_pauseBtnText, LocalizationService.T("hud_pause"));
             RefreshParts();
             RefreshChallengeBadge();
+            if (_tutHintActive) RefreshTutorialHintTexts();
         }
 
         private void OnChallengeProgressChanged(ChallengeProgressChangedEvent e)
@@ -426,6 +484,8 @@ namespace Game.UI.Hud
             if (_root == null || !_root.activeSelf) return;
             var run = RunSessionController.Instance;
             if (run == null) return;
+
+            TickTutorialHint(run, Time.deltaTime);
 
             if (_bossBarRoot != null && _bossBarRoot.activeSelf && run.HasActiveFinalBoss)
             {
@@ -623,6 +683,117 @@ namespace Game.UI.Hud
             }
             _slotLabels[idx].color = UIThemeConfig.TextPrimary;
             UIThemeConfig.SetDualText(_slotLabels[idx], part.title.Get());
+        }
+
+        private void RefreshTutorialHintVisibility()
+        {
+            var run = RunSessionController.Instance;
+            if (run != null && run.IsTutorialHintActive && !_tutHintActive)
+            {
+                _tutHintActive = true;
+                _tutHintElapsed = 0f;
+                _tutHintMoved = false;
+                _tutHintFiredSeconds = 0f;
+                _tutHintEarlyFade = false;
+                _tutHintFadeElapsed = 0f;
+                if (_tutHintCg != null) _tutHintCg.alpha = 1f;
+                RefreshTutorialHintTexts();
+                if (_tutHintRoot != null) _tutHintRoot.SetActive(true);
+            }
+            else if (run == null || !run.IsTutorialHintActive)
+            {
+                HideTutorialHintImmediate();
+            }
+        }
+
+        private void RefreshTutorialHintTexts()
+        {
+            var run = RunSessionController.Instance;
+            bool isMobile = run != null ? run.ResolveIsMobileForTutorial() : (YG.YG2.envir != null && YG.YG2.envir.isMobile);
+            bool isTwinStick = YG.YG2.saves != null && YG.YG2.saves.twinStickMode;
+            string controlsKey = isMobile
+                ? (isTwinStick ? "hud_tut_mobile_twinstick" : "hud_tut_mobile_autoaim")
+                : (isTwinStick ? "hud_tut_desktop_twinstick" : "hud_tut_desktop_autoaim");
+
+            UIThemeConfig.SetDualText(_tutHintControlsText, LocalizationService.T(controlsKey));
+            UIThemeConfig.SetDualText(_tutHintGoalText, LocalizationService.T("hud_tut_goal"));
+        }
+
+        private void TickTutorialHint(RunSessionController run, float dt)
+        {
+            if (!_tutHintActive)
+            {
+                if (run.IsTutorialHintActive) RefreshTutorialHintVisibility();
+                return;
+            }
+
+            if (!run.IsTutorialHintActive)
+            {
+                HideTutorialHintImmediate();
+                return;
+            }
+
+            var boot = GameBootstrapper.Instance;
+            if (boot == null || boot.CurrentState != AppState.Playing) return;
+
+            _tutHintElapsed += dt;
+
+            if (run.TankMovement != null && run.TankMovement.IsMoving)
+            {
+                _tutHintMoved = true;
+            }
+            if (run.TankAim != null && run.TankAim.IsFiringActive)
+            {
+                _tutHintFiredSeconds += dt;
+            }
+
+            if (!_tutHintEarlyFade && _tutHintMoved && _tutHintFiredSeconds >= TutHintEarlyFireThreshold)
+            {
+                _tutHintEarlyFade = true;
+                _tutHintFadeElapsed = 0f;
+            }
+
+            if (_tutHintEarlyFade)
+            {
+                _tutHintFadeElapsed += dt;
+                float a = 1f - Mathf.Clamp01(_tutHintFadeElapsed / TutHintFadeDuration);
+                if (_tutHintCg != null) _tutHintCg.alpha = a;
+                if (_tutHintFadeElapsed >= TutHintFadeDuration)
+                {
+                    CompleteAndHideTutorialHint(run);
+                }
+                return;
+            }
+
+            float remaining = TutHintMaxDuration - _tutHintElapsed;
+            if (remaining <= TutHintFadeDuration)
+            {
+                float a = Mathf.Clamp01(remaining / TutHintFadeDuration);
+                if (_tutHintCg != null) _tutHintCg.alpha = a;
+            }
+
+            if (_tutHintElapsed >= TutHintMaxDuration)
+            {
+                CompleteAndHideTutorialHint(run);
+            }
+        }
+
+        private void CompleteAndHideTutorialHint(RunSessionController run)
+        {
+            HideTutorialHintImmediate();
+            run?.CompleteNonBlockingTutorialHint();
+        }
+
+        private void HideTutorialHintImmediate()
+        {
+            _tutHintActive = false;
+            _tutHintElapsed = 0f;
+            _tutHintMoved = false;
+            _tutHintFiredSeconds = 0f;
+            _tutHintEarlyFade = false;
+            _tutHintFadeElapsed = 0f;
+            if (_tutHintCg != null) _tutHintCg.alpha = 1f;
+            if (_tutHintRoot != null) _tutHintRoot.SetActive(false);
         }
     }
 }

@@ -1,52 +1,71 @@
-[2026-12-25T10:45:38.854Z][INFO] Command-line: 'C:\\Program Files\\Unity\\Hub\\Editor\\6000.5.9f1\\Editor\\Data\\Resources\\PackageManager\\Server\\UnityPackageManager.exe' server -s 12612 --ipc-path Unity-Upm-12612 -l 2 --log-file 'H:\\UnityProjects\\Tank Survivors 2\\Tank Survivors 2/Logs/upm.log'
-[2026-12-25T10:45:38.857Z][INFO] Detected environment variables:
+[2026-12-25T11:17:07.038Z][INFO] Command-line: 'C:\\Program Files\\Unity\\Hub\\Editor\\6000.5.9f1\\Editor\\Data\\Resources\\PackageManager\\Server\\UnityPackageManager.exe' server -s 7316 --ipc-path Unity-Upm-7316 -l 2 --log-file 'H:\\UnityProjects\\Tank Survivors 2\\Tank Survivors 2/Logs/upm.log'
+[2026-12-25T11:17:07.041Z][INFO] Detected environment variables:
   HTTPS_PROXY=http://127.0.0.1:3067
   HTTP_PROXY=http://127.0.0.1:3067
   NO_PROXY=localhost,127.0.0.1,::1
-[2026-12-25T10:45:38.883Z][INFO] IPC server started (IPC path=Unity-Upm-12612).
-[2026-12-25T10:45:38.883Z][INFO] Hint: To connect to this UPM instance, launch Unity with the command-line parameter -upmIpcPath Upm-12612.
-[2026-12-25T10:45:49.048Z][INFO] project:list-packages <-- Request received
+[2026-12-25T11:17:07.065Z][INFO] IPC server started (IPC path=Unity-Upm-7316).
+[2026-12-25T11:17:07.065Z][INFO] Hint: To connect to this UPM instance, launch Unity with the command-line parameter -upmIpcPath Upm-7316.
+[2026-12-25T11:17:08.785Z][INFO] project:list-packages <-- Request received
 params: {}
-[2026-12-25T10:45:49.172Z][INFO] project:list-packages <-- Request received
+[2026-12-25T11:17:08.919Z][INFO] project:list-packages <-- Request received
 params: {}
-[2026-12-25T10:45:49.186Z][INFO] config:project:get-registries <-- Request received
+[2026-12-25T11:17:08.924Z][INFO] config:project:get-registries <-- Request received
 params: {}
-[2026-12-25T10:45:49.568Z][INFO] config:project:get-registries --> 200 (382 ms)
-[2026-12-25T10:45:49.641Z][INFO] project:list-packages --> 200 (593 ms)
-[2026-12-25T10:45:49.647Z][INFO] project:list-packages --> 200 (475 ms)
-[2026-12-25T10:46:09.945Z][INFO] project:list-packages <-- Request received
+[2026-12-25T11:17:08.941Z][INFO] config:project:get-registries --> 200 (17 ms)
+[2026-12-25T11:17:08.991Z][INFO] project:list-packages --> 200 (206 ms)
+[2026-12-25T11:17:09.096Z][INFO] project:list-packages --> 200 (177 ms)
+[2026-12-25T11:17:12.186Z][INFO] project:list-packages <-- Request received
 params: {}
-[2026-12-25T10:46:09.962Z][INFO] project:list-packages <-- Request received
+[2026-12-25T11:17:12.215Z][INFO] project:list-packages <-- Request received
 params: {}
-[2026-12-25T10:46:10.145Z][INFO] project:list-packages --> 200 (200 ms)
-[2026-12-25T10:46:10.171Z][INFO] project:list-packages --> 200 (209 ms)
-[2026-12-25T10:46:13.245Z][INFO] project:list-packages <-- Request received
+[2026-12-25T11:17:12.389Z][INFO] project:list-packages --> 200 (203 ms)
+[2026-12-25T11:17:12.439Z][INFO] project:list-packages --> 200 (224 ms)
+[2026-12-25T11:17:15.045Z][INFO] project:list-packages <-- Request received
 params: {}
-[2026-12-25T10:46:13.380Z][INFO] project:list-packages --> 200 (135 ms)
-[2026-12-25T10:46:13.394Z][INFO] config:project:get-registries <-- Request received
+[2026-12-25T11:17:15.199Z][INFO] project:list-packages --> 200 (154 ms)
+[2026-12-25T11:17:15.202Z][INFO] config:project:get-registries <-- Request received
 params: {}
-[2026-12-25T10:46:13.398Z][INFO] config:project:get-registries --> 200 (5 ms)
-[2026-12-25T10:46:20.553Z][INFO] project:list-packages <-- Request received
+[2026-12-25T11:17:15.207Z][INFO] config:project:get-registries --> 200 (5 ms)
+[2026-12-25T11:17:17.481Z][INFO] project:list-packages <-- Request received
 params: {}
-[2026-12-25T10:46:20.671Z][INFO] project:list-packages --> 200 (118 ms)
-[2026-12-25T10:46:24.704Z][INFO] project:list-packages <-- Request received
+[2026-12-25T11:17:17.661Z][INFO] project:list-packages --> 200 (180 ms)
+[2026-12-25T11:17:20.781Z][INFO] project:list-packages <-- Request received
 params: {}
-[2026-12-25T10:46:27.489Z][INFO] project:list-packages --> 200 (2785 ms)
-[2026-12-25T10:48:03.234Z][INFO] project:list-packages <-- Request received
+[2026-12-25T11:17:26.607Z][ERROR] Error: Cannot connect to 'packages.unity.com' (error code: ECONNRESET). Check your internet connection and verify that your environment firewall policies allow connection to this host name. If your system is behind a proxy, verify your proxy environment variables (HTTP_PROXY and HTTPS_PROXY) are properly set.
+[2026-12-25T11:17:28.480Z][INFO] project:list-packages --> 200 (7699 ms)
+[2026-12-25T11:21:31.634Z][INFO] project:list-packages <-- Request received
 params: {}
-[2026-12-25T10:48:03.333Z][INFO] project:list-packages --> 200 (99 ms)
-[2026-12-25T10:48:03.936Z][INFO] project:list-packages <-- Request received
+[2026-12-25T11:21:31.765Z][INFO] project:list-packages --> 200 (130 ms)
+[2026-12-25T11:21:32.407Z][INFO] project:list-packages <-- Request received
 params: {}
-[2026-12-25T10:48:04.051Z][INFO] project:list-packages --> 200 (115 ms)
-[2026-12-25T10:48:04.076Z][INFO] config:project:get-registries <-- Request received
+[2026-12-25T11:21:32.546Z][INFO] project:list-packages --> 200 (139 ms)
+[2026-12-25T11:21:32.556Z][INFO] config:project:get-registries <-- Request received
 params: {}
-[2026-12-25T10:48:04.079Z][INFO] config:project:get-registries --> 200 (3 ms)
-[2026-12-25T10:48:31.989Z][INFO] project:list-packages <-- Request received
+[2026-12-25T11:21:32.559Z][INFO] config:project:get-registries --> 200 (3 ms)
+[2026-12-25T11:21:46.833Z][INFO] project:list-packages <-- Request received
 params: {}
-[2026-12-25T10:48:32.140Z][INFO] project:list-packages --> 200 (151 ms)
-[2026-12-25T10:48:32.709Z][INFO] project:list-packages <-- Request received
+[2026-12-25T11:21:46.943Z][INFO] project:list-packages --> 200 (110 ms)
+[2026-12-25T11:21:47.609Z][INFO] project:list-packages <-- Request received
 params: {}
-[2026-12-25T10:48:32.837Z][INFO] project:list-packages --> 200 (128 ms)
-[2026-12-25T10:48:32.848Z][INFO] config:project:get-registries <-- Request received
+[2026-12-25T11:21:47.730Z][INFO] project:list-packages --> 200 (121 ms)
+[2026-12-25T11:21:47.753Z][INFO] config:project:get-registries <-- Request received
 params: {}
-[2026-12-25T10:48:32.852Z][INFO] config:project:get-registries --> 200 (4 ms)
+[2026-12-25T11:21:47.756Z][INFO] config:project:get-registries --> 200 (3 ms)
+[2026-12-25T11:37:08.859Z][INFO] project:list-packages <-- Request received
+params: {}
+[2026-12-25T11:37:08.970Z][INFO] project:list-packages --> 200 (111 ms)
+[2026-12-25T11:37:09.582Z][INFO] project:list-packages <-- Request received
+params: {}
+[2026-12-25T11:37:09.698Z][INFO] project:list-packages --> 200 (116 ms)
+[2026-12-25T11:37:09.722Z][INFO] config:project:get-registries <-- Request received
+params: {}
+[2026-12-25T11:37:09.726Z][INFO] config:project:get-registries --> 200 (4 ms)
+[2026-12-25T11:37:15.353Z][INFO] project:list-packages <-- Request received
+params: {}
+[2026-12-25T11:37:15.463Z][INFO] project:list-packages --> 200 (110 ms)
+[2026-12-25T11:37:16.053Z][INFO] project:list-packages <-- Request received
+params: {}
+[2026-12-25T11:37:16.162Z][INFO] project:list-packages --> 200 (109 ms)
+[2026-12-25T11:37:16.198Z][INFO] config:project:get-registries <-- Request received
+params: {}
+[2026-12-25T11:37:16.202Z][INFO] config:project:get-registries --> 200 (4 ms)

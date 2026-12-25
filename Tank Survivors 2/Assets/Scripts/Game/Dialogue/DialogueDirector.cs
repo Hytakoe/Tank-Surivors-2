@@ -293,30 +293,6 @@ namespace Game.Dialogue
             {
                 SpeakerNameLocKey = "speaker_commander_name",
                 SpeakerRoleLocKey = "speaker_commander_role",
-                TextLocKey = "intro_dlg_line2",
-                PortraitKey = DialoguePortraitProvider.CommanderNeutral,
-                AccentColor = DefaultCyan
-            });
-            _droneDialogueBuffer.Add(new RuntimeDialogueLine
-            {
-                SpeakerNameLocKey = "speaker_engineer_name",
-                SpeakerRoleLocKey = "speaker_engineer_role",
-                TextLocKey = "intro_dlg_line3",
-                PortraitKey = DialoguePortraitProvider.EngineerNeutral,
-                AccentColor = DefaultGold
-            });
-            _droneDialogueBuffer.Add(new RuntimeDialogueLine
-            {
-                SpeakerNameLocKey = "speaker_engineer_name",
-                SpeakerRoleLocKey = "speaker_engineer_role",
-                TextLocKey = "intro_dlg_line4",
-                PortraitKey = DialoguePortraitProvider.EngineerNeutral,
-                AccentColor = DefaultGold
-            });
-            _droneDialogueBuffer.Add(new RuntimeDialogueLine
-            {
-                SpeakerNameLocKey = "speaker_commander_name",
-                SpeakerRoleLocKey = "speaker_commander_role",
                 TextLocKey = "intro_dlg_line5",
                 PortraitKey = DialoguePortraitProvider.CommanderNeutral,
                 AccentColor = DefaultGreen

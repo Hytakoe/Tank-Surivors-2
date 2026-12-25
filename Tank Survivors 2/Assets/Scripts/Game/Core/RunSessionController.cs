@@ -96,6 +96,8 @@ namespace Game.Core
         public int RunDroneShardsEarned { get; private set; }
         public bool IsNewRecord { get; private set; }
         public bool ReviveUsedThisRun { get; private set; }
+        public bool BossOvertimeUsedThisRun { get; private set; }
+        public bool IsTutorialHintActive { get; private set; }
         public bool DoubleScrapClaimedThisRun { get; private set; }
         public bool LastRunVictory { get; private set; }
         public bool DroneParticipatedThisRun { get; private set; }
@@ -373,6 +375,15 @@ namespace Game.Core
             TankMovement?.SetTrackDustPool(_trackDustPool);
         }
 
+        public static bool HasPlayedAnyRun()
+        {
+            SavesYG s = YG2.saves;
+            if (s == null) return false;
+            if (s.tutorialCompleted || s.bestScore > 0 || s.bestKills > 0 || s.bestSurvivalTime > 0f || s.totalEnemiesKilled > 0)
+                return true;
+            return s.completedLevelIds != null && s.completedLevelIds.Count > 0;
+        }
+
         public void StartSelectedOperation()
         {
             var boot = GameBootstrapper.Instance;
@@ -380,6 +391,14 @@ namespace Game.Core
 
             ClearActiveChallengeState(clearLastRunChallenge: true);
             boot.SetAppState(AppState.LoadingRun);
+
+            // Защита новичка от Interstitial перед самым первым боем.
+            if (!HasPlayedAnyRun())
+            {
+                BeginOperationInternal();
+                return;
+            }
+
             boot.Platform.ShowInterstitialAtLogicalPause(() => BeginOperationInternal());
         }
 
@@ -495,6 +514,8 @@ namespace Game.Core
             RunDroneShardsEarned = 0;
             IsNewRecord = false;
             ReviveUsedThisRun = false;
+            BossOvertimeUsedThisRun = false;
+            IsTutorialHintActive = false;
             DoubleScrapClaimedThisRun = false;
             LastRunVictory = false;
             DroneParticipatedThisRun = false;
@@ -546,33 +567,26 @@ namespace Game.Core
                     Target = _activeChallengeDef.TargetBossKills
                 });
             }
-            boot.SetAppState(AppState.IntroDialogue);
-
             bool needsTutorial = YG2.saves != null && !YG2.saves.tutorialCompleted;
             if (needsTutorial)
             {
-                if (!TryStartTutorialDialogue(ResolveIsMobileForTutorial(), () =>
+                // Неблокирующий туториал в 1-м бою: запускаем арену сразу с HUD-плашкой управления.
+                IsTutorialHintActive = true;
+                boot.SetAppState(AppState.Playing);
+            }
+            else
+            {
+                boot.SetAppState(AppState.IntroDialogue);
+                if (!Dialogues.TryPlaySequence(lvl.introDialogue, true, () =>
                     {
-                        MarkTutorialCompletedAndSave();
                         if (boot != null && boot.CurrentState == AppState.IntroDialogue)
                         {
                             boot.SetAppState(AppState.Playing);
                         }
                     }))
                 {
-                    MarkTutorialCompletedAndSave();
                     boot.SetAppState(AppState.Playing);
                 }
-            }
-            else if (!Dialogues.TryPlaySequence(lvl.introDialogue, true, () =>
-                {
-                    if (boot != null && boot.CurrentState == AppState.IntroDialogue)
-                    {
-                        boot.SetAppState(AppState.Playing);
-                    }
-                }))
-            {
-                boot.SetAppState(AppState.Playing);
             }
         }
 
@@ -672,6 +686,12 @@ namespace Game.Core
             return Dialogues.TryPlayRuntimeSequence(null, _dialogueLinesBuffer, false, onCompleted);
         }
 
+        public void CompleteNonBlockingTutorialHint()
+        {
+            IsTutorialHintActive = false;
+            MarkTutorialCompletedAndSave();
+        }
+
         private void MarkTutorialCompletedAndSave()
         {
             if (YG2.saves != null && !YG2.saves.tutorialCompleted)
@@ -728,6 +748,7 @@ namespace Game.Core
             DroneController?.Deactivate();
             DroneParticipatedThisRun = false;
             RunActiveDroneData = null;
+            IsTutorialHintActive = false;
             EventBus.Publish(new BossStateEvent { IsActive = false });
             if (playerTankRoot != null) playerTankRoot.gameObject.SetActive(false);
         }
@@ -1644,6 +1665,16 @@ namespace Game.Core
         private void HandleFinalBossTimedOut(BossEncounterData bossData)
         {
             if (Waves.IsEndlessMode) return;
+            if (!BossOvertimeUsedThisRun && Waves.ActiveBoss != null && Waves.ActiveBoss.IsTargetAlive)
+            {
+                GameBootstrapper.Instance.SetAppState(AppState.BossOvertimeOffer);
+                return;
+            }
+            FinalizeBossTimeoutDefeat();
+        }
+
+        private void FinalizeBossTimeoutDefeat()
+        {
             Waves.ResetAllBossesAndTimers();
             Waves.ResetChallengeModifiers();
             PlayerHealth?.SetHealingDisabled(false);
@@ -1651,6 +1682,35 @@ namespace Game.Core
             LastRunVictory = false;
             GameBootstrapper.Instance.SetAppState(AppState.DefeatResult);
             OnRunEnded?.Invoke(false);
+        }
+
+        public void TryBossOvertimeViaRewardedAd()
+        {
+            if (BossOvertimeUsedThisRun) return;
+            GameBootstrapper.Instance.Platform.ShowRewarded("boss_overtime", () =>
+            {
+                BossOvertimeUsedThisRun = true;
+                var boss = Waves.ActiveBoss;
+                if (boss != null && boss.IsTargetAlive)
+                {
+                    boss.ExtendTimer(30f, HandleFinalBossTimedOut);
+                }
+                PlayerHealth?.GrantInvulnerability(2.0f);
+                if (playerTankRoot != null)
+                {
+                    EnemyProjectile3D.DestroyInRadius(
+                        playerTankRoot.position,
+                        10f,
+                        GameBootstrapper.Instance.Pools,
+                        explosionPrefab);
+                }
+                GameBootstrapper.Instance.SetAppState(AppState.Playing);
+            });
+        }
+
+        public void DeclineBossOvertimeAndFinish()
+        {
+            FinalizeBossTimeoutDefeat();
         }
 
         private void HandlePlayerDestroyed()
