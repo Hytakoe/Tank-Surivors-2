@@ -41,14 +41,38 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
+    background-color: #111114;
+    background-position: center center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    overflow: hidden;
+}
+
+#loading-cover::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+        to bottom,
+        rgba(10, 10, 14, 0.55) 0%,
+        rgba(10, 10, 14, 0.0) 28%,
+        rgba(10, 10, 14, 0.0) 68%,
+        rgba(10, 10, 14, 0.65) 100%
+    );
+    z-index: 0;
 }
 
 #unity-loading-bar {
+    position: relative;
+    z-index: 1;
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: space-between;
     align-items: center;
+    height: 100%;
+    padding: 6vh 4vw;
 }
 
 #unity-logo {
