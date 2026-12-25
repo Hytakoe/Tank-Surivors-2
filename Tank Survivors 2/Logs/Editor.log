@@ -68054,3 +68054,61 @@ Refreshing native plugins compatible for Editor in 6.59 ms, found 4 plugins.
 Asset Pipeline Refresh (id=858dd1de782105349b7da57feaf6fe97): Total: 0.087 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
 Importing 'GUID: 0c379f96b03165142bd2496a5781c217 - Path: Assets/Settings/Build Profiles/Web - Desktop - Release.asset' with importer (NativeFormatImporter)
 Imported 'GUID: 0c379f96b03165142bd2496a5781c217' -> (Import Result ID: '6e0d1a368a295acf8e1bd9b767750f57') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=992637608b86b84628758a9ae7461378 DependenciesID=d72dfe91af5182b49a30d00b26c86773 StaticDependenciesID=d417677f4c0ea8a961766de322611464 
+Refreshing native plugins compatible for Editor in 5.17 ms, found 4 plugins.
+Asset Pipeline Refresh (id=2989c983d6fdf0749b38a999fcb6313b): Total: 0.084 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 0c379f96b03165142bd2496a5781c217 - Path: Assets/Settings/Build Profiles/Web - Desktop - Release.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 0c379f96b03165142bd2496a5781c217' -> (Import Result ID: '6e0d1a368a295acf8e1bd9b767750f57') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=992637608b86b84628758a9ae7461378 DependenciesID=d72dfe91af5182b49a30d00b26c86773 StaticDependenciesID=d417677f4c0ea8a961766de322611464 
+Refreshing native plugins compatible for Editor in 5.23 ms, found 4 plugins.
+Asset Pipeline Refresh (id=c9590391d2172504597939238f13b6cb): Total: 0.080 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 0c379f96b03165142bd2496a5781c217 - Path: Assets/Settings/Build Profiles/Web - Desktop - Release.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 0c379f96b03165142bd2496a5781c217' -> (Import Result ID: '6e0d1a368a295acf8e1bd9b767750f57') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=992637608b86b84628758a9ae7461378 DependenciesID=d72dfe91af5182b49a30d00b26c86773 StaticDependenciesID=d417677f4c0ea8a961766de322611464 
+Refreshing native plugins compatible for Editor in 4.57 ms, found 4 plugins.
+Asset Pipeline Refresh (id=1cb6bd66fdecb88428336af9f2693d5d): Total: 0.072 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 0c379f96b03165142bd2496a5781c217 - Path: Assets/Settings/Build Profiles/Web - Desktop - Release.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 0c379f96b03165142bd2496a5781c217' -> (Import Result ID: '6e0d1a368a295acf8e1bd9b767750f57') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=992637608b86b84628758a9ae7461378 DependenciesID=d72dfe91af5182b49a30d00b26c86773 StaticDependenciesID=d417677f4c0ea8a961766de322611464 
+Refreshing native plugins compatible for Editor in 2.47 ms, found 4 plugins.
+Asset Pipeline Refresh (id=f354cab7604f2b7458aff6514f26fc65): Total: 0.080 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=06ec838f5cdb9c043b967a8c7fc40383): Total: 0.001 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+Asset Pipeline Refresh (id=10bac1862d3cace45a9d24c55cb11f7a): Total: 0.011 seconds - Initiated by RefreshV2(AllowForceSynchronousImport)
+Curl error 7: Failed to connect to cdp.cloud.unity3d.com port 443 via 127.0.0.1 after 2028 ms: Could not connect to server
+Curl error 7: Failed to connect to cdp.cloud.unity3d.com port 443 via 127.0.0.1 after 3953 ms: Could not connect to server
+Curl error 7: Failed to connect to cdp.cloud.unity3d.com port 443 via 127.0.0.1 after 2042 ms: Could not connect to server
+Curl error 7: Failed to connect to cdp.cloud.unity3d.com port 443 via 127.0.0.1 after 2056 ms: Could not connect to server
+Curl error 7: Failed to connect to cdp.cloud.unity3d.com port 443 via 127.0.0.1 after 2034 ms: Could not connect to server
+Curl error 7: Failed to connect to cdp.cloud.unity3d.com port 443 via 127.0.0.1 after 2016 ms: Could not connect to server
+Curl error 7: Failed to connect to cdp.cloud.unity3d.com port 443 via 127.0.0.1 after 2040 ms: Could not connect to server
+Curl error 7: Failed to connect to cdp.cloud.unity3d.com port 443 via 127.0.0.1 after 2037 ms: Could not connect to server
+Curl error 7: Failed to connect to cdp.cloud.unity3d.com port 443 via 127.0.0.1 after 2046 ms: Could not connect to server
+Curl error 7: Failed to connect to cdp.cloud.unity3d.com port 443 via 127.0.0.1 after 2049 ms: Could not connect to server
+Curl error 7: Failed to connect to cdp.cloud.unity3d.com port 443 via 127.0.0.1 after 2053 ms: Could not connect to server
+Curl error 7: Failed to connect to cdp.cloud.unity3d.com port 443 via 127.0.0.1 after 2040 ms: Could not connect to server
+Curl error 7: Failed to connect to cdp.cloud.unity3d.com port 443 via 127.0.0.1 after 2033 ms: Could not connect to server
+Curl error 7: Failed to connect to cdp.cloud.unity3d.com port 443 via 127.0.0.1 after 2030 ms: Could not connect to server
+Curl error 7: Failed to connect to cdp.cloud.unity3d.com port 443 via 127.0.0.1 after 2048 ms: Could not connect to server
+Curl error 7: Failed to connect to cdp.cloud.unity3d.com port 443 via 127.0.0.1 after 2050 ms: Could not connect to server
+Scanning for USB devices : 39.169ms
+Scanning for USB devices : 11.159ms
+Scanning for USB devices : 6.900ms
+Scanning for USB devices : 6.426ms
+Scanning for USB devices : 7.696ms
+Scanning for USB devices : 8.800ms
+Curl error 7: Failed to connect to cdp.cloud.unity3d.com port 443 via 127.0.0.1 after 2057 ms: Could not connect to server
+Curl error 7: Failed to connect to cdp.cloud.unity3d.com port 443 via 127.0.0.1 after 2044 ms: Could not connect to server
+Curl error 7: Failed to connect to cdp.cloud.unity3d.com port 443 via 127.0.0.1 after 2042 ms: Could not connect to server
+Curl error 7: Failed to connect to cdp.cloud.unity3d.com port 443 via 127.0.0.1 after 2029 ms: Could not connect to server
+Curl error 7: Failed to connect to cdp.cloud.unity3d.com port 443 via 127.0.0.1 after 2030 ms: Could not connect to server
+Asset Pipeline Refresh (id=77f445d77cd93284fb0a5bf69c0c3e46): Total: 0.004 seconds - Initiated by RefreshV2(AllowForceSynchronousImport)
+MonoPathRemapper: Attempts to remap: 454442; Successful remaps: 25208
+Serialized file version minimum: 23, current 23
+[LAYOUT] About to save layout H:\UnityProjects\Tank Survivors 2\Tank Survivors 2\UserSettings\Layouts\default-6000.dwlt
+[LAYOUT] About to save layout C:/Users/selyutinrv/AppData/Roaming/Unity/Editor-5.x/Preferences\Layouts\current\default-6000.dwlt
