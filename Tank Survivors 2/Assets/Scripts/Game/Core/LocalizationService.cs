@@ -1236,7 +1236,57 @@ namespace Game.Core
             ["hull_ability_hotkey_pc"] = new[] { "[SPACE]", "[SPACE]", "[SPACE]" },
             ["hull_ability_ready_mobile"] = new[] { "РЫВОК", "DASH", "ATILIM" },
             ["kill_streak_label"] = new[] { "СЕРИЯ", "STREAK", "SERİ" },
-            ["result_best_streak"] = new[] { "Лучшая серия: x{0}", "Best streak: x{0}", "En iyi seri: x{0}" }
+            ["result_best_streak"] = new[] { "Лучшая серия: x{0}", "Best streak: x{0}", "En iyi seri: x{0}" },
+
+            // Динамические события посреди забега (Зона сброса, Дрон-курьер, Терминал перегрузки)
+            ["event_dropzone_title"] = new[] { "ЗОНА СБРОСА", "DROP ZONE", "İNDİRME BÖLGESİ" },
+            ["event_courier_title"] = new[] { "ДРОН-КУРЬЕР", "LOOT COURIER", "GANİMET DRONU" },
+            ["event_overload_title"] = new[] { "ТЕРМИНАЛ ПЕРЕГРУЗКИ", "OVERLOAD TERMINAL", "AŞIRI YÜK TERMİNALİ" },
+
+            ["event_dropzone_status"] = new[] { "Захват: {0}% ({1}с)", "Capture: {0}% ({1}s)", "Ele geçir: %{0} ({1}sn)" },
+            ["event_dropzone_hold_status"] = new[] { "Удержание: {0}% ({1}с)", "Holding: {0}% ({1}s)", "Tutuluyor: %{0} ({1}sn)" },
+            ["event_courier_status"] = new[] { "Уничтожь курьера: {0}с", "Destroy courier: {0}s", "Dronu yok et: {0}sn" },
+            ["event_overload_wait_status"] = new[] { "Активируй терминал: {0}с", "Activate terminal: {0}s", "Terminali aç: {0}sn" },
+            ["event_overload_arm_status"] = new[] { "Запуск перегрузки: {0}%", "Arming overload: {0}%", "Başlatılıyor: %{0}" },
+            ["event_overload_active_status"] = new[] { "Перегрузка x2 XP: {0}с", "Overload x2 XP: {0}s", "Aşırı Yük x2 XP: {0}sn" },
+            ["event_dist_unit"] = new[] { "м", "m", "m" },
+
+            ["toast_event_dropzone_spawn"] = new[] { "Зона сброса на арене! Удержи 8с ради редкого модуля!", "Drop Zone active! Hold 8s for a high-rarity crate!", "İndirme Bölgesi açıldı! Nadir modül için 8sn tut!" },
+            ["toast_event_dropzone_complete"] = new[] { "Зона захвачена! Сброшен контейнер и лом!", "Drop Zone captured! Crate and scrap deployed!", "Bölge ele geçirildi! Sandık ve hurda indirildi!" },
+            ["toast_event_dropzone_expired"] = new[] { "Зона сброса деактивирована", "Drop Zone expired", "İndirme Bölgesi kapandı" },
+
+            ["toast_event_courier_spawn"] = new[] { "Золотой Дрон-курьер! Перехвати за 18с!", "Golden Loot Courier spotted! Catch it in 18s!", "Altın Ganimet Dronu! 18sn içinde yakala!" },
+            ["toast_event_courier_killed"] = new[] { "Дрон-курьер уничтожен! Щедрый лут выбит!", "Loot Courier destroyed! Jackpot dropped!", "Ganimet Dronu yok edildi! Büyük ganimet düştü!" },
+            ["toast_event_courier_escaped"] = new[] { "Дрон-курьер ушёл в варп!", "Loot Courier warped away!", "Ganimet Dronu ışınlanıp kaçtı!" },
+
+            ["toast_event_overload_spawn"] = new[] { "Терминал перегрузки обнаружен (риск ради x2 XP и лута)!", "Overload Terminal detected (risk for x2 XP & Epic+ loot)!", "Aşırı Yük Terminali bulundu (x2 XP ve Epik+ ganimet riski)!" },
+            ["toast_event_overload_started"] = new[] { "ПЕРЕГРУЗКА 25с! Враги ускорены, опыт x2!", "OVERLOAD 25s! Faster waves, x2 XP active!", "AŞIRI YÜK 25sn! Hızlı dalgalar, x2 XP aktif!" },
+            ["toast_event_overload_complete"] = new[] { "Перегрузка пережита! Выбит контейнер Epic+!", "Overload survived! Epic+ crate dropped!", "Aşırı yük atlatıldı! Epik+ sandık düştü!" },
+            ["toast_event_overload_expired"] = new[] { "Терминал перегрузки отключился", "Overload Terminal powered down", "Aşırı Yük Terminali kapandı" },
+            ["toast_event_stock_tank_bonus"] = new[] { "Базовая сборка: вместо модуля выдан Лом и XP!", "Stock Tank: bonus Scrap & XP granted instead of crate!", "Temel Kurulum: modül yerine bonus Hurda ve XP verildi!" },
+
+            // Яркие баннеры-предупреждения о событии и его награде
+            ["event_alert_badge"] = new[] { "СОБЫТИЕ!", "EVENT!", "ETKİNLİK!" },
+            ["event_alert_overload_badge"] = new[] { "ТРЕВОГА!", "ALERT!", "ALARM!" },
+            ["event_alert_dz_action"] = new[] { "ЗОНА СБРОСА! Удержи 8с (радиус 4.5м)", "DROP ZONE! Hold 8s (4.5m ring)", "İNDİRME BÖLGESİ! 8sn tut (4.5m)" },
+            ["event_alert_dz_reward_rare"] = new[] { "НАГРАДА: Модуль Редкий+ и 25-45 Лома", "REWARD: Rare+ module & 25-45 Scrap", "ÖDÜL: Nadir+ modül ve 25-45 Hurda" },
+            ["event_alert_dz_reward_epic"] = new[] { "НАГРАДА: Модуль Эпический+ и 25-45 Лома", "REWARD: Epic+ module & 25-45 Scrap", "ÖDÜL: Epik+ modül ve 25-45 Hurda" },
+            ["event_alert_dz_reward_stock"] = new[] { "НАГРАДА: 70-110 Лома и бонус XP", "REWARD: 70-110 Scrap & bonus XP", "ÖDÜL: 70-110 Hurda ve bonus XP" },
+
+            ["event_alert_cr_action"] = new[] { "ЗОЛОТОЙ КУРЬЕР! Перехвати за 18с!", "GOLDEN COURIER! Intercept in 18s!", "ALTIN DRON! 18sn içinde yakala!" },
+            ["event_alert_cr_reward_shards_low"] = new[] { "НАГРАДА: 40-80 Лома, аптечка и 1-2 Осколка", "REWARD: 40-80 Scrap, Medkit & 1-2 Shards", "ÖDÜL: 40-80 Hurda, Tamir ve 1-2 Parça" },
+            ["event_alert_cr_reward_shards_high"] = new[] { "НАГРАДА: 40-80 Лома, аптечка и 2-3 Осколка", "REWARD: 40-80 Scrap, Medkit & 2-3 Shards", "ÖDÜL: 40-80 Hurda, Tamir ve 2-3 Parça" },
+            ["event_alert_cr_reward_shards_low_noheal"] = new[] { "НАГРАДА: 40-80 Лома и 1-2 Осколка", "REWARD: 40-80 Scrap & 1-2 Shards", "ÖDÜL: 40-80 Hurda ve 1-2 Parça" },
+            ["event_alert_cr_reward_shards_high_noheal"] = new[] { "НАГРАДА: 40-80 Лома и 2-3 Осколка", "REWARD: 40-80 Scrap & 2-3 Shards", "ÖDÜL: 40-80 Hurda ve 2-3 Parça" },
+            ["event_alert_cr_reward_noshards"] = new[] { "НАГРАДА: 75-135 Лома, аптечка и бонус XP", "REWARD: 75-135 Scrap, Medkit & bonus XP", "ÖDÜL: 75-135 Hurda, Tamir ve bonus XP" },
+            ["event_alert_cr_reward_noshards_noheal"] = new[] { "НАГРАДА: 75-135 Лома и бонус XP", "REWARD: 75-135 Scrap & bonus XP", "ÖDÜL: 75-135 Hurda ve bonus XP" },
+
+            ["event_alert_ov_action"] = new[] { "ТЕРМИНАЛ ПЕРЕГРУЗКИ! Активируй (риск)", "OVERLOAD TERMINAL! Activate (risk-reward)", "AŞIRI YÜK TERMİNALİ! Etkinleştir (risk)" },
+            ["event_alert_ov_reward_epic"] = new[] { "НАГРАДА: Эпический+ (шанс Лег.), x2 XP, 40-70 Лома", "REWARD: Epic+ (Leg. boost), x2 XP, 40-70 Scrap", "ÖDÜL: Epik+ (Efs. şans), x2 XP, 40-70 Hurda" },
+            ["event_alert_ov_reward_stock"] = new[] { "НАГРАДА: x2 XP, 100-155 Лома и бонус XP", "REWARD: x2 XP, 100-155 Scrap & bonus XP", "ÖDÜL: x2 XP, 100-155 Hurda ve bonus XP" },
+            ["event_alert_ov_started_action"] = new[] { "ПЕРЕГРУЗКА 25с! Враги быстрее и плотнее!", "OVERLOAD 25s! Faster, denser enemy waves!", "AŞIRI YÜK 25sn! Daha hızlı ve yoğun dalgalar!" },
+            ["event_alert_ov_started_reward"] = new[] { "АКТИВЕН x2 XP! Выживи ради Эпического+ лута", "x2 XP ACTIVE! Survive for an Epic+ crate", "x2 XP AKTİF! Epik+ sandık için hayatta kal" },
+            ["event_alert_ov_started_reward_stock"] = new[] { "АКТИВЕН x2 XP! Выживи ради бонус Лома и XP", "x2 XP ACTIVE! Survive for bonus Scrap & XP", "x2 XP AKTİF! Bonus Hurda ve XP için dayan" }
         };
     }
 }

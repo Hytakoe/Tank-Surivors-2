@@ -387,7 +387,7 @@ namespace Game.Combat
                 if (cid == hitTargetId || WasAlreadyHit(cid)) continue;
                 ICombatTarget cand = CombatTargetRegistry.Get(cid);
                 if (cand == null || !cand.IsTargetAlive) continue;
-                if (!(cand is HoverEnemyController3D || cand is BossController3D)) continue;
+                if (!(cand is HoverEnemyController3D || cand is BossController3D || cand is IStatusEffectTarget)) continue;
 
                 Vector3 toNext = cand.TargetPosition - hitPos;
                 toNext.y = 0f;

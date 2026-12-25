@@ -56,12 +56,33 @@ namespace Game.Enemies
         private int _nextBossTrackerId = 1;
         private int _stateVersion;
 
+        private const int WebGLHardEnemyCap = 45;
+
         // Модификаторы активного испытания (чисто сбрасываются вне испытания)
         private float _challengeEnemyHpMult = 1f;
         private float _challengeEnemyDamageMult = 1f;
         private float _challengeEnemySpeedMult = 1f;
         private float _challengeEnemyAttackRateMult = 1f;
         private float _challengeBossTimerMult = 1f;
+
+        // Временные модификаторы динамического события (Терминал перегрузки)
+        private float _eventSpawnRateMult = 1f;
+        private int _eventExtraMaxConcurrent;
+        private float _eventEnemySpeedMult = 1f;
+
+        public void SetEventOverloadModifiers(float spawnRateMult, int extraMaxConcurrent, float enemySpeedMult)
+        {
+            _eventSpawnRateMult = Mathf.Clamp(spawnRateMult, 0.5f, 3.0f);
+            _eventExtraMaxConcurrent = Mathf.Clamp(extraMaxConcurrent, 0, 20);
+            _eventEnemySpeedMult = Mathf.Clamp(enemySpeedMult, 0.5f, 2.0f);
+        }
+
+        public void ResetEventOverloadModifiers()
+        {
+            _eventSpawnRateMult = 1f;
+            _eventExtraMaxConcurrent = 0;
+            _eventEnemySpeedMult = 1f;
+        }
 
         public void SetChallengeModifiers(
             float enemyHpMult,
@@ -87,6 +108,7 @@ namespace Game.Enemies
         }
 
         public BossController3D ActiveBoss { get; private set; }
+        public bool IsAnyBossActive => ActiveBoss != null && (ActiveBoss.IsTargetAlive || ActiveBoss.IsDying);
         public int ActiveEnemyCount => _activeEnemies.Count;
         public bool IsEndlessMode => _isEndless;
         public IReadOnlyList<BossInfo> ActiveBosses => _activeBosses;
@@ -146,6 +168,7 @@ namespace Game.Enemies
 
         public void BeginLevel(LevelConfigData level, bool endless)
         {
+            ResetEventOverloadModifiers();
             ClearAllEnemies();
             _level = level;
             _isEndless = endless;
@@ -214,6 +237,7 @@ namespace Game.Enemies
 
         public void ResetAllBossesAndTimers()
         {
+            ResetEventOverloadModifiers();
             _level = null;
             _spawnTimer = 0f;
             _endlessBossCooldownTimer = 0f;
@@ -435,6 +459,15 @@ namespace Game.Enemies
                     }
                 }
 
+                if (_eventExtraMaxConcurrent > 0)
+                {
+                    maxConcurrent = Mathf.Min(WebGLHardEnemyCap, maxConcurrent + _eventExtraMaxConcurrent);
+                }
+                if (_eventSpawnRateMult > 1.001f)
+                {
+                    spawnInterval = Mathf.Max(0.15f, spawnInterval / _eventSpawnRateMult);
+                }
+
                 if (_activeEnemies.Count < maxConcurrent)
                 {
                     _spawnTimer -= dt;
@@ -459,12 +492,20 @@ namespace Game.Enemies
             else
             {
                 WaveScheduleEntry wave = ResolveWave(runTime);
-                if (_activeEnemies.Count < wave.maxConcurrent)
+                int maxConcurrent = _eventExtraMaxConcurrent > 0
+                    ? Mathf.Min(WebGLHardEnemyCap, wave.maxConcurrent + _eventExtraMaxConcurrent)
+                    : wave.maxConcurrent;
+                float spawnInterval = Mathf.Max(0.25f, wave.spawnInterval);
+                if (_eventSpawnRateMult > 1.001f)
+                {
+                    spawnInterval = Mathf.Max(0.15f, spawnInterval / _eventSpawnRateMult);
+                }
+                if (_activeEnemies.Count < maxConcurrent)
                 {
                     _spawnTimer -= dt;
                     if (_spawnTimer <= 0f)
                     {
-                        _spawnTimer = Mathf.Max(0.25f, wave.spawnInterval);
+                        _spawnTimer = spawnInterval;
                         SpawnFromWave(wave, runTime);
                     }
                 }
@@ -509,7 +550,7 @@ namespace Game.Enemies
 
             float hpMult = Mathf.Max(0.1f, phase.hpMultiplier) * hpScale;
             float dmgMult = Mathf.Max(0.1f, phase.damageMultiplier) * dmgScale;
-            float spdMult = Mathf.Max(0.1f, phase.speedMultiplier);
+            float spdMult = Mathf.Max(0.1f, phase.speedMultiplier) * _eventEnemySpeedMult;
             SpawnSingleEnemy(chosen, hpMult, dmgMult, spdMult);
         }
 
@@ -600,7 +641,7 @@ namespace Game.Enemies
             float minFactor = runTime / 60f;
             float hpMult = wave.enemyHpMultiplier * (1f + minFactor * _level.enemyScalingPerMinute);
             float dmgMult = wave.enemyDamageMultiplier * (1f + minFactor * _level.enemyScalingPerMinute * 0.85f);
-            SpawnSingleEnemy(chosen, hpMult, dmgMult);
+            SpawnSingleEnemy(chosen, hpMult, dmgMult, _eventEnemySpeedMult);
         }
 
         public void SpawnSingleEnemy(EnemyArchetypeData archetype, float hpMult, float dmgMult, float speedMult = 1f)

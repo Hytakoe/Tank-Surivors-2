@@ -6,6 +6,10 @@
 - `Game/Core/GameBootstrapper.cs` — точка входа, инициализация сервисов, каталога и стартового состояния игры.
 - `Game/Core/AppState.cs` — управление глобальным состоянием приложения (ангар, бой, пауза, итоги).
 - `Game/Core/RunSessionController.cs` — жизненный цикл боевого забега, таймер, волны, завершение и награды.
+- `Game/Core/MidRunEventTypes.cs` — типы, фазы, палитра и HUD-снимок для 3 динамических событий посреди забега.
+- `Game/Core/MidRunEventController3D.cs` — изолированный контроллер 3 динамических событий (`DropZone`, `LootCourier`, `OverloadTerminal`) с расписанием, безопасным спавном и полной очисткой.
+- `Game/Core/MidRunEventVisualRig.cs` — заранее созданный пулируемый набор процедурных 3D-объектов событий с `MaterialPropertyBlock`.
+- `Game/Core/LootCourierTarget3D.cs` — убегающий золотой Дрон-курьер (`ICombatTarget`, `IStatusEffectTarget`) с мировым HP-баром и уклонением от препятствий.
 - `Game/Core/EventBus.cs` — шина событий для слабосвязанной коммуникации между системами.
 - `Game/Core/GameEvents.cs` — определения игровых событий (урон, лут, повышение уровня, смена состояния).
 - `Game/Core/PoolService.cs` — пул объектов для снарядов, врагов, эффектов и пикапов.
@@ -81,7 +85,8 @@
 - `Game/UI/Hangar/LeaderboardPreviewPanelView.cs` — панель Лидерборда 2.0 с 3D-превью сборки танка.
 - `Game/UI/Hangar/TitlePickerOverlayView.cs` — оверлей выбора титула игрока.
 - `Game/UI/Hangar/FeatureUnlockBannerView.cs` — процедурное модальное уведомление «Новая возможность открыта!» в ангаре.
-- `Game/UI/Hud/BattleHudView.cs` — боевой HUD: HP, опыт, уровень, таймер, счётчик убийств, кнопка тактической способности корпуса и бейдж серии убийств (`Kill Streak`).
+- `Game/UI/Hud/BattleHudView.cs` — боевой HUD: HP, опыт, уровень, таймер, счётчик убийств, кнопка тактической способности корпуса, бейдж серии убийств (`Kill Streak`) и виджет динамических событий.
+- `Game/UI/Hud/MidRunEventHudModule.cs` — компактный статус-виджет динамических событий и экранный указатель (off-screen arrow) на `char[]` без аллокаций.
 - `Game/UI/Hud/HullAbilityIconFactory.cs` — кэширующий процедурный генератор 64x64 иконок тактических способностей корпусов для HUD.
 - `Game/UI/Modals/LevelUpCardsModalView.cs` — окно выбора карточек улучшений при повышении уровня.
 - `Game/UI/Modals/PartComparisonModalView.cs` — окно сравнения найденной детали танка с текущей.

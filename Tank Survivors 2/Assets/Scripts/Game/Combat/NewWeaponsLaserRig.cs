@@ -305,7 +305,7 @@ namespace Game.Combat
                     int cid = _candIds[i];
                     if (cid == primaryId) continue;
                     ICombatTarget ct = CombatTargetRegistry.Get(cid);
-                    if (ct == null || !ct.IsTargetAlive || !(ct is HoverEnemyController3D || ct is BossController3D)) continue;
+                    if (ct == null || !ct.IsTargetAlive || !(ct is HoverEnemyController3D || ct is BossController3D || ct is IStatusEffectTarget)) continue;
                     if (splitIdA < 0) splitIdA = cid;
                     else if (splitIdB < 0) { splitIdB = cid; break; }
                 }
@@ -396,7 +396,7 @@ namespace Game.Combat
                     int cid = _candIds[i];
                     if (cid == hitId) continue;
                     ICombatTarget ct = CombatTargetRegistry.Get(cid);
-                    if (ct == null || !ct.IsTargetAlive || !(ct is HoverEnemyController3D || ct is BossController3D)) continue;
+                    if (ct == null || !ct.IsTargetAlive || !(ct is HoverEnemyController3D || ct is BossController3D || ct is IStatusEffectTarget)) continue;
 
                     Vector3 targetPos = ct.TargetPosition + Vector3.up * 0.7f;
                     float ricDmg = dmg * 0.65f;

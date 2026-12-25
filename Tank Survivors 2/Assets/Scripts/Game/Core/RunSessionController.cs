@@ -81,6 +81,7 @@ namespace Game.Core
         public MythicAbilityController3D Mythic { get; private set; }
         public HullTacticalAbilityController3D HullAbility { get; private set; }
         public RunMechanicsController3D RunMechanics { get; private set; }
+        public MidRunEventController3D MidRunEvents { get; private set; }
         public WaveDirector Waves { get; } = new WaveDirector();
 
         public bool HasActiveFinalBoss => Waves.ActiveBoss != null && Waves.ActiveBoss.IsTargetAlive;
@@ -97,7 +98,7 @@ namespace Game.Core
         public int CurrentKillStreak { get; private set; }
         public int MaxKillStreakThisRun { get; private set; }
         public float KillStreakTimer { get; private set; }
-        public const float KillStreakDecaySeconds = 4.0f;
+        public const float KillStreakDecaySeconds = 2.0f;
         public int CurrentKillStreakTier => ResolveKillStreakTier(CurrentKillStreak);
         public float KillStreakTimerNormalized => CurrentKillStreak > 0 ? Mathf.Clamp01(KillStreakTimer / KillStreakDecaySeconds) : 0f;
         public int RunScrapEarned { get; private set; }
@@ -190,6 +191,7 @@ namespace Game.Core
         private int _lastKillStreakTier;
         private System.Action<int> _cachedOnDroneShardPickedUp;
         private System.Action<float> _cachedOnXpCrystalPickedUp;
+        private System.Action<int> _cachedOnScrapPickedUp;
 
         public event System.Action<IReadOnlyList<UpgradeCardData>> OnShowLevelUpCards;
         public event System.Action<TankPartData, int, int> OnShowPartComparison;
@@ -206,6 +208,7 @@ namespace Game.Core
             if (catalog == null) catalog = Resources.Load<GameCatalogDatabase>("Configs/GameCatalogDatabase");
             _cachedOnDroneShardPickedUp = HandleDroneShardPickedUp;
             _cachedOnXpCrystalPickedUp = HandleXpCrystalPickedUp;
+            _cachedOnScrapPickedUp = HandleScrapPickedUp;
 
             var boot = GameBootstrapper.Instance;
             if (boot != null)
@@ -314,6 +317,27 @@ namespace Game.Core
             Waves.OnEndlessBossTriggered += HandleEndlessBossTriggered;
             Waves.OnFinalBossDefeated += HandleFinalBossDefeated;
             Waves.OnFinalBossTimedOut += HandleFinalBossTimedOut;
+
+            MidRunEvents = GetOrAdd<MidRunEventController3D>(gameObject);
+            MidRunEvents.Init(
+                playerTankRoot,
+                PlayerHealth,
+                Stats,
+                Waves,
+                boot.Pools,
+                boot.EnemyGrid,
+                cameraRig,
+                projectilePlayerPrefab,
+                explosionPrefab,
+                shockwaveRingPrefab,
+                telegraphPrefab,
+                _obstacleMask);
+            MidRunEvents.OnDropZoneCompleted -= HandleDropZoneCompleted;
+            MidRunEvents.OnDropZoneCompleted += HandleDropZoneCompleted;
+            MidRunEvents.OnLootCourierKilled -= HandleLootCourierKilled;
+            MidRunEvents.OnLootCourierKilled += HandleLootCourierKilled;
+            MidRunEvents.OnOverloadCompleted -= HandleOverloadCompleted;
+            MidRunEvents.OnOverloadCompleted += HandleOverloadCompleted;
 
             if (hangarPodium != null)
             {
@@ -615,6 +639,9 @@ namespace Game.Core
             }
 
             Waves.BeginLevel(lvl, isEndlessRun);
+            bool dronesUnlockedForEvents = (FeatureUnlocks != null && FeatureUnlocks.AreDronesUnlocked) ||
+                                           (YG2.saves != null && YG2.saves.dronesUnlocked);
+            MidRunEvents?.BeginRun(lvl, isEndlessRun, dronesUnlockedForEvents, IsStockTankChallengeActive(), IsHealingDisabledByChallenge);
 
             if (cameraRig != null)
             {
@@ -800,6 +827,7 @@ namespace Game.Core
             ClearActiveChallengeState(clearLastRunChallenge: true);
             Dialogues?.Cancel();
             Waves.ClearAllEnemies();
+            MidRunEvents?.DeactivateAndCleanup();
             if (biomeStreamer != null) biomeStreamer.ClearWorld();
             GameBootstrapper.Instance?.Pools?.ReleaseAllActive();
             _newWeaponsRig.ReleaseAllActive();
@@ -857,6 +885,7 @@ namespace Game.Core
             // 1. Заполняем пространственную сетку (0 аллокаций)
             boot.EnemyGrid.Clear();
             Waves.PopulateGrid();
+            MidRunEvents?.RegisterActiveTargetInGrid();
             biomeStreamer?.RegisterExplosivesInSpatialGrid();
 
             // 2. Обновляем движение и мир
@@ -1006,10 +1035,14 @@ namespace Game.Core
                 }
             }
 
-            // 4. Враги и Босс
+            // 4. Враги, Босс и динамические события
             if (boot.CurrentState == AppState.Playing && PlayerHealth != null && !PlayerHealth.IsDead)
             {
                 Waves.TickDirector(RunTime, dt);
+                if (boot.CurrentState == AppState.Playing && PlayerHealth != null && !PlayerHealth.IsDead)
+                {
+                    MidRunEvents?.TickEvents(RunTime, dt);
+                }
             }
             _hitSparkPool.Tick(dt);
         }
@@ -1600,6 +1633,7 @@ namespace Game.Core
         private void HandleFinalBossTriggered(BossEncounterData bossData)
         {
             _reachedFinalBossPhaseThisRun = true;
+            MidRunEvents?.HandleFinalBossSpawned();
             ShowBossIntroDialogue(bossData, isEndlessCyclicBoss: false);
         }
 
@@ -1743,6 +1777,7 @@ namespace Game.Core
 
             Waves.ResetAllBossesAndTimers();
             Waves.ResetChallengeModifiers();
+            MidRunEvents?.DeactivateAndCleanup();
             PlayerHealth?.SetHealingDisabled(false);
             Score += Mathf.RoundToInt(2500 * GetKillStreakScoreMultiplier());
             int bonusScrap = Mathf.RoundToInt(bossData.rewardScrap * Stats.Get(StatType.ScrapGain));
@@ -1817,6 +1852,7 @@ namespace Game.Core
         {
             Waves.ResetAllBossesAndTimers();
             Waves.ResetChallengeModifiers();
+            MidRunEvents?.DeactivateAndCleanup();
             PlayerHealth?.SetHealingDisabled(false);
 
             if (_hasActiveChallenge && SpecialChallenges != null)
@@ -1856,6 +1892,7 @@ namespace Game.Core
             GrantDefeatConsolationIfEligible();
             Waves.ResetAllBossesAndTimers();
             Waves.ResetChallengeModifiers();
+            MidRunEvents?.DeactivateAndCleanup();
             PlayerHealth?.SetHealingDisabled(false);
             SaveRunRecords();
             LastRunVictory = false;
@@ -1905,6 +1942,7 @@ namespace Game.Core
                 SaveRunRecords();
                 Waves.ResetAllBossesAndTimers();
                 Waves.ResetChallengeModifiers();
+                MidRunEvents?.DeactivateAndCleanup();
                 PlayerHealth?.SetHealingDisabled(false);
                 LastRunVictory = false;
                 GameBootstrapper.Instance.SetAppState(AppState.DefeatResult);
@@ -1936,6 +1974,7 @@ namespace Game.Core
             SaveRunRecords();
             Waves.ResetAllBossesAndTimers();
             Waves.ResetChallengeModifiers();
+            MidRunEvents?.DeactivateAndCleanup();
             PlayerHealth?.SetHealingDisabled(false);
             LastRunVictory = false;
             GameBootstrapper.Instance.SetAppState(AppState.DefeatResult);
@@ -1986,7 +2025,8 @@ namespace Game.Core
 
         private void AddXp(float rawXp)
         {
-            CurrentXp += rawXp * Stats.Get(StatType.XpGain);
+            float eventXpMult = MidRunEvents != null ? MidRunEvents.XpMultiplier : 1f;
+            CurrentXp += rawXp * Stats.Get(StatType.XpGain) * eventXpMult;
             if (CurrentXp >= RequiredXp)
             {
                 CurrentXp -= RequiredXp;
@@ -2740,6 +2780,12 @@ namespace Game.Core
             Waves.OnEndlessBossTriggered -= HandleEndlessBossTriggered;
             Waves.OnFinalBossDefeated -= HandleFinalBossDefeated;
             Waves.OnFinalBossTimedOut -= HandleFinalBossTimedOut;
+            if (MidRunEvents != null)
+            {
+                MidRunEvents.OnDropZoneCompleted -= HandleDropZoneCompleted;
+                MidRunEvents.OnLootCourierKilled -= HandleLootCourierKilled;
+                MidRunEvents.OnOverloadCompleted -= HandleOverloadCompleted;
+            }
             if (PlayerHealth != null)
             {
                 PlayerHealth.OnTankDestroyed -= HandlePlayerDestroyed;
@@ -2913,6 +2959,10 @@ namespace Game.Core
             {
                 FeatureUnlocks?.NotifyFirstDroneShardPickedUp();
                 Drones?.SyncFromSaves(saveIfChanged: true);
+                if ((FeatureUnlocks != null && FeatureUnlocks.AreDronesUnlocked) || YG2.saves.dronesUnlocked)
+                {
+                    MidRunEvents?.SetDronesUnlocked(true);
+                }
             }
 
             if (allowDialogueImmediately &&
@@ -2940,6 +2990,209 @@ namespace Game.Core
                     }
                 }
             }
+        }
+
+        private void HandleScrapPickedUp(int amount)
+        {
+            if (amount <= 0) return;
+            RunScrapEarned += amount;
+            HangarUpgrades?.AddScrap(amount);
+            Achievements?.NotifyScrapCollected(amount);
+            PublishKillsScore();
+        }
+
+        private bool IsStockTankChallengeActive()
+        {
+            return _hasActiveChallenge &&
+                   string.Equals(_activeChallengeDef.Id, SpecialChallengeService.IdStockTank, System.StringComparison.Ordinal);
+        }
+
+        private void HandleDropZoneCompleted(Vector3 pos, bool isEpicPlus)
+        {
+            int scrapTotal = Random.Range(25, 46);
+            SpawnScrapBurst(pos, scrapTotal, 4);
+
+            if (IsStockTankChallengeActive())
+            {
+                int bonusScrap = Random.Range(45, 66);
+                SpawnScrapBurst(pos, bonusScrap, 5);
+                AddXp(40f + RunLevel * 8f);
+                EventBus.Publish(new ToastEvent
+                {
+                    Message = LocalizationService.T("toast_event_stock_tank_bonus"),
+                    AccentColor = new Color(0.98f, 0.75f, 0.14f, 1f)
+                });
+                return;
+            }
+
+            Rarity minRarity = isEpicPlus ? Rarity.Epic : Rarity.Rare;
+            SpawnGuaranteedEventCrate(pos, minRarity, boostLegendary: false);
+        }
+
+        private void HandleLootCourierKilled(Vector3 pos)
+        {
+            int scrapTotal = Random.Range(40, 81);
+            SpawnScrapBurst(pos, scrapTotal, 6);
+
+            var pools = GameBootstrapper.Instance != null ? GameBootstrapper.Instance.Pools : null;
+            if (!IsHealingDisabledByChallenge && medkitPrefab != null && pools != null && SimplePickup3D.ActiveMedkitCount < 10)
+            {
+                GameObject medGo = pools.Get(medkitPrefab, pos + new Vector3(-0.7f, 0.35f, 0.4f), Quaternion.identity);
+                if (medGo != null) GetOrAdd<SimplePickup3D>(medGo).InitMedkit(pools, PlayerHealth);
+            }
+
+            bool dronesUnlocked = (FeatureUnlocks != null && FeatureUnlocks.AreDronesUnlocked) ||
+                                  (YG2.saves != null && YG2.saves.dronesUnlocked);
+            if (dronesUnlocked)
+            {
+                LevelConfigData lvl = _currentRunLevel != null ? _currentRunLevel : LevelProgression?.GetSelectedLevel();
+                int levelIndex = lvl != null ? lvl.levelIndex : 0;
+                bool highTier = (Waves != null && Waves.IsEndlessMode) || levelIndex >= 2;
+                int shardCount = highTier ? Random.Range(2, 4) : Random.Range(1, 3);
+                SpawnDroneShardsBurst(pos, shardCount);
+            }
+            else
+            {
+                // Защита новичка до открытия Дронов: вместо Осколков выдаём дополнительный Лом и XP
+                SpawnScrapBurst(pos, Random.Range(35, 56), 4);
+                AddXp(30f + RunLevel * 6f);
+            }
+        }
+
+        private void HandleOverloadCompleted(Vector3 pos)
+        {
+            int scrapTotal = Random.Range(40, 71);
+            SpawnScrapBurst(pos, scrapTotal, 5);
+
+            if (IsStockTankChallengeActive())
+            {
+                int bonusScrap = Random.Range(60, 86);
+                SpawnScrapBurst(pos, bonusScrap, 6);
+                AddXp(55f + RunLevel * 10f);
+                EventBus.Publish(new ToastEvent
+                {
+                    Message = LocalizationService.T("toast_event_stock_tank_bonus"),
+                    AccentColor = new Color(0.98f, 0.75f, 0.14f, 1f)
+                });
+                return;
+            }
+
+            SpawnGuaranteedEventCrate(pos, Rarity.Epic, boostLegendary: true);
+        }
+
+        private void SpawnScrapBurst(Vector3 centerPos, int totalAmount, int pickupCount)
+        {
+            var pools = GameBootstrapper.Instance != null ? GameBootstrapper.Instance.Pools : null;
+            if (totalAmount <= 0 || pools == null || scrapPickupPrefab == null) return;
+
+            int count = Mathf.Clamp(pickupCount, 1, totalAmount);
+            int baseChunk = totalAmount / count;
+            int remainder = totalAmount - baseChunk * count;
+            float baseAngle = Random.value * Mathf.PI * 2f;
+            float stepAngle = (Mathf.PI * 2f) / count;
+
+            for (int i = 0; i < count; i++)
+            {
+                int chunk = baseChunk + (i < remainder ? 1 : 0);
+                float ang = baseAngle + i * stepAngle;
+                float r = count == 1 ? 0.35f : Random.Range(0.9f, 2.0f);
+                Vector3 spawnPos = new Vector3(centerPos.x + Mathf.Cos(ang) * r, 0.35f, centerPos.z + Mathf.Sin(ang) * r);
+                GameObject go = pools.Get(scrapPickupPrefab, spawnPos, Quaternion.identity);
+                if (go == null) continue;
+                GetOrAdd<SimplePickup3D>(go).InitScrap(pools, PlayerHealth, Stats, chunk, _cachedOnScrapPickedUp);
+            }
+        }
+
+        private void SpawnGuaranteedEventCrate(Vector3 pos, Rarity minRarity, bool boostLegendary)
+        {
+            var pools = GameBootstrapper.Instance != null ? GameBootstrapper.Instance.Pools : null;
+            if (lootCratePrefab == null || pools == null) return;
+
+            TankPartData rolled = RollPartWithMinRarity(minRarity, boostLegendary);
+            if (rolled == null) return;
+
+            Vector3 spawnPos = new Vector3(pos.x, 0.22f, pos.z);
+            GameObject go = pools.Get(lootCratePrefab, spawnPos, Quaternion.identity);
+            if (go != null)
+            {
+                GetOrAdd<LootPartCrate3D>(go).Init(pools, rolled, PlayerHealth, OpenPartComparison);
+            }
+        }
+
+        private TankPartData RollPartWithMinRarity(Rarity minRarity, bool boostLegendary)
+        {
+            if (catalog == null) return null;
+
+            bool hasRarityCap = _hasActiveChallenge && _activeChallengeDef.HasMaxPartRarityLimit;
+            Rarity maxAllowed = hasRarityCap ? _activeChallengeDef.MaxPartRarity : Rarity.Mythic;
+            if (minRarity > maxAllowed) minRarity = maxAllowed;
+
+            SkillTreeService tree = SkillTree;
+            int slotRoll = Random.Range(0, 3);
+
+            if (tree != null)
+            {
+                List<string> unlockedArchs = slotRoll switch
+                {
+                    0 => _runUnlockedHullIds,
+                    1 => _runUnlockedTurretIds,
+                    _ => _runUnlockedWeaponIds
+                };
+                if (unlockedArchs.Count == 0) RefreshRunLootPools();
+
+                if (unlockedArchs.Count > 0)
+                {
+                    string chosenArch = unlockedArchs[Random.Range(0, unlockedArchs.Count)];
+                    float highMult = tree.GetHighRarityWeightMultiplier(chosenArch);
+                    Rarity rolledRarity = RollRarityFromFloor(minRarity, boostLegendary, highMult);
+                    if (rolledRarity > maxAllowed) rolledRarity = maxAllowed;
+
+                    TankPartData exact = tree.GetExactPartForRarity(chosenArch, rolledRarity);
+                    if (exact != null && tree.IsPartUnlocked(exact.partId)) return exact;
+
+                    TankPartData below = tree.GetBestAvailablePartAtOrBelow(chosenArch, rolledRarity);
+                    if (below != null && below.rarity >= minRarity && tree.IsPartUnlocked(below.partId)) return below;
+
+                    _partPoolBuffer.Clear();
+                    if (slotRoll == 0) CollectUnlockedPartsOfRarity(catalog.hulls, rolledRarity, tree);
+                    else if (slotRoll == 1) CollectUnlockedPartsOfRarity(catalog.turrets, rolledRarity, tree);
+                    else CollectUnlockedPartsOfRarity(catalog.weapons, rolledRarity, tree);
+                    if (_partPoolBuffer.Count > 0) return _partPoolBuffer[Random.Range(0, _partPoolBuffer.Count)];
+
+                    _partPoolBuffer.Clear();
+                    if (slotRoll == 0) CollectUnlockedPartsUpToRarity(catalog.hulls, maxAllowed, tree);
+                    else if (slotRoll == 1) CollectUnlockedPartsUpToRarity(catalog.turrets, maxAllowed, tree);
+                    else CollectUnlockedPartsUpToRarity(catalog.weapons, maxAllowed, tree);
+                    for (int i = _partPoolBuffer.Count - 1; i >= 0; i--)
+                    {
+                        if (_partPoolBuffer[i] == null || _partPoolBuffer[i].rarity < minRarity)
+                            _partPoolBuffer.RemoveAt(i);
+                    }
+                    if (_partPoolBuffer.Count > 0) return _partPoolBuffer[Random.Range(0, _partPoolBuffer.Count)];
+                }
+            }
+
+            return RollPartForDrop(minRarity >= Rarity.Epic);
+        }
+
+        private static Rarity RollRarityFromFloor(Rarity minRarity, bool boostLegendary, float highMult)
+        {
+            float mBoost = Mathf.Max(1f, highMult);
+            float lBoost = 1f + (mBoost - 1f) * 0.55f;
+
+            float wR = minRarity <= Rarity.Rare ? 58f : 0f;
+            float wE = minRarity <= Rarity.Epic ? (boostLegendary ? 38f : (minRarity == Rarity.Rare ? 30f : 55f)) : 0f;
+            float wL = (boostLegendary ? 44f : (minRarity == Rarity.Rare ? 10f : 31f)) * lBoost;
+            float wM = (boostLegendary ? 18f : (minRarity == Rarity.Rare ? 2f : 14f)) * mBoost;
+
+            float total = wR + wE + wL + wM;
+            float r = Random.value * total;
+            if (r < wM) return Rarity.Mythic;
+            r -= wM;
+            if (r < wL) return Rarity.Legendary;
+            r -= wL;
+            if (r < wE) return Rarity.Epic;
+            return Rarity.Rare;
         }
 
         private void TryStartDroneHangarTutorialIfNeeded()

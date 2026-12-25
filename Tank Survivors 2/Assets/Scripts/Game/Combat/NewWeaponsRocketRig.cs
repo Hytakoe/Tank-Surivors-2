@@ -273,7 +273,7 @@ namespace Game.Combat
                     {
                         int id = _candIds[(i + pick) % candCount];
                         ICombatTarget t = CombatTargetRegistry.Get(id);
-                        if (t != null && t.IsTargetAlive && (t is HoverEnemyController3D || t is BossController3D))
+                        if (t != null && t.IsTargetAlive && (t is HoverEnemyController3D || t is BossController3D || t is IStatusEffectTarget))
                         {
                             targetId = id;
                             break;
@@ -362,6 +362,12 @@ namespace Game.Combat
                 {
                     tier = (enemy.Data != null && enemy.Data.isMiniBoss) ? 1 : 0;
                     hp = enemy.Hp;
+                }
+                else if (t is IStatusEffectTarget)
+                {
+                    // Высокоприоритетная цель события (например, золотой Дрон-курьер)
+                    tier = 1;
+                    hp = 500f;
                 }
                 else continue;
 
@@ -654,7 +660,7 @@ namespace Game.Combat
             for (int i = 0; i < count; i++)
             {
                 ICombatTarget t = CombatTargetRegistry.Get(_candIds[i]);
-                if (t != null && t.IsTargetAlive && (t is HoverEnemyController3D || t is BossController3D)) return _candIds[i];
+                if (t != null && t.IsTargetAlive && (t is HoverEnemyController3D || t is BossController3D || t is IStatusEffectTarget)) return _candIds[i];
             }
             return -1;
         }

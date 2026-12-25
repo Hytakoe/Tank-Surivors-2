@@ -435,7 +435,7 @@ namespace Game.Tank
                 if (cid == primaryId) continue;
                 ICombatTarget cand = CombatTargetRegistry.Get(cid);
                 if (cand == null || !cand.IsTargetAlive) continue;
-                if (!(cand is HoverEnemyController3D || cand is BossController3D)) continue;
+                if (!(cand is HoverEnemyController3D || cand is BossController3D || cand is IStatusEffectTarget)) continue;
                 _sparkChosenTargets[chosenCount++] = cand;
             }
 
@@ -765,7 +765,7 @@ namespace Game.Tank
                 {
                     ICombatTarget t = CombatTargetRegistry.Get(_cryoQueryBuffer[h]);
                     if (t == null || !t.IsTargetAlive) continue;
-                    if (!(t is HoverEnemyController3D || t is BossController3D)) continue;
+                    if (!(t is HoverEnemyController3D || t is BossController3D || t is IStatusEffectTarget)) continue;
 
                     DealMechanicDamage(RunMechanicId.CryoWake, t, tickDmg, false);
                     if (t.IsTargetAlive && t is IStatusEffectTarget st)

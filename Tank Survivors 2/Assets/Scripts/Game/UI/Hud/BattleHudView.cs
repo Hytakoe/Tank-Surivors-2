@@ -80,6 +80,9 @@ namespace Game.UI.Hud
 
         private TMP_Text _pauseBtnText;
 
+        // Компактный виджет динамических событий и стрелка-указатель на краю экрана
+        private readonly MidRunEventHudModule _midRunEventHud = new MidRunEventHudModule();
+
         // Компактная плашка активного испытания (0 аллокаций в Update)
         private GameObject _challengeBadgeRoot;
         private RectTransform _challengeBadgeRt;
@@ -321,6 +324,7 @@ namespace Game.UI.Hud
 
             BuildHullAbilityWidget();
             BuildKillStreakBadge();
+            _midRunEventHud.Build(transform);
 
             // 8. Неблокирующая подсказка управления для 1-го боя (внизу по центру, raycastTarget = false)
             var tutPanel = UIThemeConfig.CreatePanel(transform, "NonBlockingTutorialHint", UIThemeConfig.HudPillBg, UIThemeConfig.TacticalCyan, false, true);
@@ -386,6 +390,7 @@ namespace Game.UI.Hud
                 if (_bossBarRoot != null) _bossBarRoot.SetActive(false);
                 HideTutorialHintImmediate();
                 ResetKillStreakVisualImmediate();
+                _midRunEventHud.HideImmediate();
                 return;
             }
             ApplyResponsiveLayout(Screen.width < Screen.height);
@@ -459,6 +464,7 @@ namespace Game.UI.Hud
             }
 
             ApplyHullAbilityAndStreakLayout(isPortrait);
+            _midRunEventHud.ApplyResponsiveLayout(isPortrait);
         }
 
         public void RefreshLocalization()
@@ -468,6 +474,7 @@ namespace Game.UI.Hud
             RefreshParts();
             RefreshHullAbilityVisual(forceRefresh: true);
             RefreshChallengeBadge();
+            _midRunEventHud.RefreshLocalization();
             if (_tutHintActive) RefreshTutorialHintTexts();
         }
 
@@ -529,6 +536,7 @@ namespace Game.UI.Hud
             TickTutorialHint(run, Time.deltaTime);
             TickHullAbilityHud(run);
             TickKillStreakHud(run, Time.unscaledDeltaTime);
+            _midRunEventHud.Tick(run, Screen.width < Screen.height);
 
             if (_bossBarRoot != null && _bossBarRoot.activeSelf && run.HasActiveFinalBoss)
             {

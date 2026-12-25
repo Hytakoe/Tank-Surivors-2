@@ -7,10 +7,10 @@
         false,
         false
     ],
-    "idSave": 3187,
+    "idSave": 3776,
     "schemaVersion": 1,
-    "scrapBalance": 190,
-    "droneShards": 877,
+    "scrapBalance": 6312,
+    "droneShards": 903,
     "metaUpgradeIds": [
         "meta_armor_hull",
         "meta_ordnance",
@@ -60,11 +60,12 @@
     ],
     "hasDoubleScrapMultiplier": false,
     "processedPurchaseTokens": [],
-    "highestUnlockedLevelIndex": 3,
+    "highestUnlockedLevelIndex": 4,
     "completedLevelIds": [
         "level_1_industrial_outpost",
         "level_2_crimson_wasteland",
-        "level_3_arctic_base"
+        "level_3_arctic_base",
+        "level_4_alien_hivecore"
     ],
     "seenDialogueIds": [
         "diag_hangar_welcome",
@@ -73,7 +74,8 @@
         "diag_boss_1_victory",
         "diag_level_2_intro",
         "diag_level_3_intro",
-        "diag_level_4_intro"
+        "diag_level_4_intro",
+        "diag_boss_4_victory"
     ],
     "endlessModeUnlocked": true,
     "tutorialCompleted": true,
@@ -82,12 +84,12 @@
     "completedChallengeIds": [],
     "claimedChallengeRewardIds": [],
     "hasVisitedChallengesScreen": true,
-    "totalEnemiesKilled": 5175,
-    "totalBossesKilled": 13,
-    "totalDecorDestroyed": 533,
-    "totalScrapCollected": 9580,
+    "totalEnemiesKilled": 7224,
+    "totalBossesKilled": 18,
+    "totalDecorDestroyed": 684,
+    "totalScrapCollected": 15702,
     "bestEndlessSeconds": 619,
-    "totalMissionVictories": 3,
+    "totalMissionVictories": 4,
     "achievementIds": [
         "ach_kills",
         "ach_bosses",
@@ -105,9 +107,9 @@
     ],
     "achievementUnlockedTiers": [
         2,
-        1,
         2,
-        1,
+        2,
+        2,
         2,
         1,
         1,
@@ -274,7 +276,7 @@
         }
     ],
     "hasSeenSkillTreeTutorial": true,
-    "bestScore": 63680,
+    "bestScore": 85785,
     "bestSurvivalTime": 1203.3499755859375,
     "bestKills": 1603,
     "bestRunLevel": 52,
