@@ -122,13 +122,13 @@ namespace Game.UI.Hud
                 ibRt.anchorMin = new Vector2(0f, 0.5f);
                 ibRt.anchorMax = new Vector2(0f, 0.5f);
                 ibRt.pivot = new Vector2(0f, 0.5f);
-                ibRt.anchoredPosition = new Vector2(12f, 0f);
-                ibRt.sizeDelta = new Vector2(28f, 28f);
+                ibRt.anchoredPosition = new Vector2(10f, 0f);
+                ibRt.sizeDelta = new Vector2(32f, 32f);
                 _slotIconBgs[i] = iconBg;
 
-                var iconImg = UIThemeConfig.CreateIconImage(ibRt, "PartIcon", null, Color.white, new Vector2(24f, 24f));
+                var iconImg = UIThemeConfig.CreateIconImage(ibRt, "PartIcon", null, Color.white, new Vector2(30f, 30f));
                 iconImg.preserveAspect = true;
-                UIThemeConfig.StretchFull(iconImg.rectTransform, 2f, 2f, 2f, 2f);
+                UIThemeConfig.StretchFull(iconImg.rectTransform, 1f, 1f, 1f, 1f);
                 _slotIcons[i] = iconImg;
 
                 var lbl = UIThemeConfig.CreateText(rt, "Label", "", 16f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);

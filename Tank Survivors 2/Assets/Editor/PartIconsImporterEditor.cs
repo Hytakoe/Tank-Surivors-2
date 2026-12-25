@@ -7,12 +7,13 @@ namespace Game.Editor
 {
     /// <summary>
     /// Автоматически настраивает импорт всех 3D-иконок деталей танка в Assets/Resources/Icons/Parts/:
-    /// Sprite (2D and UI), Single, Mip Maps Off, alphaIsTransparency, Max Size 256 и компактное сжатие для WebGL.
+    /// Sprite (2D and UI), Single, Mip Maps On (Kaiser), Trilinear + Aniso 2 + MipBias -0.5,
+    /// NPOT None, High Quality WebGL compression без Crunch.
     /// </summary>
     public sealed class PartIconsImporterEditor : AssetPostprocessor
     {
         public const string TargetFolder = "Assets/Resources/Icons/Parts/";
-        private const int IconMaxSize = 256;
+        public const int IconMaxSize = 256;
 
         private void OnPreprocessTexture()
         {
@@ -23,69 +24,8 @@ namespace Game.Editor
 
             if (assetImporter is TextureImporter importer)
             {
-                ApplySettings(importer);
+                UISpritesFilteringEditor.ApplyCrispSpriteSettings(importer, IconMaxSize, hasAlpha: true);
             }
-        }
-
-        private static bool ApplySettings(TextureImporter importer)
-        {
-            bool changed = false;
-
-            if (importer.textureType != TextureImporterType.Sprite)
-            {
-                importer.textureType = TextureImporterType.Sprite;
-                changed = true;
-            }
-            if (importer.spriteImportMode != SpriteImportMode.Single)
-            {
-                importer.spriteImportMode = SpriteImportMode.Single;
-                changed = true;
-            }
-            if (importer.mipmapEnabled)
-            {
-                importer.mipmapEnabled = false;
-                changed = true;
-            }
-            if (!importer.alphaIsTransparency)
-            {
-                importer.alphaIsTransparency = true;
-                changed = true;
-            }
-            if (importer.wrapMode != TextureWrapMode.Clamp)
-            {
-                importer.wrapMode = TextureWrapMode.Clamp;
-                changed = true;
-            }
-            if (importer.filterMode != FilterMode.Bilinear)
-            {
-                importer.filterMode = FilterMode.Bilinear;
-                changed = true;
-            }
-            if (importer.maxTextureSize != IconMaxSize)
-            {
-                importer.maxTextureSize = IconMaxSize;
-                changed = true;
-            }
-            if (importer.textureCompression != TextureImporterCompression.Compressed)
-            {
-                importer.textureCompression = TextureImporterCompression.Compressed;
-                changed = true;
-            }
-
-            TextureImporterPlatformSettings webgl = importer.GetPlatformTextureSettings("WebGL");
-            if (!webgl.overridden || webgl.maxTextureSize != IconMaxSize || !webgl.crunchedCompression || webgl.compressionQuality != 75)
-            {
-                webgl.name = "WebGL";
-                webgl.overridden = true;
-                webgl.maxTextureSize = IconMaxSize;
-                webgl.textureCompression = TextureImporterCompression.Compressed;
-                webgl.crunchedCompression = true;
-                webgl.compressionQuality = 75;
-                importer.SetPlatformTextureSettings(webgl);
-                changed = true;
-            }
-
-            return changed;
         }
 
         [MenuItem("TS2/Icons/Reimport Part Icons as Sprites")]
@@ -109,7 +49,7 @@ namespace Game.Editor
                     string assetPath = TargetFolder + Path.GetFileName(files[i]);
                     if (AssetImporter.GetAtPath(assetPath) is TextureImporter importer)
                     {
-                        if (ApplySettings(importer))
+                        if (UISpritesFilteringEditor.ApplyCrispSpriteSettings(importer, IconMaxSize, hasAlpha: true))
                         {
                             importer.SaveAndReimport();
                             updated++;
@@ -123,7 +63,7 @@ namespace Game.Editor
             }
 
             AssetDatabase.Refresh();
-            Debug.Log($"[PartIconsImporterEditor] Processed {files.Length} part icons, updated {updated} -> Sprite (256px, no mipmaps, WebGL crunch).");
+            Debug.Log($"[PartIconsImporterEditor] Processed {files.Length} part icons, updated {updated} -> Sprite (256px, Kaiser mipmaps, Trilinear, WebGL HQ no-crunch).");
         }
     }
 }

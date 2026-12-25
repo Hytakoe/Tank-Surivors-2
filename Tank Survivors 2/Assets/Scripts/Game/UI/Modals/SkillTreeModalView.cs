@@ -52,9 +52,15 @@ namespace Game.UI.Modals
         {
             public string ArchetypeId;
             public PartBranch Branch;
+            public bool IsGridManaged;
             public Image Bg;
             public BeveledBorder Border;
             public Image BranchStrip;
+            public RectTransform IconPlateRt;
+            public RectTransform TitleRt;
+            public RectTransform MetaRowRt;
+            public RectTransform PipsRowRt;
+            public LayoutElement CardLe;
             public Image BranchTagBg;
             public TMP_Text BranchTagLabel;
             public TMP_Text TitleLabel;
@@ -136,16 +142,31 @@ namespace Game.UI.Modals
         private readonly List<GameObject> _treeObjects = new List<GameObject>(64);
         private readonly List<TreeNodeCardRef> _nodeCards = new List<TreeNodeCardRef>(24);
         private readonly List<ConnectorRef> _connectors = new List<ConnectorRef>(24);
+        private readonly List<LayoutElement> _expBranchColLes = new List<LayoutElement>(4);
+        private readonly List<VerticalLayoutGroup> _expBranchColVls = new List<VerticalLayoutGroup>(4);
         private readonly List<GameObject> _statRows = new List<GameObject>(16);
         private readonly Dictionary<StatType, float> _statAggMap = new Dictionary<StatType, float>(16);
         private readonly List<SkillTreeNodeInfo> _baseNodesBuf = new List<SkillTreeNodeInfo>(10);
         private readonly List<SkillTreeNodeInfo> _branchNodesBuf = new List<SkillTreeNodeInfo>(4);
+
+        private GridLayoutGroup _baseGrid;
+        private LayoutElement _baseGridLe;
+        private RectTransform _baseGridRt;
+        private int _baseGridNodeCount;
+        private HorizontalLayoutGroup _expColsHl;
+        private LayoutElement _expColsLe;
+        private int _expBranchCount;
 
         private PartSlotType _activeSlot = PartSlotType.Hull;
         private string _selectedArchetypeId = string.Empty;
         private Rarity _selectedRarity = Rarity.Common;
         private bool _isBuilt;
         private bool _isPortrait;
+        private bool _isStackedLayout;
+        private bool _isUpdatingLayout;
+        private float _lastPanelW = -1f;
+        private float _lastPanelH = -1f;
+        private float _lastTreeW = -1f;
         private bool _subscribed;
 
         public bool IsShowing => gameObject.activeSelf;
@@ -183,6 +204,56 @@ namespace Game.UI.Modals
         private void OnDestroy()
         {
             UnsubscribeEvents();
+        }
+
+        private void OnRectTransformDimensionsChange()
+        {
+            if (!_isBuilt || _isUpdatingLayout || !gameObject.activeInHierarchy) return;
+            HandleDimensionsChanged();
+        }
+
+        private void HandleDimensionsChanged()
+        {
+            var selfRt = transform as RectTransform;
+            float selfW = selfRt != null ? selfRt.rect.width : Screen.width;
+            float selfH = selfRt != null ? selfRt.rect.height : Screen.height;
+            if (selfW <= 1f || selfH <= 1f) return;
+
+            bool isPortrait = selfW < selfH || Screen.width < Screen.height;
+            bool shouldStack = ShouldUseStackedLayout(isPortrait, selfW);
+            float treeW = _treeAreaRt != null ? _treeAreaRt.rect.width : 0f;
+
+            bool panelChanged = Mathf.Abs(selfW - _lastPanelW) > 1f || Mathf.Abs(selfH - _lastPanelH) > 1f;
+            bool modeChanged = isPortrait != _isPortrait || shouldStack != _isStackedLayout;
+            bool treeChanged = Mathf.Abs(treeW - _lastTreeW) > 1f;
+            if (!panelChanged && !modeChanged && !treeChanged) return;
+
+            _lastPanelW = selfW;
+            _lastPanelH = selfH;
+
+            _isUpdatingLayout = true;
+            try
+            {
+                if (modeChanged || panelChanged)
+                {
+                    ApplyResponsiveLayoutInternal(isPortrait, shouldStack);
+                }
+                RecalculateTreeGridMetrics(force: modeChanged || treeChanged || panelChanged);
+            }
+            finally
+            {
+                _isUpdatingLayout = false;
+            }
+        }
+
+        private static bool ShouldUseStackedLayout(bool isPortrait, float rootWidth)
+        {
+            if (isPortrait) return true;
+            bool isMobile = YG2.envir != null && YG2.envir.isMobile;
+            // Более ранний порог перехода в вертикальный стек (дерево сверху / инспектор снизу),
+            // чтобы 3-колоночное дерево оружия не сжималось в узком окне ПК.
+            float threshold = isMobile ? 1120f : 1020f;
+            return rootWidth > 1f && rootWidth < threshold;
         }
 
         private void SubscribeEvents()
@@ -343,6 +414,9 @@ namespace Game.UI.Modals
             if (!_isBuilt) return;
             transform.SetAsLastSibling();
             gameObject.SetActive(true);
+            _lastPanelW = -1f;
+            _lastPanelH = -1f;
+            _lastTreeW = -1f;
             ApplyResponsiveLayout(Screen.width < Screen.height);
             RebuildTreeForActiveSlot();
             RefreshAllVisible();
@@ -365,14 +439,43 @@ namespace Game.UI.Modals
 
         public void ApplyResponsiveLayout(bool isPortrait)
         {
-            bool wasPortrait = _isPortrait;
+            var selfRt = transform as RectTransform;
+            float selfW = (selfRt != null && selfRt.rect.width > 1f) ? selfRt.rect.width : Screen.width;
+            bool shouldStack = ShouldUseStackedLayout(isPortrait, selfW);
+            bool wasStacked = _isStackedLayout;
+
+            _isUpdatingLayout = true;
+            try
+            {
+                ApplyResponsiveLayoutInternal(isPortrait, shouldStack);
+                if (gameObject.activeSelf)
+                {
+                    if (wasStacked != shouldStack && _nodeCards.Count > 0)
+                    {
+                        RecalculateTreeGridMetrics(force: true);
+                    }
+                    else if (_nodeCards.Count > 0)
+                    {
+                        RecalculateTreeGridMetrics(force: true);
+                    }
+                }
+            }
+            finally
+            {
+                _isUpdatingLayout = false;
+            }
+        }
+
+        private void ApplyResponsiveLayoutInternal(bool isPortrait, bool useStacked)
+        {
             _isPortrait = isPortrait;
+            _isStackedLayout = useStacked;
             if (_panelRt == null || _headerRt == null || _bodyRt == null || _treeAreaRt == null || _inspectorAreaRt == null) return;
 
             bool isMobile = YG2.envir != null && YG2.envir.isMobile;
             float topMargin = isMobile ? 0.03f : 0.045f;
             float botMargin = isMobile ? 0.055f : 0.045f; // запас снизу под стики-баннер
-            float sideMargin = isPortrait ? 0.02f : 0.025f;
+            float sideMargin = useStacked ? 0.02f : 0.025f;
 
             _panelRt.anchorMin = new Vector2(sideMargin, botMargin);
             _panelRt.anchorMax = new Vector2(1f - sideMargin, 1f - topMargin);
@@ -380,7 +483,7 @@ namespace Game.UI.Modals
             _panelRt.offsetMax = Vector2.zero;
             _panelRt.sizeDelta = Vector2.zero;
 
-            if (isPortrait)
+            if (useStacked)
             {
                 _headerRt.anchorMin = new Vector2(0f, 1f);
                 _headerRt.anchorMax = new Vector2(1f, 1f);
@@ -456,12 +559,6 @@ namespace Game.UI.Modals
                 _inspectorAreaRt.offsetMin = Vector2.zero;
                 _inspectorAreaRt.offsetMax = Vector2.zero;
             }
-
-            if (gameObject.activeSelf && wasPortrait != isPortrait)
-            {
-                RebuildTreeForActiveSlot();
-                RefreshAllVisible();
-            }
         }
 
         private void SelectCategory(PartSlotType slot)
@@ -499,9 +596,9 @@ namespace Game.UI.Modals
             iIfRt.anchorMin = new Vector2(0f, 1f);
             iIfRt.anchorMax = new Vector2(0f, 1f);
             iIfRt.pivot = new Vector2(0f, 1f);
-            iIfRt.offsetMin = new Vector2(0f, -62f);
-            iIfRt.offsetMax = new Vector2(62f, 0f);
-            _inspIconImg = UIThemeConfig.CreateIconImage(iIfRt, "InspPartIcon", null, Color.white, new Vector2(54f, 54f));
+            iIfRt.offsetMin = new Vector2(0f, -66f);
+            iIfRt.offsetMax = new Vector2(66f, 0f);
+            _inspIconImg = UIThemeConfig.CreateIconImage(iIfRt, "InspPartIcon", null, Color.white, new Vector2(58f, 58f));
             _inspIconImg.preserveAspect = true;
             UIThemeConfig.StretchFull(_inspIconImg.rectTransform, 4f, 4f, 4f, 4f);
 
@@ -513,7 +610,7 @@ namespace Game.UI.Modals
             _inspTitleLabel.rectTransform.anchorMin = new Vector2(0f, 1f);
             _inspTitleLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
             _inspTitleLabel.rectTransform.pivot = new Vector2(0.5f, 1f);
-            _inspTitleLabel.rectTransform.offsetMin = new Vector2(72f, -32f);
+            _inspTitleLabel.rectTransform.offsetMin = new Vector2(76f, -34f);
             _inspTitleLabel.rectTransform.offsetMax = new Vector2(0f, 0f);
 
             var branchPill = UIThemeConfig.CreatePanel(contentRt, "BranchPill", new Color(0.10f, 0.16f, 0.24f, 0.96f), UIThemeConfig.TacticalCyan, false, true);
@@ -523,8 +620,8 @@ namespace Game.UI.Modals
             bpRt.anchorMin = new Vector2(0f, 1f);
             bpRt.anchorMax = new Vector2(0.68f, 1f);
             bpRt.pivot = new Vector2(0f, 1f);
-            bpRt.offsetMin = new Vector2(72f, -60f);
-            bpRt.offsetMax = new Vector2(0f, -36f);
+            bpRt.offsetMin = new Vector2(76f, -62f);
+            bpRt.offsetMax = new Vector2(0f, -38f);
             _inspBranchPillLabel = UIThemeConfig.CreateText(bpRt, "Label", "", 13f, Color.white, TextAlignmentOptions.Center, true, FontStyles.Bold);
             _inspBranchPillLabel.enableAutoSizing = true;
             _inspBranchPillLabel.fontSizeMin = 10f;
@@ -816,6 +913,15 @@ namespace Game.UI.Modals
             _treeObjects.Clear();
             _nodeCards.Clear();
             _connectors.Clear();
+            _expBranchColLes.Clear();
+            _expBranchColVls.Clear();
+            _baseGrid = null;
+            _baseGridLe = null;
+            _baseGridRt = null;
+            _baseGridNodeCount = 0;
+            _expColsHl = null;
+            _expColsLe = null;
+            _expBranchCount = 0;
 
             var tree = RunSessionController.Instance?.SkillTree;
             if (tree == null || _treeContentRt == null) return;
@@ -870,6 +976,10 @@ namespace Game.UI.Modals
             colsLe.preferredHeight = colHeight;
             colsLe.minHeight = colHeight;
 
+            _expColsHl = colsHl;
+            _expColsLe = colsLe;
+            _expBranchCount = expBranches.Length;
+
             // Для башен (1 колонка) добавляем симметричные распорки, чтобы цепочка была аккуратно по центру
             if (expBranches.Length == 1)
             {
@@ -895,6 +1005,7 @@ namespace Game.UI.Modals
                 AddFlexSpacer(colsGo.transform, 0.25f);
             }
 
+            RecalculateTreeGridMetrics(force: true);
             LayoutRebuilder.ForceRebuildLayoutImmediate(_treeContentRt);
             Canvas.ForceUpdateCanvases();
             if (_treeScrollRect != null)
@@ -949,33 +1060,25 @@ namespace Game.UI.Modals
             defLbl.textWrappingMode = TextWrappingModes.NoWrap;
             UIThemeConfig.StretchFull(defLbl.rectTransform, 6f, 1f, 6f, 1f);
 
-            // Сетка карточек базовой ветки (2 колонки на портрете, 3 на десктопе)
-            int colCount = _isPortrait ? 2 : (baseNodes.Count >= 6 ? 3 : (baseNodes.Count == 5 ? 3 : 2));
+            // Сетка карточек базовой ветки (динамическое число колонок и cellSize от реальной ширины контейнера)
             var gridGo = new GameObject("BaseGrid", typeof(RectTransform), typeof(GridLayoutGroup), typeof(LayoutElement));
             gridGo.transform.SetParent(box.transform, false);
 
-            float cardH = 82f;
-            float spY = 8f;
-            int rows = Mathf.CeilToInt(baseNodes.Count / (float)colCount);
-            float availW = Mathf.Max(280f, _treeAreaRt.rect.width - 54f);
-            if (availW < 300f) availW = _isPortrait ? 520f : 620f;
-            float cellW = (availW - (colCount - 1) * 8f) / colCount;
-
             var grid = gridGo.GetComponent<GridLayoutGroup>();
-            grid.cellSize = new Vector2(Mathf.Max(130f, cellW), cardH);
-            grid.spacing = new Vector2(8f, spY);
+            grid.spacing = new Vector2(8f, 8f);
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            grid.constraintCount = colCount;
+            grid.constraintCount = 2;
             grid.childAlignment = TextAnchor.UpperCenter;
 
             var gLe = gridGo.GetComponent<LayoutElement>();
-            float gH = rows * cardH + Mathf.Max(0, rows - 1) * spY;
-            gLe.preferredHeight = gH;
-            gLe.minHeight = gH;
+            _baseGrid = grid;
+            _baseGridLe = gLe;
+            _baseGridRt = gridGo.GetComponent<RectTransform>();
+            _baseGridNodeCount = baseNodes.Count;
 
             for (int i = 0; i < baseNodes.Count; i++)
             {
-                CreateNodeCard(gridGo.transform, baseNodes[i], cardH, isGridManaged: true);
+                CreateNodeCard(gridGo.transform, baseNodes[i], 86f, isGridManaged: true);
             }
         }
 
@@ -1036,7 +1139,8 @@ namespace Game.UI.Modals
             var col = UIThemeConfig.CreatePanel(parent, "BranchCol_" + branch, new Color(0.075f, 0.105f, 0.165f, 0.88f), new Color(bCol.r, bCol.g, bCol.b, 0.55f), false);
             var cLe = col.gameObject.AddComponent<LayoutElement>();
             cLe.flexibleWidth = 1f;
-            cLe.minWidth = 120f;
+            cLe.minWidth = 80f;
+            _expBranchColLes.Add(cLe);
 
             var vl = col.gameObject.AddComponent<VerticalLayoutGroup>();
             vl.padding = new RectOffset(8, 8, 8, 8);
@@ -1046,6 +1150,7 @@ namespace Game.UI.Modals
             vl.childControlHeight = true;
             vl.childForceExpandWidth = true;
             vl.childForceExpandHeight = false;
+            _expBranchColVls.Add(vl);
 
             var hdr = UIThemeConfig.CreatePanel(col.transform, "BranchHeader", new Color(bCol.r * 0.22f, bCol.g * 0.22f, bCol.b * 0.22f, 0.96f), bCol, false, true);
             var hLe = hdr.gameObject.AddComponent<LayoutElement>();
@@ -1099,11 +1204,12 @@ namespace Game.UI.Modals
         {
             Color bCol = SkillTreeService.GetBranchColor(node.Branch);
             var card = UIThemeConfig.CreatePanel(parent, "Node_" + node.ArchetypeId, UIThemeConfig.SurfaceCard, bCol, true);
+            LayoutElement cardLe = null;
             if (!isGridManaged)
             {
-                var le = card.gameObject.AddComponent<LayoutElement>();
-                le.preferredHeight = height;
-                le.minHeight = height;
+                cardLe = card.gameObject.AddComponent<LayoutElement>();
+                cardLe.preferredHeight = height;
+                cardLe.minHeight = height;
             }
 
             var btn = card.gameObject.AddComponent<Button>();
@@ -1223,9 +1329,15 @@ namespace Game.UI.Modals
             {
                 ArchetypeId = node.ArchetypeId,
                 Branch = node.Branch,
+                IsGridManaged = isGridManaged,
                 Bg = card,
                 Border = card.GetComponent<BeveledBorder>(),
                 BranchStrip = strip,
+                IconPlateRt = ipRt,
+                TitleRt = titleLbl.rectTransform,
+                MetaRowRt = metaRow,
+                PipsRowRt = pipsRow,
+                CardLe = cardLe,
                 BranchTagBg = tagBg,
                 BranchTagLabel = tagLbl,
                 TitleLabel = titleLbl,
@@ -1233,6 +1345,175 @@ namespace Game.UI.Modals
                 LockIconObj = lockObj,
                 Pips = pips
             });
+        }
+
+        private void RecalculateTreeGridMetrics(bool force)
+        {
+            if (_treeAreaRt == null || _treeContentRt == null) return;
+
+            float rawTreeW = _treeAreaRt.rect.width;
+            if (rawTreeW <= 1f)
+            {
+                if (!force) return;
+                // Безопасная оценка только до первого layout-пасса, если rect ещё не посчитан Unity.
+                float estRootW = (transform is RectTransform rt && rt.rect.width > 1f) ? rt.rect.width : Screen.width;
+                rawTreeW = _isStackedLayout ? (estRootW - 48f) : (estRootW * 0.56f);
+            }
+
+            if (!force && Mathf.Abs(rawTreeW - _lastTreeW) <= 1f) return;
+            _lastTreeW = rawTreeW;
+
+            // Внутренняя доступная ширина (минус padding Viewport 8+18 и Content 6+6 и Box 10+10)
+            float availW = Mathf.Max(220f, rawTreeW - 58f);
+
+            // 1. Базовая сетка (двусторонний пересчёт колонок: 1 / 2 / 3)
+            float baseCardW = availW;
+            float baseCardH = 86f;
+            if (_baseGrid != null && _baseGridLe != null && _baseGridNodeCount > 0)
+            {
+                int colCount;
+                if (availW >= 620f && _baseGridNodeCount >= 5)
+                    colCount = 3;
+                else if (availW >= 340f)
+                    colCount = 2;
+                else
+                    colCount = 1;
+
+                float spX = availW < 420f ? 6f : 8f;
+                float spY = spX;
+                baseCardW = Mathf.Max(110f, (availW - (colCount - 1) * spX) / colCount);
+                baseCardH = baseCardW < 185f ? 96f : (baseCardW >= 245f ? 90f : 84f);
+
+                _baseGrid.constraintCount = colCount;
+                _baseGrid.spacing = new Vector2(spX, spY);
+                _baseGrid.cellSize = new Vector2(baseCardW, baseCardH);
+
+                int rows = Mathf.CeilToInt(_baseGridNodeCount / (float)colCount);
+                float gH = rows * baseCardH + Mathf.Max(0, rows - 1) * spY;
+                _baseGridLe.preferredHeight = gH;
+                _baseGridLe.minHeight = gH;
+            }
+
+            // 2. Колонки экспериментальных веток
+            float expColW = availW;
+            float expCardH = 104f;
+            if (_expColsHl != null && _expColsLe != null && _expBranchCount > 0)
+            {
+                float colSpacing = availW < 480f ? 6f : (availW < 620f ? 8f : 12f);
+                int colPad = availW < 480f ? 4 : (availW < 620f ? 6 : 8);
+                _expColsHl.spacing = colSpacing;
+
+                expColW = (availW - (_expBranchCount - 1) * colSpacing) / _expBranchCount;
+                float innerColW = expColW - colPad * 2f;
+                bool compactExp = innerColW < 168f;
+                expCardH = compactExp ? 116f : (innerColW >= 230f ? 108f : 100f);
+
+                for (int i = 0; i < _expBranchColLes.Count; i++)
+                {
+                    if (_expBranchColLes[i] != null)
+                    {
+                        _expBranchColLes[i].minWidth = 72f;
+                    }
+                }
+                for (int i = 0; i < _expBranchColVls.Count; i++)
+                {
+                    if (_expBranchColVls[i] != null)
+                    {
+                        _expBranchColVls[i].padding = new RectOffset(colPad, colPad, colPad, colPad);
+                    }
+                }
+
+                float colHeight = 40f + 3f * expCardH + 2f * 26f + colPad * 2f + 4f;
+                _expColsLe.preferredHeight = colHeight;
+                _expColsLe.minHeight = colHeight;
+            }
+
+            // 3. Адаптация иконки и текстовых отступов внутри каждой карточки без аллокаций
+            for (int i = 0; i < _nodeCards.Count; i++)
+            {
+                TreeNodeCardRef r = _nodeCards[i];
+                if (r.IconPlateRt == null || r.TitleRt == null || r.MetaRowRt == null) continue;
+
+                float cardW = r.IsGridManaged ? baseCardW : expColW;
+                bool compact = cardW < 176f;
+
+                if (r.CardLe != null && !r.IsGridManaged)
+                {
+                    r.CardLe.preferredHeight = expCardH;
+                    r.CardLe.minHeight = expCardH;
+                }
+
+                if (compact)
+                {
+                    // Компактная вертикальная компоновка карточки для узких колонок: иконка сверху по центру
+                    float iconSz = r.IsGridManaged ? 38f : 42f;
+                    r.IconPlateRt.anchorMin = new Vector2(0.5f, 1f);
+                    r.IconPlateRt.anchorMax = new Vector2(0.5f, 1f);
+                    r.IconPlateRt.pivot = new Vector2(0.5f, 1f);
+                    r.IconPlateRt.anchoredPosition = new Vector2(0f, -6f);
+                    r.IconPlateRt.sizeDelta = new Vector2(iconSz, iconSz);
+
+                    r.TitleRt.anchorMin = new Vector2(0f, 0.34f);
+                    r.TitleRt.anchorMax = new Vector2(1f, 0.62f);
+                    r.TitleRt.offsetMin = new Vector2(8f, 0f);
+                    r.TitleRt.offsetMax = new Vector2(-8f, 0f);
+                    r.TitleLabel.alignment = TextAlignmentOptions.Center;
+
+                    r.MetaRowRt.anchorMin = new Vector2(0f, 0.17f);
+                    r.MetaRowRt.anchorMax = new Vector2(1f, 0.34f);
+                    r.MetaRowRt.offsetMin = new Vector2(8f, 0f);
+                    r.MetaRowRt.offsetMax = new Vector2(-8f, 0f);
+
+                    if (r.PipsRowRt != null)
+                    {
+                        r.PipsRowRt.anchorMin = new Vector2(0f, 0.05f);
+                        r.PipsRowRt.anchorMax = new Vector2(1f, 0.14f);
+                        r.PipsRowRt.offsetMin = new Vector2(10f, 0f);
+                        r.PipsRowRt.offsetMax = new Vector2(-10f, 0f);
+                    }
+                }
+                else
+                {
+                    // Стандартная горизонтальная компоновка (плавно увеличиваем иконку на широких экранах)
+                    float iconSz = r.IsGridManaged
+                        ? (cardW >= 245f ? 58f : 50f)
+                        : (cardW >= 245f ? 70f : 60f);
+                    float leftPad = cardW >= 220f ? 12f : 9f;
+                    float gap = cardW >= 220f ? 10f : 7f;
+                    float textLeft = leftPad + iconSz + gap;
+
+                    r.IconPlateRt.anchorMin = new Vector2(0f, 0.59f);
+                    r.IconPlateRt.anchorMax = new Vector2(0f, 0.59f);
+                    r.IconPlateRt.pivot = new Vector2(0f, 0.5f);
+                    r.IconPlateRt.anchoredPosition = new Vector2(leftPad, 0f);
+                    r.IconPlateRt.sizeDelta = new Vector2(iconSz, iconSz);
+
+                    r.TitleRt.anchorMin = new Vector2(0f, 0.54f);
+                    r.TitleRt.anchorMax = new Vector2(1f, 0.94f);
+                    r.TitleRt.offsetMin = new Vector2(textLeft, 0f);
+                    r.TitleRt.offsetMax = new Vector2(-24f, 0f);
+                    r.TitleLabel.alignment = TextAlignmentOptions.Left;
+
+                    r.MetaRowRt.anchorMin = new Vector2(0f, 0.25f);
+                    r.MetaRowRt.anchorMax = new Vector2(1f, 0.52f);
+                    r.MetaRowRt.offsetMin = new Vector2(textLeft, 0f);
+                    r.MetaRowRt.offsetMax = new Vector2(-8f, 0f);
+
+                    if (r.PipsRowRt != null)
+                    {
+                        r.PipsRowRt.anchorMin = new Vector2(0f, 0.06f);
+                        r.PipsRowRt.anchorMax = new Vector2(1f, 0.20f);
+                        r.PipsRowRt.offsetMin = new Vector2(12f, 0f);
+                        r.PipsRowRt.offsetMax = new Vector2(-10f, 0f);
+                    }
+                }
+            }
+
+            if (_baseGridRt != null)
+            {
+                LayoutRebuilder.ForceRebuildLayoutImmediate(_baseGridRt);
+            }
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_treeContentRt);
         }
 
         private static Image CreateConnectorSegment(Transform parent, string name, Color color)
