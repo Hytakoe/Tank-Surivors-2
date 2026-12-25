@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Game.Core;
 using Game.Data;
 using Game.Meta;
+using Game.Shop;
 using Game.UI.Common;
 using TMPro;
 using UnityEngine;
@@ -170,13 +171,21 @@ namespace Game.UI.Modals
         private float _lastPanelH = -1f;
         private float _lastTreeW = -1f;
         private bool _subscribed;
+        private Action<ShopFocusSection> _onOpenShopSection;
+        private bool _unlockOpensShop;
+        private bool _boostOpensShop;
+        private Button _scrapPillBtn;
+        private GameObject _scrapPlusBadge;
+        private Button _shardsPillBtn;
+        private GameObject _shardsPlusBadge;
 
         public bool IsShowing => gameObject.activeSelf;
 
-        public void Build(Transform parent)
+        public void Build(Transform parent, Action<ShopFocusSection> onOpenShopSection = null)
         {
             if (_isBuilt) return;
             _isBuilt = true;
+            _onOpenShopSection = onOpenShopSection;
 
             if (transform.parent != parent) transform.SetParent(parent, false);
             var rootRt = GetComponent<RectTransform>();
@@ -334,23 +343,45 @@ namespace Game.UI.Modals
 
             var scrapPill = UIThemeConfig.CreatePanel(_currenciesRt, "ScrapPill", UIThemeConfig.ScrapBadgeBg, UIThemeConfig.ActionAmber, false, true);
             var scLe = scrapPill.gameObject.AddComponent<LayoutElement>();
-            scLe.preferredWidth = 176f;
-            scLe.minWidth = 110f;
+            scLe.preferredWidth = 186f;
+            scLe.minWidth = 118f;
             scLe.flexibleWidth = 0f;
             _scrapLabel = UIThemeConfig.CreateText(scrapPill.transform, "ScrapVal", "0", UITypography.Body, UIThemeConfig.ScrapGold, TextAlignmentOptions.Center, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_scrapLabel, UITypography.Body, UITypography.Caption);
             _scrapLabel.textWrappingMode = TextWrappingModes.NoWrap;
-            UIThemeConfig.StretchFull(_scrapLabel.rectTransform, 14f, 4f, 14f, 4f);
+            UIThemeConfig.StretchFull(_scrapLabel.rectTransform, 10f, 4f, 34f, 4f);
+            _scrapPlusBadge = CreateHeaderPlusBadge(scrapPill.transform, UIThemeConfig.ActionAmber);
+            scrapPill.raycastTarget = true;
+            _scrapPillBtn = scrapPill.gameObject.AddComponent<Button>();
+            _scrapPillBtn.targetGraphic = scrapPill;
+            _scrapPillBtn.onClick.AddListener(() =>
+            {
+                if (_onOpenShopSection == null) return;
+                GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                Hide();
+                _onOpenShopSection.Invoke(ShopFocusSection.Scrap);
+            });
 
             var shardsPill = UIThemeConfig.CreatePanel(_currenciesRt, "ShardsPill", ShardsPillBg, ShardsAccent, false, true);
             var shLe = shardsPill.gameObject.AddComponent<LayoutElement>();
-            shLe.preferredWidth = 148f;
-            shLe.minWidth = 96f;
+            shLe.preferredWidth = 158f;
+            shLe.minWidth = 104f;
             shLe.flexibleWidth = 0f;
             _shardsLabel = UIThemeConfig.CreateText(shardsPill.transform, "ShardsVal", "0", UITypography.Body, new Color(0.84f, 0.76f, 1f, 1f), TextAlignmentOptions.Center, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_shardsLabel, UITypography.Body, UITypography.Caption);
             _shardsLabel.textWrappingMode = TextWrappingModes.NoWrap;
-            UIThemeConfig.StretchFull(_shardsLabel.rectTransform, 14f, 4f, 14f, 4f);
+            UIThemeConfig.StretchFull(_shardsLabel.rectTransform, 10f, 4f, 34f, 4f);
+            _shardsPlusBadge = CreateHeaderPlusBadge(shardsPill.transform, ShardsAccent);
+            shardsPill.raycastTarget = true;
+            _shardsPillBtn = shardsPill.gameObject.AddComponent<Button>();
+            _shardsPillBtn.targetGraphic = shardsPill;
+            _shardsPillBtn.onClick.AddListener(() =>
+            {
+                if (_onOpenShopSection == null) return;
+                GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                Hide();
+                _onOpenShopSection.Invoke(ShopFocusSection.Shards);
+            });
 
             var rvShardsBtn = UIThemeConfig.CreateButton(_currenciesRt, "FreeShardsAdBtn", "", new Color(0.50f, 0.28f, 0.88f, 1f), Color.white, UITypography.Caption, UIThemeConfig.ScrapGold);
             var rvLe = rvShardsBtn.button.gameObject.AddComponent<LayoutElement>();
@@ -1750,6 +1781,15 @@ namespace Game.UI.Modals
             bool unlocked = tree.IsPartUnlocked(info.ArchetypeId);
             string parentId = info.ParentArchetypeId;
             bool parentUnlocked = string.IsNullOrEmpty(parentId) || tree.IsPartUnlocked(parentId);
+            bool isTv = GameBootstrapper.Instance != null && GameBootstrapper.Instance.Platform != null && GameBootstrapper.Instance.Platform.IsTV;
+            bool canRedirectToShop = !isTv && _onOpenShopSection != null;
+            if (_scrapPlusBadge != null) _scrapPlusBadge.SetActive(canRedirectToShop);
+            if (_scrapPillBtn != null) _scrapPillBtn.interactable = canRedirectToShop;
+            if (_shardsPlusBadge != null) _shardsPlusBadge.SetActive(canRedirectToShop);
+            if (_shardsPillBtn != null) _shardsPillBtn.interactable = canRedirectToShop;
+
+            _unlockOpensShop = false;
+            _boostOpensShop = false;
 
             _unlockActionObj.SetActive(!unlocked && parentUnlocked);
             _parentHintObj.SetActive(!unlocked && !parentUnlocked);
@@ -1759,10 +1799,23 @@ namespace Game.UI.Modals
             {
                 int cost = info.UnlockCostScrap;
                 bool canUnlock = tree.CanUnlockPart(info.ArchetypeId);
-                _unlockBtn.interactable = canUnlock;
-                _unlockBtnBg.color = canUnlock ? UIThemeConfig.HpGreen : UIThemeConfig.SurfaceElevated;
-                _unlockBtnLabel.color = canUnlock ? Color.white : UIThemeConfig.TextDisabled;
-                UIThemeConfig.SetDualText(_unlockBtnLabel, LocalizationService.Format("skill_tree_unlock_btn", cost));
+                if (canUnlock || !canRedirectToShop)
+                {
+                    _unlockBtn.interactable = canUnlock;
+                    _unlockBtnBg.color = canUnlock ? UIThemeConfig.HpGreen : UIThemeConfig.SurfaceElevated;
+                    _unlockBtnLabel.color = canUnlock ? Color.white : UIThemeConfig.TextDisabled;
+                    UIThemeConfig.SetDualText(_unlockBtnLabel, LocalizationService.Format("skill_tree_unlock_btn", cost));
+                }
+                else
+                {
+                    long scrapBal = YG2.saves != null ? YG2.saves.scrapBalance : 0;
+                    long deficit = Math.Max(1L, cost - scrapBal);
+                    _unlockOpensShop = true;
+                    _unlockBtn.interactable = true;
+                    _unlockBtnBg.color = new Color(0.32f, 0.22f, 0.08f, 1f);
+                    _unlockBtnLabel.color = UIThemeConfig.ScrapGold;
+                    UIThemeConfig.SetDualText(_unlockBtnLabel, LocalizationService.Format("deficit_scrap_to_shop", deficit));
+                }
                 if (_unlockHintLabel != null)
                 {
                     UIThemeConfig.SetDualText(_unlockHintLabel, LocalizationService.T("skill_tree_status_available"));
@@ -1802,10 +1855,23 @@ namespace Game.UI.Modals
                 {
                     int shardCost = tree.GetRarityUpgradeCostShards(info.ArchetypeId);
                     bool canUp = tree.CanUpgradeRarityBoost(info.ArchetypeId);
-                    _boostBtn.interactable = canUp;
-                    _boostBtnBg.color = canUp ? ShardsAccent : UIThemeConfig.SurfaceElevated;
-                    _boostBtnLabel.color = canUp ? Color.white : UIThemeConfig.TextDisabled;
-                    UIThemeConfig.SetDualText(_boostBtnLabel, LocalizationService.Format("skill_tree_boost_btn", shardCost));
+                    if (canUp || !canRedirectToShop)
+                    {
+                        _boostBtn.interactable = canUp;
+                        _boostBtnBg.color = canUp ? ShardsAccent : UIThemeConfig.SurfaceElevated;
+                        _boostBtnLabel.color = canUp ? Color.white : UIThemeConfig.TextDisabled;
+                        UIThemeConfig.SetDualText(_boostBtnLabel, LocalizationService.Format("skill_tree_boost_btn", shardCost));
+                    }
+                    else
+                    {
+                        int shardsBal = YG2.saves != null ? Mathf.Max(0, YG2.saves.droneShards) : 0;
+                        int deficit = Mathf.Max(1, shardCost - shardsBal);
+                        _boostOpensShop = true;
+                        _boostBtn.interactable = true;
+                        _boostBtnBg.color = new Color(0.28f, 0.19f, 0.48f, 1f);
+                        _boostBtnLabel.color = new Color(0.92f, 0.86f, 1f, 1f);
+                        UIThemeConfig.SetDualText(_boostBtnLabel, LocalizationService.Format("deficit_shards_to_shop", deficit));
+                    }
                 }
             }
         }
@@ -2110,8 +2176,32 @@ namespace Game.UI.Modals
             return false;
         }
 
+        private static GameObject CreateHeaderPlusBadge(Transform parent, Color bgColor)
+        {
+            var badge = UIThemeConfig.CreatePanel(parent, "PlusBadge", bgColor, null, false, true);
+            badge.raycastTarget = false;
+            var rt = badge.rectTransform;
+            rt.anchorMin = new Vector2(1f, 0.5f);
+            rt.anchorMax = new Vector2(1f, 0.5f);
+            rt.pivot = new Vector2(1f, 0.5f);
+            rt.anchoredPosition = new Vector2(-5f, 0f);
+            rt.sizeDelta = new Vector2(24f, 24f);
+            var txt = UIThemeConfig.CreateDigitsText(rt, "PlusTxt", "+", UITypography.Body, Color.white, TextAlignmentOptions.Center);
+            txt.raycastTarget = false;
+            UIThemeConfig.StretchFull(txt.rectTransform);
+            return badge.gameObject;
+        }
+
         private void OnUnlockClicked()
         {
+            if (_unlockOpensShop && _onOpenShopSection != null)
+            {
+                GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                Hide();
+                _onOpenShopSection.Invoke(ShopFocusSection.Scrap);
+                return;
+            }
+
             var tree = RunSessionController.Instance?.SkillTree;
             if (tree == null || string.IsNullOrEmpty(_selectedArchetypeId)) return;
 
@@ -2133,6 +2223,14 @@ namespace Game.UI.Modals
 
         private void OnUpgradeBoostClicked()
         {
+            if (_boostOpensShop && _onOpenShopSection != null)
+            {
+                GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                Hide();
+                _onOpenShopSection.Invoke(ShopFocusSection.Shards);
+                return;
+            }
+
             var tree = RunSessionController.Instance?.SkillTree;
             if (tree == null || string.IsNullOrEmpty(_selectedArchetypeId)) return;
 

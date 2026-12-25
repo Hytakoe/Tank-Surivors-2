@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Game.Core;
 using Game.Data;
 using Game.Meta;
+using Game.Shop;
 using Game.UI.Common;
 using TMPro;
 using UnityEngine;
@@ -75,6 +76,10 @@ namespace Game.UI.Hangar
         }
 
         private Action _onOpenDailyRewards;
+        private Action<ShopFocusSection> _onOpenShopSection;
+        private bool _actionOpensShop;
+        private GameObject _shardsPlusBadge;
+        private Button _shardsPillBtn;
         private RectTransform _panelRt;
         private RectTransform _bodyRt;
         private RectTransform _listRt;
@@ -123,11 +128,12 @@ namespace Game.UI.Hangar
         private bool _isBuilt;
         private bool _isPortrait;
 
-        public void Build(Transform parent, Action onOpenDailyRewards = null)
+        public void Build(Transform parent, Action onOpenDailyRewards = null, Action<ShopFocusSection> onOpenShopSection = null)
         {
             if (_isBuilt) return;
             _isBuilt = true;
             _onOpenDailyRewards = onOpenDailyRewards;
+            _onOpenShopSection = onOpenShopSection;
 
             if (transform.parent != parent) transform.SetParent(parent, false);
             var rootRt = GetComponent<RectTransform>();
@@ -213,7 +219,31 @@ namespace Game.UI.Hangar
             shardsPill.rectTransform.sizeDelta = new Vector2(0f, 42f);
             _shardsLabel = UIThemeConfig.CreateText(shardsPill.transform, "ShardsVal", "0", UITypography.Body, new Color(0.86f, 0.78f, 1f, 1f), TextAlignmentOptions.Center, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_shardsLabel, UITypography.Body, UITypography.Caption);
-            UIThemeConfig.StretchFull(_shardsLabel.rectTransform, 10f, 2f, 10f, 2f);
+            UIThemeConfig.StretchFull(_shardsLabel.rectTransform, 10f, 2f, 34f, 2f);
+
+            var plusBg = UIThemeConfig.CreatePanel(shardsPill.transform, "PlusBadge", new Color(0.56f, 0.42f, 1f, 1f), null, false, true);
+            plusBg.raycastTarget = false;
+            var pRt = plusBg.rectTransform;
+            pRt.anchorMin = new Vector2(1f, 0.5f);
+            pRt.anchorMax = new Vector2(1f, 0.5f);
+            pRt.pivot = new Vector2(1f, 0.5f);
+            pRt.anchoredPosition = new Vector2(-5f, 0f);
+            pRt.sizeDelta = new Vector2(26f, 26f);
+            var pTxt = UIThemeConfig.CreateDigitsText(pRt, "PlusTxt", "+", UITypography.Body, Color.white, TextAlignmentOptions.Center);
+            pTxt.raycastTarget = false;
+            UIThemeConfig.StretchFull(pTxt.rectTransform);
+            _shardsPlusBadge = plusBg.gameObject;
+
+            shardsPill.raycastTarget = true;
+            _shardsPillBtn = shardsPill.gameObject.AddComponent<Button>();
+            _shardsPillBtn.targetGraphic = shardsPill;
+            _shardsPillBtn.onClick.AddListener(() =>
+            {
+                if (_onOpenShopSection == null) return;
+                GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                Hide();
+                _onOpenShopSection.Invoke(ShopFocusSection.Shards);
+            });
 
             var rvBtn = UIThemeConfig.CreateButton(_panelRt, "FreeShardsAdBtn", "", new Color(0.50f, 0.28f, 0.88f, 1f), Color.white, UITypography.Caption, UIThemeConfig.ScrapGold);
             UITypography.ApplyAutoSize(rvBtn.label, UITypography.Body, UITypography.Caption);
@@ -761,6 +791,12 @@ namespace Game.UI.Hangar
             // Кнопка действия внизу карточки
             _actionBtn.gameObject.SetActive(true);
             _maxBadge.SetActive(false);
+            _actionOpensShop = false;
+
+            bool isTv = GameBootstrapper.Instance != null && GameBootstrapper.Instance.Platform != null && GameBootstrapper.Instance.Platform.IsTV;
+            bool canRedirectToShop = !isTv && _onOpenShopSection != null;
+            if (_shardsPlusBadge != null) _shardsPlusBadge.SetActive(canRedirectToShop);
+            if (_shardsPillBtn != null) _shardsPillBtn.interactable = canRedirectToShop;
 
             if (!selUnlocked)
             {
@@ -774,26 +810,59 @@ namespace Game.UI.Hangar
                 {
                     int cost = Mathf.Max(0, selData.unlockShardCost);
                     bool canBuy = drones.CanUnlockDrone(selData.id);
-                    _actionBtn.interactable = canBuy;
-                    _actionBtnBg.color = canBuy ? UIThemeConfig.HpGreen : UIThemeConfig.SurfaceElevated;
-                    UIThemeConfig.SetDualText(_actionBtnLabel, LocalizationService.Format("drones_unlock_btn", cost));
+                    if (canBuy || !canRedirectToShop)
+                    {
+                        _actionBtn.interactable = canBuy;
+                        _actionBtnBg.color = canBuy ? UIThemeConfig.HpGreen : UIThemeConfig.SurfaceElevated;
+                        UIThemeConfig.SetDualText(_actionBtnLabel, LocalizationService.Format("drones_unlock_btn", cost));
+                    }
+                    else
+                    {
+                        int deficit = Mathf.Max(1, cost - drones.DroneShardsBalance);
+                        _actionOpensShop = true;
+                        _actionBtn.interactable = true;
+                        _actionBtnBg.color = new Color(0.28f, 0.19f, 0.48f, 1f);
+                        UIThemeConfig.SetDualText(_actionBtnLabel, LocalizationService.Format("deficit_shards_to_shop", deficit));
+                    }
                 }
             }
             else if (level < selData.maxLevel)
             {
                 int cost = selData.GetUpgradeCostForNextLevel(level);
                 bool canUp = drones.CanUpgradeDroneLevel(selData.id);
-                _actionBtn.interactable = canUp;
-                _actionBtnBg.color = canUp ? UIThemeConfig.ActionAmber : UIThemeConfig.SurfaceElevated;
-                UIThemeConfig.SetDualText(_actionBtnLabel, LocalizationService.Format("drones_upgrade_btn", level, level + 1, cost));
+                if (canUp || !canRedirectToShop)
+                {
+                    _actionBtn.interactable = canUp;
+                    _actionBtnBg.color = canUp ? UIThemeConfig.ActionAmber : UIThemeConfig.SurfaceElevated;
+                    UIThemeConfig.SetDualText(_actionBtnLabel, LocalizationService.Format("drones_upgrade_btn", level, level + 1, cost));
+                }
+                else
+                {
+                    int deficit = Mathf.Max(1, cost - drones.DroneShardsBalance);
+                    _actionOpensShop = true;
+                    _actionBtn.interactable = true;
+                    _actionBtnBg.color = new Color(0.28f, 0.19f, 0.48f, 1f);
+                    UIThemeConfig.SetDualText(_actionBtnLabel, LocalizationService.Format("deficit_shards_to_shop", deficit));
+                }
             }
             else if (mastery < selData.maxAbilityMasteryLevel)
             {
                 int cost = selData.GetMasteryUpgradeCostForNextLevel(mastery);
                 bool canUp = drones.CanUpgradeDroneMastery(selData.id);
-                _actionBtn.interactable = canUp;
-                _actionBtnBg.color = canUp ? new Color(0.56f, 0.42f, 1f, 1f) : UIThemeConfig.SurfaceElevated;
-                UIThemeConfig.SetDualText(_actionBtnLabel, LocalizationService.Format("drones_mastery_btn", mastery, mastery + 1, cost));
+                if (canUp || !canRedirectToShop)
+                {
+                    _actionBtn.interactable = canUp;
+                    _actionBtnBg.color = canUp ? new Color(0.56f, 0.42f, 1f, 1f) : UIThemeConfig.SurfaceElevated;
+                    UIThemeConfig.SetDualText(_actionBtnLabel, LocalizationService.Format("drones_mastery_btn", mastery, mastery + 1, cost));
+                }
+                else
+                {
+                    int deficit = Mathf.Max(1, cost - drones.DroneShardsBalance);
+                    _actionOpensShop = true;
+                    _actionBtn.interactable = true;
+                    _actionBtnBg.color = new Color(0.28f, 0.19f, 0.48f, 1f);
+                    UIThemeConfig.SetDualText(_actionBtnLabel, LocalizationService.Format("deficit_shards_to_shop", deficit));
+                }
             }
             else
             {
@@ -861,6 +930,14 @@ namespace Game.UI.Hangar
 
         private void OnActionClicked()
         {
+            if (_actionOpensShop && _onOpenShopSection != null)
+            {
+                GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                Hide();
+                _onOpenShopSection.Invoke(ShopFocusSection.Shards);
+                return;
+            }
+
             var drones = RunSessionController.Instance?.Drones;
             if (drones == null) return;
             DroneData data = drones.GetDroneData(_selectedDroneId);

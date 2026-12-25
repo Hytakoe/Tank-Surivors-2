@@ -1332,7 +1332,45 @@ namespace Game.Core
             ["dmg_src_tactical_turret"] = new[] { "Такт. башня", "Tactical Turret", "Tak. Taret" },
             ["dmg_src_drone"] = new[] { "Боевой дрон", "Combat Drone", "Savaş Dronu" },
             ["dmg_src_mech_cards"] = new[] { "Модификаторы", "Card Modifiers", "Kart Modülleri" },
-            ["dmg_src_abilities_mythic"] = new[] { "Способн. и Мифики", "Abilities & Mythic", "Yetenek ve Mitik" }
+            ["dmg_src_abilities_mythic"] = new[] { "Способн. и Мифики", "Abilities & Mythic", "Yetenek ve Mitik" },
+
+            // Магазин: секции, No Ads, Стартовый набор, редиректы при дефиците валюты
+            ["shop_section_featured"] = new[] { "ВЫГОДНЫЕ НАБОРЫ", "FEATURED BUNDLES", "AVANTAJLI PAKETLER" },
+            ["shop_section_skins_boosters"] = new[] { "СКИНЫ И БУСТЕРЫ", "SKINS & BOOSTERS", "KAPLAMA VE GÜÇLENDİRİCİ" },
+            ["shop_section_scrap"] = new[] { "ПАКЕТЫ ЛОМА", "SCRAP PACKS", "HURDA PAKETLERİ" },
+            ["go_to_shop_btn"] = new[] { "В МАГАЗИН", "TO SHOP", "MAĞAZAYA" },
+
+            ["shop_no_ads_title"] = new[] { "Без рекламы + 100 Осколков", "No Ads + 100 Shards", "Reklamsız + 100 Parça" },
+            ["shop_no_ads_desc"] = new[] { "Отключает всю межстраничную рекламу навсегда + 100 Осколков. Добровольная реклама за награды остаётся.", "Removes all interstitial ads forever + 100 Shards. Optional rewarded ads remain available.", "Tüm geçiş reklamlarını kalıcı olarak kaldırır + 100 Parça. Ödüllü reklamlar açık kalır." },
+            ["shop_starter_pack_title"] = new[] { "Стартовый набор", "Starter Pack", "Başlangıç Paketi" },
+            ["shop_starter_pack_desc"] = new[] { "+75 Осколков и +2 000 Лома для быстрого старта!", "+75 Shards and +2,000 Scrap for a fast start!", "Hızlı başlangıç için +75 Parça ve +2.000 Hurda!" },
+            ["shop_starter_badge"] = new[] { "x2 ВЫГОДА", "x2 VALUE", "x2 FIRSAT" },
+            ["toast_no_ads_purchased"] = new[] { "Межстраничная реклама отключена навсегда! +100 Осколков!", "Interstitial ads removed forever! +100 Shards!", "Geçiş reklamları kalıcı olarak kaldırıldı! +100 Parça!" },
+            ["toast_starter_pack_purchased"] = new[] { "Стартовый набор получен: +75 Осколков и +2 000 Лома!", "Starter Pack received: +75 Shards & +2,000 Scrap!", "Başlangıç Paketi alındı: +75 Parça ve +2.000 Hurda!" },
+
+            ["starter_popup_title"] = new[] { "СТАРТОВЫЙ НАБОР", "STARTER PACK", "BAŞLANGIÇ PAKETİ" },
+            ["starter_popup_subtitle"] = new[] { "Единоразовое выгодное предложение для ускорения прокачки!", "One-time value offer to supercharge your tank!", "Tankını hızla güçlendirmek için tek seferlik fırsat!" },
+            ["starter_popup_reward_shards"] = new[] { "+75 Осколков (дроны и технологии)", "+75 Shards (drones & tech tree)", "+75 Parça (dronlar ve teknoloji)" },
+            ["starter_popup_reward_scrap"] = new[] { "+2 000 Лома (улучшения Ангара)", "+2,000 Scrap (Hangar upgrades)", "+2.000 Hurda (Atölye geliştirmeleri)" },
+            ["starter_popup_buy_btn"] = new[] { "КУПИТЬ ЗА {0}", "BUY FOR {0}", "{0} SATIN AL" },
+            ["starter_popup_later_btn"] = new[] { "ПОЗЖЕ", "LATER", "SONRA" },
+            ["hangar_starter_badge"] = new[] { "СТАРТОВЫЙ НАБОР", "STARTER PACK", "BAŞLANGIÇ PAKETİ" },
+
+            ["deficit_shards_to_shop"] = new[] { "Не хватает {0} Оск. -> В магазин", "Need {0} Shards -> Shop", "{0} Parça eksik -> Mağaza" },
+            ["deficit_scrap_to_shop"] = new[] { "Не хватает {0} Лома -> В магазин", "Need {0} Scrap -> Shop", "{0} Hurda eksik -> Mağaza" },
+            ["workshop_short_to_shop"] = new[] { "{0}\n+ В магазин", "{0}\n+ To Shop", "{0}\n+ Mağaza" },
+
+            // Тест-драйв перед боем за RV
+            ["test_drive_card_title"] = new[] { "Тест-драйв: {0}", "Test Drive: {0}", "Test Sürüşü: {0}" },
+            ["test_drive_card_desc"] = new[] { "Бесплатно на 1 ближайший обычный или Endless бой", "Free for 1 next normal or Endless battle", "Sonraki 1 normal veya Sonsuz savaşta ücretsiz" },
+            ["test_drive_video_btn"] = new[] { "ВИДЕО {0}/{1}", "VIDEO {0}/{1}", "REKLAM {0}/{1}" },
+            ["test_drive_limit_btn"] = new[] { "ЛИМИТ 0/{0}", "LIMIT 0/{0}", "LİMİT 0/{0}" },
+            ["test_drive_active_badge"] = new[] { "АКТИВНО НА ЭТОТ БОЙ: {0}", "ACTIVE FOR THIS RUN: {0}", "BU SAVAŞTA AKTİF: {0}" },
+            ["test_drive_active_hint"] = new[] { "Снаряжение выдастся при старте обычного или Endless боя", "Equipped automatically on normal or Endless run start", "Normal veya Sonsuz savaş başında otomatik kuşanılır" },
+            ["test_drive_item_mythic"] = new[] { "Мифик-орудие: {0}", "Mythic Weapon: {0}", "Mitik Silah: {0}" },
+            ["test_drive_item_drone"] = new[] { "Дрон {0} (Ур. {1})", "Drone {0} (Lv. {1})", "Dron {0} (Sv. {1})" },
+            ["test_drive_item_skin_hull"] = new[] { "3D-скин «{0}» + Эпик-корпус", "3D Skin \"{0}\" + Epic Hull", "3D Kaplama \"{0}\" + Epik Gövde" },
+            ["toast_test_drive_activated"] = new[] { "Тест-драйв активирован на 1 бой: {0}!", "Test Drive active for 1 battle: {0}!", "Test Sürüşü 1 savaş için aktif: {0}!" }
         };
     }
 }

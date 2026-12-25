@@ -7,28 +7,32 @@
         false,
         false
     ],
-    "idSave": 3787,
+    "idSave": 3844,
     "schemaVersion": 1,
-    "scrapBalance": 7425,
-    "droneShards": 903,
+    "scrapBalance": 1081,
+    "droneShards": 682,
     "metaUpgradeIds": [
         "meta_armor_hull",
         "meta_ordnance",
         "meta_engine",
         "meta_autoloader",
         "meta_magnet",
-        "meta_scrap_scanner"
+        "meta_scrap_scanner",
+        "meta_nanorepair",
+        "meta_xp_core"
     ],
     "metaUpgradeLevels": [
-        5,
-        3,
+        10,
+        10,
         8,
         8,
         8,
-        2
+        4,
+        1,
+        3
     ],
     "unlockedPartArchetypes": [],
-    "equippedHullId": "Hull_Hover_Dart_Mythic",
+    "equippedHullId": "Hull_standard_Common",
     "dailyRewardTotalClaims": 4,
     "lastDailyRewardUtcDate": "2026-12-25",
     "hasDailyUniqueDroneReward": true,
@@ -36,9 +40,11 @@
     "shardSynthesisClaimsToday": 4,
     "lastFreeSupplyAdUtcDate": "2026-12-25",
     "freeSupplyAdClaimsToday": 5,
-    "lastFreeShardsAdUtcDate": "",
-    "freeShardsAdClaimsToday": 0,
-    "equippedSkinId": "Skin_3D_Shogun",
+    "lastFreeShardsAdUtcDate": "2026-12-25",
+    "freeShardsAdClaimsToday": 1,
+    "lastTestDriveAdUtcDate": "2026-12-25",
+    "testDriveAdClaimsToday": 2,
+    "equippedSkinId": "Skin_Color_Black",
     "ownedSkinIds": [
         "skin_default",
         "skin_cobalt",
@@ -56,16 +62,19 @@
     "customSkinColorHex": "#FFE34D",
     "selectedLeaderboardFrameId": "Skin_3D_Architect",
     "ownedPermanentProductIds": [
-        "skin_royal"
+        "skin_royal",
+        "no_ads_pack"
     ],
     "hasDoubleScrapMultiplier": false,
+    "hasNoAds": true,
+    "hasStarterPackPurchased": false,
+    "hasSeenStarterOfferPopup": true,
+    "runsCompleted": 0,
     "processedPurchaseTokens": [],
-    "highestUnlockedLevelIndex": 4,
+    "highestUnlockedLevelIndex": 2,
     "completedLevelIds": [
         "level_1_industrial_outpost",
-        "level_2_crimson_wasteland",
-        "level_3_arctic_base",
-        "level_4_alien_hivecore"
+        "level_2_crimson_wasteland"
     ],
     "seenDialogueIds": [
         "diag_hangar_welcome",
@@ -84,10 +93,10 @@
     "completedChallengeIds": [],
     "claimedChallengeRewardIds": [],
     "hasVisitedChallengesScreen": true,
-    "totalEnemiesKilled": 7224,
+    "totalEnemiesKilled": 7274,
     "totalBossesKilled": 18,
-    "totalDecorDestroyed": 684,
-    "totalScrapCollected": 15702,
+    "totalDecorDestroyed": 698,
+    "totalScrapCollected": 15708,
     "bestEndlessSeconds": 619,
     "totalMissionVictories": 4,
     "achievementIds": [
@@ -148,7 +157,7 @@
     "hasDefeatedFirstBossOrMiniBoss": true,
     "dronesUnlocked": true,
     "hasPickedUpFirstDroneShard": true,
-    "hasSeenDroneShardDialogue": true,
+    "hasSeenDroneShardDialogue": false,
     "hasCompletedDroneHangarTutorial": true,
     "equippedDroneId": "drone_nova",
     "droneProgress": [
@@ -156,7 +165,7 @@
             "id": "drone_mira",
             "unlocked": true,
             "level": 5,
-            "masteryLevel": 0
+            "masteryLevel": 5
         },
         {
             "id": "drone_kira",
@@ -168,7 +177,7 @@
             "id": "drone_iris",
             "unlocked": true,
             "level": 5,
-            "masteryLevel": 0
+            "masteryLevel": 5
         },
         {
             "id": "drone_nova",
@@ -183,98 +192,7 @@
             "masteryLevel": 5
         }
     ],
-    "skillTreeNodes": [
-        {
-            "partId": "barrel_laser_beam",
-            "unlocked": true,
-            "rarityBoostLevel": 5
-        },
-        {
-            "partId": "turret_twinsync",
-            "unlocked": true,
-            "rarityBoostLevel": 0
-        },
-        {
-            "partId": "turret_pulsecore",
-            "unlocked": true,
-            "rarityBoostLevel": 0
-        },
-        {
-            "partId": "turret_orbital",
-            "unlocked": true,
-            "rarityBoostLevel": 0
-        },
-        {
-            "partId": "barrel_plasma_pulse",
-            "unlocked": true,
-            "rarityBoostLevel": 0
-        },
-        {
-            "partId": "barrel_plasma_mortar",
-            "unlocked": true,
-            "rarityBoostLevel": 0
-        },
-        {
-            "partId": "barrel_plasma_arc",
-            "unlocked": true,
-            "rarityBoostLevel": 0
-        },
-        {
-            "partId": "barrel_rocket_swarm",
-            "unlocked": true,
-            "rarityBoostLevel": 0
-        },
-        {
-            "partId": "barrel_rocket_hunter",
-            "unlocked": true,
-            "rarityBoostLevel": 0
-        },
-        {
-            "partId": "barrel_rocket_salvo",
-            "unlocked": true,
-            "rarityBoostLevel": 0
-        },
-        {
-            "partId": "barrel_laser_burst",
-            "unlocked": true,
-            "rarityBoostLevel": 0
-        },
-        {
-            "partId": "barrel_laser_prism",
-            "unlocked": true,
-            "rarityBoostLevel": 0
-        },
-        {
-            "partId": "hull_walker_strider",
-            "unlocked": true,
-            "rarityBoostLevel": 0
-        },
-        {
-            "partId": "hull_walker_arachnid",
-            "unlocked": true,
-            "rarityBoostLevel": 0
-        },
-        {
-            "partId": "hull_walker_colossus",
-            "unlocked": true,
-            "rarityBoostLevel": 0
-        },
-        {
-            "partId": "hull_hover_dart",
-            "unlocked": true,
-            "rarityBoostLevel": 0
-        },
-        {
-            "partId": "hull_hover_manta",
-            "unlocked": true,
-            "rarityBoostLevel": 0
-        },
-        {
-            "partId": "hull_hover_aegis",
-            "unlocked": true,
-            "rarityBoostLevel": 0
-        }
-    ],
+    "skillTreeNodes": [],
     "hasSeenSkillTreeTutorial": true,
     "bestScore": 85785,
     "bestSurvivalTime": 1203.3499755859375,

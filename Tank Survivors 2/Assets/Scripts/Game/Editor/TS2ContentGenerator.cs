@@ -476,7 +476,7 @@ namespace Game.EditorTools
 
             db.shopProducts.Add(CreateProduct("skin_centurion", ShopProductCategory.SkinUnlock,
                 skinGold.title, skinGold.description,
-                0, skinGold, false, false, false, "99"));
+                0, skinGold, false, false, false, "39"));
 
             db.shopProducts.Add(CreateProduct("booster_double_scrap", ShopProductCategory.PermanentBooster,
                 new LocalizedText("Удвоитель трофеев x2", "Permanent x2 Scrap Booster", "Kalıcı x2 Hurda Artırıcı"),

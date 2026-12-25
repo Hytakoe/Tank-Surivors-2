@@ -33,8 +33,30 @@ namespace Game.UI.Hangar
 
         private TMP_Text _titleText;
         private TMP_Text _scrapText;
+        private UnityEngine.UI.Button _scrapBoxBtn;
+        private GameObject _scrapPlusBadge;
         private GameObject _shardsBox;
         private TMP_Text _shardsText;
+        private UnityEngine.UI.Button _shardsBoxBtn;
+        private GameObject _shardsPlusBadge;
+
+        // Компактное промо-окно Стартового набора (показывается ровно 1 раз после >= 2 забегов + по бейджу)
+        private GameObject _starterOfferModal;
+        private TMP_Text _starterOfferTitle;
+        private TMP_Text _starterOfferBadge;
+        private TMP_Text _starterOfferSubtitle;
+        private TMP_Text _starterOfferShardsLine;
+        private TMP_Text _starterOfferScrapLine;
+        private UnityEngine.UI.Button _starterOfferBuyBtn;
+        private TMP_Text _starterOfferBuyLabel;
+        private Image _starterOfferYanIcon;
+        private TMP_Text _starterOfferLaterLabel;
+
+        // Якоря секций вкладки Магазин для контекстной прокрутки OpenShopSection
+        private readonly RectTransform[] _shopSectionHeaderRts = new RectTransform[4];
+        private ShopFocusSection? _pendingShopFocusSection;
+        private ShopFocusSection? _deferredShopScrollTarget;
+        private int _deferredShopScrollFrames;
         private UnityEngine.UI.Button _dailyRewardsBtn;
         private UnityEngine.UI.Image _dailyRewardsBtnBg;
         private TMP_Text _dailyRewardsBtnLabel;
@@ -159,6 +181,17 @@ namespace Game.UI.Hangar
         private Slider _customColorValSlider;
         private HsvColorWheelWidget _colorWheelWidget;
         private Image _activeCustomSkinRowSwatch;
+
+        // Закреплённая карточка «Тест-драйв» перед боем (над кнопкой «В бой!»)
+        private GameObject _testDriveDockPanel;
+        private Image _testDriveDockBg;
+        private BeveledBorder _testDriveDockBorder;
+        private TMP_Text _testDriveDockTitle;
+        private TMP_Text _testDriveDockDesc;
+        private UnityEngine.UI.Button _testDriveDockBtn;
+        private Image _testDriveDockBtnBg;
+        private BeveledBorder _testDriveDockBtnBorder;
+        private TMP_Text _testDriveDockBtnLabel;
         private float _customColorH = 0.54f;
         private float _customColorS = 1f;
         private float _customColorV = 1f;
@@ -188,6 +221,7 @@ namespace Game.UI.Hangar
             BuildAchievementsModal();
             BuildDronesModal();
             BuildSkillTreeModal();
+            BuildStarterOfferModal();
             BuildFeatureUnlockBanner();
             BuildLeaderboardPreviewPanel();
 
@@ -204,6 +238,7 @@ namespace Game.UI.Hangar
             EventBus.Subscribe<FeatureUnlockedEvent>(OnFeatureUnlocked);
             EventBus.Subscribe<SkinChangedEvent>(OnSkinChanged);
             EventBus.Subscribe<IntroDialogueCompletedEvent>(OnIntroDialogueCompleted);
+            EventBus.Subscribe<TestDriveStateChangedEvent>(OnTestDriveStateChanged);
 
             var run = RunSessionController.Instance;
             if (run != null && run.YandexShop != null)
@@ -227,6 +262,16 @@ namespace Game.UI.Hangar
         private void Update()
         {
             if (!_isBuilt) return;
+            if (_deferredShopScrollFrames > 0)
+            {
+                _deferredShopScrollFrames--;
+                if (_deferredShopScrollFrames == 0 && _deferredShopScrollTarget.HasValue)
+                {
+                    ShopFocusSection target = _deferredShopScrollTarget.Value;
+                    _deferredShopScrollTarget = null;
+                    ApplyScrollToShopSection(target);
+                }
+            }
             var boot = GameBootstrapper.Instance;
             if (boot == null || boot.CurrentState != AppState.HangarHub) return;
 
@@ -277,6 +322,10 @@ namespace Game.UI.Hangar
             {
                 _achievementsModal.Hide();
             }
+            else if (_starterOfferModal != null && _starterOfferModal.activeSelf)
+            {
+                CloseStarterOfferModal();
+            }
             else if (_settingsModal != null && _settingsModal.activeSelf)
             {
                 CloseSettingsModal();
@@ -312,6 +361,7 @@ namespace Game.UI.Hangar
             EventBus.Unsubscribe<FeatureUnlockedEvent>(OnFeatureUnlocked);
             EventBus.Unsubscribe<SkinChangedEvent>(OnSkinChanged);
             EventBus.Unsubscribe<IntroDialogueCompletedEvent>(OnIntroDialogueCompleted);
+            EventBus.Unsubscribe<TestDriveStateChangedEvent>(OnTestDriveStateChanged);
             UnsubscribeDialogueAutoDaily();
             UnsubscribeDialogueUnlockBanner();
 
@@ -353,6 +403,7 @@ namespace Game.UI.Hangar
             RefreshAuthUiState();
             TryShowPendingFeatureUnlockBanner();
             TryAutoOpenDailyRewards();
+            TryShowStarterOfferPopupIfEligible();
         }
 
         private void HandleAuthStateChanged(bool isAuthorized)
@@ -417,28 +468,46 @@ namespace Game.UI.Hangar
             hl.childForceExpandWidth = false;
             hl.childForceExpandHeight = true;
 
-            // Светлая тёплая капсула баланса техно-лома (запас под 7+ цифр)
+            // Светлая тёплая капсула баланса техно-лома (кликабельна с «+» -> Магазин / Пакеты лома)
             var scrapBox = UIThemeConfig.CreatePanel(rightRow, "ScrapBox", UIThemeConfig.ScrapBadgeBg, UIThemeConfig.ActionAmber, false, true);
             var scrapLe = scrapBox.gameObject.AddComponent<LayoutElement>();
-            scrapLe.preferredWidth = 252f;
-            scrapLe.minWidth = 178f;
+            scrapLe.preferredWidth = 264f;
+            scrapLe.minWidth = 186f;
             scrapLe.flexibleWidth = 0f;
             _scrapText = UIThemeConfig.CreateText(scrapBox.transform, "ScrapVal", "0", UITypography.Body, UIThemeConfig.ScrapGold, TextAlignmentOptions.Center, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_scrapText, UITypography.Body, UITypography.Caption);
             _scrapText.textWrappingMode = TextWrappingModes.NoWrap;
-            UIThemeConfig.StretchFull(_scrapText.rectTransform, 14f, 4f, 14f, 4f);
+            UIThemeConfig.StretchFull(_scrapText.rectTransform, 10f, 4f, 36f, 4f);
+            _scrapPlusBadge = CreateTopBarPlusBadge(scrapBox.transform, UIThemeConfig.ActionAmber);
+            scrapBox.raycastTarget = true;
+            _scrapBoxBtn = scrapBox.gameObject.AddComponent<UnityEngine.UI.Button>();
+            _scrapBoxBtn.targetGraphic = scrapBox;
+            _scrapBoxBtn.onClick.AddListener(() =>
+            {
+                GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                OpenShopSection(ShopFocusSection.Scrap);
+            });
 
-            // Капсула валюты «Осколки» (для дронов, запас под 5+ цифр)
+            // Капсула валюты «Осколки» (кликабельна с «+» -> Магазин / Пакеты осколков)
             var shardsBox = UIThemeConfig.CreatePanel(rightRow, "ShardsBox", new Color(0.14f, 0.11f, 0.24f, 0.95f), new Color(0.56f, 0.42f, 1f, 1f), false, true);
             _shardsBox = shardsBox.gameObject;
             var shardsLe = shardsBox.gameObject.AddComponent<LayoutElement>();
-            shardsLe.preferredWidth = 196f;
-            shardsLe.minWidth = 148f;
+            shardsLe.preferredWidth = 208f;
+            shardsLe.minWidth = 156f;
             shardsLe.flexibleWidth = 0f;
             _shardsText = UIThemeConfig.CreateText(shardsBox.transform, "ShardsVal", "0", UITypography.Body, new Color(0.80f, 0.72f, 1f, 1f), TextAlignmentOptions.Center, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_shardsText, UITypography.Body, UITypography.Caption);
             _shardsText.textWrappingMode = TextWrappingModes.NoWrap;
-            UIThemeConfig.StretchFull(_shardsText.rectTransform, 14f, 4f, 14f, 4f);
+            UIThemeConfig.StretchFull(_shardsText.rectTransform, 10f, 4f, 36f, 4f);
+            _shardsPlusBadge = CreateTopBarPlusBadge(shardsBox.transform, new Color(0.56f, 0.42f, 1f, 1f));
+            shardsBox.raycastTarget = true;
+            _shardsBoxBtn = shardsBox.gameObject.AddComponent<UnityEngine.UI.Button>();
+            _shardsBoxBtn.targetGraphic = shardsBox;
+            _shardsBoxBtn.onClick.AddListener(() =>
+            {
+                GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                OpenShopSection(ShopFocusSection.Shards);
+            });
 
             // Кнопка ежедневных наград с индикатором доступной награды
             var dailyBtn = UIThemeConfig.CreateButton(rightRow, "DailyRewardsBtn", "", UIThemeConfig.TacticalCyan, Color.white, UITypography.Body, UIThemeConfig.ScrapGold);
@@ -541,6 +610,22 @@ namespace Game.UI.Hangar
             });
         }
 
+        private static GameObject CreateTopBarPlusBadge(Transform parent, Color bgColor)
+        {
+            var badge = UIThemeConfig.CreatePanel(parent, "PlusBadge", bgColor, null, false, true);
+            badge.raycastTarget = false;
+            var rt = badge.rectTransform;
+            rt.anchorMin = new Vector2(1f, 0.5f);
+            rt.anchorMax = new Vector2(1f, 0.5f);
+            rt.pivot = new Vector2(1f, 0.5f);
+            rt.anchoredPosition = new Vector2(-6f, 0f);
+            rt.sizeDelta = new Vector2(26f, 26f);
+            var txt = UIThemeConfig.CreateDigitsText(rt, "PlusTxt", "+", UITypography.Body, Color.white, TextAlignmentOptions.Center);
+            txt.raycastTarget = false;
+            UIThemeConfig.StretchFull(txt.rectTransform);
+            return badge.gameObject;
+        }
+
         private void BuildMainDock()
         {
             var dock = UIThemeConfig.CreatePanel(transform, "HangarDockPanel", UIThemeConfig.SurfaceDark, UIThemeConfig.BorderSubtle, true);
@@ -632,6 +717,7 @@ namespace Game.UI.Hangar
 
             // Компактная встроенная панель HSV-цветового круга для Skin_Color_Custom (над кнопкой В БОЙ)
             BuildInlineCustomColorPanel();
+            BuildInlineTestDriveDockPanel();
 
             // Нижняя панель кнопок:
             // Верхний ряд (y=84..144): ДРОНЫ, ТЕХНОЛОГИИ, ИСПЫТАНИЯ, ДОСТИЖЕНИЯ (по 25% ширины)
@@ -1186,16 +1272,103 @@ namespace Game.UI.Hangar
             sliderGo.GetComponent<PointerUpRelay>().OnReleased = OnCustomColorPointerReleased;
         }
 
+        private void BuildInlineTestDriveDockPanel()
+        {
+            var panel = UIThemeConfig.CreatePanel(_dockPanel, "TestDriveDockPanel", new Color(0.09f, 0.16f, 0.26f, 0.96f), UIThemeConfig.TacticalCyan, true);
+            _testDriveDockPanel = panel.gameObject;
+            _testDriveDockBg = panel;
+            _testDriveDockBorder = panel.GetComponent<BeveledBorder>();
+
+            var rt = panel.rectTransform;
+            rt.anchorMin = new Vector2(0f, 0f);
+            rt.anchorMax = new Vector2(1f, 0f);
+            rt.pivot = new Vector2(0.5f, 0f);
+            rt.anchoredPosition = new Vector2(0f, 152f);
+            rt.sizeDelta = new Vector2(-28f, 82f);
+
+            _testDriveDockTitle = UIThemeConfig.CreateText(rt, "TdTitle", "", UITypography.Body, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_testDriveDockTitle, UITypography.Body, UITypography.Caption);
+            _testDriveDockTitle.rectTransform.anchorMin = new Vector2(0f, 0.48f);
+            _testDriveDockTitle.rectTransform.anchorMax = new Vector2(0.71f, 0.94f);
+            _testDriveDockTitle.rectTransform.offsetMin = new Vector2(16f, 0f);
+            _testDriveDockTitle.rectTransform.offsetMax = Vector2.zero;
+
+            _testDriveDockDesc = UIThemeConfig.CreateText(rt, "TdDesc", "", UITypography.Caption, UIThemeConfig.TextSecondary);
+            _testDriveDockDesc.rectTransform.anchorMin = new Vector2(0f, 0.08f);
+            _testDriveDockDesc.rectTransform.anchorMax = new Vector2(0.71f, 0.48f);
+            _testDriveDockDesc.rectTransform.offsetMin = new Vector2(16f, 0f);
+            _testDriveDockDesc.rectTransform.offsetMax = Vector2.zero;
+
+            var btn = UIThemeConfig.CreateButton(rt, "TdVideoBtn", "", new Color(0.10f, 0.56f, 0.84f, 1f), Color.white, UITypography.Body, UIThemeConfig.ScrapGold);
+            _testDriveDockBtn = btn.button;
+            _testDriveDockBtnBg = btn.bg;
+            _testDriveDockBtnBorder = btn.button.GetComponent<BeveledBorder>();
+            _testDriveDockBtnLabel = btn.label;
+            UITypography.ApplyAutoSize(_testDriveDockBtnLabel, UITypography.Body, UITypography.Caption);
+            PlaceRowActionButton(btn.button.GetComponent<RectTransform>());
+            _testDriveDockBtn.onClick.AddListener(OnTestDriveDockClicked);
+
+            _testDriveDockPanel.SetActive(false);
+        }
+
+        private void OnTestDriveDockClicked()
+        {
+            var run = RunSessionController.Instance;
+            var td = run != null ? run.TestDrive : null;
+            var platform = GameBootstrapper.Instance?.Platform;
+            if (td == null || platform == null || platform.IsAdShowing) return;
+            if (!td.CanActivateOffer()) return;
+
+            GameBootstrapper.Instance?.Audio?.PlayUiClick();
+            platform.ShowRewarded(TestDriveService.RewardedPlacementId, () =>
+            {
+                if (td.ActivateCurrentOfferFromAd())
+                {
+                    TestDriveOffer active = td.ActiveRunOffer;
+                    string activatedName = TestDriveService.GetOfferDisplayName(in active);
+                    EventBus.Publish(new ToastEvent
+                    {
+                        Message = LocalizationService.Format("toast_test_drive_activated", activatedName),
+                        AccentColor = UIThemeConfig.HpGreen
+                    });
+                }
+                SyncBottomDockPanels();
+            });
+        }
+
         private void SyncCustomColorPanelVisibility()
         {
-            if (_customColorPanel == null || _scrollAreaRt == null) return;
-            var run = RunSessionController.Instance;
-            TankSkinData displayed = run != null && run.Skins != null ? run.Skins.DisplayedSkin : null;
-            bool show = _activeTab == HangarTab.Skins && displayed != null && displayed.isCustomColor;
+            SyncBottomDockPanels();
+        }
 
-            _customColorPanel.SetActive(show);
-            _scrollAreaRt.offsetMin = new Vector2(14f, show ? 318f : 158f);
-            if (!show) return;
+        private void SyncBottomDockPanels()
+        {
+            if (_scrollAreaRt == null) return;
+            var run = RunSessionController.Instance;
+
+            // 1. Встроенный HSV-круг для кастомного скина (вкладка СКИНЫ)
+            TankSkinData displayed = run != null && run.Skins != null ? run.Skins.DisplayedSkin : null;
+            bool showCustomColor = _customColorPanel != null && _activeTab == HangarTab.Skins && displayed != null && displayed.isCustomColor;
+            if (_customColorPanel != null) _customColorPanel.SetActive(showCustomColor);
+
+            // 2. Закреплённая карточка «Тест-драйв» (вкладка ВЫСАДКА, над кнопкой «В бой!»)
+            bool showTestDrive = false;
+            if (_testDriveDockPanel != null && _activeTab == HangarTab.Operations && run != null && run.TestDrive != null && RunSessionController.GetEffectiveRunsCompleted() >= 1)
+            {
+                run.TestDrive.EnsureOfferReady();
+                showTestDrive = run.TestDrive.IsActiveForNextRun || run.TestDrive.HasCurrentOffer;
+            }
+            if (_testDriveDockPanel != null) _testDriveDockPanel.SetActive(showTestDrive);
+
+            float bottomOffset = showCustomColor ? 318f : (showTestDrive ? 244f : 158f);
+            _scrollAreaRt.offsetMin = new Vector2(14f, bottomOffset);
+
+            if (showTestDrive)
+            {
+                RefreshTestDriveDockPanel(run.TestDrive);
+            }
+
+            if (!showCustomColor) return;
 
             bool owned = run.Skins.IsSkinOwned(displayed);
             UIThemeConfig.SetDualText(_customColorTitleLabel, LocalizationService.T("custom_color_title"));
@@ -1294,15 +1467,17 @@ namespace Game.UI.Hangar
             gameObject.SetActive(visible);
             if (visible)
             {
+                var run = RunSessionController.Instance;
+                run?.TestDrive?.EnsureOfferReady();
                 RefreshHeaderAndTabs();
                 RebuildActiveTabContent();
-                var run = RunSessionController.Instance;
                 if (run != null && run.IsDeployHighlightPending)
                 {
                     SetDeployHighlightActive(true);
                 }
                 TryShowPendingFeatureUnlockBanner();
                 TryAutoOpenDailyRewards();
+                TryShowStarterOfferPopupIfEligible();
             }
         }
 
@@ -1335,7 +1510,7 @@ namespace Game.UI.Hangar
             var go = new GameObject("DronesModal", typeof(RectTransform));
             go.transform.SetParent(transform, false);
             _dronesModal = go.AddComponent<DronesModalView>();
-            _dronesModal.Build(transform, OpenDailyRewardsModal);
+            _dronesModal.Build(transform, OpenDailyRewardsModal, OpenShopSection);
         }
 
         private void BuildSkillTreeModal()
@@ -1343,7 +1518,265 @@ namespace Game.UI.Hangar
             var go = new GameObject("SkillTreeModal", typeof(RectTransform));
             go.transform.SetParent(transform, false);
             _skillTreeModal = go.AddComponent<SkillTreeModalView>();
-            _skillTreeModal.Build(transform);
+            _skillTreeModal.Build(transform, OpenShopSection);
+        }
+
+        private void BuildStarterOfferModal()
+        {
+            var backdrop = UIThemeConfig.CreatePanel(transform, "StarterOfferModal", UIThemeConfig.ModalBackdrop, null, true);
+            backdrop.sprite = null;
+            UIThemeConfig.StretchFull(backdrop.rectTransform);
+            _starterOfferModal = backdrop.gameObject;
+
+            var panel = UIThemeConfig.CreatePanel(backdrop.transform, "Panel", UIThemeConfig.SurfaceDark, UIThemeConfig.ScrapGold, true);
+            var rt = panel.rectTransform;
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(560f, 410f);
+
+            var badgePill = UIThemeConfig.CreatePanel(rt, "ValueBadge", new Color(0.95f, 0.55f, 0.08f, 1f), UIThemeConfig.ScrapGold, false, true);
+            var bpRt = badgePill.rectTransform;
+            bpRt.anchorMin = new Vector2(0.5f, 1f);
+            bpRt.anchorMax = new Vector2(0.5f, 1f);
+            bpRt.pivot = new Vector2(0.5f, 1f);
+            bpRt.anchoredPosition = new Vector2(0f, -16f);
+            bpRt.sizeDelta = new Vector2(180f, 34f);
+            _starterOfferBadge = UIThemeConfig.CreateText(bpRt, "Label", "", UITypography.Body, UIThemeConfig.TextOnLight, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            UIThemeConfig.StretchFull(_starterOfferBadge.rectTransform, 8f, 2f, 8f, 2f);
+
+            _starterOfferTitle = UIThemeConfig.CreateText(rt, "Title", "", UITypography.Title, UIThemeConfig.ScrapGold, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_starterOfferTitle, UITypography.Title, UITypography.Subtitle);
+            PlaceModalRow(_starterOfferTitle.rectTransform, -58f, 44f);
+
+            _starterOfferSubtitle = UIThemeConfig.CreateText(rt, "Subtitle", "", UITypography.Body, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center, false);
+            UITypography.ApplyAutoSize(_starterOfferSubtitle, UITypography.Body, UITypography.Caption);
+            PlaceModalRow(_starterOfferSubtitle.rectTransform, -106f, 44f);
+
+            var rewardsBox = UIThemeConfig.CreatePanel(rt, "RewardsBox", UIThemeConfig.SurfaceCard, new Color(0.56f, 0.42f, 1f, 0.85f), false);
+            PlaceModalRow(rewardsBox.rectTransform, -160f, 108f);
+
+            _starterOfferShardsLine = UIThemeConfig.CreateText(rewardsBox.transform, "ShardsLine", "", UITypography.Subtitle, new Color(0.84f, 0.74f, 1f, 1f), TextAlignmentOptions.Center, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_starterOfferShardsLine, UITypography.Subtitle, UITypography.Body);
+            _starterOfferShardsLine.rectTransform.anchorMin = new Vector2(0f, 0.50f);
+            _starterOfferShardsLine.rectTransform.anchorMax = new Vector2(1f, 0.94f);
+            _starterOfferShardsLine.rectTransform.offsetMin = new Vector2(14f, 0f);
+            _starterOfferShardsLine.rectTransform.offsetMax = new Vector2(-14f, 0f);
+
+            _starterOfferScrapLine = UIThemeConfig.CreateText(rewardsBox.transform, "ScrapLine", "", UITypography.Subtitle, UIThemeConfig.ScrapGold, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_starterOfferScrapLine, UITypography.Subtitle, UITypography.Body);
+            _starterOfferScrapLine.rectTransform.anchorMin = new Vector2(0f, 0.06f);
+            _starterOfferScrapLine.rectTransform.anchorMax = new Vector2(1f, 0.50f);
+            _starterOfferScrapLine.rectTransform.offsetMin = new Vector2(14f, 0f);
+            _starterOfferScrapLine.rectTransform.offsetMax = new Vector2(-14f, 0f);
+
+            var buyBtn = UIThemeConfig.CreateButton(rt, "BuyStarterBtn", "", UIThemeConfig.HpGreen, Color.white, UITypography.Subtitle, UIThemeConfig.ScrapGold);
+            PlaceModalRow(buyBtn.button.GetComponent<RectTransform>(), -284f, 58f);
+            _starterOfferBuyBtn = buyBtn.button;
+            _starterOfferBuyLabel = buyBtn.label;
+            UITypography.ApplyAutoSize(_starterOfferBuyLabel, UITypography.Subtitle, UITypography.Body);
+            _starterOfferYanIcon = UIThemeConfig.CreateIconImage(buyBtn.button.transform, "YanIcon", null, Color.white, new Vector2(26f, 26f));
+            _starterOfferYanIcon.rectTransform.anchorMin = new Vector2(1f, 0.5f);
+            _starterOfferYanIcon.rectTransform.anchorMax = new Vector2(1f, 0.5f);
+            _starterOfferYanIcon.rectTransform.pivot = new Vector2(1f, 0.5f);
+            _starterOfferYanIcon.rectTransform.anchoredPosition = new Vector2(-14f, 2f);
+            _starterOfferYanIcon.gameObject.SetActive(false);
+            _starterOfferBuyBtn.onClick.AddListener(() =>
+            {
+                GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                var shop = RunSessionController.Instance?.YandexShop;
+                if (shop != null)
+                {
+                    shop.Purchase(YandexShopService.StarterPackId);
+                    RefreshStarterOfferModal();
+                }
+            });
+
+            var laterBtn = UIThemeConfig.CreateButton(rt, "LaterBtn", "", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextSecondary, UITypography.Body, UIThemeConfig.BorderSubtle);
+            var lRt = laterBtn.button.GetComponent<RectTransform>();
+            lRt.anchorMin = new Vector2(0.5f, 0f);
+            lRt.anchorMax = new Vector2(0.5f, 0f);
+            lRt.pivot = new Vector2(0.5f, 0f);
+            lRt.anchoredPosition = new Vector2(0f, 16f);
+            lRt.sizeDelta = new Vector2(220f, 44f);
+            _starterOfferLaterLabel = laterBtn.label;
+            laterBtn.button.onClick.AddListener(() =>
+            {
+                GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                CloseStarterOfferModal();
+            });
+
+            _starterOfferModal.SetActive(false);
+        }
+
+        private void ShowStarterOfferModal(bool markAsSeen)
+        {
+            if (_starterOfferModal == null) return;
+            var run = RunSessionController.Instance;
+            var shop = run != null ? run.YandexShop : null;
+            if (shop == null || !shop.TryGetShopItem(YandexShopService.StarterPackId, out _)) return;
+            if (YG2.saves != null && YG2.saves.hasStarterPackPurchased) return;
+
+            if (markAsSeen && YG2.saves != null && !YG2.saves.hasSeenStarterOfferPopup)
+            {
+                YG2.saves.hasSeenStarterOfferPopup = true;
+                GameBootstrapper.Instance?.Platform?.SaveProgress(true);
+            }
+
+            RefreshStarterOfferModal();
+            _starterOfferModal.transform.SetAsLastSibling();
+            _starterOfferModal.SetActive(true);
+        }
+
+        private void RefreshStarterOfferModal()
+        {
+            if (_starterOfferModal == null) return;
+            var shop = RunSessionController.Instance?.YandexShop;
+            bool owned = YG2.saves != null && YG2.saves.hasStarterPackPurchased;
+            if (owned)
+            {
+                CloseStarterOfferModal();
+                return;
+            }
+
+            UIThemeConfig.SetDualText(_starterOfferBadge, LocalizationService.T("shop_starter_badge"));
+            UIThemeConfig.SetDualText(_starterOfferTitle, LocalizationService.T("starter_popup_title"));
+            UIThemeConfig.SetDualText(_starterOfferSubtitle, LocalizationService.T("starter_popup_subtitle"));
+            UIThemeConfig.SetDualText(_starterOfferShardsLine, LocalizationService.T("starter_popup_reward_shards"));
+            UIThemeConfig.SetDualText(_starterOfferScrapLine, LocalizationService.T("starter_popup_reward_scrap"));
+            UIThemeConfig.SetDualText(_starterOfferLaterLabel, LocalizationService.T("starter_popup_later_btn"));
+
+            bool busy = shop != null && shop.IsPurchaseInProgress;
+            ShopItemViewModel item = default;
+            bool hasItem = shop != null && shop.TryGetShopItem(YandexShopService.StarterPackId, out item);
+            if (_starterOfferBuyBtn != null) _starterOfferBuyBtn.interactable = !busy && hasItem;
+
+            if (busy)
+            {
+                UIThemeConfig.SetDualText(_starterOfferBuyLabel, LocalizationService.T("shop_waiting_short"));
+                if (_starterOfferYanIcon != null) _starterOfferYanIcon.gameObject.SetActive(false);
+            }
+            else if (hasItem)
+            {
+                string price = YandexShopService.FormatPriceLabel(in item);
+                UIThemeConfig.SetDualText(_starterOfferBuyLabel, LocalizationService.Format("starter_popup_buy_btn", price));
+                bool hasSprite = item.CurrencySprite != null;
+                if (_starterOfferYanIcon != null)
+                {
+                    _starterOfferYanIcon.sprite = item.CurrencySprite;
+                    _starterOfferYanIcon.gameObject.SetActive(hasSprite);
+                }
+                if (_starterOfferBuyLabel != null)
+                {
+                    _starterOfferBuyLabel.rectTransform.offsetMax = hasSprite ? new Vector2(-46f, -4f) : new Vector2(-12f, -4f);
+                }
+            }
+            else
+            {
+                UIThemeConfig.SetDualText(_starterOfferBuyLabel, LocalizationService.T("shop_unavailable_short"));
+                if (_starterOfferYanIcon != null) _starterOfferYanIcon.gameObject.SetActive(false);
+            }
+        }
+
+        private void CloseStarterOfferModal()
+        {
+            if (_starterOfferModal != null && _starterOfferModal.activeSelf)
+            {
+                _starterOfferModal.SetActive(false);
+            }
+        }
+
+        private void TryShowStarterOfferPopupIfEligible()
+        {
+            if (_starterOfferModal == null || _starterOfferModal.activeSelf) return;
+            if (GameBootstrapper.Instance == null || GameBootstrapper.Instance.CurrentState != AppState.HangarHub) return;
+            if (GameBootstrapper.Instance.Platform != null && GameBootstrapper.Instance.Platform.IsTV) return;
+            if (_settingsModal != null && _settingsModal.activeSelf) return;
+            if (_featureUnlockBanner != null && _featureUnlockBanner.IsShowing) return;
+            if (_dailyRewardsModal != null && _dailyRewardsModal.gameObject.activeSelf) return;
+
+            var run = RunSessionController.Instance;
+            if (run == null || run.YandexShop == null) return;
+            if (run.Dialogues != null && run.IsIntroDialoguePendingOrPlaying) return;
+            if (YG2.saves == null || YG2.saves.hasStarterPackPurchased || YG2.saves.hasSeenStarterOfferPopup) return;
+            if (RunSessionController.GetEffectiveRunsCompleted() < 2) return;
+            if (!run.YandexShop.TryGetShopItem(YandexShopService.StarterPackId, out _)) return;
+
+            ShowStarterOfferModal(markAsSeen: true);
+        }
+
+        /// <summary>
+        /// Контекстный переход в нужную секцию вкладки «Магазин»:
+        /// закрывает открытые модалки, переключает док на Магазин и прокручивает к секции.
+        /// </summary>
+        public void OpenShopSection(ShopFocusSection section)
+        {
+            bool isTv = GameBootstrapper.Instance != null && GameBootstrapper.Instance.Platform != null && GameBootstrapper.Instance.Platform.IsTV;
+            if (isTv) return;
+
+            _dronesModal?.Hide();
+            _skillTreeModal?.Hide();
+            _challengesModal?.Hide();
+            _achievementsModal?.Hide();
+            _dailyRewardsModal?.Hide();
+            CloseSettingsModal();
+            CloseStarterOfferModal();
+
+            _pendingShopFocusSection = section;
+            if (_activeTab == HangarTab.Shop)
+            {
+                RebuildActiveTabContent();
+            }
+            else
+            {
+                SelectTab(HangarTab.Shop);
+            }
+        }
+
+        private void ScrollToShopSectionIfPending()
+        {
+            if (!_pendingShopFocusSection.HasValue) return;
+            ShopFocusSection target = _pendingShopFocusSection.Value;
+            _pendingShopFocusSection = null;
+
+            ApplyScrollToShopSection(target);
+            // Повторяем на следующем кадре после завершения layout-прохода Canvas (zero-allocation),
+            // чтобы скролл гарантированно попал на нужную секцию при первом открытии вкладки.
+            _deferredShopScrollTarget = target;
+            _deferredShopScrollFrames = 1;
+        }
+
+        private void ApplyScrollToShopSection(ShopFocusSection target)
+        {
+            if (_activeTab != HangarTab.Shop || _scrollRect == null || _contentParent == null) return;
+            int idx = (int)target;
+            RectTransform headerRt = (idx >= 0 && idx < _shopSectionHeaderRts.Length) ? _shopSectionHeaderRts[idx] : null;
+            if (headerRt == null)
+            {
+                _scrollRect.StopMovement();
+                _scrollRect.verticalNormalizedPosition = 1f;
+                return;
+            }
+
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_contentParent);
+            Canvas.ForceUpdateCanvases();
+
+            float contentH = _contentParent.rect.height;
+            float viewportH = _scrollRect.viewport != null ? _scrollRect.viewport.rect.height : 0f;
+            float scrollableH = contentH - viewportH;
+            _scrollRect.StopMovement();
+            if (scrollableH <= 1f)
+            {
+                _scrollRect.verticalNormalizedPosition = 1f;
+                return;
+            }
+
+            float headerTopLocalY = headerRt.localPosition.y + headerRt.rect.height * (1f - headerRt.pivot.y);
+            float topFromContentTop = Mathf.Clamp(-headerTopLocalY - 6f, 0f, scrollableH);
+            Vector2 pos = _contentParent.anchoredPosition;
+            pos.y = topFromContentTop;
+            _contentParent.anchoredPosition = pos;
+            _scrollRect.verticalNormalizedPosition = 1f - (topFromContentTop / scrollableH);
         }
 
         private void BuildLeaderboardPreviewPanel()
@@ -1604,6 +2037,7 @@ namespace Game.UI.Hangar
             RefreshHeaderAndTabs();
             RebuildActiveTabContent();
             if (_settingsModal != null && _settingsModal.activeSelf) RefreshSettingsModal();
+            if (_starterOfferModal != null && _starterOfferModal.activeSelf) RefreshStarterOfferModal();
             if (_dailyRewardsModal != null && _dailyRewardsModal.gameObject.activeSelf) _dailyRewardsModal.RefreshLocalization();
             if (_challengesModal != null && _challengesModal.gameObject.activeSelf) _challengesModal.RefreshLocalization();
             if (_achievementsModal != null && _achievementsModal.gameObject.activeSelf) _achievementsModal.RefreshLocalization();
@@ -1746,6 +2180,10 @@ namespace Game.UI.Hangar
             }
 
             bool isTv = GameBootstrapper.Instance != null && GameBootstrapper.Instance.Platform != null && GameBootstrapper.Instance.Platform.IsTV;
+            if (_scrapPlusBadge != null) _scrapPlusBadge.SetActive(!isTv);
+            if (_scrapBoxBtn != null) _scrapBoxBtn.interactable = !isTv;
+            if (_shardsPlusBadge != null) _shardsPlusBadge.SetActive(!isTv);
+            if (_shardsBoxBtn != null) _shardsBoxBtn.interactable = !isTv;
             if (isTv && _activeTab == HangarTab.Shop) _activeTab = HangarTab.Operations;
 
             for (int i = 0; i < 5; i++)
@@ -1859,6 +2297,7 @@ namespace Game.UI.Hangar
             _lbFramePillRefs.Clear();
             _lbStatusCardBg = null;
             _lbStatusCardBorder = null;
+            System.Array.Clear(_shopSectionHeaderRts, 0, _shopSectionHeaderRts.Length);
 
             var run = RunSessionController.Instance;
             if (run == null || run.Catalog == null) return;
@@ -1877,13 +2316,77 @@ namespace Game.UI.Hangar
             Canvas.ForceUpdateCanvases();
             if (_scrollRect != null && _activeTab != HangarTab.Skins)
             {
-                _scrollRect.StopMovement();
-                _scrollRect.verticalNormalizedPosition = 1f;
+                if (_activeTab == HangarTab.Shop && _pendingShopFocusSection.HasValue)
+                {
+                    ScrollToShopSectionIfPending();
+                }
+                else
+                {
+                    _scrollRect.StopMovement();
+                    _scrollRect.verticalNormalizedPosition = 1f;
+                }
             }
+        }
+
+        private void RefreshTestDriveDockPanel(TestDriveService td)
+        {
+            if (_testDriveDockPanel == null || td == null) return;
+            bool isActive = td.IsActiveForNextRun;
+            TestDriveOffer shownOffer = isActive ? td.ActiveRunOffer : td.CurrentOffer;
+            string itemName = TestDriveService.GetOfferDisplayName(in shownOffer);
+
+            if (isActive)
+            {
+                _testDriveDockBg.color = new Color(0.07f, 0.24f, 0.16f, 0.96f);
+                if (_testDriveDockBorder != null) _testDriveDockBorder.effectColor = UIThemeConfig.HpGreen;
+                _testDriveDockTitle.color = UIThemeConfig.HpGreen;
+                _testDriveDockTitle.rectTransform.anchorMax = new Vector2(0.98f, 0.94f);
+                _testDriveDockDesc.color = UIThemeConfig.TextPrimary;
+                _testDriveDockDesc.rectTransform.anchorMax = new Vector2(0.98f, 0.48f);
+                UIThemeConfig.SetDualText(_testDriveDockTitle, LocalizationService.Format("test_drive_active_badge", itemName));
+                UIThemeConfig.SetDualText(_testDriveDockDesc, LocalizationService.T("test_drive_active_hint"));
+                _testDriveDockBtn.gameObject.SetActive(false);
+                return;
+            }
+
+            int remaining = td.GetRemainingToday();
+            bool canWatch = td.CanActivateOffer();
+            _testDriveDockBg.color = canWatch ? new Color(0.09f, 0.16f, 0.26f, 0.96f) : UIThemeConfig.SurfaceCard;
+            if (_testDriveDockBorder != null) _testDriveDockBorder.effectColor = canWatch ? UIThemeConfig.TacticalCyan : UIThemeConfig.BorderSubtle;
+            _testDriveDockTitle.color = canWatch ? UIThemeConfig.TacticalCyan : UIThemeConfig.TextSecondary;
+            _testDriveDockTitle.rectTransform.anchorMax = new Vector2(0.71f, 0.94f);
+            _testDriveDockDesc.color = UIThemeConfig.TextSecondary;
+            _testDriveDockDesc.rectTransform.anchorMax = new Vector2(0.71f, 0.48f);
+            UIThemeConfig.SetDualText(_testDriveDockTitle, LocalizationService.Format("test_drive_card_title", itemName));
+            UIThemeConfig.SetDualText(_testDriveDockDesc, LocalizationService.T("test_drive_card_desc"));
+
+            _testDriveDockBtn.gameObject.SetActive(true);
+            _testDriveDockBtn.interactable = canWatch;
+            _testDriveDockBtnBg.color = canWatch ? new Color(0.10f, 0.56f, 0.84f, 1f) : UIThemeConfig.SurfaceElevated;
+            _testDriveDockBtnLabel.color = canWatch ? Color.white : UIThemeConfig.TextDisabled;
+            if (_testDriveDockBtnBorder != null) _testDriveDockBtnBorder.effectColor = canWatch ? UIThemeConfig.ScrapGold : UIThemeConfig.BorderSubtle;
+            string btnCaption = canWatch
+                ? LocalizationService.Format("test_drive_video_btn", remaining, TestDriveService.MaxClaimsPerDay)
+                : LocalizationService.Format("test_drive_limit_btn", TestDriveService.MaxClaimsPerDay);
+            UIThemeConfig.SetDualText(_testDriveDockBtnLabel, btnCaption);
         }
 
         private void BuildOperationsTab(RunSessionController run)
         {
+            int effectiveRuns = RunSessionController.GetEffectiveRunsCompleted();
+            bool isTv = GameBootstrapper.Instance != null && GameBootstrapper.Instance.Platform != null && GameBootstrapper.Instance.Platform.IsTV;
+
+            // Неагрессивная кнопка-бейдж Стартового набора (показывается при runsCompleted >= 1 до покупки)
+            if (effectiveRuns >= 1 &&
+                !isTv &&
+                YG2.saves != null &&
+                !YG2.saves.hasStarterPackPurchased &&
+                run.YandexShop != null &&
+                run.YandexShop.TryGetShopItem(YandexShopService.StarterPackId, out ShopItemViewModel starterItem))
+            {
+                BuildStarterOfferBadgeCard(in starterItem);
+            }
+
             var lvls = run.Catalog.levels;
             for (int i = 0; i < lvls.Count; i++)
             {
@@ -1978,6 +2481,46 @@ namespace Game.UI.Hangar
             }
         }
 
+        private void BuildStarterOfferBadgeCard(in ShopItemViewModel starterItem)
+        {
+            var card = CreateRowCard(74f, UIThemeConfig.ScrapGold);
+            card.color = new Color(0.20f, 0.15f, 0.08f, 0.96f);
+
+            string titleText = $"{LocalizationService.T("hangar_starter_badge")}  <color=#FFD24A>[{LocalizationService.T("shop_starter_badge")}]</color>";
+            var t = UIThemeConfig.CreateText(card.transform, "StarterTitle", titleText, UITypography.Body, UIThemeConfig.ScrapGold, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(t, UITypography.Body, UITypography.Caption);
+            t.rectTransform.anchorMin = new Vector2(0f, 0.48f);
+            t.rectTransform.anchorMax = new Vector2(0.71f, 0.94f);
+            t.rectTransform.offsetMin = new Vector2(16f, 0f);
+            t.rectTransform.offsetMax = Vector2.zero;
+
+            var d = UIThemeConfig.CreateText(card.transform, "StarterDesc", LocalizationService.T("shop_starter_pack_desc"), UITypography.Caption, UIThemeConfig.TextPrimary);
+            UITypography.ApplyAutoSize(d, UITypography.Caption, UITypography.Caption);
+            d.rectTransform.anchorMin = new Vector2(0f, 0.06f);
+            d.rectTransform.anchorMax = new Vector2(0.71f, 0.48f);
+            d.rectTransform.offsetMin = new Vector2(16f, 0f);
+            d.rectTransform.offsetMax = Vector2.zero;
+
+            string priceLabel = YandexShopService.FormatPriceLabel(in starterItem);
+            var btn = UIThemeConfig.CreateButton(card.transform, "StarterOfferBtn", priceLabel, UIThemeConfig.ActionAmber, UIThemeConfig.TextOnLight, UITypography.Body, UIThemeConfig.ScrapGold);
+            UITypography.ApplyAutoSize(btn.label, UITypography.Body, UITypography.Caption);
+            PlaceRowActionButton(btn.button.GetComponent<RectTransform>());
+            if (starterItem.CurrencySprite != null)
+            {
+                var curImg = UIThemeConfig.CreateIconImage(btn.button.transform, "YanIcon", starterItem.CurrencySprite, Color.white, new Vector2(22f, 22f));
+                curImg.rectTransform.anchorMin = new Vector2(1f, 0.5f);
+                curImg.rectTransform.anchorMax = new Vector2(1f, 0.5f);
+                curImg.rectTransform.pivot = new Vector2(1f, 0.5f);
+                curImg.rectTransform.anchoredPosition = new Vector2(-8f, 2f);
+                btn.label.rectTransform.offsetMax = new Vector2(-34f, -4f);
+            }
+            btn.button.onClick.AddListener(() =>
+            {
+                GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                ShowStarterOfferModal(markAsSeen: false);
+            });
+        }
+
         private void BuildWorkshopTab(RunSessionController run)
         {
             // Карточка «Синтез Осколков» (показывается только после открытия Дронов)
@@ -1987,6 +2530,7 @@ namespace Game.UI.Hangar
                 BuildShardSynthesisCard(run);
             }
 
+            bool isTv = GameBootstrapper.Instance != null && GameBootstrapper.Instance.Platform != null && GameBootstrapper.Instance.Platform.IsTV;
             var metas = run.Catalog.metaUpgrades;
             for (int i = 0; i < metas.Count; i++)
             {
@@ -1996,6 +2540,7 @@ namespace Game.UI.Hangar
                 bool isMax = lvl >= m.maxLevel;
                 int cost = m.GetCostForLevel(lvl);
                 bool canBuy = !isMax && run.HangarUpgrades.ScrapBalance >= cost;
+                bool redirectShop = !isMax && !canBuy && !isTv;
 
                 var card = CreateRowCard(104f, canBuy ? UIThemeConfig.HpGreen : UIThemeConfig.BorderSubtle);
                 var t = UIThemeConfig.CreateText(card.transform, "Title", $"{m.title.Get()}  <color=#207EE6>[{lvl}/{m.maxLevel}]</color>", UITypography.Subtitle, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
@@ -2012,14 +2557,29 @@ namespace Game.UI.Hangar
                 d.rectTransform.offsetMin = new Vector2(16f, 0f);
                 d.rectTransform.offsetMax = Vector2.zero;
 
-                string btnText = isMax ? LocalizationService.T("max_level") : $"{LocalizationService.T("upgrade_btn")}\n{cost}";
-                var btn = UIThemeConfig.CreateButton(card.transform, "UpBtn", btnText, canBuy ? UIThemeConfig.HpGreen : UIThemeConfig.SurfaceElevated, canBuy ? Color.white : UIThemeConfig.TextDisabled, UITypography.Body);
+                string btnText = isMax
+                    ? LocalizationService.T("max_level")
+                    : (redirectShop ? LocalizationService.Format("workshop_short_to_shop", cost) : $"{LocalizationService.T("upgrade_btn")}\n{cost}");
+                Color btnBg = canBuy
+                    ? UIThemeConfig.HpGreen
+                    : (redirectShop ? new Color(0.32f, 0.22f, 0.08f, 1f) : UIThemeConfig.SurfaceElevated);
+                Color btnFg = canBuy
+                    ? Color.white
+                    : (redirectShop ? UIThemeConfig.ScrapGold : UIThemeConfig.TextDisabled);
+                Color? btnOutline = redirectShop ? (Color?)UIThemeConfig.ActionAmber : null;
+
+                var btn = UIThemeConfig.CreateButton(card.transform, "UpBtn", btnText, btnBg, btnFg, UITypography.Body, btnOutline);
                 UITypography.ApplyAutoSize(btn.label, UITypography.Body, UITypography.Caption);
                 PlaceRowActionButton(btn.button.GetComponent<RectTransform>());
-                btn.button.interactable = canBuy;
+                btn.button.interactable = canBuy || redirectShop;
                 btn.button.onClick.AddListener(() =>
                 {
                     GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                    if (redirectShop)
+                    {
+                        OpenShopSection(ShopFocusSection.Scrap);
+                        return;
+                    }
                     if (run.HangarUpgrades.TryPurchaseUpgrade(m))
                     {
                         RefreshHeaderAndTabs();
@@ -2068,22 +2628,30 @@ namespace Game.UI.Hangar
             d.rectTransform.offsetMin = new Vector2(16f, 0f);
             d.rectTransform.offsetMax = Vector2.zero;
 
-            string btnText = hasLimit
-                ? $"{LocalizationService.T("shard_synth_btn")}\n{cost}"
-                : LocalizationService.T("shard_synth_limit_btn");
+            bool isTv = GameBootstrapper.Instance != null && GameBootstrapper.Instance.Platform != null && GameBootstrapper.Instance.Platform.IsTV;
+            bool redirectShop = hasLimit && !canSynthesize && !isTv;
+            string btnText = !hasLimit
+                ? LocalizationService.T("shard_synth_limit_btn")
+                : (redirectShop ? LocalizationService.Format("workshop_short_to_shop", cost) : $"{LocalizationService.T("shard_synth_btn")}\n{cost}");
             var btn = UIThemeConfig.CreateButton(
                 card.transform,
                 "SynthBtn",
                 btnText,
-                canSynthesize ? accentPurple : UIThemeConfig.SurfaceElevated,
-                canSynthesize ? Color.white : UIThemeConfig.TextDisabled,
-                UITypography.Body);
+                canSynthesize ? accentPurple : (redirectShop ? new Color(0.32f, 0.22f, 0.08f, 1f) : UIThemeConfig.SurfaceElevated),
+                canSynthesize ? Color.white : (redirectShop ? UIThemeConfig.ScrapGold : UIThemeConfig.TextDisabled),
+                UITypography.Body,
+                redirectShop ? (Color?)UIThemeConfig.ActionAmber : null);
             UITypography.ApplyAutoSize(btn.label, UITypography.Body, UITypography.Caption);
             PlaceRowActionButton(btn.button.GetComponent<RectTransform>());
-            btn.button.interactable = canSynthesize;
+            btn.button.interactable = canSynthesize || redirectShop;
             btn.button.onClick.AddListener(() =>
             {
                 GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                if (redirectShop)
+                {
+                    OpenShopSection(ShopFocusSection.Scrap);
+                    return;
+                }
                 if (run.HangarUpgrades.TrySynthesizeShards())
                 {
                     EventBus.Publish(new ToastEvent
@@ -2230,17 +2798,17 @@ namespace Game.UI.Hangar
                     }
                     else if (hasIapItem)
                     {
-                        caption = YandexShopService.FormatPriceLabel(in iapItem);
+                        caption = $"{LocalizationService.T("go_to_shop_btn")}\n{YandexShopService.FormatPriceLabel(in iapItem)}";
                         btnBg = UIThemeConfig.ActionAmber;
                         btnFg = Color.white;
                         btnInteractable = true;
                     }
                     else
                     {
-                        caption = LocalizationService.T("shop_unavailable_short");
+                        caption = LocalizationService.T("go_to_shop_btn");
                         btnBg = UIThemeConfig.SurfaceElevated;
-                        btnFg = UIThemeConfig.TextSecondary;
-                        btnInteractable = true; // По клику запускаем безопасную повторную загрузку каталога
+                        btnFg = UIThemeConfig.ScrapGold;
+                        btnInteractable = true;
                     }
                 }
                 else
@@ -2265,7 +2833,6 @@ namespace Game.UI.Hangar
                     btn.label.rectTransform.offsetMax = new Vector2(-36f, -4f);
                 }
 
-                string capturedProductId = hasIapItem && iapItem.Product != null ? iapItem.Product.yandexPurchaseId : sk.yandexProductId;
                 btn.button.onClick.AddListener(() =>
                 {
                     GameBootstrapper.Instance?.Audio?.PlayUiClick();
@@ -2284,18 +2851,14 @@ namespace Game.UI.Hangar
                     }
                     else if (sk.unlockType == SkinUnlockType.YanIAP)
                     {
-                        if (hasIapItem && shop != null)
-                        {
-                            shop.Purchase(capturedProductId);
-                        }
-                        else if (shop != null)
+                        ShopFocusSection targetSection = hasIapItem ? iapItem.Section : ShopFocusSection.Skins;
+                        _suppressSkinListRebuild = true;
+                        run.Skins.SetPreviewSkin(sk.skinId);
+                        _suppressSkinListRebuild = false;
+                        OpenShopSection(targetSection);
+                        if (!hasIapItem && shop != null)
                         {
                             shop.RetryLoadCatalog();
-                            EventBus.Publish(new ToastEvent
-                            {
-                                Message = LocalizationService.T("shop_unavailable"),
-                                AccentColor = UIThemeConfig.ActionAmber
-                            });
                         }
                         return;
                     }
@@ -2347,32 +2910,38 @@ namespace Game.UI.Hangar
 
             bool purchaseBusy = shop.IsPurchaseInProgress;
             bool isMobile = IsMobilePlatform();
-            bool hasNonShardItems = false;
-            bool hasShardItems = false;
 
-            for (int i = 0; i < shop.VisibleItems.Count; i++)
+            // 1. Секция «Выгодные наборы»: no_ads_pack, starter_pack, bundle_commander
+            bool hasFeatured = HasAnyShopItemsInSection(shop, ShopFocusSection.Featured);
+            if (hasFeatured)
             {
-                ShopItemViewModel it = shop.VisibleItems[i];
-                if (it.IsShardPack) hasShardItems = true;
-                else if (it.Product != null) hasNonShardItems = true;
+                _shopSectionHeaderRts[(int)ShopFocusSection.Featured] = BuildShopSectionHeader(
+                    LocalizationService.T("shop_section_featured"),
+                    UIThemeConfig.ScrapGold,
+                    isMobile);
+
+                BuildShopItemIfPresent(run, shop, YandexShopService.NoAdsPackId, purchaseBusy, isMobile);
+                BuildShopItemIfPresent(run, shop, YandexShopService.StarterPackId, purchaseBusy, isMobile);
+                BuildShopItemIfPresent(run, shop, YandexShopService.CommanderBundleId, purchaseBusy, isMobile);
+
+                for (int i = 0; i < shop.VisibleItems.Count; i++)
+                {
+                    ShopItemViewModel item = shop.VisibleItems[i];
+                    if (item.Section != ShopFocusSection.Featured) continue;
+                    string id = YandexShopService.GetItemProductId(in item);
+                    if (id == YandexShopService.NoAdsPackId || id == YandexShopService.StarterPackId || id == YandexShopService.CommanderBundleId) continue;
+                    BuildShopProductCard(run, shop, in item, purchaseBusy, isMobile);
+                }
             }
 
-            if (hasNonShardItems && hasShardItems)
-            {
-                BuildShopSectionHeader(LocalizationService.T("shop_section_skins"), UIThemeConfig.ScrapGold, isMobile);
-            }
-
-            for (int i = 0; i < shop.VisibleItems.Count; i++)
-            {
-                ShopItemViewModel item = shop.VisibleItems[i];
-                if (item.IsShardPack || item.Product == null) continue;
-                BuildShopProductCard(run, shop, in item, purchaseBusy, isMobile);
-            }
-
-            if (hasShardItems)
+            // 2. Секция «Пакеты осколков»
+            if (HasAnyShopItemsInSection(shop, ShopFocusSection.Shards))
             {
                 Color shardAccent = new Color(0.72f, 0.56f, 1.0f, 1f);
-                BuildShopSectionHeader(LocalizationService.T("shop_section_shards"), shardAccent, isMobile);
+                _shopSectionHeaderRts[(int)ShopFocusSection.Shards] = BuildShopSectionHeader(
+                    LocalizationService.T("shop_section_shards"),
+                    shardAccent,
+                    isMobile);
 
                 var unlocks = run.FeatureUnlocks;
                 bool dronesUnlocked = unlocks != null && unlocks.IsUnlocked(GameFeatureId.Drones);
@@ -2387,19 +2956,69 @@ namespace Game.UI.Hangar
                 for (int i = 0; i < shop.VisibleItems.Count; i++)
                 {
                     ShopItemViewModel item = shop.VisibleItems[i];
-                    if (!item.IsShardPack) continue;
+                    if (item.Section != ShopFocusSection.Shards) continue;
+                    BuildShopProductCard(run, shop, in item, purchaseBusy, isMobile);
+                }
+            }
+
+            // 3. Секция «Скины и бустеры»
+            if (HasAnyShopItemsInSection(shop, ShopFocusSection.Skins))
+            {
+                _shopSectionHeaderRts[(int)ShopFocusSection.Skins] = BuildShopSectionHeader(
+                    LocalizationService.T("shop_section_skins_boosters"),
+                    UIThemeConfig.TacticalCyan,
+                    isMobile);
+
+                for (int i = 0; i < shop.VisibleItems.Count; i++)
+                {
+                    ShopItemViewModel item = shop.VisibleItems[i];
+                    if (item.Section != ShopFocusSection.Skins) continue;
+                    BuildShopProductCard(run, shop, in item, purchaseBusy, isMobile);
+                }
+            }
+
+            // 4. Секция «Пакеты лома»
+            if (HasAnyShopItemsInSection(shop, ShopFocusSection.Scrap))
+            {
+                _shopSectionHeaderRts[(int)ShopFocusSection.Scrap] = BuildShopSectionHeader(
+                    LocalizationService.T("shop_section_scrap"),
+                    UIThemeConfig.ActionAmber,
+                    isMobile);
+
+                for (int i = 0; i < shop.VisibleItems.Count; i++)
+                {
+                    ShopItemViewModel item = shop.VisibleItems[i];
+                    if (item.Section != ShopFocusSection.Scrap) continue;
                     BuildShopProductCard(run, shop, in item, purchaseBusy, isMobile);
                 }
             }
         }
 
-        private void BuildShopSectionHeader(string label, Color accent, bool isMobile)
+        private static bool HasAnyShopItemsInSection(YandexShopService shop, ShopFocusSection section)
+        {
+            for (int i = 0; i < shop.VisibleItems.Count; i++)
+            {
+                if (shop.VisibleItems[i].Section == section) return true;
+            }
+            return false;
+        }
+
+        private void BuildShopItemIfPresent(RunSessionController run, YandexShopService shop, string productId, bool purchaseBusy, bool isMobile)
+        {
+            if (shop.TryGetShopItem(productId, out ShopItemViewModel item))
+            {
+                BuildShopProductCard(run, shop, in item, purchaseBusy, isMobile);
+            }
+        }
+
+        private RectTransform BuildShopSectionHeader(string label, Color accent, bool isMobile)
         {
             var header = CreateRowCard(isMobile ? 46f : 40f, accent);
             header.color = new Color(accent.r * 0.18f, accent.g * 0.18f, accent.b * 0.22f, 0.92f);
             var hTxt = UIThemeConfig.CreateText(header.transform, "SectionHeader", label, UITypography.Body, accent, TextAlignmentOptions.Left, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(hTxt, UITypography.Body, UITypography.Caption);
             UIThemeConfig.StretchFull(hTxt.rectTransform, 16f, 2f, 16f, 2f);
+            return header.rectTransform;
         }
 
         private void BuildShopProductCard(RunSessionController run, YandexShopService shop, in ShopItemViewModel item, bool purchaseBusy, bool isMobile)
@@ -2424,14 +3043,25 @@ namespace Game.UI.Hangar
             bool isBestValueShardPack = isShardPack && item.BonusPercent >= 40;
 
             Color shardAccent = isBestValueShardPack ? new Color(0.36f, 0.95f, 0.66f, 1f) : new Color(0.72f, 0.56f, 1.0f, 1f);
+            Color specialAccent = item.IsNoAdsPack ? UIThemeConfig.HpGreen : UIThemeConfig.ScrapGold;
             Color cardBorder = isSkinPreviewing
                 ? UIThemeConfig.TacticalCyan
                 : (item.IsOwnedPermanent
                     ? UIThemeConfig.HpGreen
-                    : (isShardPack ? shardAccent : (isPremiumUnownedSkin ? UIThemeConfig.ScrapGold : UIThemeConfig.ActionAmber)));
+                    : (item.IsSpecialOffer
+                        ? specialAccent
+                        : (isShardPack ? shardAccent : (isPremiumUnownedSkin ? UIThemeConfig.ScrapGold : UIThemeConfig.ActionAmber))));
 
-            float cardHeight = isShardPack ? (isMobile ? 114f : 98f) : (isMobile ? 118f : 108f);
+            float cardHeight = item.IsSpecialOffer
+                ? (isMobile ? 124f : 112f)
+                : (isShardPack ? (isMobile ? 114f : 98f) : (isMobile ? 118f : 108f));
             var card = CreateRowCard(cardHeight, cardBorder);
+            if (item.IsSpecialOffer && !item.IsOwnedPermanent)
+            {
+                card.color = item.IsNoAdsPack
+                    ? new Color(0.08f, 0.18f, 0.16f, 0.96f)
+                    : new Color(0.18f, 0.14f, 0.08f, 0.96f);
+            }
 
             // Предпросмотр 3D-скина на подиуме прямо из вкладки магазина
             if (isSkinProduct)
@@ -2460,7 +3090,11 @@ namespace Game.UI.Hangar
             }
 
             string title = YandexShopService.GetLocalizedTitle(in item);
-            if (isPremiumUnownedSkin)
+            if (!string.IsNullOrEmpty(item.BadgeLocKey))
+            {
+                title += $"  <color=#FFD24A>[{LocalizationService.T(item.BadgeLocKey)}]</color>";
+            }
+            else if (isPremiumUnownedSkin)
             {
                 title += $"  <color=#FFD24A>[{LocalizationService.T("shop_premium_badge")}]</color>";
             }
@@ -2483,6 +3117,32 @@ namespace Game.UI.Hangar
                 sRt.pivot = new Vector2(0f, 0.5f);
                 sRt.anchoredPosition = new Vector2(14f, 0f);
                 sRt.sizeDelta = new Vector2(56f, 56f);
+                textLeft = 86f;
+            }
+            else if (item.IsSpecialOffer)
+            {
+                var badgeBox = UIThemeConfig.CreatePanel(
+                    card.transform,
+                    "SpecialOfferIcon",
+                    item.IsNoAdsPack ? new Color(0.08f, 0.34f, 0.24f, 0.96f) : new Color(0.28f, 0.19f, 0.08f, 0.96f),
+                    specialAccent,
+                    false);
+                var bRt = badgeBox.rectTransform;
+                bRt.anchorMin = new Vector2(0f, 0.5f);
+                bRt.anchorMax = new Vector2(0f, 0.5f);
+                bRt.pivot = new Vector2(0f, 0.5f);
+                bRt.anchoredPosition = new Vector2(14f, 0f);
+                bRt.sizeDelta = new Vector2(56f, 56f);
+                var bLbl = UIThemeConfig.CreateText(
+                    bRt,
+                    "IconText",
+                    item.IsNoAdsPack ? "NO\nAD" : "x2",
+                    UITypography.Caption,
+                    specialAccent,
+                    TextAlignmentOptions.Center,
+                    true,
+                    FontStyles.Bold);
+                UIThemeConfig.StretchFull(bLbl.rectTransform, 2f, 2f, 2f, 2f);
                 textLeft = 86f;
             }
             else if (isShardPack)
@@ -3438,9 +4098,26 @@ namespace Game.UI.Hangar
 
         private void HandleShopCatalogRefreshed()
         {
-            if (_activeTab == HangarTab.Skins || _activeTab == HangarTab.Shop)
+            if (_starterOfferModal != null && _starterOfferModal.activeSelf)
             {
+                RefreshStarterOfferModal();
+            }
+            if (_activeTab == HangarTab.Operations || _activeTab == HangarTab.Skins || _activeTab == HangarTab.Shop)
+            {
+                if (_activeTab == HangarTab.Shop && !_pendingShopFocusSection.HasValue && _deferredShopScrollTarget.HasValue)
+                {
+                    _pendingShopFocusSection = _deferredShopScrollTarget;
+                }
                 RebuildActiveTabContent();
+            }
+            TryShowStarterOfferPopupIfEligible();
+        }
+
+        private void OnTestDriveStateChanged(TestDriveStateChangedEvent e)
+        {
+            if (_activeTab == HangarTab.Operations)
+            {
+                SyncBottomDockPanels();
             }
         }
 

@@ -222,4 +222,8 @@ namespace Game.Core
     public struct IntroDialogueCompletedEvent
     {
     }
+
+    public struct TestDriveStateChangedEvent
+    {
+    }
 }

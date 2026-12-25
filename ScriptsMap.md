@@ -107,6 +107,7 @@
 - `Game/Meta/HangarUpgradeService.cs` — покупка и прокачка мета-улучшений в ангаре.
 - `Game/Meta/LevelProgressionService.cs` — прогрессия уровней, разблокировка локаций и наград.
 - `Game/Meta/FeatureUnlockService.cs` — единый реестр (`GameFeatureId`) и сервис поэтапной разблокировки возможностей, хуков дронов и уведомлений.
+- `Game/Meta/TestDriveService.cs` — сервис «Тест-драйв» перед боем за RV (лимит 2/сутки по UTC, временное Mythic-орудие / дрон ур. 5 / 3D-скин + Эпик-корпус строго в RAM с гарантированной очисткой).
 - `Game/Meta/HangarPodiumController3D.cs` — управление 3D-подиумом танка в ангаре (вращение, показ).
 - `Game/Loot/LootPartCrate3D.cs` — ящики с деталями танка, выпадающие на арене.
 - `Game/Loot/SimplePickup3D.cs` — подбираемые предметы (опыт, монеты, аптечки).

@@ -106,6 +106,7 @@ namespace Game.Core
         public SkinLoadoutService Skins { get; private set; }
         public DailyRewardService DailyRewards { get; private set; }
         public YandexShopService YandexShop { get; private set; }
+        public TestDriveService TestDrive { get; private set; }
         public DialogueDirector Dialogues { get; private set; }
         public DroneService Drones => GameBootstrapper.Instance != null ? GameBootstrapper.Instance.Drones : null;
         public SkillTreeService SkillTree => GameBootstrapper.Instance != null ? GameBootstrapper.Instance.SkillTree : null;
@@ -246,6 +247,9 @@ namespace Game.Core
         private bool _defeatConsolationGrantedThisRun;
         private bool _wasPlayingLastFrame;
         private int _lastKillStreakTier;
+        private bool _testDriveAppliedThisRun;
+        private TestDriveOffer _activeRunTestDrive;
+        private bool _runCompletionCountedThisRun;
         private System.Action<int> _cachedOnDroneShardPickedUp;
         private System.Action<float> _cachedOnXpCrystalPickedUp;
         private System.Action<int> _cachedOnScrapPickedUp;
@@ -319,6 +323,7 @@ namespace Game.Core
             Drones?.SyncFromSaves(saveIfChanged: true);
             boot.EnsureSkillTreeServiceInitialized(catalog);
             SkillTree?.SyncFromSaves(saveIfChanged: true);
+            TestDrive ??= new TestDriveService(catalog, boot.Platform, Skins, Drones, SkillTree, FeatureUnlocks);
             Skins.RefreshFromSaves();
             if (boot.YandexPlatform != null)
             {
@@ -510,9 +515,43 @@ namespace Game.Core
         {
             SavesYG s = YG2.saves;
             if (s == null) return false;
-            if (s.tutorialCompleted || s.bestScore > 0 || s.bestKills > 0 || s.bestSurvivalTime > 0f || s.totalEnemiesKilled > 0)
+            if (s.runsCompleted > 0 || s.tutorialCompleted || s.bestScore > 0 || s.bestKills > 0 || s.bestSurvivalTime > 0f || s.totalEnemiesKilled > 0)
                 return true;
             return s.completedLevelIds != null && s.completedLevelIds.Count > 0;
+        }
+
+        /// <summary>
+        /// Возвращает число завершённых забегов с обратной совместимостью для старых сохранений,
+        /// где счётчик runsCompleted ещё равен 0, но уже есть победы/прогресс.
+        /// </summary>
+        public static int GetEffectiveRunsCompleted()
+        {
+            SavesYG s = YG2.saves;
+            if (s == null) return 0;
+            int effective = Mathf.Max(0, s.runsCompleted);
+            if (s.totalMissionVictories > effective) effective = s.totalMissionVictories;
+            if (s.completedLevelIds != null && s.completedLevelIds.Count > effective) effective = s.completedLevelIds.Count;
+            if (effective == 0 && HasPlayedAnyRun()) effective = 1;
+            return effective;
+        }
+
+        private void RecordRunCompletedIfNeeded()
+        {
+            if (_runCompletionCountedThisRun || YG2.saves == null) return;
+            _runCompletionCountedThisRun = true;
+            int baseCount = GetEffectiveRunsCompleted();
+            YG2.saves.runsCompleted = Mathf.Max(YG2.saves.runsCompleted, baseCount) + 1;
+        }
+
+        private void ClearAppliedTestDriveIfNeeded()
+        {
+            bool hadAny = _testDriveAppliedThisRun || _activeRunTestDrive.IsValid;
+            _testDriveAppliedThisRun = false;
+            _activeRunTestDrive = default;
+            if (hadAny)
+            {
+                TestDrive?.ClearActiveTestDrive();
+            }
         }
 
         public void StartSelectedOperation()
@@ -666,10 +705,14 @@ namespace Game.Core
             LastRunVictory = false;
             DroneParticipatedThisRun = false;
             RunActiveDroneData = null;
+            _runCompletionCountedThisRun = false;
+            _testDriveAppliedThisRun = false;
+            _activeRunTestDrive = default;
 
             TankHullData startHull = ResolveStartingHull();
             TankTurretData startTurret = catalog.defaultTurret;
             TankWeaponData startWeapon = catalog.defaultWeapon;
+            TankSkinData runSkin = Skins.ActiveSkin;
 
             // Бонус стартового набора Командира (инап): начинаем с Эпическим модулем (отключено в испытании «Базовая сборка»)
             bool starterRarityBlocked = _hasActiveChallenge &&
@@ -684,7 +727,23 @@ namespace Game.Core
                 if (epicWep != null) startWeapon = epicWep;
             }
 
-            TankAssembler.Assemble(startHull, startTurret, startWeapon, Skins.ActiveSkin, Skins.CustomColor);
+            // Тест-драйв за RV: применяется ТОЛЬКО в обычных миссиях и Endless (НЕ в Особых испытаниях)
+            if (!_hasActiveChallenge && TestDrive != null && TestDrive.IsActiveForNextRun && TestDrive.ActiveRunOffer.IsValid)
+            {
+                _testDriveAppliedThisRun = true;
+                _activeRunTestDrive = TestDrive.ActiveRunOffer;
+                if (_activeRunTestDrive.Kind == TestDriveOfferKind.MythicWeapon && _activeRunTestDrive.MythicWeapon != null)
+                {
+                    startWeapon = _activeRunTestDrive.MythicWeapon;
+                }
+                else if (_activeRunTestDrive.Kind == TestDriveOfferKind.Skin3DAndEpicHull)
+                {
+                    if (_activeRunTestDrive.Skin3D != null) runSkin = _activeRunTestDrive.Skin3D;
+                    if (_activeRunTestDrive.EpicHull != null) startHull = _activeRunTestDrive.EpicHull;
+                }
+            }
+
+            TankAssembler.Assemble(startHull, startTurret, startWeapon, runSkin, Skins.CustomColor);
             TankMovement.SetLocomotionType(TankAssembler.CurrentLocomotionType);
             Mythic.Init(TankAssembler);
             Mythic.ResetCooldowns();
@@ -862,6 +921,7 @@ namespace Game.Core
             {
                 Achievements?.FlushCombatCounters(saveIfDirty: true);
                 CleanupRunEntities();
+                TestDrive?.RollNewOfferForHangarVisit();
                 if (hangarPodium != null)
                 {
                     hangarPodium.SetHangarVisible(true);
@@ -886,6 +946,7 @@ namespace Game.Core
         private void CleanupRunEntities()
         {
             _runGenerationId++;
+            ClearAppliedTestDriveIfNeeded();
             ClearActiveChallengeState(clearLastRunChallenge: true);
             Dialogues?.Cancel();
             Waves.ClearAllEnemies();
@@ -1903,6 +1964,8 @@ namespace Game.Core
             {
                 HandleDroneShardPickedUp(finalBossShards, allowDialogueImmediately: false);
             }
+            RecordRunCompletedIfNeeded();
+            ClearAppliedTestDriveIfNeeded();
             SaveRunRecords();
 
             LastRunVictory = true;
@@ -1958,6 +2021,8 @@ namespace Game.Core
                 LastRunChallengeNewlyCompleted = isFirstCompletion;
             }
 
+            RecordRunCompletedIfNeeded();
+            ClearAppliedTestDriveIfNeeded();
             SaveRunRecords();
             LastRunVictory = true;
             GameBootstrapper.Instance.SetAppState(AppState.VictoryResult);
@@ -1990,6 +2055,8 @@ namespace Game.Core
             Waves.ResetChallengeModifiers();
             MidRunEvents?.DeactivateAndCleanup();
             PlayerHealth?.SetHealingDisabled(false);
+            RecordRunCompletedIfNeeded();
+            ClearAppliedTestDriveIfNeeded();
             SaveRunRecords();
             LastRunVictory = false;
             GameBootstrapper.Instance.SetAppState(AppState.DefeatResult);
@@ -2035,6 +2102,8 @@ namespace Game.Core
             else
             {
                 GrantDefeatConsolationIfEligible();
+                RecordRunCompletedIfNeeded();
+                ClearAppliedTestDriveIfNeeded();
                 SaveRunRecords();
                 Waves.ResetAllBossesAndTimers();
                 Waves.ResetChallengeModifiers();
@@ -2067,6 +2136,8 @@ namespace Game.Core
         public void DeclineReviveAndFinish()
         {
             GrantDefeatConsolationIfEligible();
+            RecordRunCompletedIfNeeded();
+            ClearAppliedTestDriveIfNeeded();
             SaveRunRecords();
             Waves.ResetAllBossesAndTimers();
             Waves.ResetChallengeModifiers();
@@ -2850,6 +2921,7 @@ namespace Game.Core
             Achievements?.RefreshFromSaves();
             Achievements?.PerformRetroSync(saveIfChanged: false, emitToasts: false);
             YandexShop?.SyncLegacyOwnershipWithSaves();
+            TestDrive?.EnsureOfferReady();
             EventBus.Publish(new ChallengeStateChangedEvent());
             EventBus.Publish(new AchievementStateChangedEvent());
             EventBus.Publish(new SkillTreeStateChangedEvent());
@@ -2893,6 +2965,31 @@ namespace Game.Core
         private void SpawnEquippedDroneForRun()
         {
             if (DroneController == null) return;
+            var boot = GameBootstrapper.Instance;
+
+            // Тест-драйв дрона на 5-м уровне (строго в RAM, не затрагивает сейв)
+            if (_testDriveAppliedThisRun &&
+                _activeRunTestDrive.Kind == TestDriveOfferKind.Level5Drone &&
+                _activeRunTestDrive.Drone != null)
+            {
+                DroneData tdDrone = _activeRunTestDrive.Drone;
+                int tdLevel = Mathf.Max(5, tdDrone.maxLevel);
+                DroneController.ActivateForRun(
+                    catalog,
+                    tdDrone,
+                    tdLevel,
+                    0,
+                    boot != null ? boot.Pools : null,
+                    boot != null ? boot.EnemyGrid : null,
+                    explosionPrefab,
+                    projectilePlayerPrefab,
+                    _hitSparkPool,
+                    shockwaveRingPrefab);
+                DroneParticipatedThisRun = DroneController.IsDroneActive && DroneController.ActiveDroneData != null;
+                RunActiveDroneData = DroneParticipatedThisRun ? DroneController.ActiveDroneData : null;
+                return;
+            }
+
             bool dronesUnlocked = (FeatureUnlocks != null && FeatureUnlocks.AreDronesUnlocked) ||
                                   (YG2.saves != null && YG2.saves.dronesUnlocked);
             DroneService droneService = Drones;
@@ -2917,7 +3014,6 @@ namespace Game.Core
             DroneProgressEntry progress = droneService.GetProgress(equipped.id);
             int level = progress != null ? progress.level : 1;
             int mastery = progress != null ? progress.masteryLevel : 0;
-            var boot = GameBootstrapper.Instance;
             DroneController.ActivateForRun(
                 catalog,
                 equipped,

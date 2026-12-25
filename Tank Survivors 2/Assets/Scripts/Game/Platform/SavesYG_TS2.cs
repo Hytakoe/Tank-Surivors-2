@@ -52,6 +52,10 @@ namespace YG
         public string lastFreeShardsAdUtcDate = "";
         public int freeShardsAdClaimsToday = 0;
 
+        // Тест-драйв перед боем за RV (дневной лимит по UTC: 2/сутки)
+        public string lastTestDriveAdUtcDate = "";
+        public int testDriveAdClaimsToday = 0;
+
         // Скины и покупки за Ян
         public string equippedSkinId = "skin_default";
         public List<string> ownedSkinIds = new List<string> { "skin_default" };
@@ -59,6 +63,10 @@ namespace YG
         public string selectedLeaderboardFrameId = "";
         public List<string> ownedPermanentProductIds = new List<string>();
         public bool hasDoubleScrapMultiplier = false;
+        public bool hasNoAds = false;
+        public bool hasStarterPackPurchased = false;
+        public bool hasSeenStarterOfferPopup = false;
+        public int runsCompleted = 0;
         public List<string> processedPurchaseTokens = new List<string>();
 
         // Уровни (5 биомов) и диалоги

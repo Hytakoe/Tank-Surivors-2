@@ -277,6 +277,9 @@ namespace Game.Platform
             if (YG2.saves.unlockedTitleIds == null) YG2.saves.unlockedTitleIds = new List<string>();
             if (YG2.saves.equippedTitleId == null) YG2.saves.equippedTitleId = string.Empty;
             if (YG2.saves.selectedLeaderboardFrameId == null) YG2.saves.selectedLeaderboardFrameId = string.Empty;
+            if (YG2.saves.lastTestDriveAdUtcDate == null) YG2.saves.lastTestDriveAdUtcDate = string.Empty;
+            if (YG2.saves.testDriveAdClaimsToday < 0) YG2.saves.testDriveAdClaimsToday = 0;
+            if (YG2.saves.runsCompleted < 0) YG2.saves.runsCompleted = 0;
         }
 
         public void NotifyGameReady()
@@ -377,6 +380,12 @@ namespace Game.Platform
 
         public void ShowInterstitialAtLogicalPause(Action onClosed = null)
         {
+            if (YG2.saves != null && YG2.saves.hasNoAds)
+            {
+                onClosed?.Invoke();
+                return;
+            }
+
             if (YG2.nowAdsShow)
             {
                 onClosed?.Invoke();

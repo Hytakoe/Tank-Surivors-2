@@ -10,6 +10,14 @@ using YG;
 
 namespace Game.Shop
 {
+    public enum ShopFocusSection
+    {
+        Featured = 0,
+        Shards = 1,
+        Skins = 2,
+        Scrap = 3
+    }
+
     public struct ShopItemViewModel
     {
         public string ProductId;
@@ -18,10 +26,51 @@ namespace Game.Shop
         public bool IsOwnedPermanent;
         public bool IsEditorFallback;
         public bool IsShardPack;
+        public bool IsSpecialOffer;
+        public bool IsNoAdsPack;
+        public bool IsStarterPack;
         public bool IsConsumable;
         public int GrantDroneShards;
+        public int GrantScrap;
         public int BonusPercent;
+        public string BadgeLocKey;
+        public ShopFocusSection Section;
         public Sprite CurrencySprite;
+    }
+
+    public readonly struct BuiltInSpecialOfferDef
+    {
+        public readonly string ProductId;
+        public readonly int FallbackPriceYan;
+        public readonly int ShardsAmount;
+        public readonly int ScrapAmount;
+        public readonly bool GrantsNoAds;
+        public readonly bool IsStarterPack;
+        public readonly string TitleKey;
+        public readonly string DescKey;
+        public readonly string BadgeKey;
+
+        public BuiltInSpecialOfferDef(
+            string productId,
+            int fallbackPriceYan,
+            int shardsAmount,
+            int scrapAmount,
+            bool grantsNoAds,
+            bool isStarterPack,
+            string titleKey,
+            string descKey,
+            string badgeKey)
+        {
+            ProductId = productId;
+            FallbackPriceYan = fallbackPriceYan;
+            ShardsAmount = shardsAmount;
+            ScrapAmount = scrapAmount;
+            GrantsNoAds = grantsNoAds;
+            IsStarterPack = isStarterPack;
+            TitleKey = titleKey;
+            DescKey = descKey;
+            BadgeKey = badgeKey;
+        }
     }
 
     public readonly struct BuiltInShardPackDef
@@ -53,6 +102,12 @@ namespace Game.Shop
     {
         public const string RoyalProductId = "skin_royal";
         public const string RoyalSkinId = "Skin_3D_Royal";
+        public const string CenturionProductId = "skin_centurion";
+        public const string CenturionSkinId = "skin_centurion";
+        public const string CommanderBundleId = "bundle_commander";
+
+        public const string NoAdsPackId = "no_ads_pack";
+        public const string StarterPackId = "starter_pack";
 
         public const string ShardsPack50Id = "shards_pack_50";
         public const string ShardsPack150Id = "shards_pack_150";
@@ -60,6 +115,17 @@ namespace Game.Shop
         public const string ShardsPack500Id = "shards_pack_500";
 
         private const float RetryCooldownSeconds = 2f;
+
+        /// <summary>
+        /// Встроенные постоянные спецнаборы (Non-consumable) за Яны:
+        /// - no_ads_pack: отключение межстраничной рекламы навсегда + 100 Осколков (149 Ян)
+        /// - starter_pack: Стартовый набор +75 Осколков и +2 000 Лома (59 Ян, бейдж x2 ВЫГОДА)
+        /// </summary>
+        private static readonly BuiltInSpecialOfferDef[] BuiltInSpecialOffers =
+        {
+            new BuiltInSpecialOfferDef(NoAdsPackId, 149, 100, 0, true, false, "shop_no_ads_title", "shop_no_ads_desc", ""),
+            new BuiltInSpecialOfferDef(StarterPackId, 59, 75, 2000, false, true, "shop_starter_pack_title", "shop_starter_pack_desc", "shop_starter_badge"),
+        };
 
         /// <summary>
         /// Встроенные расходуемые пакеты Осколков за Яны.
@@ -81,6 +147,7 @@ namespace Game.Shop
         private static readonly (string ProductId, string SkinId)[] BuiltInSkinProductMap =
         {
             (RoyalProductId, RoyalSkinId),
+            (CenturionProductId, CenturionSkinId),
         };
 
         private readonly GameCatalogDatabase _catalog;
@@ -181,6 +248,48 @@ namespace Game.Shop
             return item.Product != null ? item.Product.yandexPurchaseId : string.Empty;
         }
 
+        public static bool TryGetSpecialOfferDef(string productId, out BuiltInSpecialOfferDef def)
+        {
+            if (!string.IsNullOrEmpty(productId))
+            {
+                for (int i = 0; i < BuiltInSpecialOffers.Length; i++)
+                {
+                    if (string.Equals(BuiltInSpecialOffers[i].ProductId, productId, StringComparison.Ordinal))
+                    {
+                        def = BuiltInSpecialOffers[i];
+                        return true;
+                    }
+                }
+            }
+            def = default;
+            return false;
+        }
+
+        public static ShopFocusSection ResolveSection(string productId, ShopProductData def, bool isShardPack, bool isSpecialOffer)
+        {
+            if (isSpecialOffer ||
+                string.Equals(productId, NoAdsPackId, StringComparison.Ordinal) ||
+                string.Equals(productId, StarterPackId, StringComparison.Ordinal) ||
+                string.Equals(productId, CommanderBundleId, StringComparison.Ordinal))
+            {
+                return ShopFocusSection.Featured;
+            }
+            if (isShardPack) return ShopFocusSection.Shards;
+            if (def != null)
+            {
+                switch (def.category)
+                {
+                    case ShopProductCategory.StarterBundle: return ShopFocusSection.Featured;
+                    case ShopProductCategory.ShardPack: return ShopFocusSection.Shards;
+                    case ShopProductCategory.ScrapPack: return ShopFocusSection.Scrap;
+                    case ShopProductCategory.SkinUnlock:
+                    case ShopProductCategory.PermanentBooster:
+                    default: return ShopFocusSection.Skins;
+                }
+            }
+            return ShopFocusSection.Skins;
+        }
+
         public static bool TryGetShardPackDef(string productId, out BuiltInShardPackDef def)
         {
             if (!string.IsNullOrEmpty(productId))
@@ -213,6 +322,11 @@ namespace Game.Shop
                     shardsAmount = pack.ShardsAmount;
                     return true;
                 }
+                if (TryGetSpecialOfferDef(productId, out BuiltInSpecialOfferDef offer) && offer.ShardsAmount > 0)
+                {
+                    shardsAmount = offer.ShardsAmount;
+                    return true;
+                }
             }
             shardsAmount = 0;
             return false;
@@ -241,14 +355,24 @@ namespace Game.Shop
         {
             if (skin != null)
             {
-                string productId = skin.yandexProductId;
-                if (string.IsNullOrEmpty(productId))
-                {
-                    TryGetProductIdForSkin(skin.skinId, out productId);
-                }
-                if (TryGetShopItem(productId, out item))
+                if (!string.IsNullOrEmpty(skin.yandexProductId) && TryGetShopItem(skin.yandexProductId, out item))
                 {
                     return true;
+                }
+                if (TryGetProductIdForSkin(skin.skinId, out string mappedProductId) && TryGetShopItem(mappedProductId, out item))
+                {
+                    return true;
+                }
+                for (int i = 0; i < _items.Count; i++)
+                {
+                    ShopItemViewModel candidate = _items[i];
+                    if (candidate.Product != null &&
+                        candidate.Product.unlockSkin != null &&
+                        string.Equals(candidate.Product.unlockSkin.skinId, skin.skinId, StringComparison.Ordinal))
+                    {
+                        item = candidate;
+                        return true;
+                    }
                 }
             }
             item = default;
@@ -257,9 +381,20 @@ namespace Game.Shop
 
         public static string GetLocalizedTitle(in ShopItemViewModel item)
         {
-            string fallback = item.IsShardPack && item.GrantDroneShards > 0
-                ? LocalizationService.Format("shop_shards_pack_title", item.GrantDroneShards)
-                : (item.Product != null ? item.Product.fallbackTitle.Get() : string.Empty);
+            string prodId = GetItemProductId(in item);
+            string fallback;
+            if (item.IsSpecialOffer && TryGetSpecialOfferDef(prodId, out BuiltInSpecialOfferDef offerDef))
+            {
+                fallback = LocalizationService.T(offerDef.TitleKey);
+            }
+            else if (item.IsShardPack && item.GrantDroneShards > 0)
+            {
+                fallback = LocalizationService.Format("shop_shards_pack_title", item.GrantDroneShards);
+            }
+            else
+            {
+                fallback = item.Product != null ? item.Product.fallbackTitle.Get() : string.Empty;
+            }
             if (item.IsEditorFallback) return fallback;
 
             bool langMismatch = false;
@@ -275,8 +410,13 @@ namespace Game.Shop
 
         public static string GetLocalizedDescription(in ShopItemViewModel item)
         {
+            string prodId = GetItemProductId(in item);
             string fallback;
-            if (item.IsShardPack)
+            if (item.IsSpecialOffer && TryGetSpecialOfferDef(prodId, out BuiltInSpecialOfferDef offerDef))
+            {
+                fallback = LocalizationService.T(offerDef.DescKey);
+            }
+            else if (item.IsShardPack)
             {
                 fallback = item.BonusPercent > 0
                     ? LocalizationService.Format("shop_shards_pack_desc_bonus", item.BonusPercent)
@@ -356,6 +496,36 @@ namespace Game.Shop
                             changed = true;
                         }
                     }
+                    else if (string.Equals(prodId, NoAdsPackId, StringComparison.Ordinal) && !YG2.saves.hasNoAds)
+                    {
+                        YG2.saves.hasNoAds = true;
+                        changed = true;
+                    }
+                    else if (string.Equals(prodId, StarterPackId, StringComparison.Ordinal) && !YG2.saves.hasStarterPackPurchased)
+                    {
+                        YG2.saves.hasStarterPackPurchased = true;
+                        YG2.saves.hasSeenStarterOfferPopup = true;
+                        changed = true;
+                    }
+                }
+            }
+
+            if (YG2.saves.hasNoAds && !IsPermanentProductRecorded(NoAdsPackId))
+            {
+                RecordPermanentProductOwned(NoAdsPackId);
+                changed = true;
+            }
+            if (YG2.saves.hasStarterPackPurchased)
+            {
+                if (!YG2.saves.hasSeenStarterOfferPopup)
+                {
+                    YG2.saves.hasSeenStarterOfferPopup = true;
+                    changed = true;
+                }
+                if (!IsPermanentProductRecorded(StarterPackId))
+                {
+                    RecordPermanentProductOwned(StarterPackId);
+                    changed = true;
                 }
             }
 
@@ -385,13 +555,39 @@ namespace Game.Shop
                     CatalogProductInfo sdkItem = sdkProducts[i];
                     ShopProductData localDef = FindProductDef(sdkItem.Id);
                     bool hasBuiltInPack = TryGetShardPackDef(sdkItem.Id, out BuiltInShardPackDef packDef);
-                    if (localDef == null && !hasBuiltInPack) continue;
+                    bool hasSpecialOffer = TryGetSpecialOfferDef(sdkItem.Id, out BuiltInSpecialOfferDef offerDef);
+                    if (localDef == null && !hasBuiltInPack && !hasSpecialOffer) continue;
 
-                    AddSdkItemToCatalog(sdkItem, localDef, hasBuiltInPack, packDef);
+                    AddSdkItemToCatalog(sdkItem, localDef, hasBuiltInPack, packDef, hasSpecialOffer, offerDef);
                 }
             }
 
 #if Payments_yg
+            // Дополнительный опрос каталога YG2 через PurchaseByID для встроенных спецнаборов (Non-consumable)
+            for (int i = 0; i < BuiltInSpecialOffers.Length; i++)
+            {
+                BuiltInSpecialOfferDef offer = BuiltInSpecialOffers[i];
+                if (ContainsItem(offer.ProductId)) continue;
+                var ygPurchase = YG2.PurchaseByID(offer.ProductId);
+                if (ygPurchase == null || string.IsNullOrEmpty(ygPurchase.id)) continue;
+
+                var sdkItem = new CatalogProductInfo
+                {
+                    Id = ygPurchase.id,
+                    Title = ygPurchase.title,
+                    Description = ygPurchase.description,
+                    PriceText = ygPurchase.priceValue,
+                    FullPriceText = ygPurchase.price,
+                    CurrencyCode = ygPurchase.priceCurrencyCode,
+                    CurrencyImageUrl = ygPurchase.currencyImageURL,
+                    IsConsumable = false,
+                    IsAvailableInConsole = true,
+                    IsPurchased = !ygPurchase.consumed
+                };
+                ShopProductData localDef = FindProductDef(offer.ProductId);
+                AddSdkItemToCatalog(sdkItem, localDef, false, default, true, offer);
+            }
+
             // Дополнительный опрос каталога YG2 через PurchaseByID для встроенных пакетов Осколков
             for (int i = 0; i < BuiltInShardPacks.Length; i++)
             {
@@ -414,13 +610,51 @@ namespace Game.Shop
                     IsPurchased = !ygPurchase.consumed
                 };
                 ShopProductData localDef = FindProductDef(pack.ProductId);
-                AddSdkItemToCatalog(sdkItem, localDef, true, pack);
+                AddSdkItemToCatalog(sdkItem, localDef, true, pack, false, default);
             }
 #endif
 
 #if UNITY_EDITOR
             // В Unity Editor дополняем витрину тестовым фоллбэком для товаров,
             // которых ещё нет в симуляторе InfoYG.Payments. В WebGL этот блок не компилируется.
+            for (int i = 0; i < BuiltInSpecialOffers.Length; i++)
+            {
+                BuiltInSpecialOfferDef offer = BuiltInSpecialOffers[i];
+                if (ContainsItem(offer.ProductId)) continue;
+
+                string mockValue = offer.FallbackPriceYan.ToString();
+                _items.Add(new ShopItemViewModel
+                {
+                    ProductId = offer.ProductId,
+                    Product = null,
+                    SdkInfo = new CatalogProductInfo
+                    {
+                        Id = offer.ProductId,
+                        Title = string.Empty,
+                        Description = string.Empty,
+                        PriceText = mockValue,
+                        FullPriceText = $"{mockValue} YAN",
+                        CurrencyCode = "YAN",
+                        IsAvailableInConsole = true,
+                        IsConsumable = false
+                    },
+                    IsOwnedPermanent = IsPermanentOwnedById(offer.ProductId, null),
+                    IsEditorFallback = true,
+                    IsShardPack = false,
+                    IsSpecialOffer = true,
+                    IsNoAdsPack = offer.GrantsNoAds,
+                    IsStarterPack = offer.IsStarterPack,
+                    IsConsumable = false,
+                    GrantDroneShards = offer.ShardsAmount,
+                    GrantScrap = offer.ScrapAmount,
+                    BonusPercent = 0,
+                    BadgeLocKey = offer.BadgeKey,
+                    Section = ShopFocusSection.Featured,
+                    CurrencySprite = null
+                });
+                HasEditorFallbackItems = true;
+            }
+
             if (_catalog != null && _catalog.shopProducts != null)
             {
                 for (int i = 0; i < _catalog.shopProducts.Count; i++)
@@ -430,14 +664,20 @@ namespace Game.Shop
                     if (ContainsItem(localDef.yandexPurchaseId)) continue;
 
                     bool hasBuiltInPack = TryGetShardPackDef(localDef.yandexPurchaseId, out BuiltInShardPackDef packDef);
-                    bool isShardPack = localDef.category == ShopProductCategory.ShardPack || localDef.grantDroneShardsAmount > 0 || hasBuiltInPack;
-                    int shardCount = localDef.grantDroneShardsAmount > 0 ? localDef.grantDroneShardsAmount : (hasBuiltInPack ? packDef.ShardsAmount : 0);
+                    bool hasSpecialOffer = TryGetSpecialOfferDef(localDef.yandexPurchaseId, out BuiltInSpecialOfferDef offerDef);
+                    bool isShardPack = !hasSpecialOffer && (localDef.category == ShopProductCategory.ShardPack || localDef.grantDroneShardsAmount > 0 || hasBuiltInPack);
+                    int shardCount = localDef.grantDroneShardsAmount > 0
+                        ? localDef.grantDroneShardsAmount
+                        : (hasBuiltInPack ? packDef.ShardsAmount : (hasSpecialOffer ? offerDef.ShardsAmount : 0));
+                    int scrapCount = localDef.grantScrapAmount > 0
+                        ? localDef.grantScrapAmount
+                        : (hasSpecialOffer ? offerDef.ScrapAmount : 0);
                     int bonusPercent = localDef.bonusPercentBadge > 0 ? localDef.bonusPercentBadge : (hasBuiltInPack ? packDef.BonusPercent : 0);
-                    bool isConsumable = localDef.isConsumable || isShardPack;
+                    bool isConsumable = !hasSpecialOffer && (localDef.isConsumable || isShardPack);
 
                     string mockValue = !string.IsNullOrEmpty(localDef.editorMockPrice)
                         ? localDef.editorMockPrice.Trim()
-                        : (hasBuiltInPack ? packDef.FallbackPriceYan.ToString() : "49");
+                        : (hasBuiltInPack ? packDef.FallbackPriceYan.ToString() : (hasSpecialOffer ? offerDef.FallbackPriceYan.ToString() : "49"));
 
                     _items.Add(new ShopItemViewModel
                     {
@@ -454,12 +694,18 @@ namespace Game.Shop
                             IsAvailableInConsole = true,
                             IsConsumable = isConsumable
                         },
-                        IsOwnedPermanent = !isConsumable && IsPermanentOwned(localDef),
+                        IsOwnedPermanent = !isConsumable && IsPermanentOwnedById(localDef.yandexPurchaseId, localDef),
                         IsEditorFallback = true,
                         IsShardPack = isShardPack,
+                        IsSpecialOffer = hasSpecialOffer,
+                        IsNoAdsPack = hasSpecialOffer && offerDef.GrantsNoAds,
+                        IsStarterPack = hasSpecialOffer && offerDef.IsStarterPack,
                         IsConsumable = isConsumable,
                         GrantDroneShards = shardCount,
+                        GrantScrap = scrapCount,
                         BonusPercent = bonusPercent,
+                        BadgeLocKey = hasSpecialOffer ? offerDef.BadgeKey : string.Empty,
+                        Section = ResolveSection(localDef.yandexPurchaseId, localDef, isShardPack, hasSpecialOffer),
                         CurrencySprite = null
                     });
                     HasEditorFallbackItems = true;
@@ -490,9 +736,15 @@ namespace Game.Shop
                     IsOwnedPermanent = false,
                     IsEditorFallback = true,
                     IsShardPack = true,
+                    IsSpecialOffer = false,
+                    IsNoAdsPack = false,
+                    IsStarterPack = false,
                     IsConsumable = true,
                     GrantDroneShards = pack.ShardsAmount,
+                    GrantScrap = 0,
                     BonusPercent = pack.BonusPercent,
+                    BadgeLocKey = string.Empty,
+                    Section = ShopFocusSection.Shards,
                     CurrencySprite = null
                 });
                 HasEditorFallbackItems = true;
@@ -503,34 +755,55 @@ namespace Game.Shop
             OnShopCatalogRefreshed?.Invoke();
         }
 
-        private void AddSdkItemToCatalog(CatalogProductInfo sdkItem, ShopProductData localDef, bool hasBuiltInPack, BuiltInShardPackDef packDef)
+        private void AddSdkItemToCatalog(
+            CatalogProductInfo sdkItem,
+            ShopProductData localDef,
+            bool hasBuiltInPack,
+            BuiltInShardPackDef packDef,
+            bool hasSpecialOffer,
+            BuiltInSpecialOfferDef offerDef)
         {
             string prodId = localDef != null && !string.IsNullOrEmpty(localDef.yandexPurchaseId)
                 ? localDef.yandexPurchaseId
                 : sdkItem.Id;
             if (string.IsNullOrEmpty(prodId) || ContainsItem(prodId)) return;
 
-            bool isShardPack = hasBuiltInPack ||
-                               (localDef != null && (localDef.category == ShopProductCategory.ShardPack || localDef.grantDroneShardsAmount > 0));
+            bool isShardPack = !hasSpecialOffer && (hasBuiltInPack ||
+                               (localDef != null && (localDef.category == ShopProductCategory.ShardPack || localDef.grantDroneShardsAmount > 0)));
             int shardCount = localDef != null && localDef.grantDroneShardsAmount > 0
                 ? localDef.grantDroneShardsAmount
-                : (hasBuiltInPack ? packDef.ShardsAmount : 0);
+                : (hasBuiltInPack ? packDef.ShardsAmount : (hasSpecialOffer ? offerDef.ShardsAmount : 0));
+            int scrapCount = localDef != null && localDef.grantScrapAmount > 0
+                ? localDef.grantScrapAmount
+                : (hasSpecialOffer ? offerDef.ScrapAmount : 0);
             int bonusPercent = localDef != null && localDef.bonusPercentBadge > 0
                 ? localDef.bonusPercentBadge
                 : (hasBuiltInPack ? packDef.BonusPercent : 0);
-            bool isConsumable = isShardPack || (localDef != null && localDef.isConsumable);
+            bool isConsumable = !hasSpecialOffer && (isShardPack || (localDef != null && localDef.isConsumable));
+
+            // Восстановление постоянной покупки при старте, если SDK сообщает о владении (идемпотентно)
+            if (!isConsumable && sdkItem.IsPurchased && !IsPermanentOwnedById(prodId, localDef))
+            {
+                GrantRewardByProductId(prodId);
+            }
 
             _items.Add(new ShopItemViewModel
             {
                 ProductId = prodId,
                 Product = localDef,
                 SdkInfo = sdkItem,
-                IsOwnedPermanent = !isConsumable && localDef != null && IsPermanentOwned(localDef),
+                IsOwnedPermanent = !isConsumable && IsPermanentOwnedById(prodId, localDef),
                 IsEditorFallback = false,
                 IsShardPack = isShardPack,
+                IsSpecialOffer = hasSpecialOffer,
+                IsNoAdsPack = hasSpecialOffer && offerDef.GrantsNoAds,
+                IsStarterPack = hasSpecialOffer && offerDef.IsStarterPack,
                 IsConsumable = isConsumable,
                 GrantDroneShards = shardCount,
+                GrantScrap = scrapCount,
                 BonusPercent = bonusPercent,
+                BadgeLocKey = hasSpecialOffer ? offerDef.BadgeKey : string.Empty,
+                Section = ResolveSection(prodId, localDef, isShardPack, hasSpecialOffer),
                 CurrencySprite = null
             });
 
@@ -574,9 +847,11 @@ namespace Game.Shop
             if (IsPurchaseInProgress) return;
 
             ShopProductData def = FindProductDef(productId);
-            bool isShardPack = TryGetShardPackDef(productId, out _) ||
-                               (def != null && (def.category == ShopProductCategory.ShardPack || def.grantDroneShardsAmount > 0));
-            if (def != null && !def.isConsumable && !isShardPack && IsPermanentOwned(def))
+            bool hasSpecialOffer = TryGetSpecialOfferDef(productId, out _);
+            bool isShardPack = !hasSpecialOffer && (TryGetShardPackDef(productId, out _) ||
+                               (def != null && (def.category == ShopProductCategory.ShardPack || def.grantDroneShardsAmount > 0)));
+            bool isConsumable = !hasSpecialOffer && (isShardPack || (def != null && def.isConsumable));
+            if (!isConsumable && IsPermanentOwnedById(productId, def))
             {
                 // Защита от повторной покупки: если скин уже открыт — просто экипируем
                 if (TryGetSkinIdForProduct(productId, out string ownedSkinId))
@@ -630,7 +905,18 @@ namespace Game.Shop
 
             IsPurchaseInProgress = false;
             PendingPurchaseProductId = null;
-            if (TryGetGrantedShardsForProduct(productId, out int grantedShards) && grantedShards > 0)
+            int grantedShards = 0;
+            if (string.Equals(productId, NoAdsPackId, StringComparison.Ordinal))
+            {
+                LastStatusMessage = LocalizationService.T("toast_no_ads_purchased");
+                grantedShards = 100;
+            }
+            else if (string.Equals(productId, StarterPackId, StringComparison.Ordinal))
+            {
+                LastStatusMessage = LocalizationService.T("toast_starter_pack_purchased");
+                grantedShards = 75;
+            }
+            else if (TryGetGrantedShardsForProduct(productId, out grantedShards) && grantedShards > 0)
             {
                 LastStatusMessage = LocalizationService.Format("toast_shards_purchased", grantedShards);
             }
@@ -666,62 +952,88 @@ namespace Game.Shop
             if (string.IsNullOrEmpty(productId) || YG2.saves == null) return;
 
             bool grantedAny = false;
-            ShopProductData def = FindProductDef(productId);
-            if (def != null)
+            if (TryGetSpecialOfferDef(productId, out BuiltInSpecialOfferDef offer))
             {
-                bool isConsumable = def.isConsumable || def.category == ShopProductCategory.ShardPack || def.grantDroneShardsAmount > 0;
-                if (!isConsumable && IsPermanentOwned(def)) return;
-
-                if (def.grantScrapAmount > 0)
+                if (offer.GrantsNoAds)
                 {
-                    _hangar?.AddScrap(def.grantScrapAmount, saveImmediately: false);
+                    // Защита от повторного начисления при рестарте/восстановлении покупок
+                    if (YG2.saves.hasNoAds || IsPermanentProductRecorded(NoAdsPackId)) return;
+                    YG2.saves.hasNoAds = true;
+                    if (offer.ShardsAmount > 0) GrantDroneShardsInternal(offer.ShardsAmount);
+                    RecordPermanentProductOwned(NoAdsPackId);
                     grantedAny = true;
                 }
-
-                int shardAmount = def.grantDroneShardsAmount;
-                if (shardAmount <= 0 && TryGetShardPackDef(productId, out BuiltInShardPackDef builtInForDef))
+                else if (offer.IsStarterPack)
                 {
-                    shardAmount = builtInForDef.ShardsAmount;
-                }
-                if (shardAmount > 0)
-                {
-                    GrantDroneShardsInternal(shardAmount);
+                    // Защита от повторной выдачи Стартового набора
+                    if (YG2.saves.hasStarterPackPurchased || IsPermanentProductRecorded(StarterPackId)) return;
+                    YG2.saves.hasStarterPackPurchased = true;
+                    YG2.saves.hasSeenStarterOfferPopup = true;
+                    if (offer.ShardsAmount > 0) GrantDroneShardsInternal(offer.ShardsAmount);
+                    if (offer.ScrapAmount > 0) _hangar?.AddScrap(offer.ScrapAmount, saveImmediately: false);
+                    RecordPermanentProductOwned(StarterPackId);
                     grantedAny = true;
                 }
-
-                if (def.unlockSkin != null)
+            }
+            else
+            {
+                ShopProductData def = FindProductDef(productId);
+                if (def != null)
                 {
-                    _skins?.UnlockSkinFromRewardOrIap(def.unlockSkin.skinId);
+                    bool isConsumable = def.isConsumable || def.category == ShopProductCategory.ShardPack || def.grantDroneShardsAmount > 0;
+                    if (!isConsumable && IsPermanentOwnedById(productId, def)) return;
+
+                    if (def.grantScrapAmount > 0)
+                    {
+                        _hangar?.AddScrap(def.grantScrapAmount, saveImmediately: false);
+                        grantedAny = true;
+                    }
+
+                    int shardAmount = def.grantDroneShardsAmount;
+                    if (shardAmount <= 0 && TryGetShardPackDef(productId, out BuiltInShardPackDef builtInForDef))
+                    {
+                        shardAmount = builtInForDef.ShardsAmount;
+                    }
+                    if (shardAmount > 0)
+                    {
+                        GrantDroneShardsInternal(shardAmount);
+                        grantedAny = true;
+                    }
+
+                    if (def.unlockSkin != null)
+                    {
+                        _skins?.UnlockSkinFromRewardOrIap(def.unlockSkin.skinId);
+                        grantedAny = true;
+                    }
+                    else if (TryGetSkinIdForProduct(productId, out string mappedSkinId))
+                    {
+                        _skins?.UnlockSkinFromRewardOrIap(mappedSkinId);
+                        grantedAny = true;
+                    }
+
+                    if (def.grantDoubleScrapMultiplier)
+                    {
+                        YG2.saves.hasDoubleScrapMultiplier = true;
+                        grantedAny = true;
+                    }
+
+                    if (!isConsumable)
+                    {
+                        RecordPermanentProductOwned(def.yandexPurchaseId);
+                    }
+                }
+                else if (TryGetShardPackDef(productId, out BuiltInShardPackDef pack))
+                {
+                    GrantDroneShardsInternal(pack.ShardsAmount);
                     grantedAny = true;
                 }
                 else if (TryGetSkinIdForProduct(productId, out string mappedSkinId))
                 {
+                    // Резервный путь через единую таблицу маппинга, даже если ShopProductData отсутствует в каталоге
                     _skins?.UnlockSkinFromRewardOrIap(mappedSkinId);
+                    RecordPermanentProductOwned(productId);
                     grantedAny = true;
                 }
-
-                if (def.grantDoubleScrapMultiplier)
-                {
-                    YG2.saves.hasDoubleScrapMultiplier = true;
-                    grantedAny = true;
-                }
-
-                if (!isConsumable)
-                {
-                    RecordPermanentProductOwned(def.yandexPurchaseId);
-                }
-            }
-            else if (TryGetShardPackDef(productId, out BuiltInShardPackDef pack))
-            {
-                GrantDroneShardsInternal(pack.ShardsAmount);
-                grantedAny = true;
-            }
-            else if (TryGetSkinIdForProduct(productId, out string mappedSkinId))
-            {
-                // Резервный путь через единую таблицу маппинга, даже если ShopProductData отсутствует в каталоге
-                _skins?.UnlockSkinFromRewardOrIap(mappedSkinId);
-                RecordPermanentProductOwned(productId);
-                grantedAny = true;
             }
 
             if (!grantedAny) return;
@@ -752,6 +1064,14 @@ namespace Game.Shop
             }
         }
 
+        private static bool IsPermanentProductRecorded(string productId)
+        {
+            return YG2.saves != null &&
+                   !string.IsNullOrEmpty(productId) &&
+                   YG2.saves.ownedPermanentProductIds != null &&
+                   YG2.saves.ownedPermanentProductIds.Contains(productId);
+        }
+
         private static void RecordPermanentProductOwned(string productId)
         {
             if (YG2.saves == null || string.IsNullOrEmpty(productId)) return;
@@ -763,20 +1083,37 @@ namespace Game.Shop
 
         public bool IsPermanentOwned(ShopProductData def)
         {
-            if (def == null || def.isConsumable || YG2.saves == null) return false;
+            if (def == null || def.isConsumable) return false;
+            return IsPermanentOwnedById(def.yandexPurchaseId, def);
+        }
 
-            if (def.unlockSkin != null && _skins != null && _skins.IsSkinOwned(def.unlockSkin) && def.grantScrapAmount == 0)
-                return true;
+        public bool IsPermanentOwnedById(string productId, ShopProductData def = null)
+        {
+            if (YG2.saves == null || string.IsNullOrEmpty(productId)) return false;
 
-            if (def.grantScrapAmount == 0 && TryGetSkinIdForProduct(def.yandexPurchaseId, out string mappedSkinId) && _catalog != null)
+            if (string.Equals(productId, NoAdsPackId, StringComparison.Ordinal))
             {
-                TankSkinData mappedSkin = _catalog.FindSkinExact(mappedSkinId);
-                if (mappedSkin != null && _skins != null && _skins.IsSkinOwned(mappedSkin))
-                    return true;
+                return YG2.saves.hasNoAds || IsPermanentProductRecorded(NoAdsPackId);
+            }
+            if (string.Equals(productId, StarterPackId, StringComparison.Ordinal))
+            {
+                return YG2.saves.hasStarterPackPurchased || IsPermanentProductRecorded(StarterPackId);
             }
 
-            return YG2.saves.ownedPermanentProductIds != null &&
-                   YG2.saves.ownedPermanentProductIds.Contains(def.yandexPurchaseId);
+            if (def != null)
+            {
+                if (def.isConsumable) return false;
+                if (def.unlockSkin != null && _skins != null && _skins.IsSkinOwned(def.unlockSkin) && def.grantScrapAmount == 0)
+                    return true;
+                if (def.grantScrapAmount == 0 && TryGetSkinIdForProduct(def.yandexPurchaseId, out string mappedSkinId) && _catalog != null)
+                {
+                    TankSkinData mappedSkin = _catalog.FindSkinExact(mappedSkinId);
+                    if (mappedSkin != null && _skins != null && _skins.IsSkinOwned(mappedSkin))
+                        return true;
+                }
+            }
+
+            return IsPermanentProductRecorded(productId);
         }
 
         private void RefreshOwnedFlags()
@@ -784,7 +1121,8 @@ namespace Game.Shop
             for (int i = 0; i < _items.Count; i++)
             {
                 var vm = _items[i];
-                vm.IsOwnedPermanent = !vm.IsConsumable && vm.Product != null && !vm.Product.isConsumable && IsPermanentOwned(vm.Product);
+                string prodId = GetItemProductId(in vm);
+                vm.IsOwnedPermanent = !vm.IsConsumable && IsPermanentOwnedById(prodId, vm.Product);
                 _items[i] = vm;
             }
             OnShopCatalogRefreshed?.Invoke();
