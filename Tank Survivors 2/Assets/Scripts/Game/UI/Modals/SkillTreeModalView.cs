@@ -293,10 +293,8 @@ namespace Game.UI.Modals
         {
             _headerRt = UIThemeConfig.CreateRect(_panelRt, "HeaderBar");
 
-            _titleLabel = UIThemeConfig.CreateText(_headerRt, "Title", "", 28f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
-            _titleLabel.enableAutoSizing = true;
-            _titleLabel.fontSizeMin = 17f;
-            _titleLabel.fontSizeMax = 28f;
+            _titleLabel = UIThemeConfig.CreateText(_headerRt, "Title", "", UITypography.Title, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_titleLabel, UITypography.Title, UITypography.Body);
             _titleLabel.textWrappingMode = TextWrappingModes.NoWrap;
 
             _tabsRowRt = UIThemeConfig.CreateRect(_headerRt, "CategoryTabs");
@@ -310,10 +308,8 @@ namespace Game.UI.Modals
             for (int i = 0; i < 3; i++)
             {
                 PartSlotType slot = SlotOrder[i];
-                var btn = UIThemeConfig.CreateButton(_tabsRowRt, "CatTab_" + slot, "", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, 16f);
-                btn.label.enableAutoSizing = true;
-                btn.label.fontSizeMin = 11f;
-                btn.label.fontSizeMax = 16f;
+                var btn = UIThemeConfig.CreateButton(_tabsRowRt, "CatTab_" + slot, "", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body);
+                UITypography.ApplyAutoSize(btn.label, UITypography.Body, UITypography.Caption);
                 btn.label.textWrappingMode = TextWrappingModes.NoWrap;
                 btn.button.onClick.AddListener(() =>
                 {
@@ -338,10 +334,8 @@ namespace Game.UI.Modals
             var scLe = scrapPill.gameObject.AddComponent<LayoutElement>();
             scLe.preferredWidth = 152f;
             scLe.flexibleWidth = 0f;
-            _scrapLabel = UIThemeConfig.CreateText(scrapPill.transform, "ScrapVal", "0", 16f, UIThemeConfig.ScrapGold, TextAlignmentOptions.Center, true, FontStyles.Bold);
-            _scrapLabel.enableAutoSizing = true;
-            _scrapLabel.fontSizeMin = 11f;
-            _scrapLabel.fontSizeMax = 16f;
+            _scrapLabel = UIThemeConfig.CreateText(scrapPill.transform, "ScrapVal", "0", UITypography.Body, UIThemeConfig.ScrapGold, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_scrapLabel, UITypography.Body, UITypography.Caption);
             _scrapLabel.textWrappingMode = TextWrappingModes.NoWrap;
             UIThemeConfig.StretchFull(_scrapLabel.rectTransform, 8f, 2f, 8f, 2f);
 
@@ -349,14 +343,12 @@ namespace Game.UI.Modals
             var shLe = shardsPill.gameObject.AddComponent<LayoutElement>();
             shLe.preferredWidth = 136f;
             shLe.flexibleWidth = 0f;
-            _shardsLabel = UIThemeConfig.CreateText(shardsPill.transform, "ShardsVal", "0", 16f, new Color(0.84f, 0.76f, 1f, 1f), TextAlignmentOptions.Center, true, FontStyles.Bold);
-            _shardsLabel.enableAutoSizing = true;
-            _shardsLabel.fontSizeMin = 11f;
-            _shardsLabel.fontSizeMax = 16f;
+            _shardsLabel = UIThemeConfig.CreateText(shardsPill.transform, "ShardsVal", "0", UITypography.Body, new Color(0.84f, 0.76f, 1f, 1f), TextAlignmentOptions.Center, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_shardsLabel, UITypography.Body, UITypography.Caption);
             _shardsLabel.textWrappingMode = TextWrappingModes.NoWrap;
             UIThemeConfig.StretchFull(_shardsLabel.rectTransform, 8f, 2f, 8f, 2f);
 
-            var xBtn = UIThemeConfig.CreateButton(_currenciesRt, "CloseXBtn", "X", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, 19f, UIThemeConfig.BorderSubtle);
+            var xBtn = UIThemeConfig.CreateButton(_currenciesRt, "CloseXBtn", "X", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
             var xLe = xBtn.button.gameObject.AddComponent<LayoutElement>();
             xLe.preferredWidth = 46f;
             xLe.flexibleWidth = 0f;
@@ -582,7 +574,7 @@ namespace Game.UI.Modals
             emptyObj.transform.SetParent(_inspectorAreaRt, false);
             UIThemeConfig.StretchFull(emptyObj.GetComponent<RectTransform>(), 16f, 16f, 16f, 16f);
             _inspEmptyHintObj = emptyObj;
-            _inspEmptyHintLabel = UIThemeConfig.CreateText(emptyObj.transform, "Text", "", 20f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _inspEmptyHintLabel = UIThemeConfig.CreateText(emptyObj.transform, "Text", "", UITypography.Body, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center, true, FontStyles.Bold);
             UIThemeConfig.StretchFull(_inspEmptyHintLabel.rectTransform);
 
             // Основной контейнер инспектора
@@ -602,10 +594,8 @@ namespace Game.UI.Modals
             _inspIconImg.preserveAspect = true;
             UIThemeConfig.StretchFull(_inspIconImg.rectTransform, 4f, 4f, 4f, 4f);
 
-            _inspTitleLabel = UIThemeConfig.CreateText(contentRt, "PartTitle", "", 24f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
-            _inspTitleLabel.enableAutoSizing = true;
-            _inspTitleLabel.fontSizeMin = 15f;
-            _inspTitleLabel.fontSizeMax = 24f;
+            _inspTitleLabel = UIThemeConfig.CreateText(contentRt, "PartTitle", "", UITypography.Subtitle, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_inspTitleLabel, UITypography.Subtitle, UITypography.Body);
             _inspTitleLabel.textWrappingMode = TextWrappingModes.NoWrap;
             _inspTitleLabel.rectTransform.anchorMin = new Vector2(0f, 1f);
             _inspTitleLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
@@ -620,48 +610,42 @@ namespace Game.UI.Modals
             bpRt.anchorMin = new Vector2(0f, 1f);
             bpRt.anchorMax = new Vector2(0.68f, 1f);
             bpRt.pivot = new Vector2(0f, 1f);
-            bpRt.offsetMin = new Vector2(76f, -62f);
+            bpRt.offsetMin = new Vector2(76f, -64f);
             bpRt.offsetMax = new Vector2(0f, -38f);
-            _inspBranchPillLabel = UIThemeConfig.CreateText(bpRt, "Label", "", 13f, Color.white, TextAlignmentOptions.Center, true, FontStyles.Bold);
-            _inspBranchPillLabel.enableAutoSizing = true;
-            _inspBranchPillLabel.fontSizeMin = 10f;
-            _inspBranchPillLabel.fontSizeMax = 13f;
+            _inspBranchPillLabel = UIThemeConfig.CreateText(bpRt, "Label", "", UITypography.Caption, Color.white, TextAlignmentOptions.Center, true, FontStyles.Bold);
             _inspBranchPillLabel.textWrappingMode = TextWrappingModes.NoWrap;
             UIThemeConfig.StretchFull(_inspBranchPillLabel.rectTransform, 8f, 1f, 8f, 1f);
 
             // 2. Краткое описание особенности
-            _inspDescLabel = UIThemeConfig.CreateText(contentRt, "Desc", "", 14f, UIThemeConfig.TextSecondary, TextAlignmentOptions.TopLeft, false);
-            _inspDescLabel.enableAutoSizing = true;
-            _inspDescLabel.fontSizeMin = 10f;
-            _inspDescLabel.fontSizeMax = 14f;
+            _inspDescLabel = UIThemeConfig.CreateText(contentRt, "Desc", "", UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.TopLeft, false);
             _inspDescLabel.rectTransform.anchorMin = new Vector2(0f, 1f);
             _inspDescLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
             _inspDescLabel.rectTransform.pivot = new Vector2(0.5f, 1f);
-            _inspDescLabel.rectTransform.offsetMin = new Vector2(0f, -104f);
-            _inspDescLabel.rectTransform.offsetMax = new Vector2(0f, -66f);
+            _inspDescLabel.rectTransform.offsetMin = new Vector2(0f, -112f);
+            _inspDescLabel.rectTransform.offsetMax = new Vector2(0f, -68f);
 
             // 3. Переключатель 6 уровней редкости
-            _inspRarityHeaderLabel = UIThemeConfig.CreateText(contentRt, "RarityHeader", "", 13f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _inspRarityHeaderLabel = UIThemeConfig.CreateText(contentRt, "RarityHeader", "", UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, true, FontStyles.Bold);
             _inspRarityHeaderLabel.rectTransform.anchorMin = new Vector2(0f, 1f);
             _inspRarityHeaderLabel.rectTransform.anchorMax = new Vector2(0.58f, 1f);
             _inspRarityHeaderLabel.rectTransform.pivot = new Vector2(0f, 1f);
-            _inspRarityHeaderLabel.rectTransform.offsetMin = new Vector2(0f, -126f);
-            _inspRarityHeaderLabel.rectTransform.offsetMax = new Vector2(0f, -106f);
+            _inspRarityHeaderLabel.rectTransform.offsetMin = new Vector2(0f, -136f);
+            _inspRarityHeaderLabel.rectTransform.offsetMax = new Vector2(0f, -114f);
 
-            _inspSelectedRarityLabel = UIThemeConfig.CreateText(contentRt, "SelectedRarityName", "", 14f, Color.white, TextAlignmentOptions.Right, true, FontStyles.Bold);
+            _inspSelectedRarityLabel = UIThemeConfig.CreateText(contentRt, "SelectedRarityName", "", UITypography.Caption, Color.white, TextAlignmentOptions.Right, true, FontStyles.Bold);
             _inspSelectedRarityLabel.textWrappingMode = TextWrappingModes.NoWrap;
             _inspSelectedRarityLabel.rectTransform.anchorMin = new Vector2(0.58f, 1f);
             _inspSelectedRarityLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
             _inspSelectedRarityLabel.rectTransform.pivot = new Vector2(1f, 1f);
-            _inspSelectedRarityLabel.rectTransform.offsetMin = new Vector2(0f, -126f);
-            _inspSelectedRarityLabel.rectTransform.offsetMax = new Vector2(0f, -106f);
+            _inspSelectedRarityLabel.rectTransform.offsetMin = new Vector2(0f, -136f);
+            _inspSelectedRarityLabel.rectTransform.offsetMax = new Vector2(0f, -114f);
 
             var rRow = UIThemeConfig.CreateRect(contentRt, "RarityButtonsRow");
             rRow.anchorMin = new Vector2(0f, 1f);
             rRow.anchorMax = new Vector2(1f, 1f);
             rRow.pivot = new Vector2(0.5f, 1f);
-            rRow.offsetMin = new Vector2(0f, -162f);
-            rRow.offsetMax = new Vector2(0f, -128f);
+            rRow.offsetMin = new Vector2(0f, -174f);
+            rRow.offsetMax = new Vector2(0f, -138f);
             var rHl = rRow.gameObject.AddComponent<HorizontalLayoutGroup>();
             rHl.spacing = 4f;
             rHl.childControlWidth = true;
@@ -673,10 +657,7 @@ namespace Game.UI.Modals
             {
                 Rarity rar = AllRarities[i];
                 Color col = RarityStyles.GetUiColor(rar);
-                var rb = UIThemeConfig.CreateButton(rRow, "Rarity_" + rar, "", UIThemeConfig.SurfaceElevated, col, 13f, col);
-                rb.label.enableAutoSizing = true;
-                rb.label.fontSizeMin = 9f;
-                rb.label.fontSizeMax = 13f;
+                var rb = UIThemeConfig.CreateButton(rRow, "Rarity_" + rar, "", UIThemeConfig.SurfaceElevated, col, UITypography.Caption, col);
                 rb.label.textWrappingMode = TextWrappingModes.NoWrap;
                 rb.label.rectTransform.offsetMin = new Vector2(2f, 2f);
                 rb.label.rectTransform.offsetMax = new Vector2(-2f, -2f);
@@ -692,23 +673,20 @@ namespace Game.UI.Modals
                 _rarityLabels[i] = rb.label;
             }
 
-            _inspScaledNoteLabel = UIThemeConfig.CreateText(contentRt, "ScaledNote", "", 11f, UIThemeConfig.ScrapGold, TextAlignmentOptions.Left, false);
-            _inspScaledNoteLabel.enableAutoSizing = true;
-            _inspScaledNoteLabel.fontSizeMin = 9f;
-            _inspScaledNoteLabel.fontSizeMax = 12f;
+            _inspScaledNoteLabel = UIThemeConfig.CreateText(contentRt, "ScaledNote", "", UITypography.Caption, UIThemeConfig.ScrapGold, TextAlignmentOptions.Left, false);
             _inspScaledNoteLabel.rectTransform.anchorMin = new Vector2(0f, 1f);
             _inspScaledNoteLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
             _inspScaledNoteLabel.rectTransform.pivot = new Vector2(0.5f, 1f);
-            _inspScaledNoteLabel.rectTransform.offsetMin = new Vector2(0f, -182f);
-            _inspScaledNoteLabel.rectTransform.offsetMax = new Vector2(0f, -164f);
+            _inspScaledNoteLabel.rectTransform.offsetMin = new Vector2(0f, -198f);
+            _inspScaledNoteLabel.rectTransform.offsetMax = new Vector2(0f, -176f);
 
             // 4. Таблица статов со скроллом (растягивается между редкостями и мифик-блоком)
             var statsBox = UIThemeConfig.CreatePanel(contentRt, "StatsScrollBox", new Color(0.065f, 0.095f, 0.155f, 0.92f), UIThemeConfig.BorderSubtle, true);
             var sbRt = statsBox.rectTransform;
             sbRt.anchorMin = Vector2.zero;
             sbRt.anchorMax = Vector2.one;
-            sbRt.offsetMin = new Vector2(0f, 198f);
-            sbRt.offsetMax = new Vector2(0f, -184f);
+            sbRt.offsetMin = new Vector2(0f, 208f);
+            sbRt.offsetMax = new Vector2(0f, -202f);
 
             _inspStatsScrollRect = statsBox.gameObject.AddComponent<ScrollRect>();
             UIThemeConfig.ConfigureScrollRect(_inspStatsScrollRect, ScrollRect.MovementType.Clamped);
@@ -753,7 +731,7 @@ namespace Game.UI.Modals
             mbRt.anchorMax = new Vector2(1f, 0f);
             mbRt.pivot = new Vector2(0.5f, 0f);
             mbRt.offsetMin = new Vector2(0f, 102f);
-            mbRt.offsetMax = new Vector2(0f, 190f);
+            mbRt.offsetMax = new Vector2(0f, 200f);
 
             var star = UIThemeConfig.CreateIconImage(mbRt, "Star", UIThemeConfig.Assets.StarBadgeIcon, mythicCol, new Vector2(22f, 22f));
             star.rectTransform.anchorMin = new Vector2(0f, 1f);
@@ -761,7 +739,7 @@ namespace Game.UI.Modals
             star.rectTransform.pivot = new Vector2(0f, 1f);
             star.rectTransform.anchoredPosition = new Vector2(10f, -8f);
 
-            _mythicHeaderLabel = UIThemeConfig.CreateText(mbRt, "MythicHeader", "", 13f, mythicCol, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _mythicHeaderLabel = UIThemeConfig.CreateText(mbRt, "MythicHeader", "", UITypography.Caption, mythicCol, TextAlignmentOptions.Left, true, FontStyles.Bold);
             _mythicHeaderLabel.textWrappingMode = TextWrappingModes.NoWrap;
             _mythicHeaderLabel.rectTransform.anchorMin = new Vector2(0f, 1f);
             _mythicHeaderLabel.rectTransform.anchorMax = new Vector2(0.46f, 1f);
@@ -769,10 +747,7 @@ namespace Game.UI.Modals
             _mythicHeaderLabel.rectTransform.offsetMin = new Vector2(36f, -26f);
             _mythicHeaderLabel.rectTransform.offsetMax = new Vector2(0f, -6f);
 
-            _mythicTitleLabel = UIThemeConfig.CreateText(mbRt, "MythicTitle", "", 15f, Color.white, TextAlignmentOptions.Right, true, FontStyles.Bold);
-            _mythicTitleLabel.enableAutoSizing = true;
-            _mythicTitleLabel.fontSizeMin = 11f;
-            _mythicTitleLabel.fontSizeMax = 15f;
+            _mythicTitleLabel = UIThemeConfig.CreateText(mbRt, "MythicTitle", "", UITypography.Caption, Color.white, TextAlignmentOptions.Right, true, FontStyles.Bold);
             _mythicTitleLabel.textWrappingMode = TextWrappingModes.NoWrap;
             _mythicTitleLabel.rectTransform.anchorMin = new Vector2(0.46f, 1f);
             _mythicTitleLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
@@ -780,10 +755,7 @@ namespace Game.UI.Modals
             _mythicTitleLabel.rectTransform.offsetMin = new Vector2(4f, -26f);
             _mythicTitleLabel.rectTransform.offsetMax = new Vector2(-10f, -6f);
 
-            _mythicDescLabel = UIThemeConfig.CreateText(mbRt, "MythicDesc", "", 14f, new Color(1f, 0.90f, 0.92f, 1f), TextAlignmentOptions.TopLeft, false);
-            _mythicDescLabel.enableAutoSizing = true;
-            _mythicDescLabel.fontSizeMin = 10f;
-            _mythicDescLabel.fontSizeMax = 14f;
+            _mythicDescLabel = UIThemeConfig.CreateText(mbRt, "MythicDesc", "", UITypography.Caption, new Color(1f, 0.90f, 0.92f, 1f), TextAlignmentOptions.TopLeft, false);
             _mythicDescLabel.rectTransform.anchorMin = new Vector2(0f, 0f);
             _mythicDescLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
             _mythicDescLabel.rectTransform.offsetMin = new Vector2(10f, 6f);
@@ -801,7 +773,7 @@ namespace Game.UI.Modals
             _unlockActionObj = new GameObject("UnlockAction", typeof(RectTransform));
             _unlockActionObj.transform.SetParent(footer, false);
             UIThemeConfig.StretchFull(_unlockActionObj.GetComponent<RectTransform>());
-            var uBtn = UIThemeConfig.CreateButton(_unlockActionObj.transform, "UnlockBtn", "", UIThemeConfig.HpGreen, Color.white, 19f, UIThemeConfig.ScrapGold);
+            var uBtn = UIThemeConfig.CreateButton(_unlockActionObj.transform, "UnlockBtn", "", UIThemeConfig.HpGreen, Color.white, UITypography.Body, UIThemeConfig.ScrapGold);
             var uRt = uBtn.button.GetComponent<RectTransform>();
             uRt.anchorMin = new Vector2(0f, 0.04f);
             uRt.anchorMax = new Vector2(1f, 0.66f);
@@ -810,11 +782,9 @@ namespace Game.UI.Modals
             _unlockBtn = uBtn.button;
             _unlockBtnBg = uBtn.bg;
             _unlockBtnLabel = uBtn.label;
-            _unlockBtnLabel.enableAutoSizing = true;
-            _unlockBtnLabel.fontSizeMin = 12f;
-            _unlockBtnLabel.fontSizeMax = 19f;
+            UITypography.ApplyAutoSize(_unlockBtnLabel, UITypography.Body, UITypography.Caption);
             _unlockBtn.onClick.AddListener(OnUnlockClicked);
-            var uHint = UIThemeConfig.CreateText(_unlockActionObj.transform, "UnlockHint", "", 13f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center, false);
+            var uHint = UIThemeConfig.CreateText(_unlockActionObj.transform, "UnlockHint", "", UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center, false);
             uHint.rectTransform.anchorMin = new Vector2(0f, 0.68f);
             uHint.rectTransform.anchorMax = new Vector2(1f, 1f);
             uHint.rectTransform.offsetMin = Vector2.zero;
@@ -833,10 +803,8 @@ namespace Game.UI.Modals
                 li.rectTransform.pivot = new Vector2(0f, 0.5f);
                 li.rectTransform.anchoredPosition = new Vector2(14f, 0f);
             }
-            _parentHintLabel = UIThemeConfig.CreateText(pHintPanel.transform, "Text", "", 16f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
-            _parentHintLabel.enableAutoSizing = true;
-            _parentHintLabel.fontSizeMin = 12f;
-            _parentHintLabel.fontSizeMax = 17f;
+            _parentHintLabel = UIThemeConfig.CreateText(pHintPanel.transform, "Text", "", UITypography.Body, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_parentHintLabel, UITypography.Body, UITypography.Caption);
             UIThemeConfig.StretchFull(_parentHintLabel.rectTransform, 48f, 6f, 12f, 6f);
 
             // 6c. Прокачка шанса высокой редкости (0..5) за Осколки
@@ -844,10 +812,7 @@ namespace Game.UI.Modals
             _boostActionObj.transform.SetParent(footer, false);
             UIThemeConfig.StretchFull(_boostActionObj.GetComponent<RectTransform>());
 
-            _boostStatusLabel = UIThemeConfig.CreateText(_boostActionObj.transform, "BoostStatus", "", 14f, new Color(0.84f, 0.76f, 1f, 1f), TextAlignmentOptions.Left, true, FontStyles.Bold);
-            _boostStatusLabel.enableAutoSizing = true;
-            _boostStatusLabel.fontSizeMin = 10f;
-            _boostStatusLabel.fontSizeMax = 14f;
+            _boostStatusLabel = UIThemeConfig.CreateText(_boostActionObj.transform, "BoostStatus", "", UITypography.Caption, new Color(0.84f, 0.76f, 1f, 1f), TextAlignmentOptions.Left, true, FontStyles.Bold);
             _boostStatusLabel.textWrappingMode = TextWrappingModes.NoWrap;
             _boostStatusLabel.rectTransform.anchorMin = new Vector2(0f, 0.76f);
             _boostStatusLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
@@ -870,7 +835,7 @@ namespace Game.UI.Modals
                 _boostPips[i] = UIThemeConfig.CreatePanel(bPipsRow, "Pip_" + i, UIThemeConfig.SurfaceElevated, UIThemeConfig.BorderSubtle, false);
             }
 
-            var boostBtn = UIThemeConfig.CreateButton(_boostActionObj.transform, "BoostBtn", "", ShardsAccent, Color.white, 17f, UIThemeConfig.ScrapGold);
+            var boostBtn = UIThemeConfig.CreateButton(_boostActionObj.transform, "BoostBtn", "", ShardsAccent, Color.white, UITypography.Body, UIThemeConfig.ScrapGold);
             var bbRt = boostBtn.button.GetComponent<RectTransform>();
             bbRt.anchorMin = new Vector2(0f, 0f);
             bbRt.anchorMax = new Vector2(1f, 0.50f);
@@ -879,9 +844,7 @@ namespace Game.UI.Modals
             _boostBtn = boostBtn.button;
             _boostBtnBg = boostBtn.bg;
             _boostBtnLabel = boostBtn.label;
-            _boostBtnLabel.enableAutoSizing = true;
-            _boostBtnLabel.fontSizeMin = 11f;
-            _boostBtnLabel.fontSizeMax = 17f;
+            UITypography.ApplyAutoSize(_boostBtnLabel, UITypography.Body, UITypography.Caption);
             _boostBtn.onClick.AddListener(OnUpgradeBoostClicked);
 
             var maxBadge = UIThemeConfig.CreatePanel(_boostActionObj.transform, "BoostMaxBadge", new Color(0.10f, 0.34f, 0.20f, 0.96f), UIThemeConfig.HpGreen, false, true);
@@ -891,10 +854,8 @@ namespace Game.UI.Modals
             mbxRt.anchorMax = new Vector2(1f, 0.50f);
             mbxRt.offsetMin = Vector2.zero;
             mbxRt.offsetMax = Vector2.zero;
-            _boostMaxBadgeLabel = UIThemeConfig.CreateText(mbxRt, "Label", "", 17f, UIThemeConfig.HpGreen, TextAlignmentOptions.Center, true, FontStyles.Bold);
-            _boostMaxBadgeLabel.enableAutoSizing = true;
-            _boostMaxBadgeLabel.fontSizeMin = 11f;
-            _boostMaxBadgeLabel.fontSizeMax = 17f;
+            _boostMaxBadgeLabel = UIThemeConfig.CreateText(mbxRt, "Label", "", UITypography.Body, UIThemeConfig.HpGreen, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_boostMaxBadgeLabel, UITypography.Body, UITypography.Caption);
             UIThemeConfig.StretchFull(_boostMaxBadgeLabel.rectTransform, 8f, 2f, 8f, 2f);
             _boostMaxBadgeObj.SetActive(false);
         }
@@ -1035,28 +996,23 @@ namespace Game.UI.Modals
             // Шапка базовой ветки
             var header = UIThemeConfig.CreateRect(box.transform, "Header");
             var hLe = header.gameObject.AddComponent<LayoutElement>();
-            hLe.preferredHeight = 28f;
-            hLe.minHeight = 28f;
+            hLe.preferredHeight = 32f;
+            hLe.minHeight = 32f;
 
-            var hTitle = UIThemeConfig.CreateText(header, "BranchTitle", LocalizationService.T(SkillTreeService.GetBranchLocalizationKey(baseBranch)), 17f, bCol, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            var hTitle = UIThemeConfig.CreateText(header, "BranchTitle", LocalizationService.T(SkillTreeService.GetBranchLocalizationKey(baseBranch)), UITypography.Body, bCol, TextAlignmentOptions.Left, true, FontStyles.Bold);
             hTitle.textWrappingMode = TextWrappingModes.NoWrap;
-            hTitle.enableAutoSizing = true;
-            hTitle.fontSizeMin = 12f;
-            hTitle.fontSizeMax = 17f;
+            UITypography.ApplyAutoSize(hTitle, UITypography.Body, UITypography.Caption);
             hTitle.rectTransform.anchorMin = new Vector2(0f, 0f);
             hTitle.rectTransform.anchorMax = new Vector2(0.56f, 1f);
             hTitle.rectTransform.offsetMin = new Vector2(2f, 0f);
             hTitle.rectTransform.offsetMax = Vector2.zero;
 
             var defPill = UIThemeConfig.CreatePanel(header, "DefaultBadge", new Color(0.08f, 0.28f, 0.20f, 0.96f), UIThemeConfig.HpGreen, false, true);
-            defPill.rectTransform.anchorMin = new Vector2(0.56f, 0.06f);
-            defPill.rectTransform.anchorMax = new Vector2(1f, 0.94f);
+            defPill.rectTransform.anchorMin = new Vector2(0.56f, 0.04f);
+            defPill.rectTransform.anchorMax = new Vector2(1f, 0.96f);
             defPill.rectTransform.offsetMin = Vector2.zero;
             defPill.rectTransform.offsetMax = Vector2.zero;
-            var defLbl = UIThemeConfig.CreateText(defPill.transform, "Label", LocalizationService.T("skill_tree_unlocked_default"), 11f, UIThemeConfig.HpGreen, TextAlignmentOptions.Center, true, FontStyles.Bold);
-            defLbl.enableAutoSizing = true;
-            defLbl.fontSizeMin = 8f;
-            defLbl.fontSizeMax = 11f;
+            var defLbl = UIThemeConfig.CreateText(defPill.transform, "Label", LocalizationService.T("skill_tree_unlocked_default"), UITypography.Caption, UIThemeConfig.HpGreen, TextAlignmentOptions.Center, true, FontStyles.Bold);
             defLbl.textWrappingMode = TextWrappingModes.NoWrap;
             UIThemeConfig.StretchFull(defLbl.rectTransform, 6f, 1f, 6f, 1f);
 
@@ -1078,7 +1034,7 @@ namespace Game.UI.Modals
 
             for (int i = 0; i < baseNodes.Count; i++)
             {
-                CreateNodeCard(gridGo.transform, baseNodes[i], 86f, isGridManaged: true);
+                CreateNodeCard(gridGo.transform, baseNodes[i], 96f, isGridManaged: true);
             }
         }
 
@@ -1154,12 +1110,9 @@ namespace Game.UI.Modals
 
             var hdr = UIThemeConfig.CreatePanel(col.transform, "BranchHeader", new Color(bCol.r * 0.22f, bCol.g * 0.22f, bCol.b * 0.22f, 0.96f), bCol, false, true);
             var hLe = hdr.gameObject.AddComponent<LayoutElement>();
-            hLe.preferredHeight = 32f;
-            hLe.minHeight = 32f;
-            var hLbl = UIThemeConfig.CreateText(hdr.transform, "Label", LocalizationService.T(SkillTreeService.GetBranchLocalizationKey(branch)), 14f, bCol, TextAlignmentOptions.Center, true, FontStyles.Bold);
-            hLbl.enableAutoSizing = true;
-            hLbl.fontSizeMin = 10f;
-            hLbl.fontSizeMax = 14f;
+            hLe.preferredHeight = 36f;
+            hLe.minHeight = 36f;
+            var hLbl = UIThemeConfig.CreateText(hdr.transform, "Label", LocalizationService.T(SkillTreeService.GetBranchLocalizationKey(branch)), UITypography.Caption, bCol, TextAlignmentOptions.Center, true, FontStyles.Bold);
             hLbl.textWrappingMode = TextWrappingModes.NoWrap;
             UIThemeConfig.StretchFull(hLbl.rectTransform, 6f, 2f, 6f, 2f);
 
@@ -1196,7 +1149,7 @@ namespace Game.UI.Modals
                     _connectors.Add(new ConnectorRef { Branch = branch, TargetArchetypeId = branchNodes[i].ArchetypeId, Line = line });
                 }
 
-                CreateNodeCard(col.transform, branchNodes[i], 100f, isGridManaged: false);
+                CreateNodeCard(col.transform, branchNodes[i], 112f, isGridManaged: false);
             }
         }
 
@@ -1249,10 +1202,9 @@ namespace Game.UI.Modals
 
             float textLeft = 12f + iconSize + 10f;
             string title = node.RepresentativePart != null ? node.RepresentativePart.title.Get() : node.ArchetypeId;
-            var titleLbl = UIThemeConfig.CreateText(card.transform, "Title", title, 14f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
-            titleLbl.enableAutoSizing = true;
-            titleLbl.fontSizeMin = 10f;
-            titleLbl.fontSizeMax = 15f;
+            var titleLbl = UIThemeConfig.CreateText(card.transform, "Title", title, UITypography.Caption, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            titleLbl.textWrappingMode = TextWrappingModes.Normal;
+            titleLbl.maxVisibleLines = 2;
             titleLbl.rectTransform.anchorMin = new Vector2(0f, 0.54f);
             titleLbl.rectTransform.anchorMax = new Vector2(1f, 0.94f);
             titleLbl.rectTransform.offsetMin = new Vector2(textLeft, 0f);
@@ -1277,21 +1229,15 @@ namespace Game.UI.Modals
             var tagLe = tagBg.gameObject.AddComponent<LayoutElement>();
             tagLe.flexibleWidth = 1.15f;
             tagLe.minWidth = 42f;
-            var tagLbl = UIThemeConfig.CreateText(tagBg.transform, "TagText", LocalizationService.T(SkillTreeService.GetBranchLocalizationKey(node.Branch)), 9f, bCol, TextAlignmentOptions.Center, true, FontStyles.Bold);
-            tagLbl.enableAutoSizing = true;
-            tagLbl.fontSizeMin = 7f;
-            tagLbl.fontSizeMax = 10f;
+            var tagLbl = UIThemeConfig.CreateText(tagBg.transform, "TagText", LocalizationService.T(SkillTreeService.GetBranchLocalizationKey(node.Branch)), UITypography.Caption, bCol, TextAlignmentOptions.Center, true, FontStyles.Bold);
             tagLbl.textWrappingMode = TextWrappingModes.NoWrap;
             UIThemeConfig.StretchFull(tagLbl.rectTransform, 4f, 1f, 4f, 1f);
 
             // Статус / цена
-            var statusLbl = UIThemeConfig.CreateText(metaRow, "Status", "", 11f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Right, true, FontStyles.Bold);
+            var statusLbl = UIThemeConfig.CreateText(metaRow, "Status", "", UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Right, true, FontStyles.Bold);
             var stLe = statusLbl.gameObject.AddComponent<LayoutElement>();
             stLe.flexibleWidth = 0.85f;
-            stLe.minWidth = 36f;
-            statusLbl.enableAutoSizing = true;
-            statusLbl.fontSizeMin = 8f;
-            statusLbl.fontSizeMax = 11f;
+            stLe.minWidth = 42f;
             statusLbl.textWrappingMode = TextWrappingModes.NoWrap;
 
             GameObject lockObj = null;
@@ -1368,7 +1314,7 @@ namespace Game.UI.Modals
 
             // 1. Базовая сетка (двусторонний пересчёт колонок: 1 / 2 / 3)
             float baseCardW = availW;
-            float baseCardH = 86f;
+            float baseCardH = 96f;
             if (_baseGrid != null && _baseGridLe != null && _baseGridNodeCount > 0)
             {
                 int colCount;
@@ -1382,7 +1328,7 @@ namespace Game.UI.Modals
                 float spX = availW < 420f ? 6f : 8f;
                 float spY = spX;
                 baseCardW = Mathf.Max(110f, (availW - (colCount - 1) * spX) / colCount);
-                baseCardH = baseCardW < 185f ? 96f : (baseCardW >= 245f ? 90f : 84f);
+                baseCardH = baseCardW < 185f ? 108f : (baseCardW >= 245f ? 98f : 96f);
 
                 _baseGrid.constraintCount = colCount;
                 _baseGrid.spacing = new Vector2(spX, spY);
@@ -1406,7 +1352,7 @@ namespace Game.UI.Modals
                 expColW = (availW - (_expBranchCount - 1) * colSpacing) / _expBranchCount;
                 float innerColW = expColW - colPad * 2f;
                 bool compactExp = innerColW < 168f;
-                expCardH = compactExp ? 116f : (innerColW >= 230f ? 108f : 100f);
+                expCardH = compactExp ? 124f : (innerColW >= 230f ? 116f : 112f);
 
                 for (int i = 0; i < _expBranchColLes.Count; i++)
                 {
@@ -1423,7 +1369,7 @@ namespace Game.UI.Modals
                     }
                 }
 
-                float colHeight = 40f + 3f * expCardH + 2f * 26f + colPad * 2f + 4f;
+                float colHeight = 44f + 3f * expCardH + 2f * 26f + colPad * 2f + 4f;
                 _expColsLe.preferredHeight = colHeight;
                 _expColsLe.minHeight = colHeight;
             }
@@ -1928,13 +1874,10 @@ namespace Game.UI.Modals
             var rowGo = new GameObject("StatRow", typeof(RectTransform), typeof(LayoutElement));
             rowGo.transform.SetParent(_inspStatsContentRt, false);
             var le = rowGo.GetComponent<LayoutElement>();
-            le.preferredHeight = 28f;
-            le.minHeight = 26f;
+            le.preferredHeight = 32f;
+            le.minHeight = 30f;
 
-            var nameTmp = UIThemeConfig.CreateText(rowGo.transform, "Name", label, 15f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
-            nameTmp.enableAutoSizing = true;
-            nameTmp.fontSizeMin = 11f;
-            nameTmp.fontSizeMax = 15f;
+            var nameTmp = UIThemeConfig.CreateText(rowGo.transform, "Name", label, UITypography.Caption, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
             nameTmp.textWrappingMode = TextWrappingModes.NoWrap;
             nameTmp.rectTransform.anchorMin = new Vector2(0f, 0f);
             nameTmp.rectTransform.anchorMax = new Vector2(0.66f, 1f);
@@ -1942,8 +1885,8 @@ namespace Game.UI.Modals
             nameTmp.rectTransform.offsetMax = new Vector2(-4f, 0f);
 
             TMP_Text valTmp = isLabelVal
-                ? UIThemeConfig.CreateText(rowGo.transform, "Val", valueText, 15f, valueColor, TextAlignmentOptions.Right, true, FontStyles.Bold)
-                : UIThemeConfig.CreateDigitsText(rowGo.transform, "Val", valueText, 15f, valueColor, TextAlignmentOptions.Right);
+                ? UIThemeConfig.CreateText(rowGo.transform, "Val", valueText, UITypography.Caption, valueColor, TextAlignmentOptions.Right, true, FontStyles.Bold)
+                : UIThemeConfig.CreateDigitsText(rowGo.transform, "Val", valueText, UITypography.Caption, valueColor, TextAlignmentOptions.Right);
             valTmp.textWrappingMode = TextWrappingModes.NoWrap;
             valTmp.rectTransform.anchorMin = new Vector2(0.66f, 0f);
             valTmp.rectTransform.anchorMax = new Vector2(1f, 1f);
@@ -2062,9 +2005,9 @@ namespace Game.UI.Modals
             var hdrGo = new GameObject("WeaponTraitsHeader", typeof(RectTransform), typeof(LayoutElement));
             hdrGo.transform.SetParent(_inspStatsContentRt, false);
             var hLe = hdrGo.GetComponent<LayoutElement>();
-            hLe.preferredHeight = 22f;
-            hLe.minHeight = 20f;
-            var hdrTmp = UIThemeConfig.CreateText(hdrGo.transform, "Label", LocalizationService.T("skill_tree_weapon_traits_header"), 12f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            hLe.preferredHeight = 26f;
+            hLe.minHeight = 24f;
+            var hdrTmp = UIThemeConfig.CreateText(hdrGo.transform, "Label", LocalizationService.T("skill_tree_weapon_traits_header"), UITypography.Caption, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
             hdrTmp.textWrappingMode = TextWrappingModes.NoWrap;
             UIThemeConfig.StretchFull(hdrTmp.rectTransform, 2f, 0f, 2f, 0f);
             _statRows.Add(hdrGo);
@@ -2080,18 +2023,15 @@ namespace Game.UI.Modals
                     false,
                     true);
                 var pLe = pill.gameObject.AddComponent<LayoutElement>();
-                pLe.preferredHeight = 24f;
-                pLe.minHeight = 22f;
+                pLe.preferredHeight = 32f;
+                pLe.minHeight = 28f;
 
                 var strip = UIThemeConfig.CreateRarityStrip(pill.transform, accent, 4f, 2f);
                 strip.gameObject.name = "AccentBar";
 
-                var lbl = UIThemeConfig.CreateText(pill.transform, "Text", LocalizationService.T(locKey), 12f, accent, TextAlignmentOptions.Left, true, FontStyles.Bold);
-                lbl.textWrappingMode = TextWrappingModes.NoWrap;
-                lbl.enableAutoSizing = true;
-                lbl.fontSizeMin = 9f;
-                lbl.fontSizeMax = 12f;
-                UIThemeConfig.StretchFull(lbl.rectTransform, 12f, 1f, 8f, 1f);
+                var lbl = UIThemeConfig.CreateText(pill.transform, "Text", LocalizationService.T(locKey), UITypography.Caption, accent, TextAlignmentOptions.Left, true, FontStyles.Bold);
+                lbl.textWrappingMode = TextWrappingModes.Normal;
+                UIThemeConfig.StretchFull(lbl.rectTransform, 12f, 2f, 8f, 2f);
 
                 _statRows.Add(pill.gameObject);
             }

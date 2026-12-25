@@ -50,14 +50,14 @@ namespace Game.UI.Modals
             pRt.anchorMax = new Vector2(0.5f, 0.5f);
             pRt.sizeDelta = new Vector2(600f, 720f);
 
-            _titleText = UIThemeConfig.CreateText(pRt, "Title", LocalizationService.T("pause_title"), 36f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _titleText = UIThemeConfig.CreateText(pRt, "Title", LocalizationService.T("pause_title"), UITypography.Title, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
             _titleText.rectTransform.anchorMin = new Vector2(0f, 1f);
             _titleText.rectTransform.anchorMax = new Vector2(1f, 1f);
             _titleText.rectTransform.pivot = new Vector2(0.5f, 1f);
             _titleText.rectTransform.anchoredPosition = new Vector2(0f, -18f);
             _titleText.rectTransform.sizeDelta = new Vector2(0f, 48f);
 
-            var resume = UIThemeConfig.CreateButton(pRt, "ResumeBtn", LocalizationService.T("resume_btn"), UIThemeConfig.ActionAmber, UIThemeConfig.TextOnLight, 24f);
+            var resume = UIThemeConfig.CreateButton(pRt, "ResumeBtn", LocalizationService.T("resume_btn"), UIThemeConfig.ActionAmber, UIThemeConfig.TextOnLight, UITypography.Subtitle);
             PlaceRow(resume.button.GetComponent<RectTransform>(), -84f, 64f);
             _resumeLabel = resume.label;
             resume.button.onClick.AddListener(() =>
@@ -104,7 +104,7 @@ namespace Game.UI.Modals
             _sfxPctLabel = sRow.percentLabel;
             _sfxIcon = sRow.soundIcon;
 
-            var aim = UIThemeConfig.CreateButton(pRt, "ControlModeBtn", "", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, 20f, UIThemeConfig.BorderButton);
+            var aim = UIThemeConfig.CreateButton(pRt, "ControlModeBtn", "", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderButton);
             PlaceRow(aim.button.GetComponent<RectTransform>(), -304f, 54f);
             _aimLabel = aim.label;
             _aimBg = aim.bg;
@@ -117,7 +117,7 @@ namespace Game.UI.Modals
                 RefreshLocalization();
             });
 
-            var autoFire = UIThemeConfig.CreateButton(pRt, "TwinStickAutoFireBtn", "", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, 19f, UIThemeConfig.BorderButton);
+            var autoFire = UIThemeConfig.CreateButton(pRt, "TwinStickAutoFireBtn", "", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderButton);
             PlaceRow(autoFire.button.GetComponent<RectTransform>(), -366f, 54f);
             _autoFireBtn = autoFire.button;
             _autoFireLabel = autoFire.label;
@@ -130,7 +130,7 @@ namespace Game.UI.Modals
                 RefreshLocalization();
             });
 
-            var shake = UIThemeConfig.CreateButton(pRt, "ScreenShakeBtn", "", UIThemeConfig.TacticalLime, UIThemeConfig.TextOnLight, 20f, UIThemeConfig.TacticalLime);
+            var shake = UIThemeConfig.CreateButton(pRt, "ScreenShakeBtn", "", UIThemeConfig.TacticalLime, UIThemeConfig.TextOnLight, UITypography.Body, UIThemeConfig.TacticalLime);
             PlaceRow(shake.button.GetComponent<RectTransform>(), -432f, 58f);
             _shakeLabel = shake.label;
             _shakeBg = shake.bg;
@@ -153,7 +153,7 @@ namespace Game.UI.Modals
                 RefreshLocalization();
             });
 
-            var lang = UIThemeConfig.CreateButton(pRt, "LangBtn", "", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, 20f, UIThemeConfig.BorderButton);
+            var lang = UIThemeConfig.CreateButton(pRt, "LangBtn", "", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderButton);
             PlaceRow(lang.button.GetComponent<RectTransform>(), -502f, 58f);
             _langLabel = lang.label;
             if (UIThemeConfig.WorldIcon != null)
@@ -166,7 +166,8 @@ namespace Game.UI.Modals
             }
             lang.button.onClick.AddListener(() => LocalizationService.CycleLanguage(GameBootstrapper.Instance?.Platform));
 
-            var hangar = UIThemeConfig.CreateButton(pRt, "HangarBtn", LocalizationService.T("hangar_return_btn"), UIThemeConfig.DangerRed, Color.white, 22f);
+            var hangar = UIThemeConfig.CreateButton(pRt, "HangarBtn", LocalizationService.T("hangar_return_btn"), UIThemeConfig.DangerRed, Color.white, UITypography.Subtitle);
+            UITypography.ApplyAutoSize(hangar.label, UITypography.Subtitle, UITypography.Body);
             PlaceRow(hangar.button.GetComponent<RectTransform>(), -594f, 64f);
             _hangarLabel = hangar.label;
             hangar.button.onClick.AddListener(() => RunSessionController.Instance?.ReturnToHangar(true));

@@ -87,7 +87,8 @@ namespace Game.UI.Hud
             _levelRt.anchoredPosition = new Vector2(20f, -28f);
             _levelRt.sizeDelta = new Vector2(104f, 36f);
 
-            _levelText = UIThemeConfig.CreateText(_levelRt, "LevelBadge", "УР. 1", 19f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _levelText = UIThemeConfig.CreateText(_levelRt, "LevelBadge", "УР. 1", UITypography.Body, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_levelText, UITypography.Body, UITypography.Caption);
             UIThemeConfig.StretchFull(_levelText.rectTransform, 6f, 2f, 6f, 2f);
 
             var hpBar = UIThemeConfig.CreateBar(transform, "HpBar", UIThemeConfig.SliderTrack, UIThemeConfig.HpGreen);
@@ -99,7 +100,8 @@ namespace Game.UI.Hud
             _hpRt.sizeDelta = new Vector2(256f, 36f);
             _hpFill = hpBar.fill;
 
-            _hpText = UIThemeConfig.CreateDigitsText(hpBar.bg.transform, "HpValue", "110 / 110", 18f, Color.white);
+            _hpText = UIThemeConfig.CreateDigitsText(hpBar.bg.transform, "HpValue", "110 / 110", UITypography.Body, Color.white);
+            UITypography.ApplyAutoSize(_hpText, UITypography.Body, UITypography.Caption);
             UIThemeConfig.StretchFull(_hpText.rectTransform);
 
             // 3. Компактные воздушные капсулы 3 модулей (вертикально под полосой HP)
@@ -131,11 +133,9 @@ namespace Game.UI.Hud
                 UIThemeConfig.StretchFull(iconImg.rectTransform, 1f, 1f, 1f, 1f);
                 _slotIcons[i] = iconImg;
 
-                var lbl = UIThemeConfig.CreateText(rt, "Label", "", 16f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+                var lbl = UIThemeConfig.CreateText(rt, "Label", "", UITypography.Body, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
                 lbl.textWrappingMode = TextWrappingModes.NoWrap;
-                lbl.enableAutoSizing = true;
-                lbl.fontSizeMin = 11f;
-                lbl.fontSizeMax = 16f;
+                UITypography.ApplyAutoSize(lbl, UITypography.Body, UITypography.Caption);
                 lbl.rectTransform.anchorMin = new Vector2(0f, 0f);
                 lbl.rectTransform.anchorMax = new Vector2(1f, 1f);
                 lbl.rectTransform.offsetMin = new Vector2(46f, 3f);
@@ -152,15 +152,17 @@ namespace Game.UI.Hud
             topCenter.anchoredPosition = new Vector2(0f, -28f);
             topCenter.sizeDelta = new Vector2(356f, 70f);
 
-            _timerText = UIThemeConfig.CreateText(topCenter, "Timer", "20:00", 25f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _timerText = UIThemeConfig.CreateText(topCenter, "Timer", "20:00", UITypography.Subtitle, UIThemeConfig.TextPrimary, TextAlignmentOptions.Center, true, FontStyles.Bold);
             _timerText.textWrappingMode = TextWrappingModes.NoWrap;
+            UITypography.ApplyAutoSize(_timerText, UITypography.Subtitle, UITypography.Body);
             _timerText.rectTransform.anchorMin = new Vector2(0f, 0.48f);
             _timerText.rectTransform.anchorMax = new Vector2(1f, 1f);
             _timerText.rectTransform.offsetMin = new Vector2(12f, 0f);
             _timerText.rectTransform.offsetMax = new Vector2(-12f, -4f);
 
-            _killsScoreText = UIThemeConfig.CreateText(topCenter, "KillsScore", "0", 16f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center);
+            _killsScoreText = UIThemeConfig.CreateText(topCenter, "KillsScore", "0", UITypography.Body, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center);
             _killsScoreText.textWrappingMode = TextWrappingModes.NoWrap;
+            UITypography.ApplyAutoSize(_killsScoreText, UITypography.Body, UITypography.Caption);
             _killsScoreText.rectTransform.anchorMin = new Vector2(0f, 0f);
             _killsScoreText.rectTransform.anchorMax = new Vector2(1f, 0.48f);
             _killsScoreText.rectTransform.offsetMin = new Vector2(12f, 4f);
@@ -177,17 +179,15 @@ namespace Game.UI.Hud
             bossRt.anchoredPosition = new Vector2(0f, -106f);
             bossRt.sizeDelta = new Vector2(540f, 64f);
 
-            _bossNameText = UIThemeConfig.CreateText(bossRt, "BossName", "BOSS", 19f, UIThemeConfig.DangerRed, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _bossNameText = UIThemeConfig.CreateText(bossRt, "BossName", "BOSS", UITypography.Body, UIThemeConfig.DangerRed, TextAlignmentOptions.Left, true, FontStyles.Bold);
             _bossNameText.textWrappingMode = TextWrappingModes.NoWrap;
-            _bossNameText.enableAutoSizing = true;
-            _bossNameText.fontSizeMin = 13f;
-            _bossNameText.fontSizeMax = 19f;
+            UITypography.ApplyAutoSize(_bossNameText, UITypography.Body, UITypography.Caption);
             _bossNameText.rectTransform.anchorMin = new Vector2(0f, 0.54f);
             _bossNameText.rectTransform.anchorMax = new Vector2(0.56f, 1f);
             _bossNameText.rectTransform.offsetMin = new Vector2(14f, 0f);
             _bossNameText.rectTransform.offsetMax = new Vector2(0f, -4f);
 
-            _bossTimerText = UIThemeConfig.CreateDigitsText(bossRt, "BossTimer", "00:00", 19f, UIThemeConfig.ActionAmber, TextAlignmentOptions.Center);
+            _bossTimerText = UIThemeConfig.CreateDigitsText(bossRt, "BossTimer", "00:00", UITypography.Body, UIThemeConfig.ActionAmber, TextAlignmentOptions.Center);
             _bossTimerText.textWrappingMode = TextWrappingModes.NoWrap;
             _bossTimerText.rectTransform.anchorMin = new Vector2(0.56f, 0.54f);
             _bossTimerText.rectTransform.anchorMax = new Vector2(0.78f, 1f);
@@ -195,7 +195,7 @@ namespace Game.UI.Hud
             _bossTimerText.rectTransform.offsetMax = new Vector2(0f, -4f);
             _bossTimerText.gameObject.SetActive(false);
 
-            _bossCoresText = UIThemeConfig.CreateText(bossRt, "BossCores", "", 16f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Right, true, FontStyles.Bold);
+            _bossCoresText = UIThemeConfig.CreateText(bossRt, "BossCores", "", UITypography.Caption, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Right, true, FontStyles.Bold);
             _bossCoresText.rectTransform.anchorMin = new Vector2(0.78f, 0.54f);
             _bossCoresText.rectTransform.anchorMax = new Vector2(1f, 1f);
             _bossCoresText.rectTransform.offsetMin = Vector2.zero;
@@ -210,7 +210,8 @@ namespace Game.UI.Hud
             _bossBarRoot.SetActive(false);
 
             // 6. Кнопка Паузы справа сверху
-            var pauseTuple = UIThemeConfig.CreateButton(transform, "PauseButton", LocalizationService.T("hud_pause"), UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, 19f, UIThemeConfig.BorderButton);
+            var pauseTuple = UIThemeConfig.CreateButton(transform, "PauseButton", LocalizationService.T("hud_pause"), UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderButton);
+            UITypography.ApplyAutoSize(pauseTuple.label, UITypography.Body, UITypography.Caption);
             var pRt = pauseTuple.button.GetComponent<RectTransform>();
             _pauseRt = pRt;
             pRt.anchorMin = new Vector2(1f, 1f);
@@ -234,26 +235,20 @@ namespace Game.UI.Hud
             _challengeBadgeRt.anchorMax = new Vector2(1f, 1f);
             _challengeBadgeRt.pivot = new Vector2(1f, 1f);
             _challengeBadgeRt.anchoredPosition = new Vector2(-20f, -90f);
-            _challengeBadgeRt.sizeDelta = new Vector2(236f, 54f);
+            _challengeBadgeRt.sizeDelta = new Vector2(256f, 60f);
 
             var chStrip = UIThemeConfig.CreateRarityStrip(_challengeBadgeRt, new Color(0.68f, 0.52f, 1f, 1f), 5f, 3f);
             chStrip.gameObject.name = "ChallengeAccentStrip";
 
-            _challengeTitleText = UIThemeConfig.CreateText(_challengeBadgeRt, "ChallengeTitle", "", 15f, UIThemeConfig.ScrapGold, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _challengeTitleText = UIThemeConfig.CreateText(_challengeBadgeRt, "ChallengeTitle", "", UITypography.Caption, UIThemeConfig.ScrapGold, TextAlignmentOptions.Left, true, FontStyles.Bold);
             _challengeTitleText.textWrappingMode = TextWrappingModes.NoWrap;
-            _challengeTitleText.enableAutoSizing = true;
-            _challengeTitleText.fontSizeMin = 10f;
-            _challengeTitleText.fontSizeMax = 15f;
             _challengeTitleText.rectTransform.anchorMin = new Vector2(0f, 0.50f);
             _challengeTitleText.rectTransform.anchorMax = new Vector2(1f, 1f);
             _challengeTitleText.rectTransform.offsetMin = new Vector2(14f, 0f);
             _challengeTitleText.rectTransform.offsetMax = new Vector2(-10f, -4f);
 
-            _challengeConditionText = UIThemeConfig.CreateText(_challengeBadgeRt, "ChallengeProgress", "", 14f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _challengeConditionText = UIThemeConfig.CreateText(_challengeBadgeRt, "ChallengeProgress", "", UITypography.Caption, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
             _challengeConditionText.textWrappingMode = TextWrappingModes.NoWrap;
-            _challengeConditionText.enableAutoSizing = true;
-            _challengeConditionText.fontSizeMin = 10f;
-            _challengeConditionText.fontSizeMax = 14f;
             _challengeConditionText.rectTransform.anchorMin = new Vector2(0f, 0f);
             _challengeConditionText.rectTransform.anchorMax = new Vector2(1f, 0.52f);
             _challengeConditionText.rectTransform.offsetMin = new Vector2(14f, 4f);
@@ -261,7 +256,7 @@ namespace Game.UI.Hud
             _challengeBadgeRoot.SetActive(false);
 
             // 7. Крупная кнопка мифического навыка справа снизу (поднята выше зоны нижнего стики-баннера)
-            var mythTuple = UIThemeConfig.CreateButton(transform, "MythicActiveButton", LocalizationService.T("mythic_ready"), UIThemeConfig.DangerRed, Color.white, 20f);
+            var mythTuple = UIThemeConfig.CreateButton(transform, "MythicActiveButton", LocalizationService.T("mythic_ready"), UIThemeConfig.DangerRed, Color.white, UITypography.Body);
             _mythicBtnRoot = mythTuple.button.gameObject;
             _mythicBtn = mythTuple.button;
             _mythicFill = mythTuple.bg;
@@ -360,7 +355,7 @@ namespace Game.UI.Hud
             if (_challengeBadgeRt != null)
             {
                 _challengeBadgeRt.anchoredPosition = new Vector2(isPortrait ? -16f : -20f, isPortrait ? -170f : -90f);
-                _challengeBadgeRt.sizeDelta = new Vector2(isPortrait ? 188f : 236f, isPortrait ? 46f : 54f);
+                _challengeBadgeRt.sizeDelta = new Vector2(isPortrait ? 216f : 256f, isPortrait ? 56f : 60f);
             }
 
             if (_mythicRt != null)

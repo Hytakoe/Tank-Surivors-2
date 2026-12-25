@@ -317,11 +317,9 @@ namespace Game.UI.Hangar
             bRt.anchoredPosition = new Vector2(0f, -10f);
             bRt.sizeDelta = new Vector2(0f, 80f);
 
-            _titleText = UIThemeConfig.CreateText(bRt, "GameTitle", LocalizationService.T("game_title"), 30f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _titleText = UIThemeConfig.CreateText(bRt, "GameTitle", LocalizationService.T("game_title"), UITypography.Title, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
             _titleText.textWrappingMode = TextWrappingModes.NoWrap;
-            _titleText.enableAutoSizing = true;
-            _titleText.fontSizeMin = 18f;
-            _titleText.fontSizeMax = 30f;
+            UITypography.ApplyAutoSize(_titleText, UITypography.Title, UITypography.Body);
             _titleText.rectTransform.anchorMin = new Vector2(0f, 0f);
             _titleText.rectTransform.anchorMax = new Vector2(0.24f, 1f);
             _titleText.rectTransform.offsetMin = new Vector2(20f, 6f);
@@ -343,10 +341,8 @@ namespace Game.UI.Hangar
             // Светлая тёплая капсула баланса техно-лома
             var scrapBox = UIThemeConfig.CreatePanel(rightRow, "ScrapBox", UIThemeConfig.ScrapBadgeBg, UIThemeConfig.ActionAmber, false, true);
             scrapBox.gameObject.AddComponent<LayoutElement>().preferredWidth = 178f;
-            _scrapText = UIThemeConfig.CreateText(scrapBox.transform, "ScrapVal", "0", 17f, UIThemeConfig.ScrapGold, TextAlignmentOptions.Center, true, FontStyles.Bold);
-            _scrapText.enableAutoSizing = true;
-            _scrapText.fontSizeMin = 12f;
-            _scrapText.fontSizeMax = 18f;
+            _scrapText = UIThemeConfig.CreateText(scrapBox.transform, "ScrapVal", "0", UITypography.Body, UIThemeConfig.ScrapGold, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_scrapText, UITypography.Body, UITypography.Caption);
             _scrapText.textWrappingMode = TextWrappingModes.NoWrap;
             UIThemeConfig.StretchFull(_scrapText.rectTransform, 8f, 4f, 8f, 4f);
 
@@ -354,22 +350,18 @@ namespace Game.UI.Hangar
             var shardsBox = UIThemeConfig.CreatePanel(rightRow, "ShardsBox", new Color(0.14f, 0.11f, 0.24f, 0.95f), new Color(0.56f, 0.42f, 1f, 1f), false, true);
             _shardsBox = shardsBox.gameObject;
             shardsBox.gameObject.AddComponent<LayoutElement>().preferredWidth = 148f;
-            _shardsText = UIThemeConfig.CreateText(shardsBox.transform, "ShardsVal", "0", 17f, new Color(0.80f, 0.72f, 1f, 1f), TextAlignmentOptions.Center, true, FontStyles.Bold);
-            _shardsText.enableAutoSizing = true;
-            _shardsText.fontSizeMin = 12f;
-            _shardsText.fontSizeMax = 18f;
+            _shardsText = UIThemeConfig.CreateText(shardsBox.transform, "ShardsVal", "0", UITypography.Body, new Color(0.80f, 0.72f, 1f, 1f), TextAlignmentOptions.Center, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_shardsText, UITypography.Body, UITypography.Caption);
             _shardsText.textWrappingMode = TextWrappingModes.NoWrap;
             UIThemeConfig.StretchFull(_shardsText.rectTransform, 8f, 4f, 8f, 4f);
 
             // Кнопка ежедневных наград с индикатором доступной награды
-            var dailyBtn = UIThemeConfig.CreateButton(rightRow, "DailyRewardsBtn", "", UIThemeConfig.TacticalCyan, Color.white, 15f, UIThemeConfig.ScrapGold);
+            var dailyBtn = UIThemeConfig.CreateButton(rightRow, "DailyRewardsBtn", "", UIThemeConfig.TacticalCyan, Color.white, UITypography.Body, UIThemeConfig.ScrapGold);
             dailyBtn.button.gameObject.AddComponent<LayoutElement>().preferredWidth = 152f;
             _dailyRewardsBtn = dailyBtn.button;
             _dailyRewardsBtnBg = dailyBtn.bg;
             _dailyRewardsBtnLabel = dailyBtn.label;
-            _dailyRewardsBtnLabel.enableAutoSizing = true;
-            _dailyRewardsBtnLabel.fontSizeMin = 11f;
-            _dailyRewardsBtnLabel.fontSizeMax = 15f;
+            UITypography.ApplyAutoSize(_dailyRewardsBtnLabel, UITypography.Body, UITypography.Caption);
             _dailyRewardsBtnLabel.textWrappingMode = TextWrappingModes.NoWrap;
             var badgeGo = new GameObject("DailyBadgeDot", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
             badgeGo.transform.SetParent(dailyBtn.button.transform, false);
@@ -392,12 +384,10 @@ namespace Game.UI.Hangar
             _dailyRewardsBtn.onClick.AddListener(OpenDailyRewardsModal);
 
             // Бесплатный ящик снабжения за видеорекламу (п. 4.5.1)
-            var freeBtn = UIThemeConfig.CreateButton(rightRow, "FreeSupplyAdBtn", "", UIThemeConfig.HpGreen, Color.white, 15f);
+            var freeBtn = UIThemeConfig.CreateButton(rightRow, "FreeSupplyAdBtn", "", UIThemeConfig.HpGreen, Color.white, UITypography.Body);
             freeBtn.button.gameObject.AddComponent<LayoutElement>().preferredWidth = 216f;
             _freeSupplyBtnLabel = freeBtn.label;
-            _freeSupplyBtnLabel.enableAutoSizing = true;
-            _freeSupplyBtnLabel.fontSizeMin = 11f;
-            _freeSupplyBtnLabel.fontSizeMax = 15f;
+            UITypography.ApplyAutoSize(_freeSupplyBtnLabel, UITypography.Body, UITypography.Caption);
             freeBtn.button.onClick.AddListener(() =>
             {
                 GameBootstrapper.Instance?.Audio?.PlayUiClick();
@@ -409,13 +399,11 @@ namespace Game.UI.Hangar
             });
 
             // Вход с Яндекс ID (только для гостя)
-            var authBtn = UIThemeConfig.CreateButton(rightRow, "AuthBtn", "", UIThemeConfig.TacticalCyan, Color.white, 14f);
+            var authBtn = UIThemeConfig.CreateButton(rightRow, "AuthBtn", "", UIThemeConfig.TacticalCyan, Color.white, UITypography.Body);
             authBtn.button.gameObject.AddComponent<LayoutElement>().preferredWidth = 156f;
             _authTopBtn = authBtn.button;
             _authTopBtnLabel = authBtn.label;
-            _authTopBtnLabel.enableAutoSizing = true;
-            _authTopBtnLabel.fontSizeMin = 11f;
-            _authTopBtnLabel.fontSizeMax = 14f;
+            UITypography.ApplyAutoSize(_authTopBtnLabel, UITypography.Body, UITypography.Caption);
             _authTopBtn.onClick.AddListener(() =>
             {
                 GameBootstrapper.Instance?.Audio?.PlayUiClick();
@@ -423,12 +411,10 @@ namespace Game.UI.Hangar
             });
 
             // Универсальная кнопка языка с глобусом + самоназванием (п. 6.9)
-            var langBtn = UIThemeConfig.CreateButton(rightRow, "LangBtn", "", UIThemeConfig.SurfaceCard, UIThemeConfig.TextPrimary, 16f, UIThemeConfig.BorderSubtle);
+            var langBtn = UIThemeConfig.CreateButton(rightRow, "LangBtn", "", UIThemeConfig.SurfaceCard, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
             langBtn.button.gameObject.AddComponent<LayoutElement>().preferredWidth = 142f;
             _langTopLabel = langBtn.label;
-            _langTopLabel.enableAutoSizing = true;
-            _langTopLabel.fontSizeMin = 12f;
-            _langTopLabel.fontSizeMax = 16f;
+            UITypography.ApplyAutoSize(_langTopLabel, UITypography.Body, UITypography.Caption);
             if (UIThemeConfig.WorldIcon != null)
             {
                 var icon = UIThemeConfig.CreateIconImage(langBtn.button.transform, "Globe", UIThemeConfig.WorldIcon, UIThemeConfig.TacticalCyan, new Vector2(24f, 24f));
@@ -445,7 +431,7 @@ namespace Game.UI.Hangar
             });
 
             // Кнопка настроек с векторной иконкой шестерёнки (п. 6.9)
-            var setBtn = UIThemeConfig.CreateButton(rightRow, "SettingsBtn", string.Empty, UIThemeConfig.SurfaceCard, UIThemeConfig.TacticalCyan, 22f, UIThemeConfig.BorderSubtle);
+            var setBtn = UIThemeConfig.CreateButton(rightRow, "SettingsBtn", string.Empty, UIThemeConfig.SurfaceCard, UIThemeConfig.TacticalCyan, UITypography.Subtitle, UIThemeConfig.BorderSubtle);
             setBtn.button.gameObject.AddComponent<LayoutElement>().preferredWidth = 58f;
             if (UIThemeConfig.SettingsIcon != null)
             {
@@ -484,14 +470,12 @@ namespace Game.UI.Hangar
             for (int i = 0; i < 5; i++)
             {
                 int tabIdx = i;
-                var tab = UIThemeConfig.CreateButton(tabsRow, "Tab_" + i, LocalizationService.T(_tabKeys[i]), UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, 17f);
+                var tab = UIThemeConfig.CreateButton(tabsRow, "Tab_" + i, LocalizationService.T(_tabKeys[i]), UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body);
                 _tabButtons[i] = tab.button;
                 _tabBgs[i] = tab.bg;
                 _tabLabels[i] = tab.label;
                 _tabLabels[i].textWrappingMode = TextWrappingModes.NoWrap;
-                _tabLabels[i].enableAutoSizing = true;
-                _tabLabels[i].fontSizeMin = 11f;
-                _tabLabels[i].fontSizeMax = 17f;
+                UITypography.ApplyAutoSize(_tabLabels[i], UITypography.Body, UITypography.Caption);
                 tab.button.onClick.AddListener(() =>
                 {
                     GameBootstrapper.Instance?.Audio?.PlayUiClick();
@@ -560,7 +544,7 @@ namespace Game.UI.Hangar
             // Нижняя панель кнопок:
             // Верхний ряд (y=84..144): ДРОНЫ, ТЕХНОЛОГИИ, ИСПЫТАНИЯ, ДОСТИЖЕНИЯ (по 25% ширины)
             // Нижний ряд (y=14..76): полноразмерная героическая кнопка В БОЙ!
-            var dronesBtn = UIThemeConfig.CreateButton(_dockPanel, "DronesBtn", LocalizationService.T("drones_btn"), new Color(0.24f, 0.20f, 0.62f, 1f), Color.white, 15f, new Color(0.56f, 0.42f, 1f, 1f));
+            var dronesBtn = UIThemeConfig.CreateButton(_dockPanel, "DronesBtn", LocalizationService.T("drones_btn"), new Color(0.24f, 0.20f, 0.62f, 1f), Color.white, UITypography.Body, new Color(0.56f, 0.42f, 1f, 1f));
             var drRt = dronesBtn.button.GetComponent<RectTransform>();
             drRt.anchorMin = new Vector2(0f, 0f);
             drRt.anchorMax = new Vector2(0.25f, 0f);
@@ -570,9 +554,8 @@ namespace Game.UI.Hangar
             _dronesBtn = dronesBtn.button;
             _dronesBtnBg = dronesBtn.bg;
             _dronesBtnLabel = dronesBtn.label;
-            _dronesBtnLabel.enableAutoSizing = true;
-            _dronesBtnLabel.fontSizeMin = 9f;
-            _dronesBtnLabel.fontSizeMax = 16f;
+            UITypography.ApplyAutoSize(_dronesBtnLabel, UITypography.Body, UITypography.Caption);
+            UIThemeConfig.StretchFull(_dronesBtnLabel.rectTransform, 6f, 6f, 6f, 4f);
 
             var drBadgeGo = new GameObject("DronesBadgeDot", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
             drBadgeGo.transform.SetParent(dronesBtn.button.transform, false);
@@ -594,7 +577,7 @@ namespace Game.UI.Hangar
             _dronesBadgeDot.SetActive(false);
             _dronesBtn.onClick.AddListener(OpenDronesModal);
 
-            var skillTreeBtn = UIThemeConfig.CreateButton(_dockPanel, "SkillTreeBtn", LocalizationService.T("skill_tree_btn"), new Color(0.08f, 0.44f, 0.48f, 1f), Color.white, 15f, UIThemeConfig.TacticalCyan);
+            var skillTreeBtn = UIThemeConfig.CreateButton(_dockPanel, "SkillTreeBtn", LocalizationService.T("skill_tree_btn"), new Color(0.08f, 0.44f, 0.48f, 1f), Color.white, UITypography.Body, UIThemeConfig.TacticalCyan);
             var stRt = skillTreeBtn.button.GetComponent<RectTransform>();
             stRt.anchorMin = new Vector2(0.25f, 0f);
             stRt.anchorMax = new Vector2(0.50f, 0f);
@@ -604,9 +587,8 @@ namespace Game.UI.Hangar
             _skillTreeBtn = skillTreeBtn.button;
             _skillTreeBtnBg = skillTreeBtn.bg;
             _skillTreeBtnLabel = skillTreeBtn.label;
-            _skillTreeBtnLabel.enableAutoSizing = true;
-            _skillTreeBtnLabel.fontSizeMin = 9f;
-            _skillTreeBtnLabel.fontSizeMax = 16f;
+            UITypography.ApplyAutoSize(_skillTreeBtnLabel, UITypography.Body, UITypography.Caption);
+            UIThemeConfig.StretchFull(_skillTreeBtnLabel.rectTransform, 6f, 6f, 6f, 4f);
 
             var stBadgeGo = new GameObject("SkillTreeBadgeDot", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
             stBadgeGo.transform.SetParent(skillTreeBtn.button.transform, false);
@@ -628,7 +610,7 @@ namespace Game.UI.Hangar
             _skillTreeBadgeDot.SetActive(false);
             _skillTreeBtn.onClick.AddListener(OpenSkillTreeModal);
 
-            var challenges = UIThemeConfig.CreateButton(_dockPanel, "ChallengesBtn", LocalizationService.T("challenges_btn"), new Color(0.45f, 0.25f, 0.85f, 1f), Color.white, 15f, new Color(0.68f, 0.52f, 1f, 1f));
+            var challenges = UIThemeConfig.CreateButton(_dockPanel, "ChallengesBtn", LocalizationService.T("challenges_btn"), new Color(0.45f, 0.25f, 0.85f, 1f), Color.white, UITypography.Body, new Color(0.68f, 0.52f, 1f, 1f));
             var chRt = challenges.button.GetComponent<RectTransform>();
             chRt.anchorMin = new Vector2(0.50f, 0f);
             chRt.anchorMax = new Vector2(0.75f, 0f);
@@ -638,16 +620,15 @@ namespace Game.UI.Hangar
             _challengesBtn = challenges.button;
             _challengesBtnBg = challenges.bg;
             _challengesBtnLabel = challenges.label;
-            _challengesBtnLabel.enableAutoSizing = true;
-            _challengesBtnLabel.fontSizeMin = 9f;
-            _challengesBtnLabel.fontSizeMax = 16f;
+            UITypography.ApplyAutoSize(_challengesBtnLabel, UITypography.Body, UITypography.Caption);
+            UIThemeConfig.StretchFull(_challengesBtnLabel.rectTransform, 6f, 6f, 6f, 4f);
 
             var chBadgeGo = CreateCounterBadge(challenges.button.transform, "ChallengesBadgeDot", out _challengesBadgeCountText);
             _challengesBadgeDot = chBadgeGo;
             _challengesBadgeDot.SetActive(false);
             _challengesBtn.onClick.AddListener(OpenChallengesModal);
 
-            var ach = UIThemeConfig.CreateButton(_dockPanel, "AchievementsBtn", LocalizationService.T("achievements_btn"), new Color(0.11f, 0.42f, 0.56f, 1f), Color.white, 15f, UIThemeConfig.ScrapGold);
+            var ach = UIThemeConfig.CreateButton(_dockPanel, "AchievementsBtn", LocalizationService.T("achievements_btn"), new Color(0.11f, 0.42f, 0.56f, 1f), Color.white, UITypography.Body, UIThemeConfig.ScrapGold);
             var achRt = ach.button.GetComponent<RectTransform>();
             achRt.anchorMin = new Vector2(0.75f, 0f);
             achRt.anchorMax = new Vector2(1f, 0f);
@@ -657,16 +638,15 @@ namespace Game.UI.Hangar
             _achievementsBtn = ach.button;
             _achievementsBtnBg = ach.bg;
             _achievementsBtnLabel = ach.label;
-            _achievementsBtnLabel.enableAutoSizing = true;
-            _achievementsBtnLabel.fontSizeMin = 9f;
-            _achievementsBtnLabel.fontSizeMax = 16f;
+            UITypography.ApplyAutoSize(_achievementsBtnLabel, UITypography.Body, UITypography.Caption);
+            UIThemeConfig.StretchFull(_achievementsBtnLabel.rectTransform, 6f, 6f, 6f, 4f);
 
             var achBadgeGo = CreateCounterBadge(ach.button.transform, "AchievementsBadgeDot", out _achievementsBadgeCountText);
             _achievementsBadgeDot = achBadgeGo;
             _achievementsBadgeDot.SetActive(false);
             _achievementsBtn.onClick.AddListener(OpenAchievementsModal);
 
-            var deploy = UIThemeConfig.CreateButton(_dockPanel, "DeployBtn", LocalizationService.T("deploy_btn"), UIThemeConfig.ActionAmber, Color.white, 26f);
+            var deploy = UIThemeConfig.CreateButton(_dockPanel, "DeployBtn", LocalizationService.T("deploy_btn"), UIThemeConfig.ActionAmber, Color.white, UITypography.Subtitle);
             var dRt = deploy.button.GetComponent<RectTransform>();
             dRt.anchorMin = new Vector2(0f, 0f);
             dRt.anchorMax = new Vector2(1f, 0f);
@@ -675,9 +655,7 @@ namespace Game.UI.Hangar
             dRt.offsetMax = new Vector2(-14f, 76f);
             _deployBtn = deploy.button;
             _deployBtnLabel = deploy.label;
-            _deployBtnLabel.enableAutoSizing = true;
-            _deployBtnLabel.fontSizeMin = 16f;
-            _deployBtnLabel.fontSizeMax = 28f;
+            UITypography.ApplyAutoSize(_deployBtnLabel, UITypography.Subtitle, UITypography.Body);
             _deployBtn.onClick.AddListener(() =>
             {
                 GameBootstrapper.Instance?.Audio?.PlayUiClick();
@@ -704,7 +682,7 @@ namespace Game.UI.Hangar
             rt.pivot = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = new Vector2(-8f, -8f);
             rt.sizeDelta = new Vector2(26f, 26f);
-            countText = UIThemeConfig.CreateDigitsText(go.transform, "Count", "1", 15f, Color.white, TextAlignmentOptions.Center);
+            countText = UIThemeConfig.CreateDigitsText(go.transform, "Count", "1", UITypography.Caption, Color.white, TextAlignmentOptions.Center);
             UIThemeConfig.StretchFull(countText.rectTransform);
             return go;
         }
@@ -722,7 +700,7 @@ namespace Game.UI.Hangar
             rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.sizeDelta = new Vector2(640f, 796f);
 
-            _settingsTitle = UIThemeConfig.CreateText(rt, "Title", "", 34f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _settingsTitle = UIThemeConfig.CreateText(rt, "Title", "", UITypography.Title, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
             _settingsTitle.rectTransform.anchorMin = new Vector2(0f, 1f);
             _settingsTitle.rectTransform.anchorMax = new Vector2(1f, 1f);
             _settingsTitle.rectTransform.pivot = new Vector2(0.5f, 1f);
@@ -768,7 +746,7 @@ namespace Game.UI.Hangar
             _sfxIcon = sRow.soundIcon;
 
             // Переключатель режима управления (Автоприцел / Твин-стик)
-            var aim = UIThemeConfig.CreateButton(rt, "AimBtn", "", UIThemeConfig.SurfaceCard, UIThemeConfig.TextPrimary, 20f, UIThemeConfig.BorderSubtle);
+            var aim = UIThemeConfig.CreateButton(rt, "AimBtn", "", UIThemeConfig.SurfaceCard, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
             PlaceModalRow(aim.button.GetComponent<RectTransform>(), -222f, 54f);
             _settingsAimLabel = aim.label;
             _settingsAimBg = aim.bg;
@@ -782,7 +760,7 @@ namespace Game.UI.Hangar
             });
 
             // Опция автострельбы для ПК-твин-стика
-            var autoFire = UIThemeConfig.CreateButton(rt, "TwinStickAutoFireBtn", "", UIThemeConfig.SurfaceCard, UIThemeConfig.TextPrimary, 19f, UIThemeConfig.BorderSubtle);
+            var autoFire = UIThemeConfig.CreateButton(rt, "TwinStickAutoFireBtn", "", UIThemeConfig.SurfaceCard, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
             PlaceModalRow(autoFire.button.GetComponent<RectTransform>(), -286f, 54f);
             _settingsAutoFireBtn = autoFire.button;
             _settingsAutoFireLabel = autoFire.label;
@@ -809,7 +787,7 @@ namespace Game.UI.Hangar
             for (int i = 0; i < langs.Length; i++)
             {
                 GameLanguage l = langs[i];
-                var lb = UIThemeConfig.CreateButton(langRow, "Lang_" + l, LocalizationService.GetNativeName(l), UIThemeConfig.SurfaceElevated, UIThemeConfig.TacticalCyan, 19f, UIThemeConfig.BorderSubtle);
+                var lb = UIThemeConfig.CreateButton(langRow, "Lang_" + l, LocalizationService.GetNativeName(l), UIThemeConfig.SurfaceElevated, UIThemeConfig.TacticalCyan, UITypography.Body, UIThemeConfig.BorderSubtle);
                 lb.button.onClick.AddListener(() =>
                 {
                     LocalizationService.SetLanguage(l, GameBootstrapper.Instance?.Platform);
@@ -818,7 +796,7 @@ namespace Game.UI.Hangar
             }
 
             // Блок ввода секретных кодов для разблокировки скинов
-            _secretCodeTitleLabel = UIThemeConfig.CreateText(rt, "SecretCodeTitle", "", 17f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _secretCodeTitleLabel = UIThemeConfig.CreateText(rt, "SecretCodeTitle", "", UITypography.Body, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
             PlaceModalRow(_secretCodeTitleLabel.rectTransform, -420f, 24f);
 
             var codeRow = UIThemeConfig.CreateRect(rt, "SecretCodeRow");
@@ -835,11 +813,11 @@ namespace Game.UI.Hangar
             UIThemeConfig.StretchFull(textArea, 14f, 6f, 14f, 6f);
             textArea.gameObject.AddComponent<RectMask2D>();
 
-            _secretCodePlaceholder = UIThemeConfig.CreateText(textArea, "Placeholder", "", 18f, UIThemeConfig.TextSecondary, TextAlignmentOptions.MidlineLeft, false);
+            _secretCodePlaceholder = UIThemeConfig.CreateText(textArea, "Placeholder", "", UITypography.Body, UIThemeConfig.TextSecondary, TextAlignmentOptions.MidlineLeft, false);
             UIThemeConfig.StretchFull(_secretCodePlaceholder.rectTransform);
             _secretCodePlaceholder.fontStyle = FontStyles.Italic;
 
-            var inputText = UIThemeConfig.CreateText(textArea, "Text", "", 19f, UIThemeConfig.TextPrimary, TextAlignmentOptions.MidlineLeft, false);
+            var inputText = UIThemeConfig.CreateText(textArea, "Text", "", UITypography.Body, UIThemeConfig.TextPrimary, TextAlignmentOptions.MidlineLeft, false);
             UIThemeConfig.StretchFull(inputText.rectTransform);
 
             _secretCodeInput = inputPanel.gameObject.AddComponent<TMP_InputField>();
@@ -851,7 +829,7 @@ namespace Game.UI.Hangar
             _secretCodeInput.targetGraphic = inputPanel;
             _secretCodeInput.onSubmit.AddListener(_ => OnSubmitSecretCode());
 
-            var applyBtn = UIThemeConfig.CreateButton(codeRow, "ApplySecretCodeBtn", "", UIThemeConfig.TacticalCyan, Color.white, 17f);
+            var applyBtn = UIThemeConfig.CreateButton(codeRow, "ApplySecretCodeBtn", "", UIThemeConfig.TacticalCyan, Color.white, UITypography.Body);
             var abRt = applyBtn.button.GetComponent<RectTransform>();
             abRt.anchorMin = new Vector2(0.68f, 0f);
             abRt.anchorMax = new Vector2(1f, 1f);
@@ -860,24 +838,24 @@ namespace Game.UI.Hangar
             _secretCodeApplyLabel = applyBtn.label;
             applyBtn.button.onClick.AddListener(OnSubmitSecretCode);
 
-            _secretCodeStatusLabel = UIThemeConfig.CreateText(rt, "SecretCodeStatus", "", 15f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center, false);
+            _secretCodeStatusLabel = UIThemeConfig.CreateText(rt, "SecretCodeStatus", "", UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center, false);
             PlaceModalRow(_secretCodeStatusLabel.rectTransform, -504f, 26f);
 
             // Блок авторизации Яндекс ID с пояснением преимуществ (п. 1.2.1)
-            _settingsAuthHint = UIThemeConfig.CreateText(rt, "AuthHint", "", 16f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center);
+            _settingsAuthHint = UIThemeConfig.CreateText(rt, "AuthHint", "", UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center);
             PlaceModalRow(_settingsAuthHint.rectTransform, -534f, 60f);
 
-            var auth = UIThemeConfig.CreateButton(rt, "SettingsAuthBtn", "", UIThemeConfig.TacticalCyan, Color.white, 20f);
+            var auth = UIThemeConfig.CreateButton(rt, "SettingsAuthBtn", "", UIThemeConfig.TacticalCyan, Color.white, UITypography.Body);
             PlaceModalRow(auth.button.GetComponent<RectTransform>(), -600f, 58f);
             _settingsAuthBtn = auth.button;
             _settingsAuthBtnLabel = auth.label;
             _settingsAuthBtn.onClick.AddListener(() => GameBootstrapper.Instance?.Platform?.OpenAuthDialog());
 
             // Почта поддержки разработчика обычным текстом (пп. 6.1, 8.4.4)
-            _settingsSupportLabel = UIThemeConfig.CreateText(rt, "SupportEmail", "", 17f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center);
+            _settingsSupportLabel = UIThemeConfig.CreateText(rt, "SupportEmail", "", UITypography.Body, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center);
             PlaceModalRow(_settingsSupportLabel.rectTransform, -668f, 36f);
 
-            var close = UIThemeConfig.CreateButton(rt, "CloseBtn", LocalizationService.T("close_btn"), UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, 21f, UIThemeConfig.BorderSubtle);
+            var close = UIThemeConfig.CreateButton(rt, "CloseBtn", LocalizationService.T("close_btn"), UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
             var cRt = close.button.GetComponent<RectTransform>();
             cRt.anchorMin = new Vector2(0.5f, 0f);
             cRt.anchorMax = new Vector2(0.5f, 0f);
@@ -943,7 +921,7 @@ namespace Game.UI.Hangar
             rightCol.offsetMin = new Vector2(162f, 10f);
             rightCol.offsetMax = new Vector2(-14f, -10f);
 
-            _customColorTitleLabel = UIThemeConfig.CreateText(rightCol, "Title", "", 18f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _customColorTitleLabel = UIThemeConfig.CreateText(rightCol, "Title", "", UITypography.Body, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
             _customColorTitleLabel.rectTransform.anchorMin = new Vector2(0f, 0.72f);
             _customColorTitleLabel.rectTransform.anchorMax = new Vector2(0.58f, 1f);
             _customColorTitleLabel.rectTransform.offsetMin = Vector2.zero;
@@ -956,13 +934,13 @@ namespace Game.UI.Hangar
             swRt.offsetMin = new Vector2(0f, 2f);
             swRt.offsetMax = new Vector2(0f, -2f);
 
-            _customColorHexLabel = UIThemeConfig.CreateDigitsText(rightCol, "HexCode", "#00D8FF", 15f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Right);
+            _customColorHexLabel = UIThemeConfig.CreateDigitsText(rightCol, "HexCode", "#00D8FF", UITypography.Caption, UIThemeConfig.TextPrimary, TextAlignmentOptions.Right);
             _customColorHexLabel.rectTransform.anchorMin = new Vector2(0.76f, 0.72f);
             _customColorHexLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
             _customColorHexLabel.rectTransform.offsetMin = Vector2.zero;
             _customColorHexLabel.rectTransform.offsetMax = Vector2.zero;
 
-            _customColorValLabel = UIThemeConfig.CreateText(rightCol, "ValLabel", "", 15f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, false);
+            _customColorValLabel = UIThemeConfig.CreateText(rightCol, "ValLabel", "", UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, false);
             _customColorValLabel.rectTransform.anchorMin = new Vector2(0f, 0.46f);
             _customColorValLabel.rectTransform.anchorMax = new Vector2(1f, 0.68f);
             _customColorValLabel.rectTransform.offsetMin = Vector2.zero;
@@ -970,12 +948,9 @@ namespace Game.UI.Hangar
 
             BuildBrightnessSlider(rightCol);
 
-            _customColorHintLabel = UIThemeConfig.CreateText(rightCol, "PreviewHint", "", 13f, UIThemeConfig.ActionAmber, TextAlignmentOptions.Left, false);
-            _customColorHintLabel.enableAutoSizing = true;
-            _customColorHintLabel.fontSizeMin = 11f;
-            _customColorHintLabel.fontSizeMax = 13f;
+            _customColorHintLabel = UIThemeConfig.CreateText(rightCol, "PreviewHint", "", UITypography.Caption, UIThemeConfig.ActionAmber, TextAlignmentOptions.Left, false);
             _customColorHintLabel.rectTransform.anchorMin = new Vector2(0f, 0f);
-            _customColorHintLabel.rectTransform.anchorMax = new Vector2(1f, 0.16f);
+            _customColorHintLabel.rectTransform.anchorMax = new Vector2(1f, 0.20f);
             _customColorHintLabel.rectTransform.offsetMin = Vector2.zero;
             _customColorHintLabel.rectTransform.offsetMax = Vector2.zero;
 
@@ -1726,11 +1701,9 @@ namespace Game.UI.Hangar
                     string titleStr = lvl.levelTitle.Get();
                     if (completed) titleStr += $"  <color=#1C9E4D>[{LocalizationService.T("level_completed")}]</color>";
 
-                    var t = UIThemeConfig.CreateText(card.transform, "LvlTitle", titleStr, 22f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+                    var t = UIThemeConfig.CreateText(card.transform, "LvlTitle", titleStr, UITypography.Subtitle, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
                     t.textWrappingMode = TextWrappingModes.NoWrap;
-                    t.enableAutoSizing = true;
-                    t.fontSizeMin = 16f;
-                    t.fontSizeMax = 24f;
+                    UITypography.ApplyAutoSize(t, UITypography.Subtitle, UITypography.Body);
                     t.rectTransform.anchorMin = new Vector2(0f, 0.12f);
                     t.rectTransform.anchorMax = new Vector2(0.71f, 0.88f);
                     t.rectTransform.offsetMin = new Vector2(16f, 0f);
@@ -1742,20 +1715,16 @@ namespace Game.UI.Hangar
                         ? run.FeatureUnlocks.GetLockReasonLocalized(GameFeatureId.EndlessMode)
                         : LocalizationService.T("complete_previous_level");
 
-                    var lockTitle = UIThemeConfig.CreateText(card.transform, "LockedTitle", LocalizationService.T("locked_title"), 22f, UIThemeConfig.DangerRed, TextAlignmentOptions.Left, true, FontStyles.Bold);
+                    var lockTitle = UIThemeConfig.CreateText(card.transform, "LockedTitle", LocalizationService.T("locked_title"), UITypography.Subtitle, UIThemeConfig.DangerRed, TextAlignmentOptions.Left, true, FontStyles.Bold);
                     lockTitle.textWrappingMode = TextWrappingModes.NoWrap;
-                    lockTitle.enableAutoSizing = true;
-                    lockTitle.fontSizeMin = 16f;
-                    lockTitle.fontSizeMax = 24f;
+                    UITypography.ApplyAutoSize(lockTitle, UITypography.Subtitle, UITypography.Body);
                     lockTitle.rectTransform.anchorMin = new Vector2(0f, 0.52f);
                     lockTitle.rectTransform.anchorMax = new Vector2(0.71f, 0.92f);
                     lockTitle.rectTransform.offsetMin = new Vector2(16f, 0f);
                     lockTitle.rectTransform.offsetMax = Vector2.zero;
 
-                    var lockHint = UIThemeConfig.CreateText(card.transform, "LockedHint", lockReason, 18f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Normal);
-                    lockHint.enableAutoSizing = true;
-                    lockHint.fontSizeMin = 14f;
-                    lockHint.fontSizeMax = 19f;
+                    var lockHint = UIThemeConfig.CreateText(card.transform, "LockedHint", lockReason, UITypography.Body, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Normal);
+                    UITypography.ApplyAutoSize(lockHint, UITypography.Body, UITypography.Caption);
                     lockHint.rectTransform.anchorMin = new Vector2(0f, 0.08f);
                     lockHint.rectTransform.anchorMax = new Vector2(0.71f, 0.50f);
                     lockHint.rectTransform.offsetMin = new Vector2(16f, 0f);
@@ -1766,7 +1735,8 @@ namespace Game.UI.Hangar
                 Color btnTxtCol = Color.white;
                 string btnTxt = LocalizationService.T(selected ? "selected_short" : "select_short");
 
-                var selBtn = UIThemeConfig.CreateButton(card.transform, "SelectBtn", btnTxt, btnBg, btnTxtCol, 16f);
+                var selBtn = UIThemeConfig.CreateButton(card.transform, "SelectBtn", btnTxt, btnBg, btnTxtCol, UITypography.Body);
+                UITypography.ApplyAutoSize(selBtn.label, UITypography.Body, UITypography.Caption);
                 PlaceRowActionButton(selBtn.button.GetComponent<RectTransform>());
 
                 if (!unlocked)
@@ -1818,20 +1788,23 @@ namespace Game.UI.Hangar
                 bool canBuy = !isMax && run.HangarUpgrades.ScrapBalance >= cost;
 
                 var card = CreateRowCard(104f, canBuy ? UIThemeConfig.HpGreen : UIThemeConfig.BorderSubtle);
-                var t = UIThemeConfig.CreateText(card.transform, "Title", $"{m.title.Get()}  <color=#207EE6>[{lvl}/{m.maxLevel}]</color>", 20f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+                var t = UIThemeConfig.CreateText(card.transform, "Title", $"{m.title.Get()}  <color=#207EE6>[{lvl}/{m.maxLevel}]</color>", UITypography.Subtitle, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+                UITypography.ApplyAutoSize(t, UITypography.Subtitle, UITypography.Body);
                 t.rectTransform.anchorMin = new Vector2(0f, 0.52f);
                 t.rectTransform.anchorMax = new Vector2(0.71f, 0.94f);
                 t.rectTransform.offsetMin = new Vector2(16f, 0f);
                 t.rectTransform.offsetMax = Vector2.zero;
 
-                var d = UIThemeConfig.CreateText(card.transform, "Desc", m.description.Get(), 16f, UIThemeConfig.TextSecondary);
+                var d = UIThemeConfig.CreateText(card.transform, "Desc", m.description.Get(), UITypography.Body, UIThemeConfig.TextSecondary);
+                UITypography.ApplyAutoSize(d, UITypography.Body, UITypography.Caption);
                 d.rectTransform.anchorMin = new Vector2(0f, 0.08f);
                 d.rectTransform.anchorMax = new Vector2(0.71f, 0.52f);
                 d.rectTransform.offsetMin = new Vector2(16f, 0f);
                 d.rectTransform.offsetMax = Vector2.zero;
 
                 string btnText = isMax ? LocalizationService.T("max_level") : $"{LocalizationService.T("upgrade_btn")}\n{cost}";
-                var btn = UIThemeConfig.CreateButton(card.transform, "UpBtn", btnText, canBuy ? UIThemeConfig.HpGreen : UIThemeConfig.SurfaceElevated, canBuy ? Color.white : UIThemeConfig.TextDisabled, 16f);
+                var btn = UIThemeConfig.CreateButton(card.transform, "UpBtn", btnText, canBuy ? UIThemeConfig.HpGreen : UIThemeConfig.SurfaceElevated, canBuy ? Color.white : UIThemeConfig.TextDisabled, UITypography.Body);
+                UITypography.ApplyAutoSize(btn.label, UITypography.Body, UITypography.Caption);
                 PlaceRowActionButton(btn.button.GetComponent<RectTransform>());
                 btn.button.interactable = canBuy;
                 btn.button.onClick.AddListener(() =>
@@ -1913,16 +1886,15 @@ namespace Game.UI.Hangar
                     titleText += $"  <color=#FFD24A>[{LocalizationService.T("shop_premium_badge")}]</color>";
                 }
 
-                var t = UIThemeConfig.CreateText(card.transform, "Title", titleText, 20f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
-                t.enableAutoSizing = true;
-                t.fontSizeMin = 13f;
-                t.fontSizeMax = 20f;
+                var t = UIThemeConfig.CreateText(card.transform, "Title", titleText, UITypography.Subtitle, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+                UITypography.ApplyAutoSize(t, UITypography.Subtitle, UITypography.Body);
                 t.rectTransform.anchorMin = new Vector2(0f, 0.52f);
                 t.rectTransform.anchorMax = new Vector2(0.71f, 0.94f);
                 t.rectTransform.offsetMin = new Vector2(86f, 0f);
                 t.rectTransform.offsetMax = Vector2.zero;
 
-                var d = UIThemeConfig.CreateText(card.transform, "Desc", sk.description.Get(), 15f, UIThemeConfig.TextSecondary);
+                var d = UIThemeConfig.CreateText(card.transform, "Desc", sk.description.Get(), UITypography.Body, UIThemeConfig.TextSecondary);
+                UITypography.ApplyAutoSize(d, UITypography.Body, UITypography.Caption);
                 d.rectTransform.anchorMin = new Vector2(0f, 0.08f);
                 d.rectTransform.anchorMax = new Vector2(0.71f, 0.52f);
                 d.rectTransform.offsetMin = new Vector2(86f, 0f);
@@ -2000,10 +1972,8 @@ namespace Game.UI.Hangar
                     btnFg = UIThemeConfig.TextDisabled;
                 }
 
-                var btn = UIThemeConfig.CreateButton(card.transform, "SkinAction", caption, btnBg, btnFg, isDailyReward ? 13f : 16f, btnOutline);
-                btn.label.enableAutoSizing = true;
-                btn.label.fontSizeMin = 10f;
-                btn.label.fontSizeMax = isDailyReward ? 14f : 17f;
+                var btn = UIThemeConfig.CreateButton(card.transform, "SkinAction", caption, btnBg, btnFg, isDailyReward ? UITypography.Caption : UITypography.Body, btnOutline);
+                if (!isDailyReward) UITypography.ApplyAutoSize(btn.label, UITypography.Body, UITypography.Caption);
                 PlaceRowActionButton(btn.button.GetComponent<RectTransform>());
                 btn.button.interactable = btnInteractable;
 
@@ -2062,16 +2032,15 @@ namespace Game.UI.Hangar
             if (shop == null || !shop.IsShopAvailable || shop.VisibleItems.Count == 0)
             {
                 var empty = CreateRowCard(104f, UIThemeConfig.BorderSubtle);
-                var msg = UIThemeConfig.CreateText(empty.transform, "Empty", LocalizationService.T("shop_unavailable"), 18f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left);
-                msg.enableAutoSizing = true;
-                msg.fontSizeMin = 12f;
-                msg.fontSizeMax = 18f;
+                var msg = UIThemeConfig.CreateText(empty.transform, "Empty", LocalizationService.T("shop_unavailable"), UITypography.Body, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left);
+                UITypography.ApplyAutoSize(msg, UITypography.Body, UITypography.Caption);
                 msg.rectTransform.anchorMin = new Vector2(0f, 0f);
                 msg.rectTransform.anchorMax = new Vector2(0.71f, 1f);
                 msg.rectTransform.offsetMin = new Vector2(16f, 8f);
                 msg.rectTransform.offsetMax = new Vector2(-6f, -8f);
 
-                var retryBtn = UIThemeConfig.CreateButton(empty.transform, "RetryShopBtn", LocalizationService.T("shop_retry_btn"), UIThemeConfig.TacticalCyan, Color.white, 16f);
+                var retryBtn = UIThemeConfig.CreateButton(empty.transform, "RetryShopBtn", LocalizationService.T("shop_retry_btn"), UIThemeConfig.TacticalCyan, Color.white, UITypography.Body);
+                UITypography.ApplyAutoSize(retryBtn.label, UITypography.Body, UITypography.Caption);
                 PlaceRowActionButton(retryBtn.button.GetComponent<RectTransform>());
                 retryBtn.button.interactable = shop != null && !shop.IsPurchaseInProgress;
                 retryBtn.button.onClick.AddListener(() =>
@@ -2085,7 +2054,7 @@ namespace Game.UI.Hangar
             if (shop.IsPurchaseInProgress)
             {
                 var waitCard = CreateRowCard(54f, UIThemeConfig.TacticalCyan);
-                var waitTxt = UIThemeConfig.CreateText(waitCard.transform, "WaitStatus", LocalizationService.T("shop_waiting_payment"), 16f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
+                var waitTxt = UIThemeConfig.CreateText(waitCard.transform, "WaitStatus", LocalizationService.T("shop_waiting_payment"), UITypography.Body, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
                 UIThemeConfig.StretchFull(waitTxt.rectTransform, 14f, 4f, 14f, 4f);
             }
 
@@ -2093,7 +2062,7 @@ namespace Game.UI.Hangar
             if (shop.HasEditorFallbackItems)
             {
                 var hintCard = CreateRowCard(42f, UIThemeConfig.BorderSubtle);
-                var hintTxt = UIThemeConfig.CreateText(hintCard.transform, "EditorHint", LocalizationService.T("shop_editor_mock_hint"), 14f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center);
+                var hintTxt = UIThemeConfig.CreateText(hintCard.transform, "EditorHint", LocalizationService.T("shop_editor_mock_hint"), UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center);
                 UIThemeConfig.StretchFull(hintTxt.rectTransform, 12f, 2f, 12f, 2f);
             }
 #endif
@@ -2133,10 +2102,7 @@ namespace Game.UI.Hangar
                 if (!dronesUnlocked && !skillTreeUnlocked)
                 {
                     var lockHintCard = CreateRowCard(isMobile ? 58f : 48f, UIThemeConfig.BorderSubtle);
-                    var lockHintTxt = UIThemeConfig.CreateText(lockHintCard.transform, "ShardUnlockHint", LocalizationService.T("shop_shards_locked_hint"), isMobile ? 15f : 14f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center);
-                    lockHintTxt.enableAutoSizing = true;
-                    lockHintTxt.fontSizeMin = 11f;
-                    lockHintTxt.fontSizeMax = isMobile ? 15f : 14f;
+                    var lockHintTxt = UIThemeConfig.CreateText(lockHintCard.transform, "ShardUnlockHint", LocalizationService.T("shop_shards_locked_hint"), UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center);
                     UIThemeConfig.StretchFull(lockHintTxt.rectTransform, 14f, 4f, 14f, 4f);
                 }
 
@@ -2153,10 +2119,8 @@ namespace Game.UI.Hangar
         {
             var header = CreateRowCard(isMobile ? 46f : 40f, accent);
             header.color = new Color(accent.r * 0.18f, accent.g * 0.18f, accent.b * 0.22f, 0.92f);
-            var hTxt = UIThemeConfig.CreateText(header.transform, "SectionHeader", label, isMobile ? 17f : 16f, accent, TextAlignmentOptions.Left, true, FontStyles.Bold);
-            hTxt.enableAutoSizing = true;
-            hTxt.fontSizeMin = 12f;
-            hTxt.fontSizeMax = isMobile ? 17f : 16f;
+            var hTxt = UIThemeConfig.CreateText(header.transform, "SectionHeader", label, UITypography.Body, accent, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(hTxt, UITypography.Body, UITypography.Caption);
             UIThemeConfig.StretchFull(hTxt.rectTransform, 16f, 2f, 16f, 2f);
         }
 
@@ -2267,19 +2231,15 @@ namespace Game.UI.Hangar
                 textLeft = 86f;
             }
 
-            var t = UIThemeConfig.CreateText(card.transform, "Title", title, isMobile ? 21f : 20f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
-            t.enableAutoSizing = true;
-            t.fontSizeMin = 13f;
-            t.fontSizeMax = isMobile ? 21f : 20f;
+            var t = UIThemeConfig.CreateText(card.transform, "Title", title, UITypography.Subtitle, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(t, UITypography.Subtitle, UITypography.Body);
             t.rectTransform.anchorMin = new Vector2(0f, 0.52f);
             t.rectTransform.anchorMax = new Vector2(0.70f, 0.94f);
             t.rectTransform.offsetMin = new Vector2(textLeft, 0f);
             t.rectTransform.offsetMax = Vector2.zero;
 
-            var d = UIThemeConfig.CreateText(card.transform, "Desc", desc, isMobile ? 16f : 15f, UIThemeConfig.TextSecondary);
-            d.enableAutoSizing = true;
-            d.fontSizeMin = 11f;
-            d.fontSizeMax = isMobile ? 16f : 15f;
+            var d = UIThemeConfig.CreateText(card.transform, "Desc", desc, UITypography.Body, UIThemeConfig.TextSecondary);
+            UITypography.ApplyAutoSize(d, UITypography.Body, UITypography.Caption);
             d.rectTransform.anchorMin = new Vector2(0f, 0.08f);
             d.rectTransform.anchorMax = new Vector2(0.70f, 0.52f);
             d.rectTransform.offsetMin = new Vector2(textLeft, 0f);
@@ -2336,10 +2296,8 @@ namespace Game.UI.Hangar
                 showYanIcon = item.CurrencySprite != null;
             }
 
-            var btn = UIThemeConfig.CreateButton(card.transform, "BuyBtn", btnLabel, btnBg, btnFg, isMobile ? 18f : 17f, btnOutline);
-            btn.label.enableAutoSizing = true;
-            btn.label.fontSizeMin = 10f;
-            btn.label.fontSizeMax = isMobile ? 19f : 18f;
+            var btn = UIThemeConfig.CreateButton(card.transform, "BuyBtn", btnLabel, btnBg, btnFg, UITypography.Body, btnOutline);
+            UITypography.ApplyAutoSize(btn.label, UITypography.Body, UITypography.Caption);
             PlaceRowActionButton(btn.button.GetComponent<RectTransform>());
             btn.button.interactable = btnInteractable;
 
@@ -2382,10 +2340,8 @@ namespace Game.UI.Hangar
             _lbStatusCardBorder = loadingCard.GetComponent<BeveledBorder>();
             ApplyLeaderboardCardFrameVisual(loadingCard, _lbStatusCardBorder, localFrameId, skins, UIThemeConfig.TacticalCyan, false);
 
-            var status = UIThemeConfig.CreateText(loadingCard.transform, "Status", LocalizationService.T("lb_loading"), 18f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
-            status.enableAutoSizing = true;
-            status.fontSizeMin = 12f;
-            status.fontSizeMax = 19f;
+            var status = UIThemeConfig.CreateText(loadingCard.transform, "Status", LocalizationService.T("lb_loading"), UITypography.Body, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(status, UITypography.Body, UITypography.Caption);
             status.rectTransform.anchorMin = new Vector2(0f, 0f);
             status.rectTransform.anchorMax = new Vector2(0.64f, 1f);
             status.rectTransform.offsetMin = new Vector2(16f, 6f);
@@ -2405,19 +2361,13 @@ namespace Game.UI.Hangar
             if (!isAuth)
             {
                 var guestCard = CreateRowCard(72f, UIThemeConfig.ActionAmber);
-                var guestHint = UIThemeConfig.CreateText(guestCard.transform, "GuestHint", LocalizationService.T("lb_guest_hint"), 15f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left);
-                guestHint.enableAutoSizing = true;
-                guestHint.fontSizeMin = 11f;
-                guestHint.fontSizeMax = 15f;
+                var guestHint = UIThemeConfig.CreateText(guestCard.transform, "GuestHint", LocalizationService.T("lb_guest_hint"), UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left);
                 guestHint.rectTransform.anchorMin = new Vector2(0f, 0f);
                 guestHint.rectTransform.anchorMax = new Vector2(0.71f, 1f);
                 guestHint.rectTransform.offsetMin = new Vector2(16f, 6f);
                 guestHint.rectTransform.offsetMax = new Vector2(-6f, -6f);
 
-                var signBtn = UIThemeConfig.CreateButton(guestCard.transform, "LbAuthBtn", LocalizationService.T("login_btn"), UIThemeConfig.TacticalCyan, Color.white, 14f);
-                signBtn.label.enableAutoSizing = true;
-                signBtn.label.fontSizeMin = 10f;
-                signBtn.label.fontSizeMax = 14f;
+                var signBtn = UIThemeConfig.CreateButton(guestCard.transform, "LbAuthBtn", LocalizationService.T("login_btn"), UIThemeConfig.TacticalCyan, Color.white, UITypography.Caption);
                 PlaceRowActionButton(signBtn.button.GetComponent<RectTransform>());
                 signBtn.button.onClick.AddListener(() =>
                 {
@@ -2432,14 +2382,11 @@ namespace Game.UI.Hangar
             // Компактная подсказка по клику на строку
             var hintCard = UIThemeConfig.CreateRect(_contentParent, "LbInspectHint");
             var hintLe = hintCard.gameObject.AddComponent<LayoutElement>();
-            hintLe.preferredHeight = 24f;
-            hintLe.minHeight = 24f;
+            hintLe.preferredHeight = 28f;
+            hintLe.minHeight = 28f;
             _spawnedRows.Add(hintCard.gameObject);
-            var hintTxt = UIThemeConfig.CreateText(hintCard, "Text", LocalizationService.T("lb_tap_to_inspect"), 13f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, false);
+            var hintTxt = UIThemeConfig.CreateText(hintCard, "Text", LocalizationService.T("lb_tap_to_inspect"), UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, false);
             hintTxt.textWrappingMode = TextWrappingModes.NoWrap;
-            hintTxt.enableAutoSizing = true;
-            hintTxt.fontSizeMin = 10f;
-            hintTxt.fontSizeMax = 13f;
             UIThemeConfig.StretchFull(hintTxt.rectTransform, 6f, 0f, 6f, 0f);
 
             GameBootstrapper.Instance?.Platform?.FetchLeaderboard(Game.Platform.LeaderboardExtraDataHelper.MainLeaderboardName, snap =>
@@ -2483,7 +2430,7 @@ namespace Game.UI.Hangar
                         ? UIThemeConfig.ActionAmber
                         : (entry.IsCurrentPlayer ? UIThemeConfig.TacticalCyan : UIThemeConfig.BorderSubtle);
 
-                    var row = CreateRowCard(64f, baseOutline);
+                    var row = CreateRowCard(72f, baseOutline);
                     row.raycastTarget = true;
                     var rowBorder = row.GetComponent<BeveledBorder>();
 
@@ -2495,17 +2442,15 @@ namespace Game.UI.Hangar
                     bool isSelected = i == _selectedLbRowIndex;
                     ApplyLeaderboardCardFrameVisual(row, rowBorder, shownFrameId, skins, baseOutline, isSelected);
 
-                    var nameT = UIThemeConfig.CreateText(row.transform, "Name", $"#{entry.Rank}   {entry.PlayerName}", 18f, entry.IsCurrentPlayer ? UIThemeConfig.TacticalCyan : UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+                    var nameT = UIThemeConfig.CreateText(row.transform, "Name", $"#{entry.Rank}   {entry.PlayerName}", UITypography.Body, entry.IsCurrentPlayer ? UIThemeConfig.TacticalCyan : UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
                     nameT.textWrappingMode = TextWrappingModes.NoWrap;
-                    nameT.enableAutoSizing = true;
-                    nameT.fontSizeMin = 12f;
-                    nameT.fontSizeMax = 18f;
+                    UITypography.ApplyAutoSize(nameT, UITypography.Body, UITypography.Caption);
                     nameT.rectTransform.anchorMin = new Vector2(0f, 0.44f);
                     nameT.rectTransform.anchorMax = new Vector2(0.70f, 0.96f);
                     nameT.rectTransform.offsetMin = new Vector2(16f, 0f);
                     nameT.rectTransform.offsetMax = new Vector2(-4f, 0f);
 
-                    var titleTag = CreateLeaderboardTitleTag(row.transform, shownTitleId, 160f, 22f);
+                    var titleTag = CreateLeaderboardTitleTag(row.transform, shownTitleId, 176f, 26f);
                     var ttRt = titleTag.PillObj.GetComponent<RectTransform>();
                     ttRt.anchorMin = new Vector2(0f, 0.06f);
                     ttRt.anchorMax = new Vector2(0.48f, 0.44f);
@@ -2522,12 +2467,12 @@ namespace Game.UI.Hangar
                         bRt.anchorMax = new Vector2(0.70f, 0.5f);
                         bRt.pivot = new Vector2(1f, 0.5f);
                         bRt.anchoredPosition = new Vector2(-4f, -10f);
-                        bRt.sizeDelta = new Vector2(38f, 20f);
-                        var bLbl = UIThemeConfig.CreateDigitsText(bRt, "Txt", LocalizationService.T("lb_v2_badge"), 10f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center);
+                        bRt.sizeDelta = new Vector2(48f, 24f);
+                        var bLbl = UIThemeConfig.CreateDigitsText(bRt, "Txt", LocalizationService.T("lb_v2_badge"), UITypography.Caption, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center);
                         UIThemeConfig.StretchFull(bLbl.rectTransform);
                     }
 
-                    var scoreT = UIThemeConfig.CreateDigitsText(row.transform, "Score", entry.Score.ToString(), 20f, UIThemeConfig.ScrapGold, TextAlignmentOptions.Right);
+                    var scoreT = UIThemeConfig.CreateDigitsText(row.transform, "Score", entry.Score.ToString(), UITypography.Body, UIThemeConfig.ScrapGold, TextAlignmentOptions.Right);
                     scoreT.rectTransform.anchorMin = new Vector2(0.71f, 0f);
                     scoreT.rectTransform.anchorMax = new Vector2(1f, 1f);
                     scoreT.rectTransform.offsetMin = Vector2.zero;
@@ -2577,9 +2522,9 @@ namespace Game.UI.Hangar
 
         private void BuildLeaderboardFrameSelectorCard(Game.Cosmetics.SkinLoadoutService skins)
         {
-            var card = CreateRowCard(96f, UIThemeConfig.BorderSubtle);
+            var card = CreateRowCard(104f, UIThemeConfig.BorderSubtle);
 
-            var title = UIThemeConfig.CreateText(card.transform, "FrameSelectorTitle", LocalizationService.T("lb_frame_label"), 14f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            var title = UIThemeConfig.CreateText(card.transform, "FrameSelectorTitle", LocalizationService.T("lb_frame_label"), UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, true, FontStyles.Bold);
             title.textWrappingMode = TextWrappingModes.NoWrap;
             title.rectTransform.anchorMin = new Vector2(0f, 0.62f);
             title.rectTransform.anchorMax = new Vector2(1f, 0.96f);
@@ -2703,12 +2648,9 @@ namespace Game.UI.Hangar
                 textLeft = 30f;
             }
 
-            var lbl = UIThemeConfig.CreateText(pill.transform, "Label", caption, 13f, isLocked ? UIThemeConfig.TextDisabled : (isSelected ? Color.white : UIThemeConfig.TextPrimary), TextAlignmentOptions.Center, true, FontStyles.Bold);
+            var lbl = UIThemeConfig.CreateText(pill.transform, "Label", caption, UITypography.Caption, isLocked ? UIThemeConfig.TextDisabled : (isSelected ? Color.white : UIThemeConfig.TextPrimary), TextAlignmentOptions.Center, true, FontStyles.Bold);
             lbl.textWrappingMode = TextWrappingModes.Normal;
             lbl.maxVisibleLines = 2;
-            lbl.enableAutoSizing = true;
-            lbl.fontSizeMin = 9.5f;
-            lbl.fontSizeMax = 13f;
             lbl.rectTransform.anchorMin = new Vector2(0f, 0f);
             lbl.rectTransform.anchorMax = new Vector2(1f, 1f);
             lbl.rectTransform.offsetMin = new Vector2(textLeft, 3f);
@@ -2818,11 +2760,8 @@ namespace Game.UI.Hangar
         {
             var pill = UIThemeConfig.CreatePanel(parent, "TitleTag", UIThemeConfig.SurfaceElevated, UIThemeConfig.BorderSubtle, false, true);
             pill.rectTransform.sizeDelta = new Vector2(width, height);
-            var lbl = UIThemeConfig.CreateText(pill.transform, "Label", string.Empty, 12f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            var lbl = UIThemeConfig.CreateText(pill.transform, "Label", string.Empty, UITypography.Caption, UIThemeConfig.TextPrimary, TextAlignmentOptions.Center, true, FontStyles.Bold);
             lbl.textWrappingMode = TextWrappingModes.NoWrap;
-            lbl.enableAutoSizing = true;
-            lbl.fontSizeMin = 9f;
-            lbl.fontSizeMax = 13f;
             UIThemeConfig.StretchFull(lbl.rectTransform, 6f, 1f, 6f, 1f);
             var r = new LocalLbTitleTagRef
             {

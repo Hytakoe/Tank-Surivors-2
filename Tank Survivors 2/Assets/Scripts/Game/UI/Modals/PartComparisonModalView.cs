@@ -54,7 +54,7 @@ namespace Game.UI.Modals
             fRt.offsetMin = Vector2.zero;
             fRt.offsetMax = Vector2.zero;
 
-            _titleText = UIThemeConfig.CreateText(frame.transform, "Title", LocalizationService.T("part_found_title"), 34f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _titleText = UIThemeConfig.CreateText(frame.transform, "Title", LocalizationService.T("part_found_title"), UITypography.Title, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
             _titleText.rectTransform.anchorMin = new Vector2(0f, 1f);
             _titleText.rectTransform.anchorMax = new Vector2(1f, 1f);
             _titleText.rectTransform.pivot = new Vector2(0.5f, 1f);
@@ -81,10 +81,8 @@ namespace Game.UI.Modals
             _newIconImg.preserveAspect = true;
             UIThemeConfig.StretchFull(_newIconImg.rectTransform, 6f, 6f, 6f, 6f);
 
-            _newHeaderText = UIThemeConfig.CreateText(newCard.transform, "NewTitle", "", 22f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
-            _newHeaderText.enableAutoSizing = true;
-            _newHeaderText.fontSizeMin = 14f;
-            _newHeaderText.fontSizeMax = 24f;
+            _newHeaderText = UIThemeConfig.CreateText(newCard.transform, "NewTitle", "", UITypography.Subtitle, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_newHeaderText, UITypography.Subtitle, UITypography.Caption);
             _newHeaderText.rectTransform.anchorMin = new Vector2(0.38f, 0.08f);
             _newHeaderText.rectTransform.anchorMax = new Vector2(0.97f, 0.92f);
             _newHeaderText.rectTransform.offsetMin = Vector2.zero;
@@ -105,7 +103,7 @@ namespace Game.UI.Modals
             starSp.rectTransform.pivot = new Vector2(0f, 0.5f);
             starSp.rectTransform.anchoredPosition = new Vector2(8f, 0f);
 
-            _newMythicBadgeText = UIThemeConfig.CreateText(mythPill.transform, "Label", "МИФ", 15f, Color.white, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _newMythicBadgeText = UIThemeConfig.CreateText(mythPill.transform, "Label", "МИФ", UITypography.Caption, Color.white, TextAlignmentOptions.Center, true, FontStyles.Bold);
             UIThemeConfig.StretchFull(_newMythicBadgeText.rectTransform, 26f, 2f, 6f, 2f);
 
             // Правая карточка (Текущая деталь)
@@ -127,10 +125,8 @@ namespace Game.UI.Modals
             _curIconImg.preserveAspect = true;
             UIThemeConfig.StretchFull(_curIconImg.rectTransform, 6f, 6f, 6f, 6f);
 
-            _curHeaderText = UIThemeConfig.CreateText(curCard.transform, "CurTitle", "", 22f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, true, FontStyles.Bold);
-            _curHeaderText.enableAutoSizing = true;
-            _curHeaderText.fontSizeMin = 14f;
-            _curHeaderText.fontSizeMax = 24f;
+            _curHeaderText = UIThemeConfig.CreateText(curCard.transform, "CurTitle", "", UITypography.Subtitle, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_curHeaderText, UITypography.Subtitle, UITypography.Caption);
             _curHeaderText.rectTransform.anchorMin = new Vector2(0.38f, 0.08f);
             _curHeaderText.rectTransform.anchorMax = new Vector2(0.97f, 0.92f);
             _curHeaderText.rectTransform.offsetMin = Vector2.zero;
@@ -194,14 +190,13 @@ namespace Game.UI.Modals
             fStar.rectTransform.pivot = new Vector2(0f, 0.5f);
             fStar.rectTransform.anchoredPosition = new Vector2(16f, 0f);
 
-            _mythicFooterText = UIThemeConfig.CreateText(mythFooter.transform, "MythicText", "", 17f, UIThemeConfig.DangerRed, TextAlignmentOptions.Left, true, FontStyles.Bold);
-            _mythicFooterText.enableAutoSizing = true;
-            _mythicFooterText.fontSizeMin = 13f;
-            _mythicFooterText.fontSizeMax = 18f;
+            _mythicFooterText = UIThemeConfig.CreateText(mythFooter.transform, "MythicText", "", UITypography.Body, UIThemeConfig.DangerRed, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_mythicFooterText, UITypography.Body, UITypography.Caption);
             UIThemeConfig.StretchFull(_mythicFooterText.rectTransform, 48f, 4f, 16f, 4f);
 
             // Кнопки Установить / Разобрать
-            var eqBtn = UIThemeConfig.CreateButton(frame.transform, "EquipBtn", LocalizationService.T("equip_btn"), UIThemeConfig.HpGreen, Color.white, 23f);
+            var eqBtn = UIThemeConfig.CreateButton(frame.transform, "EquipBtn", LocalizationService.T("equip_btn"), UIThemeConfig.HpGreen, Color.white, UITypography.Subtitle);
+            UITypography.ApplyAutoSize(eqBtn.label, UITypography.Subtitle, UITypography.Body);
             var eqRt = eqBtn.button.GetComponent<RectTransform>();
             eqRt.anchorMin = new Vector2(0.04f, 0.03f);
             eqRt.anchorMax = new Vector2(0.48f, 0.14f);
@@ -214,7 +209,8 @@ namespace Game.UI.Modals
                 RunSessionController.Instance?.EquipPendingPart();
             });
 
-            var scBtn = UIThemeConfig.CreateButton(frame.transform, "ScrapBtn", LocalizationService.T("scrap_btn"), UIThemeConfig.ActionAmber, Color.white, 20f);
+            var scBtn = UIThemeConfig.CreateButton(frame.transform, "ScrapBtn", LocalizationService.T("scrap_btn"), UIThemeConfig.ActionAmber, Color.white, UITypography.Body);
+            UITypography.ApplyAutoSize(scBtn.label, UITypography.Body, UITypography.Caption);
             var scRt = scBtn.button.GetComponent<RectTransform>();
             scRt.anchorMin = new Vector2(0.52f, 0.03f);
             scRt.anchorMax = new Vector2(0.96f, 0.14f);
@@ -393,8 +389,8 @@ namespace Game.UI.Modals
 
                 Color newValColor = better ? UIThemeConfig.HpGreen : (worse ? UIThemeConfig.DangerRed : UIThemeConfig.TextPrimary);
                 var newValTmp = newIsLabel
-                    ? UIThemeConfig.CreateText(rRt, "NewVal", newValText, 19f, newValColor, TextAlignmentOptions.Right, true, FontStyles.Bold)
-                    : UIThemeConfig.CreateDigitsText(rRt, "NewVal", newValText, 20f, newValColor, TextAlignmentOptions.Right);
+                    ? UIThemeConfig.CreateText(rRt, "NewVal", newValText, UITypography.Body, newValColor, TextAlignmentOptions.Right, true, FontStyles.Bold)
+                    : UIThemeConfig.CreateDigitsText(rRt, "NewVal", newValText, UITypography.Body, newValColor, TextAlignmentOptions.Right);
                 newValTmp.textWrappingMode = TextWrappingModes.NoWrap;
                 newValTmp.rectTransform.anchorMin = new Vector2(0f, 0f);
                 newValTmp.rectTransform.anchorMax = new Vector2(0.28f, 1f);
@@ -410,15 +406,16 @@ namespace Game.UI.Modals
                     arrowImg.rectTransform.anchoredPosition = Vector2.zero;
                 }
 
-                var nameTmp = UIThemeConfig.CreateText(rRt, "StatName", StatModifier.GetStatDisplayName(t), 20f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Center, true, FontStyles.Bold);
+                var nameTmp = UIThemeConfig.CreateText(rRt, "StatName", StatModifier.GetStatDisplayName(t), UITypography.Body, UIThemeConfig.TextPrimary, TextAlignmentOptions.Center, true, FontStyles.Bold);
+                UITypography.ApplyAutoSize(nameTmp, UITypography.Body, UITypography.Caption);
                 nameTmp.rectTransform.anchorMin = new Vector2(0.33f, 0f);
                 nameTmp.rectTransform.anchorMax = new Vector2(0.69f, 1f);
                 nameTmp.rectTransform.offsetMin = Vector2.zero;
                 nameTmp.rectTransform.offsetMax = Vector2.zero;
 
                 var curValTmp = curIsLabel
-                    ? UIThemeConfig.CreateText(rRt, "CurVal", curValText, 18f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, true, FontStyles.Bold)
-                    : UIThemeConfig.CreateDigitsText(rRt, "CurVal", curValText, 19f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left);
+                    ? UIThemeConfig.CreateText(rRt, "CurVal", curValText, UITypography.Body, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, true, FontStyles.Bold)
+                    : UIThemeConfig.CreateDigitsText(rRt, "CurVal", curValText, UITypography.Body, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left);
                 curValTmp.textWrappingMode = TextWrappingModes.NoWrap;
                 curValTmp.rectTransform.anchorMin = new Vector2(0.71f, 0f);
                 curValTmp.rectTransform.anchorMax = new Vector2(1f, 1f);

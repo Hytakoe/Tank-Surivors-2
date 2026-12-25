@@ -138,7 +138,7 @@ namespace Game.UI.Hangar
             _panelRt = _panelBg.rectTransform;
 
             // Шапка панели
-            _headerTitle = UIThemeConfig.CreateText(_panelRt, "HeaderTitle", LocalizationService.T("lb_build_title"), 15f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _headerTitle = UIThemeConfig.CreateText(_panelRt, "HeaderTitle", LocalizationService.T("lb_build_title"), UITypography.Caption, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
             _headerTitle.textWrappingMode = TextWrappingModes.NoWrap;
             _headerTitle.rectTransform.anchorMin = new Vector2(0.04f, 1f);
             _headerTitle.rectTransform.anchorMax = new Vector2(0.65f, 1f);
@@ -146,7 +146,7 @@ namespace Game.UI.Hangar
             _headerTitle.rectTransform.anchoredPosition = new Vector2(0f, -12f);
             _headerTitle.rectTransform.sizeDelta = new Vector2(0f, 22f);
 
-            var closeTuple = UIThemeConfig.CreateButton(_panelRt, "ClosePreviewBtn", "X", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, 17f, UIThemeConfig.BorderSubtle);
+            var closeTuple = UIThemeConfig.CreateButton(_panelRt, "ClosePreviewBtn", "X", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
             _closeBtn = closeTuple.button;
             var clRt = _closeBtn.GetComponent<RectTransform>();
             clRt.anchorMin = new Vector2(1f, 1f);
@@ -160,18 +160,16 @@ namespace Game.UI.Hangar
                 Hide();
             });
 
-            _playerNameText = UIThemeConfig.CreateText(_panelRt, "PlayerName", string.Empty, 23f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _playerNameText = UIThemeConfig.CreateText(_panelRt, "PlayerName", string.Empty, UITypography.Subtitle, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
             _playerNameText.textWrappingMode = TextWrappingModes.NoWrap;
-            _playerNameText.enableAutoSizing = true;
-            _playerNameText.fontSizeMin = 14f;
-            _playerNameText.fontSizeMax = 23f;
+            UITypography.ApplyAutoSize(_playerNameText, UITypography.Subtitle, UITypography.Body);
             _playerNameText.rectTransform.anchorMin = new Vector2(0.04f, 1f);
             _playerNameText.rectTransform.anchorMax = new Vector2(0.68f, 1f);
             _playerNameText.rectTransform.pivot = new Vector2(0f, 1f);
             _playerNameText.rectTransform.anchoredPosition = new Vector2(0f, -34f);
             _playerNameText.rectTransform.sizeDelta = new Vector2(0f, 32f);
 
-            _scoreText = UIThemeConfig.CreateDigitsText(_panelRt, "PlayerScore", "0", 22f, UIThemeConfig.ScrapGold, TextAlignmentOptions.Right);
+            _scoreText = UIThemeConfig.CreateDigitsText(_panelRt, "PlayerScore", "0", UITypography.Subtitle, UIThemeConfig.ScrapGold, TextAlignmentOptions.Right);
             _scoreText.rectTransform.anchorMin = new Vector2(0.66f, 1f);
             _scoreText.rectTransform.anchorMax = new Vector2(0.96f, 1f);
             _scoreText.rectTransform.pivot = new Vector2(1f, 1f);
@@ -185,16 +183,13 @@ namespace Game.UI.Hangar
             _titlePillBorder = titlePill.GetComponent<BeveledBorder>();
             var tpRt = titlePill.rectTransform;
             tpRt.anchorMin = new Vector2(0.04f, 1f);
-            tpRt.anchorMax = new Vector2(0.56f, 1f);
+            tpRt.anchorMax = new Vector2(0.62f, 1f);
             tpRt.pivot = new Vector2(0f, 1f);
             tpRt.anchoredPosition = new Vector2(0f, -68f);
-            tpRt.sizeDelta = new Vector2(0f, 24f);
+            tpRt.sizeDelta = new Vector2(0f, 28f);
 
-            _titlePillLabel = UIThemeConfig.CreateText(tpRt, "Label", string.Empty, 12f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _titlePillLabel = UIThemeConfig.CreateText(tpRt, "Label", string.Empty, UITypography.Caption, UIThemeConfig.TextPrimary, TextAlignmentOptions.Center, true, FontStyles.Bold);
             _titlePillLabel.textWrappingMode = TextWrappingModes.NoWrap;
-            _titlePillLabel.enableAutoSizing = true;
-            _titlePillLabel.fontSizeMin = 9f;
-            _titlePillLabel.fontSizeMax = 12f;
             UIThemeConfig.StretchFull(_titlePillLabel.rectTransform, 6f, 1f, 6f, 1f);
             _titlePillObj.SetActive(false);
 
@@ -204,7 +199,7 @@ namespace Game.UI.Hangar
             vfRt.anchorMin = new Vector2(0.04f, 0.44f);
             vfRt.anchorMax = new Vector2(0.96f, 1f);
             vfRt.offsetMin = Vector2.zero;
-            vfRt.offsetMax = new Vector2(0f, -98f);
+            vfRt.offsetMax = new Vector2(0f, -102f);
 
             var rawGo = new GameObject("PreviewRawImage", typeof(RectTransform), typeof(RawImage), typeof(LeaderboardPreviewDragSurface));
             rawGo.transform.SetParent(vfRt, false);
@@ -224,22 +219,17 @@ namespace Game.UI.Hangar
             hRt.anchorMax = new Vector2(0.5f, 0f);
             hRt.pivot = new Vector2(0.5f, 0f);
             hRt.anchoredPosition = new Vector2(0f, 8f);
-            hRt.sizeDelta = new Vector2(220f, 24f);
-            _dragHintLabel = UIThemeConfig.CreateText(hRt, "Label", LocalizationService.T("lb_drag_hint"), 11f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center, false);
+            hRt.sizeDelta = new Vector2(264f, 28f);
+            _dragHintLabel = UIThemeConfig.CreateText(hRt, "Label", LocalizationService.T("lb_drag_hint"), UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center, false);
             _dragHintLabel.textWrappingMode = TextWrappingModes.NoWrap;
-            _dragHintLabel.enableAutoSizing = true;
-            _dragHintLabel.fontSizeMin = 9f;
-            _dragHintLabel.fontSizeMax = 12f;
             UIThemeConfig.StretchFull(_dragHintLabel.rectTransform, 6f, 2f, 6f, 2f);
 
             // Заглушка для старой записи v1 без сборки
             var legGo = UIThemeConfig.CreatePanel(vfRt, "LegacyBuildOverlay", new Color(0.055f, 0.082f, 0.130f, 0.96f), UIThemeConfig.BorderSubtle, false);
             _legacyOverlayObj = legGo.gameObject;
             UIThemeConfig.StretchFull(legGo.rectTransform, 4f, 4f, 4f, 4f);
-            _legacyOverlayLabel = UIThemeConfig.CreateText(legGo.transform, "LegacyText", LocalizationService.T("lb_legacy_build"), 18f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center, true, FontStyles.Bold);
-            _legacyOverlayLabel.enableAutoSizing = true;
-            _legacyOverlayLabel.fontSizeMin = 13f;
-            _legacyOverlayLabel.fontSizeMax = 19f;
+            _legacyOverlayLabel = UIThemeConfig.CreateText(legGo.transform, "LegacyText", LocalizationService.T("lb_legacy_build"), UITypography.Body, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_legacyOverlayLabel, UITypography.Body, UITypography.Caption);
             UIThemeConfig.StretchFull(_legacyOverlayLabel.rectTransform, 20f, 16f, 20f, 16f);
             _legacyOverlayObj.SetActive(false);
 
@@ -306,8 +296,8 @@ namespace Game.UI.Hangar
         {
             var card = UIThemeConfig.CreatePanel(parent, name, UIThemeConfig.SurfaceCard, UIThemeConfig.BorderSubtle, false, true);
             var le = card.gameObject.AddComponent<LayoutElement>();
-            le.preferredHeight = 52f;
-            le.minHeight = 52f;
+            le.preferredHeight = 60f;
+            le.minHeight = 60f;
 
             var strip = UIThemeConfig.CreateRarityStrip(card.transform, UIThemeConfig.BorderSubtle, 5f, 3f);
 
@@ -317,35 +307,29 @@ namespace Game.UI.Hangar
             ipRt.anchorMax = new Vector2(0f, 0.5f);
             ipRt.pivot = new Vector2(0f, 0.5f);
             ipRt.anchoredPosition = new Vector2(12f, 0f);
-            ipRt.sizeDelta = new Vector2(40f, 40f);
+            ipRt.sizeDelta = new Vector2(44f, 44f);
 
-            var iconImg = UIThemeConfig.CreateIconImage(ipRt, "PartIcon", null, Color.white, new Vector2(34f, 34f));
+            var iconImg = UIThemeConfig.CreateIconImage(ipRt, "PartIcon", null, Color.white, new Vector2(36f, 36f));
             iconImg.preserveAspect = true;
             UIThemeConfig.StretchFull(iconImg.rectTransform, 3f, 3f, 3f, 3f);
 
-            var slot = UIThemeConfig.CreateText(card.transform, "Slot", string.Empty, 12f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, false);
+            var slot = UIThemeConfig.CreateText(card.transform, "Slot", string.Empty, UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, false);
             slot.textWrappingMode = TextWrappingModes.NoWrap;
             slot.rectTransform.anchorMin = new Vector2(0f, 0.52f);
-            slot.rectTransform.anchorMax = new Vector2(0.72f, 1f);
-            slot.rectTransform.offsetMin = new Vector2(60f, 0f);
+            slot.rectTransform.anchorMax = new Vector2(0.70f, 1f);
+            slot.rectTransform.offsetMin = new Vector2(64f, 0f);
             slot.rectTransform.offsetMax = new Vector2(-4f, -3f);
 
-            var val = UIThemeConfig.CreateText(card.transform, "Value", string.Empty, 15f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            var val = UIThemeConfig.CreateText(card.transform, "Value", string.Empty, UITypography.Caption, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
             val.textWrappingMode = TextWrappingModes.NoWrap;
-            val.enableAutoSizing = true;
-            val.fontSizeMin = 11f;
-            val.fontSizeMax = 15f;
             val.rectTransform.anchorMin = new Vector2(0f, 0f);
-            val.rectTransform.anchorMax = new Vector2(0.72f, 0.56f);
-            val.rectTransform.offsetMin = new Vector2(60f, 3f);
+            val.rectTransform.anchorMax = new Vector2(0.70f, 0.56f);
+            val.rectTransform.offsetMin = new Vector2(64f, 3f);
             val.rectTransform.offsetMax = new Vector2(-4f, 0f);
 
-            var rar = UIThemeConfig.CreateText(card.transform, "Rarity", string.Empty, 12f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Right, true, FontStyles.Bold);
+            var rar = UIThemeConfig.CreateText(card.transform, "Rarity", string.Empty, UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Right, true, FontStyles.Bold);
             rar.textWrappingMode = TextWrappingModes.NoWrap;
-            rar.enableAutoSizing = true;
-            rar.fontSizeMin = 10f;
-            rar.fontSizeMax = 13f;
-            rar.rectTransform.anchorMin = new Vector2(0.72f, 0f);
+            rar.rectTransform.anchorMin = new Vector2(0.70f, 0f);
             rar.rectTransform.anchorMax = new Vector2(1f, 1f);
             rar.rectTransform.offsetMin = Vector2.zero;
             rar.rectTransform.offsetMax = new Vector2(-10f, 0f);
@@ -378,24 +362,22 @@ namespace Game.UI.Hangar
             swRt.anchoredPosition = new Vector2(10f, 0f);
             swRt.sizeDelta = new Vector2(48f, 48f);
 
-            _skinSlotLabel = UIThemeConfig.CreateText(card.transform, "Slot", string.Empty, 13f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, false);
+            _skinSlotLabel = UIThemeConfig.CreateText(card.transform, "Slot", string.Empty, UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, false);
             _skinSlotLabel.textWrappingMode = TextWrappingModes.NoWrap;
             _skinSlotLabel.rectTransform.anchorMin = new Vector2(0f, 0f);
             _skinSlotLabel.rectTransform.anchorMax = new Vector2(0.30f, 1f);
             _skinSlotLabel.rectTransform.offsetMin = new Vector2(68f, 2f);
             _skinSlotLabel.rectTransform.offsetMax = new Vector2(-4f, -2f);
 
-            _skinValueLabel = UIThemeConfig.CreateText(card.transform, "Value", string.Empty, 15f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _skinValueLabel = UIThemeConfig.CreateText(card.transform, "Value", string.Empty, UITypography.Body, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
             _skinValueLabel.textWrappingMode = TextWrappingModes.NoWrap;
-            _skinValueLabel.enableAutoSizing = true;
-            _skinValueLabel.fontSizeMin = 11f;
-            _skinValueLabel.fontSizeMax = 16f;
+            UITypography.ApplyAutoSize(_skinValueLabel, UITypography.Body, UITypography.Caption);
             _skinValueLabel.rectTransform.anchorMin = new Vector2(0.30f, 0f);
             _skinValueLabel.rectTransform.anchorMax = new Vector2(0.76f, 1f);
             _skinValueLabel.rectTransform.offsetMin = new Vector2(2f, 2f);
             _skinValueLabel.rectTransform.offsetMax = new Vector2(-4f, -2f);
 
-            _skinHexLabel = UIThemeConfig.CreateDigitsText(card.transform, "Hex", string.Empty, 11f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Right);
+            _skinHexLabel = UIThemeConfig.CreateDigitsText(card.transform, "Hex", string.Empty, UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Right);
             _skinHexLabel.rectTransform.anchorMin = new Vector2(0.76f, 0f);
             _skinHexLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
             _skinHexLabel.rectTransform.offsetMin = Vector2.zero;
@@ -420,18 +402,16 @@ namespace Game.UI.Hangar
             _droneAvatarImg = UIThemeConfig.CreateIconImage(afRt, "DronePortrait", null, Color.white, new Vector2(96f, 96f));
             UIThemeConfig.StretchFull(_droneAvatarImg.rectTransform, 4f, 4f, 4f, 4f);
 
-            _droneSlotLabel = UIThemeConfig.CreateText(card.transform, "Slot", string.Empty, 14f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, false);
+            _droneSlotLabel = UIThemeConfig.CreateText(card.transform, "Slot", string.Empty, UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, false);
             _droneSlotLabel.textWrappingMode = TextWrappingModes.NoWrap;
             _droneSlotLabel.rectTransform.anchorMin = new Vector2(0f, 0f);
             _droneSlotLabel.rectTransform.anchorMax = new Vector2(0.42f, 1f);
             _droneSlotLabel.rectTransform.offsetMin = new Vector2(124f, 2f);
             _droneSlotLabel.rectTransform.offsetMax = new Vector2(-4f, -2f);
 
-            _droneValueLabel = UIThemeConfig.CreateText(card.transform, "Value", string.Empty, 17f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _droneValueLabel = UIThemeConfig.CreateText(card.transform, "Value", string.Empty, UITypography.Body, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
             _droneValueLabel.textWrappingMode = TextWrappingModes.NoWrap;
-            _droneValueLabel.enableAutoSizing = true;
-            _droneValueLabel.fontSizeMin = 12f;
-            _droneValueLabel.fontSizeMax = 20f;
+            UITypography.ApplyAutoSize(_droneValueLabel, UITypography.Body, UITypography.Caption);
             _droneValueLabel.rectTransform.anchorMin = new Vector2(0.42f, 0f);
             _droneValueLabel.rectTransform.anchorMax = new Vector2(0.98f, 1f);
             _droneValueLabel.rectTransform.offsetMin = new Vector2(2f, 2f);

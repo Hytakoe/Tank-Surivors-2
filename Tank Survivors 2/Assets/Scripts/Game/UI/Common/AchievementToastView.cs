@@ -58,7 +58,7 @@ namespace Game.UI.Common
             _panelRt.anchorMin = new Vector2(1f, 1f);
             _panelRt.anchorMax = new Vector2(1f, 1f);
             _panelRt.pivot = new Vector2(1f, 1f);
-            _panelRt.sizeDelta = new Vector2(332f, 70f);
+            _panelRt.sizeDelta = new Vector2(356f, 76f);
 
             _accentStrip = UIThemeConfig.CreateRarityStrip(_panelRt, UIThemeConfig.ScrapGold, 6f, 3f);
 
@@ -72,21 +72,16 @@ namespace Game.UI.Common
             }
 
             float textLeft = _starIcon != null ? 52f : 18f;
-            _headerText = UIThemeConfig.CreateText(_panelRt, "Header", string.Empty, 14f, UIThemeConfig.ScrapGold, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _headerText = UIThemeConfig.CreateText(_panelRt, "Header", string.Empty, UITypography.Caption, UIThemeConfig.ScrapGold, TextAlignmentOptions.Left, true, FontStyles.Bold);
             _headerText.textWrappingMode = TextWrappingModes.NoWrap;
-            _headerText.enableAutoSizing = true;
-            _headerText.fontSizeMin = 10f;
-            _headerText.fontSizeMax = 14f;
             _headerText.rectTransform.anchorMin = new Vector2(0f, 0.52f);
             _headerText.rectTransform.anchorMax = new Vector2(1f, 1f);
             _headerText.rectTransform.offsetMin = new Vector2(textLeft, 0f);
             _headerText.rectTransform.offsetMax = new Vector2(-12f, -6f);
 
-            _bodyText = UIThemeConfig.CreateText(_panelRt, "Body", string.Empty, 16f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _bodyText = UIThemeConfig.CreateText(_panelRt, "Body", string.Empty, UITypography.Body, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
             _bodyText.textWrappingMode = TextWrappingModes.NoWrap;
-            _bodyText.enableAutoSizing = true;
-            _bodyText.fontSizeMin = 11f;
-            _bodyText.fontSizeMax = 17f;
+            UITypography.ApplyAutoSize(_bodyText, UITypography.Body, UITypography.Caption);
             _bodyText.rectTransform.anchorMin = new Vector2(0f, 0f);
             _bodyText.rectTransform.anchorMax = new Vector2(1f, 0.54f);
             _bodyText.rectTransform.offsetMin = new Vector2(textLeft, 6f);
@@ -114,10 +109,10 @@ namespace Game.UI.Common
             {
                 // Ниже кнопки Паузы и плашки испытания; не перекрывает HP-бар, таймер и полосу босса
                 float y = isPortrait ? -224f : -154f;
-                float w = isPortrait ? 276f : 332f;
+                float w = isPortrait ? 304f : 356f;
                 float x = isPortrait ? -16f : -20f;
                 _targetAnchoredPos = new Vector2(x, y);
-                _panelRt.sizeDelta = new Vector2(w, isPortrait ? 64f : 70f);
+                _panelRt.sizeDelta = new Vector2(w, isPortrait ? 72f : 76f);
             }
             else
             {
@@ -125,7 +120,7 @@ namespace Game.UI.Common
                 float y = isPortrait ? -98f : -98f;
                 float w = isPortrait ? 310f : 356f;
                 _targetAnchoredPos = new Vector2(-20f, y);
-                _panelRt.sizeDelta = new Vector2(w, 72f);
+                _panelRt.sizeDelta = new Vector2(w, 76f);
             }
 
             if (_isShowing)

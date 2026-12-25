@@ -82,56 +82,43 @@ namespace Game.UI.Modals
                 _portraitFrame.transform,
                 "CallsignFallback",
                 LocalizationService.T("dialogue_radio_fallback"),
-                20f,
+                UITypography.Body,
                 UIThemeConfig.TacticalCyan,
                 TextAlignmentOptions.Center,
                 true,
                 FontStyles.Bold);
-            _portraitFallbackLabel.enableAutoSizing = true;
-            _portraitFallbackLabel.fontSizeMin = 12f;
-            _portraitFallbackLabel.fontSizeMax = 20f;
+            UITypography.ApplyAutoSize(_portraitFallbackLabel, UITypography.Body, UITypography.Caption);
             UIThemeConfig.StretchFull(_portraitFallbackLabel.rectTransform, 8f, 8f, 8f, 8f);
 
             // Шапка: имя/позывной, роль и счётчик реплик
-            _speakerName = UIThemeConfig.CreateText(_boxBg.transform, "SpeakerName", "", 24f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _speakerName = UIThemeConfig.CreateText(_boxBg.transform, "SpeakerName", "", UITypography.Subtitle, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
             _speakerName.textWrappingMode = TextWrappingModes.NoWrap;
-            _speakerName.enableAutoSizing = true;
-            _speakerName.fontSizeMin = 16f;
-            _speakerName.fontSizeMax = 24f;
+            UITypography.ApplyAutoSize(_speakerName, UITypography.Subtitle, UITypography.Body);
 
-            _speakerRole = UIThemeConfig.CreateText(_boxBg.transform, "SpeakerRole", "", 16f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Right);
+            _speakerRole = UIThemeConfig.CreateText(_boxBg.transform, "SpeakerRole", "", UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Right);
             _speakerRole.textWrappingMode = TextWrappingModes.NoWrap;
-            _speakerRole.enableAutoSizing = true;
-            _speakerRole.fontSizeMin = 12f;
-            _speakerRole.fontSizeMax = 16f;
 
-            _stepCounter = UIThemeConfig.CreateDigitsText(_boxBg.transform, "StepCounter", "", 16f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, FontStyles.Bold);
+            _stepCounter = UIThemeConfig.CreateDigitsText(_boxBg.transform, "StepCounter", "", UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, FontStyles.Bold);
             _stepCounter.gameObject.SetActive(false);
 
             // Основной текст реплики (авторазмер + Zero-Allocation печать через maxVisibleCharacters)
-            _bodyText = UIThemeConfig.CreateText(_boxBg.transform, "LineBody", "", 21f, UIThemeConfig.TextPrimary, TextAlignmentOptions.TopLeft);
-            _bodyText.enableAutoSizing = true;
-            _bodyText.fontSizeMin = 15f;
-            _bodyText.fontSizeMax = 21f;
+            _bodyText = UIThemeConfig.CreateText(_boxBg.transform, "LineBody", "", UITypography.Body, UIThemeConfig.TextPrimary, TextAlignmentOptions.TopLeft);
+            UITypography.ApplyAutoSize(_bodyText, UITypography.Body, UITypography.Caption);
 
             // Кнопки управления диалогом
-            var nextBtn = UIThemeConfig.CreateButton(_boxBg.transform, "NextBtn", LocalizationService.T("dialogue_next"), UIThemeConfig.TacticalCyan, Color.white, 19f);
+            var nextBtn = UIThemeConfig.CreateButton(_boxBg.transform, "NextBtn", LocalizationService.T("dialogue_next"), UIThemeConfig.TacticalCyan, Color.white, UITypography.Body);
             _nextBtnRt = nextBtn.button.GetComponent<RectTransform>();
             _nextBtnLabel = nextBtn.label;
             _nextBtnCaptionTarget = nextBtn.label;
             _nextBtnBg = nextBtn.bg;
-            _nextBtnLabel.enableAutoSizing = true;
-            _nextBtnLabel.fontSizeMin = 14f;
-            _nextBtnLabel.fontSizeMax = 19f;
+            UITypography.ApplyAutoSize(_nextBtnLabel, UITypography.Body, UITypography.Caption);
             nextBtn.button.navigation = new Navigation { mode = Navigation.Mode.None };
             nextBtn.button.onClick.AddListener(HandleNextClick);
 
-            var skipBtn = UIThemeConfig.CreateButton(_boxBg.transform, "SkipBtn", LocalizationService.T("dialogue_skip"), UIThemeConfig.SurfaceCard, UIThemeConfig.TextSecondary, 18f, UIThemeConfig.BorderSubtle);
+            var skipBtn = UIThemeConfig.CreateButton(_boxBg.transform, "SkipBtn", LocalizationService.T("dialogue_skip"), UIThemeConfig.SurfaceCard, UIThemeConfig.TextSecondary, UITypography.Body, UIThemeConfig.BorderSubtle);
             _skipBtnRt = skipBtn.button.GetComponent<RectTransform>();
             _skipBtnLabel = skipBtn.label;
-            _skipBtnLabel.enableAutoSizing = true;
-            _skipBtnLabel.fontSizeMin = 13f;
-            _skipBtnLabel.fontSizeMax = 18f;
+            UITypography.ApplyAutoSize(_skipBtnLabel, UITypography.Body, UITypography.Caption);
             skipBtn.button.navigation = new Navigation { mode = Navigation.Mode.None };
             skipBtn.button.onClick.AddListener(() => RunSessionController.Instance?.Dialogues?.SkipAll());
 

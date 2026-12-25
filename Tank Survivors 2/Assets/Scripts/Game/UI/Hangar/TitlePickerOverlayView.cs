@@ -49,21 +49,22 @@ namespace Game.UI.Hangar
             _panelRt.pivot = new Vector2(0.5f, 0.5f);
             _panelRt.sizeDelta = new Vector2(620f, 520f);
 
-            _titleLabel = UIThemeConfig.CreateText(_panelRt, "Title", "", 28f, UIThemeConfig.ScrapGold, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _titleLabel = UIThemeConfig.CreateText(_panelRt, "Title", "", UITypography.Title, UIThemeConfig.ScrapGold, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_titleLabel, UITypography.Title, UITypography.Body);
             _titleLabel.rectTransform.anchorMin = new Vector2(0.04f, 1f);
             _titleLabel.rectTransform.anchorMax = new Vector2(0.62f, 1f);
             _titleLabel.rectTransform.pivot = new Vector2(0f, 1f);
             _titleLabel.rectTransform.anchoredPosition = new Vector2(0f, -14f);
-            _titleLabel.rectTransform.sizeDelta = new Vector2(0f, 38f);
+            _titleLabel.rectTransform.sizeDelta = new Vector2(0f, 40f);
 
-            _countLabel = UIThemeConfig.CreateText(_panelRt, "Count", "", 15f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Right, true, FontStyles.Bold);
+            _countLabel = UIThemeConfig.CreateText(_panelRt, "Count", "", UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Right, true, FontStyles.Bold);
             _countLabel.rectTransform.anchorMin = new Vector2(0.58f, 1f);
             _countLabel.rectTransform.anchorMax = new Vector2(0.89f, 1f);
             _countLabel.rectTransform.pivot = new Vector2(1f, 1f);
             _countLabel.rectTransform.anchoredPosition = new Vector2(0f, -18f);
             _countLabel.rectTransform.sizeDelta = new Vector2(0f, 30f);
 
-            var xBtn = UIThemeConfig.CreateButton(_panelRt, "CloseXBtn", "X", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, 18f, UIThemeConfig.BorderSubtle);
+            var xBtn = UIThemeConfig.CreateButton(_panelRt, "CloseXBtn", "X", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
             var xRt = xBtn.button.GetComponent<RectTransform>();
             xRt.anchorMin = new Vector2(1f, 1f);
             xRt.anchorMax = new Vector2(1f, 1f);
@@ -120,7 +121,7 @@ namespace Game.UI.Hangar
             UIThemeConfig.ConfigureScrollRect(_scrollRect, ScrollRect.MovementType.Clamped);
             UIThemeConfig.AttachVerticalScrollbar(_scrollRect, scrollGo.transform, 7f, 4f, 6f, 6f, autoHide: true);
 
-            var closeBtn = UIThemeConfig.CreateButton(_panelRt, "CloseBtn", "", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, 19f, UIThemeConfig.BorderSubtle);
+            var closeBtn = UIThemeConfig.CreateButton(_panelRt, "CloseBtn", "", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
             var clRt = closeBtn.button.GetComponent<RectTransform>();
             clRt.anchorMin = new Vector2(0.5f, 0f);
             clRt.anchorMax = new Vector2(0.5f, 0f);
@@ -215,10 +216,8 @@ namespace Game.UI.Hangar
 
             if (!string.IsNullOrEmpty(titleId)) UIThemeConfig.CreateRarityStrip(row.transform, accent, 6f, 3f);
 
-            var lbl = UIThemeConfig.CreateText(row.transform, "Name", displayText, 19f, accent, TextAlignmentOptions.MidlineLeft, true, FontStyles.Bold);
-            lbl.enableAutoSizing = true;
-            lbl.fontSizeMin = 12f;
-            lbl.fontSizeMax = 19f;
+            var lbl = UIThemeConfig.CreateText(row.transform, "Name", displayText, UITypography.Body, accent, TextAlignmentOptions.MidlineLeft, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(lbl, UITypography.Body, UITypography.Caption);
             lbl.textWrappingMode = TextWrappingModes.Normal;
             lbl.maxVisibleLines = 2;
             lbl.rectTransform.anchorMin = new Vector2(0f, 0f);
@@ -226,7 +225,7 @@ namespace Game.UI.Hangar
             lbl.rectTransform.offsetMin = new Vector2(18f, 4f);
             lbl.rectTransform.offsetMax = new Vector2(-6f, -4f);
 
-            var status = UIThemeConfig.CreateText(row.transform, "State", isEquipped ? LocalizationService.T("selected_short") : LocalizationService.T("select_short"), 15f, isEquipped ? UIThemeConfig.HpGreen : UIThemeConfig.TextSecondary, TextAlignmentOptions.Right, true, FontStyles.Bold);
+            var status = UIThemeConfig.CreateText(row.transform, "State", isEquipped ? LocalizationService.T("selected_short") : LocalizationService.T("select_short"), UITypography.Caption, isEquipped ? UIThemeConfig.HpGreen : UIThemeConfig.TextSecondary, TextAlignmentOptions.Right, true, FontStyles.Bold);
             status.rectTransform.anchorMin = new Vector2(0.70f, 0f);
             status.rectTransform.anchorMax = new Vector2(1f, 1f);
             status.rectTransform.offsetMin = Vector2.zero;

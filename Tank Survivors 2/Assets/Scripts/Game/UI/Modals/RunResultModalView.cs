@@ -61,7 +61,7 @@ namespace Game.UI.Modals
             rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.sizeDelta = new Vector2(620f, 550f);
 
-            _titleText = UIThemeConfig.CreateText(rt, "Title", "", 38f, UIThemeConfig.DangerRed, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _titleText = UIThemeConfig.CreateText(rt, "Title", "", UITypography.Title, UIThemeConfig.DangerRed, TextAlignmentOptions.Center, true, FontStyles.Bold);
             _titleText.rectTransform.anchorMin = new Vector2(0f, 1f);
             _titleText.rectTransform.anchorMax = new Vector2(1f, 1f);
             _titleText.rectTransform.pivot = new Vector2(0.5f, 1f);
@@ -76,7 +76,8 @@ namespace Game.UI.Modals
             _statsCardRt.anchoredPosition = new Vector2(0f, -86f);
             _statsCardRt.sizeDelta = new Vector2(0f, 184f);
 
-            _statsText = UIThemeConfig.CreateText(statsCard.transform, "Stats", "", 23f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _statsText = UIThemeConfig.CreateText(statsCard.transform, "Stats", "", UITypography.Subtitle, UIThemeConfig.TextPrimary, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_statsText, UITypography.Subtitle, UITypography.Body);
             UIThemeConfig.StretchFull(_statsText.rectTransform, 16f, 12f, 16f, 12f);
 
             // Баннер успешного прохождения особого испытания
@@ -98,10 +99,8 @@ namespace Game.UI.Modals
                 chStar.rectTransform.anchoredPosition = new Vector2(14f, 0f);
             }
 
-            _challengeBannerLabel = UIThemeConfig.CreateText(chBanner.transform, "ChallengeBannerText", "", 17f, UIThemeConfig.ScrapGold, TextAlignmentOptions.Center, true, FontStyles.Bold);
-            _challengeBannerLabel.enableAutoSizing = true;
-            _challengeBannerLabel.fontSizeMin = 12f;
-            _challengeBannerLabel.fontSizeMax = 18f;
+            _challengeBannerLabel = UIThemeConfig.CreateText(chBanner.transform, "ChallengeBannerText", "", UITypography.Body, UIThemeConfig.ScrapGold, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_challengeBannerLabel, UITypography.Body, UITypography.Caption);
             UIThemeConfig.StretchFull(_challengeBannerLabel.rectTransform, 46f, 4f, 14f, 4f);
             _challengeBanner.SetActive(false);
 
@@ -133,20 +132,16 @@ namespace Game.UI.Modals
             _droneAvatarImg.raycastTarget = false;
             UIThemeConfig.StretchFull(_droneAvatarImg.rectTransform, 3f, 3f, 3f, 3f);
 
-            _droneNameLabel = UIThemeConfig.CreateText(dqRt, "DroneName", "", 20f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _droneNameLabel = UIThemeConfig.CreateText(dqRt, "DroneName", "", UITypography.Subtitle, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
             _droneNameLabel.textWrappingMode = TextWrappingModes.NoWrap;
-            _droneNameLabel.enableAutoSizing = true;
-            _droneNameLabel.fontSizeMin = 13f;
-            _droneNameLabel.fontSizeMax = 21f;
+            UITypography.ApplyAutoSize(_droneNameLabel, UITypography.Subtitle, UITypography.Body);
             _droneNameLabel.rectTransform.anchorMin = new Vector2(0f, 0.68f);
             _droneNameLabel.rectTransform.anchorMax = new Vector2(1f, 0.94f);
             _droneNameLabel.rectTransform.offsetMin = new Vector2(150f, 0f);
             _droneNameLabel.rectTransform.offsetMax = new Vector2(-14f, 0f);
 
-            _droneLineLabel = UIThemeConfig.CreateText(dqRt, "DroneLine", "", 17f, UIThemeConfig.TextPrimary, TextAlignmentOptions.TopLeft, false);
-            _droneLineLabel.enableAutoSizing = true;
-            _droneLineLabel.fontSizeMin = 12f;
-            _droneLineLabel.fontSizeMax = 17f;
+            _droneLineLabel = UIThemeConfig.CreateText(dqRt, "DroneLine", "", UITypography.Body, UIThemeConfig.TextPrimary, TextAlignmentOptions.TopLeft, false);
+            UITypography.ApplyAutoSize(_droneLineLabel, UITypography.Body, UITypography.Caption);
             _droneLineLabel.rectTransform.anchorMin = new Vector2(0f, 0.08f);
             _droneLineLabel.rectTransform.anchorMax = new Vector2(1f, 0.68f);
             _droneLineLabel.rectTransform.offsetMin = new Vector2(150f, 0f);
@@ -168,28 +163,29 @@ namespace Game.UI.Modals
             star.rectTransform.pivot = new Vector2(0f, 0.5f);
             star.rectTransform.anchoredPosition = new Vector2(14f, 0f);
 
-            _recordPillLabel = UIThemeConfig.CreateText(rec.transform, "RecText", "", 17f, UIThemeConfig.ScrapGold, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _recordPillLabel = UIThemeConfig.CreateText(rec.transform, "RecText", "", UITypography.Body, UIThemeConfig.ScrapGold, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_recordPillLabel, UITypography.Body, UITypography.Caption);
             UIThemeConfig.StretchFull(_recordPillLabel.rectTransform, 36f, 2f, 12f, 2f);
 
-            var revBtn = UIThemeConfig.CreateButton(rt, "ReviveAdBtn", LocalizationService.T("revive_ad_btn"), UIThemeConfig.HpGreen, Color.white, 21f);
+            var revBtn = UIThemeConfig.CreateButton(rt, "ReviveAdBtn", LocalizationService.T("revive_ad_btn"), UIThemeConfig.HpGreen, Color.white, UITypography.Body);
             PlaceBtn(revBtn.button, 174f);
             _reviveAdBtn = revBtn.button;
             _reviveAdLabel = revBtn.label;
             _reviveAdBtn.onClick.AddListener(() => RunSessionController.Instance?.TryReviveViaRewardedAd());
 
-            var dblBtn = UIThemeConfig.CreateButton(rt, "DoubleScrapBtn", "", UIThemeConfig.ActionAmber, Color.white, 21f);
+            var dblBtn = UIThemeConfig.CreateButton(rt, "DoubleScrapBtn", "", UIThemeConfig.ActionAmber, Color.white, UITypography.Body);
             PlaceBtn(dblBtn.button, 174f);
             _doubleScrapAdBtn = dblBtn.button;
             _doubleScrapAdLabel = dblBtn.label;
             _doubleScrapAdBtn.onClick.AddListener(() => RunSessionController.Instance?.TryDoubleRunScrapViaRewardedAd(() => ShowResult(_isVictory)));
 
-            var retry = UIThemeConfig.CreateButton(rt, "RetryBtn", LocalizationService.T("play_again_btn"), UIThemeConfig.TacticalCyan, Color.white, 22f);
+            var retry = UIThemeConfig.CreateButton(rt, "RetryBtn", LocalizationService.T("play_again_btn"), UIThemeConfig.TacticalCyan, Color.white, UITypography.Subtitle);
             PlaceBtn(retry.button, 98f);
             _retryBtn = retry.button;
             _retryLabel = retry.label;
             _retryBtn.onClick.AddListener(() => RunSessionController.Instance?.RetryLastOrStartSelectedOperation());
 
-            var hangar = UIThemeConfig.CreateButton(rt, "HangarBtn", LocalizationService.T("hangar_return_btn"), UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, 21f, UIThemeConfig.BorderSubtle);
+            var hangar = UIThemeConfig.CreateButton(rt, "HangarBtn", LocalizationService.T("hangar_return_btn"), UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
             PlaceBtn(hangar.button, 22f);
             _hangarBtn = hangar.button;
             _hangarLabel = hangar.label;

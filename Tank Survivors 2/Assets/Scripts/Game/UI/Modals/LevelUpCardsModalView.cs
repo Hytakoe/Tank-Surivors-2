@@ -41,7 +41,7 @@ namespace Game.UI.Modals
             fRt.offsetMin = Vector2.zero;
             fRt.offsetMax = Vector2.zero;
 
-            _titleText = UIThemeConfig.CreateText(frame.transform, "Title", LocalizationService.T("level_up_title"), 36f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _titleText = UIThemeConfig.CreateText(frame.transform, "Title", LocalizationService.T("level_up_title"), UITypography.Title, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
             _titleText.rectTransform.anchorMin = new Vector2(0f, 1f);
             _titleText.rectTransform.anchorMax = new Vector2(1f, 1f);
             _titleText.rectTransform.pivot = new Vector2(0.5f, 1f);
@@ -57,7 +57,7 @@ namespace Game.UI.Modals
             for (int i = 0; i < 3; i++)
             {
                 int idx = i;
-                var cardBtnTuple = UIThemeConfig.CreateButton(_cardsContainer, "Card_" + i, string.Empty, UIThemeConfig.SurfaceCard, UIThemeConfig.TextPrimary, 20f, UIThemeConfig.BorderSubtle);
+                var cardBtnTuple = UIThemeConfig.CreateButton(_cardsContainer, "Card_" + i, string.Empty, UIThemeConfig.SurfaceCard, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
                 _cardButtons[i] = cardBtnTuple.button;
                 _cardOutlines[i] = cardBtnTuple.button.GetComponent<BeveledBorder>();
                 if (_cardOutlines[i] != null) _cardOutlines[i].effectDistance = new Vector2(2.5f, -2.5f);
@@ -79,26 +79,30 @@ namespace Game.UI.Modals
                 band.rectTransform.offsetMax = Vector2.zero;
                 _cardHeaderBands[i] = band;
 
-                _cardRarity[i] = UIThemeConfig.CreateText(band.transform, "Rarity", "RARE", 17f, Color.white, TextAlignmentOptions.Left, true, FontStyles.Bold);
+                _cardRarity[i] = UIThemeConfig.CreateText(band.transform, "Rarity", "RARE", UITypography.Body, Color.white, TextAlignmentOptions.Left, true, FontStyles.Bold);
+                UITypography.ApplyAutoSize(_cardRarity[i], UITypography.Body, UITypography.Caption);
                 UIThemeConfig.StretchFull(_cardRarity[i].rectTransform, 14f, 2f, 54f, 2f);
 
-                var hotkey = UIThemeConfig.CreateDigitsText(band.transform, "Hotkey", $"[{i + 1}]", 17f, Color.white, TextAlignmentOptions.Right);
+                var hotkey = UIThemeConfig.CreateDigitsText(band.transform, "Hotkey", $"[{i + 1}]", UITypography.Body, Color.white, TextAlignmentOptions.Right);
                 UIThemeConfig.StretchFull(hotkey.rectTransform, 14f, 2f, 14f, 2f);
 
-                _cardTitle[i] = UIThemeConfig.CreateText(cardTr, "CardTitle", "Upgrade", 26f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Center, true, FontStyles.Bold);
+                _cardTitle[i] = UIThemeConfig.CreateText(cardTr, "CardTitle", "Upgrade", UITypography.Subtitle, UIThemeConfig.TextPrimary, TextAlignmentOptions.Center, true, FontStyles.Bold);
+                UITypography.ApplyAutoSize(_cardTitle[i], UITypography.Subtitle, UITypography.Body);
                 _cardTitle[i].rectTransform.anchorMin = new Vector2(0.06f, 0.50f);
                 _cardTitle[i].rectTransform.anchorMax = new Vector2(0.94f, 0.79f);
                 _cardTitle[i].rectTransform.offsetMin = Vector2.zero;
                 _cardTitle[i].rectTransform.offsetMax = Vector2.zero;
 
-                _cardDesc[i] = UIThemeConfig.CreateText(cardTr, "CardDesc", "", 21f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center, true, FontStyles.Bold);
+                _cardDesc[i] = UIThemeConfig.CreateText(cardTr, "CardDesc", "", UITypography.Body, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center, true, FontStyles.Bold);
+                UITypography.ApplyAutoSize(_cardDesc[i], UITypography.Body, UITypography.Caption);
                 _cardDesc[i].rectTransform.anchorMin = new Vector2(0.06f, 0.10f);
                 _cardDesc[i].rectTransform.anchorMax = new Vector2(0.94f, 0.48f);
                 _cardDesc[i].rectTransform.offsetMin = Vector2.zero;
                 _cardDesc[i].rectTransform.offsetMax = Vector2.zero;
             }
 
-            var reroll = UIThemeConfig.CreateButton(frame.transform, "RerollAdBtn", LocalizationService.T("reroll_ad_btn"), UIThemeConfig.HpGreen, Color.white, 21f);
+            var reroll = UIThemeConfig.CreateButton(frame.transform, "RerollAdBtn", LocalizationService.T("reroll_ad_btn"), UIThemeConfig.HpGreen, Color.white, UITypography.Body);
+            UITypography.ApplyAutoSize(reroll.label, UITypography.Body, UITypography.Caption);
             var rRt = reroll.button.GetComponent<RectTransform>();
             rRt.anchorMin = new Vector2(0.5f, 0f);
             rRt.anchorMax = new Vector2(0.5f, 0f);

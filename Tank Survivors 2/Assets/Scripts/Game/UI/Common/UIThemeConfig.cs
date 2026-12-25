@@ -475,7 +475,7 @@ namespace Game.UI.Common
             string caption,
             Color bgColor,
             Color textColor,
-            float fontSize = 22f,
+            float fontSize = UITypography.Body,
             Color? outlineColor = null)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(UnityEngine.UI.Image), typeof(UnityEngine.UI.Button));
@@ -558,11 +558,9 @@ namespace Game.UI.Common
             icon.rectTransform.pivot = new Vector2(0f, 0.5f);
             icon.rectTransform.anchoredPosition = new Vector2(16f, 0f);
 
-            var title = CreateText(rt, "Title", titleText, 20f, TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            var title = CreateText(rt, "Title", titleText, UITypography.Body, TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
             title.textWrappingMode = TextWrappingModes.NoWrap;
-            title.enableAutoSizing = true;
-            title.fontSizeMin = 14f;
-            title.fontSizeMax = 20f;
+            UITypography.ApplyAutoSize(title, UITypography.Body, UITypography.Caption);
             title.rectTransform.anchorMin = new Vector2(0f, 0f);
             title.rectTransform.anchorMax = new Vector2(0.34f, 1f);
             title.rectTransform.offsetMin = new Vector2(56f, 4f);
@@ -603,7 +601,7 @@ namespace Game.UI.Common
             var hRt = hImg.rectTransform;
             hRt.sizeDelta = new Vector2(34f, 34f);
 
-            var pct = CreateDigitsText(rt, "Percent", $"{Mathf.RoundToInt(initialValue * 100f)}%", 19f, TextPrimary, TextAlignmentOptions.Right);
+            var pct = CreateDigitsText(rt, "Percent", $"{Mathf.RoundToInt(initialValue * 100f)}%", UITypography.Body, TextPrimary, TextAlignmentOptions.Right);
             pct.rectTransform.anchorMin = new Vector2(0.84f, 0f);
             pct.rectTransform.anchorMax = new Vector2(1f, 1f);
             pct.rectTransform.offsetMin = Vector2.zero;

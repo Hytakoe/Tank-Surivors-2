@@ -25,7 +25,7 @@ namespace Game.UI.Modals
             rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.sizeDelta = new Vector2(720f, 470f);
 
-            _titleText = UIThemeConfig.CreateText(rt, "Title", "", 34f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _titleText = UIThemeConfig.CreateText(rt, "Title", "", UITypography.Title, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
             _titleText.rectTransform.anchorMin = new Vector2(0f, 1f);
             _titleText.rectTransform.anchorMax = new Vector2(1f, 1f);
             _titleText.rectTransform.pivot = new Vector2(0.5f, 1f);
@@ -38,10 +38,10 @@ namespace Game.UI.Modals
             bodyCard.rectTransform.offsetMin = Vector2.zero;
             bodyCard.rectTransform.offsetMax = Vector2.zero;
 
-            _bodyText = UIThemeConfig.CreateText(bodyCard.transform, "Body", "", 21f, UIThemeConfig.TextPrimary, TextAlignmentOptions.TopLeft);
+            _bodyText = UIThemeConfig.CreateText(bodyCard.transform, "Body", "", UITypography.Body, UIThemeConfig.TextPrimary, TextAlignmentOptions.TopLeft);
             UIThemeConfig.StretchFull(_bodyText.rectTransform, 20f, 14f, 20f, 14f);
 
-            var ok = UIThemeConfig.CreateButton(rt, "OkBtn", "", UIThemeConfig.HpGreen, Color.white, 24f);
+            var ok = UIThemeConfig.CreateButton(rt, "OkBtn", "", UIThemeConfig.HpGreen, Color.white, UITypography.Subtitle);
             var oRt = ok.button.GetComponent<RectTransform>();
             oRt.anchorMin = new Vector2(0.5f, 0f);
             oRt.anchorMax = new Vector2(0.5f, 0f);

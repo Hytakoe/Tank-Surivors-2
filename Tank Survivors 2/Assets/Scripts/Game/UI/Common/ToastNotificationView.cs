@@ -28,10 +28,8 @@ namespace Game.UI.Common
             rt.anchoredPosition = new Vector2(0f, -112f);
             rt.sizeDelta = new Vector2(540f, 52f);
 
-            _text = UIThemeConfig.CreateText(_bg.transform, "ToastText", string.Empty, 21f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Center, true, FontStyles.Bold);
-            _text.enableAutoSizing = true;
-            _text.fontSizeMin = 14f;
-            _text.fontSizeMax = 21f;
+            _text = UIThemeConfig.CreateText(_bg.transform, "ToastText", string.Empty, UITypography.Body, UIThemeConfig.TextPrimary, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_text, UITypography.Body, UITypography.Caption);
             UIThemeConfig.StretchFull(_text.rectTransform, 18f, 6f, 18f, 6f);
             _bg.gameObject.SetActive(false);
 

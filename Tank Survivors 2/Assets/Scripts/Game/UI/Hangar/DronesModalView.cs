@@ -152,7 +152,7 @@ namespace Game.UI.Hangar
             BuildDroneList();
             BuildDetailCard();
 
-            var closeBtn = UIThemeConfig.CreateButton(_panelRt, "CloseBtn", "", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, 20f, UIThemeConfig.BorderSubtle);
+            var closeBtn = UIThemeConfig.CreateButton(_panelRt, "CloseBtn", "", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
             var clRt = closeBtn.button.GetComponent<RectTransform>();
             clRt.anchorMin = new Vector2(0.5f, 0f);
             clRt.anchorMax = new Vector2(0.5f, 0f);
@@ -194,10 +194,8 @@ namespace Game.UI.Hangar
 
         private void BuildHeader()
         {
-            _titleLabel = UIThemeConfig.CreateText(_panelRt, "Title", "", 30f, new Color(0.80f, 0.72f, 1f, 1f), TextAlignmentOptions.Left, true, FontStyles.Bold);
-            _titleLabel.enableAutoSizing = true;
-            _titleLabel.fontSizeMin = 18f;
-            _titleLabel.fontSizeMax = 30f;
+            _titleLabel = UIThemeConfig.CreateText(_panelRt, "Title", "", UITypography.Title, new Color(0.80f, 0.72f, 1f, 1f), TextAlignmentOptions.Left, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_titleLabel, UITypography.Title, UITypography.Body);
             _titleLabel.textWrappingMode = TextWrappingModes.NoWrap;
             _titleLabel.rectTransform.anchorMin = new Vector2(0.03f, 1f);
             _titleLabel.rectTransform.anchorMax = new Vector2(0.52f, 1f);
@@ -211,13 +209,11 @@ namespace Game.UI.Hangar
             shardsPill.rectTransform.pivot = new Vector2(0.5f, 1f);
             shardsPill.rectTransform.anchoredPosition = new Vector2(0f, -16f);
             shardsPill.rectTransform.sizeDelta = new Vector2(0f, 42f);
-            _shardsLabel = UIThemeConfig.CreateText(shardsPill.transform, "ShardsVal", "0", 18f, new Color(0.86f, 0.78f, 1f, 1f), TextAlignmentOptions.Center, true, FontStyles.Bold);
-            _shardsLabel.enableAutoSizing = true;
-            _shardsLabel.fontSizeMin = 12f;
-            _shardsLabel.fontSizeMax = 18f;
+            _shardsLabel = UIThemeConfig.CreateText(shardsPill.transform, "ShardsVal", "0", UITypography.Body, new Color(0.86f, 0.78f, 1f, 1f), TextAlignmentOptions.Center, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_shardsLabel, UITypography.Body, UITypography.Caption);
             UIThemeConfig.StretchFull(_shardsLabel.rectTransform, 10f, 2f, 10f, 2f);
 
-            var xBtn = UIThemeConfig.CreateButton(_panelRt, "CloseXBtn", "X", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, 20f, UIThemeConfig.BorderSubtle);
+            var xBtn = UIThemeConfig.CreateButton(_panelRt, "CloseXBtn", "X", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
             var xRt = xBtn.button.GetComponent<RectTransform>();
             xRt.anchorMin = new Vector2(1f, 1f);
             xRt.anchorMax = new Vector2(1f, 1f);
@@ -305,10 +301,8 @@ namespace Game.UI.Hangar
             info.offsetMin = Vector2.zero;
             info.offsetMax = Vector2.zero;
 
-            _nameLabel = UIThemeConfig.CreateText(info, "DroneName", "", 30f, Color.white, TextAlignmentOptions.Left, true, FontStyles.Bold);
-            _nameLabel.enableAutoSizing = true;
-            _nameLabel.fontSizeMin = 18f;
-            _nameLabel.fontSizeMax = 30f;
+            _nameLabel = UIThemeConfig.CreateText(info, "DroneName", "", UITypography.Title, Color.white, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_nameLabel, UITypography.Title, UITypography.Body);
             _nameLabel.textWrappingMode = TextWrappingModes.NoWrap;
             _nameLabel.rectTransform.anchorMin = new Vector2(0f, 1f);
             _nameLabel.rectTransform.anchorMax = new Vector2(0.62f, 1f);
@@ -316,7 +310,7 @@ namespace Game.UI.Hangar
             _nameLabel.rectTransform.anchoredPosition = new Vector2(0f, -2f);
             _nameLabel.rectTransform.sizeDelta = new Vector2(0f, 38f);
 
-            var equipBtn = UIThemeConfig.CreateButton(info, "EquipBtn", "", UIThemeConfig.TacticalCyan, Color.white, 15f);
+            var equipBtn = UIThemeConfig.CreateButton(info, "EquipBtn", "", UIThemeConfig.TacticalCyan, Color.white, UITypography.Caption);
             var eqRt = equipBtn.button.GetComponent<RectTransform>();
             eqRt.anchorMin = new Vector2(0.64f, 1f);
             eqRt.anchorMax = new Vector2(1f, 1f);
@@ -326,22 +320,17 @@ namespace Game.UI.Hangar
             _equipBtn = equipBtn.button;
             _equipBtnBg = equipBtn.bg;
             _equipBtnLabel = equipBtn.label;
-            _equipBtnLabel.enableAutoSizing = true;
-            _equipBtnLabel.fontSizeMin = 11f;
-            _equipBtnLabel.fontSizeMax = 15f;
             _equipBtn.onClick.AddListener(OnEquipClicked);
 
-            _roleLabel = UIThemeConfig.CreateText(info, "DroneRole", "", 16f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _roleLabel = UIThemeConfig.CreateText(info, "DroneRole", "", UITypography.Body, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_roleLabel, UITypography.Body, UITypography.Caption);
             _roleLabel.rectTransform.anchorMin = new Vector2(0f, 1f);
             _roleLabel.rectTransform.anchorMax = new Vector2(0.62f, 1f);
             _roleLabel.rectTransform.pivot = new Vector2(0f, 1f);
             _roleLabel.rectTransform.anchoredPosition = new Vector2(0f, -38f);
             _roleLabel.rectTransform.sizeDelta = new Vector2(0f, 24f);
 
-            _descLabel = UIThemeConfig.CreateText(info, "DroneDesc", "", 15f, UIThemeConfig.TextSecondary, TextAlignmentOptions.TopLeft, false);
-            _descLabel.enableAutoSizing = true;
-            _descLabel.fontSizeMin = 11f;
-            _descLabel.fontSizeMax = 15f;
+            _descLabel = UIThemeConfig.CreateText(info, "DroneDesc", "", UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.TopLeft, false);
             _descLabel.rectTransform.anchorMin = new Vector2(0f, 1f);
             _descLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
             _descLabel.rectTransform.pivot = new Vector2(0.5f, 1f);
@@ -349,7 +338,7 @@ namespace Game.UI.Hangar
             _descLabel.rectTransform.sizeDelta = new Vector2(0f, 54f);
 
             // Прогресс-бар уровней 1..5
-            _levelHeaderLabel = UIThemeConfig.CreateText(info, "LevelHeader", "", 15f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _levelHeaderLabel = UIThemeConfig.CreateText(info, "LevelHeader", "", UITypography.Caption, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
             _levelHeaderLabel.rectTransform.anchorMin = new Vector2(0f, 1f);
             _levelHeaderLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
             _levelHeaderLabel.rectTransform.pivot = new Vector2(0.5f, 1f);
@@ -384,16 +373,13 @@ namespace Game.UI.Hangar
             sbRt.anchoredPosition = new Vector2(0f, -172f);
             sbRt.sizeDelta = new Vector2(0f, 64f);
 
-            _statsHeaderLabel = UIThemeConfig.CreateText(sbRt, "StatsHeader", "", 13f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _statsHeaderLabel = UIThemeConfig.CreateText(sbRt, "StatsHeader", "", UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, true, FontStyles.Bold);
             _statsHeaderLabel.rectTransform.anchorMin = new Vector2(0f, 0.56f);
             _statsHeaderLabel.rectTransform.anchorMax = new Vector2(1f, 0.96f);
             _statsHeaderLabel.rectTransform.offsetMin = new Vector2(12f, 0f);
             _statsHeaderLabel.rectTransform.offsetMax = new Vector2(-12f, 0f);
 
-            _statsValueLabel = UIThemeConfig.CreateText(sbRt, "StatsValue", "", 16f, Color.white, TextAlignmentOptions.Left, true, FontStyles.Bold);
-            _statsValueLabel.enableAutoSizing = true;
-            _statsValueLabel.fontSizeMin = 11f;
-            _statsValueLabel.fontSizeMax = 16f;
+            _statsValueLabel = UIThemeConfig.CreateText(sbRt, "StatsValue", "", UITypography.Caption, Color.white, TextAlignmentOptions.Left, true, FontStyles.Bold);
             _statsValueLabel.rectTransform.anchorMin = new Vector2(0f, 0.06f);
             _statsValueLabel.rectTransform.anchorMax = new Vector2(1f, 0.58f);
             _statsValueLabel.rectTransform.offsetMin = new Vector2(12f, 0f);
@@ -409,41 +395,33 @@ namespace Game.UI.Hangar
             abRt.offsetMin = new Vector2(0f, 68f);
             abRt.offsetMax = new Vector2(0f, -246f);
 
-            _abilityHeaderLabel = UIThemeConfig.CreateText(abRt, "AbilityHeader", "", 13f, UIThemeConfig.ScrapGold, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _abilityHeaderLabel = UIThemeConfig.CreateText(abRt, "AbilityHeader", "", UITypography.Caption, UIThemeConfig.ScrapGold, TextAlignmentOptions.Left, true, FontStyles.Bold);
             _abilityHeaderLabel.rectTransform.anchorMin = new Vector2(0f, 0.78f);
             _abilityHeaderLabel.rectTransform.anchorMax = new Vector2(1f, 0.98f);
             _abilityHeaderLabel.rectTransform.offsetMin = new Vector2(12f, 0f);
             _abilityHeaderLabel.rectTransform.offsetMax = new Vector2(-12f, 0f);
 
-            _abilityNameLabel = UIThemeConfig.CreateText(abRt, "AbilityName", "", 18f, Color.white, TextAlignmentOptions.Left, true, FontStyles.Bold);
-            _abilityNameLabel.enableAutoSizing = true;
-            _abilityNameLabel.fontSizeMin = 12f;
-            _abilityNameLabel.fontSizeMax = 18f;
+            _abilityNameLabel = UIThemeConfig.CreateText(abRt, "AbilityName", "", UITypography.Body, Color.white, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_abilityNameLabel, UITypography.Body, UITypography.Caption);
             _abilityNameLabel.rectTransform.anchorMin = new Vector2(0f, 0.58f);
             _abilityNameLabel.rectTransform.anchorMax = new Vector2(1f, 0.80f);
             _abilityNameLabel.rectTransform.offsetMin = new Vector2(12f, 0f);
             _abilityNameLabel.rectTransform.offsetMax = new Vector2(-12f, 0f);
 
-            _abilityDescLabel = UIThemeConfig.CreateText(abRt, "AbilityDesc", "", 14f, UIThemeConfig.TextSecondary, TextAlignmentOptions.TopLeft, false);
-            _abilityDescLabel.enableAutoSizing = true;
-            _abilityDescLabel.fontSizeMin = 10f;
-            _abilityDescLabel.fontSizeMax = 14f;
+            _abilityDescLabel = UIThemeConfig.CreateText(abRt, "AbilityDesc", "", UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.TopLeft, false);
             _abilityDescLabel.rectTransform.anchorMin = new Vector2(0f, 0.24f);
             _abilityDescLabel.rectTransform.anchorMax = new Vector2(1f, 0.58f);
             _abilityDescLabel.rectTransform.offsetMin = new Vector2(12f, 0f);
             _abilityDescLabel.rectTransform.offsetMax = new Vector2(-12f, 0f);
 
-            _abilityStatLabel = UIThemeConfig.CreateText(abRt, "AbilityStat", "", 15f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
-            _abilityStatLabel.enableAutoSizing = true;
-            _abilityStatLabel.fontSizeMin = 10f;
-            _abilityStatLabel.fontSizeMax = 15f;
+            _abilityStatLabel = UIThemeConfig.CreateText(abRt, "AbilityStat", "", UITypography.Caption, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
             _abilityStatLabel.rectTransform.anchorMin = new Vector2(0f, 0.02f);
             _abilityStatLabel.rectTransform.anchorMax = new Vector2(1f, 0.24f);
             _abilityStatLabel.rectTransform.offsetMin = new Vector2(12f, 0f);
             _abilityStatLabel.rectTransform.offsetMax = new Vector2(-12f, 0f);
 
             // Кнопка основного действия внизу карточки
-            var act = UIThemeConfig.CreateButton(info, "ActionBtn", "", UIThemeConfig.ActionAmber, Color.white, 19f);
+            var act = UIThemeConfig.CreateButton(info, "ActionBtn", "", UIThemeConfig.ActionAmber, Color.white, UITypography.Body);
             var actRt = act.button.GetComponent<RectTransform>();
             actRt.anchorMin = new Vector2(0f, 0f);
             actRt.anchorMax = new Vector2(1f, 0f);
@@ -453,9 +431,7 @@ namespace Game.UI.Hangar
             _actionBtn = act.button;
             _actionBtnBg = act.bg;
             _actionBtnLabel = act.label;
-            _actionBtnLabel.enableAutoSizing = true;
-            _actionBtnLabel.fontSizeMin = 12f;
-            _actionBtnLabel.fontSizeMax = 19f;
+            UITypography.ApplyAutoSize(_actionBtnLabel, UITypography.Body, UITypography.Caption);
             _actionBtn.onClick.AddListener(OnActionClicked);
 
             var maxPill = UIThemeConfig.CreatePanel(info, "MaxBadge", new Color(0.10f, 0.34f, 0.20f, 0.96f), UIThemeConfig.HpGreen, false, true);
@@ -465,7 +441,7 @@ namespace Game.UI.Hangar
             mpRt.pivot = new Vector2(0.5f, 0f);
             mpRt.anchoredPosition = Vector2.zero;
             mpRt.sizeDelta = new Vector2(0f, 56f);
-            _maxBadgeLabel = UIThemeConfig.CreateText(mpRt, "MaxLabel", "", 22f, UIThemeConfig.HpGreen, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _maxBadgeLabel = UIThemeConfig.CreateText(mpRt, "MaxLabel", "", UITypography.Subtitle, UIThemeConfig.HpGreen, TextAlignmentOptions.Center, true, FontStyles.Bold);
             UIThemeConfig.StretchFull(_maxBadgeLabel.rectTransform);
             _maxBadge = maxPill.gameObject;
             _maxBadge.SetActive(false);
@@ -601,21 +577,16 @@ namespace Game.UI.Hangar
                 }
                 UIThemeConfig.StretchFull(avImg.rectTransform, 3f, 3f, 3f, 3f);
 
-                var nameTxt = UIThemeConfig.CreateText(itemPanel.transform, "Name", "", 22f, Color.white, TextAlignmentOptions.Left, true, FontStyles.Bold);
+                var nameTxt = UIThemeConfig.CreateText(itemPanel.transform, "Name", "", UITypography.Subtitle, Color.white, TextAlignmentOptions.Left, true, FontStyles.Bold);
                 nameTxt.raycastTarget = false;
-                nameTxt.enableAutoSizing = true;
-                nameTxt.fontSizeMin = 14f;
-                nameTxt.fontSizeMax = 22f;
+                UITypography.ApplyAutoSize(nameTxt, UITypography.Subtitle, UITypography.Body);
                 nameTxt.rectTransform.anchorMin = new Vector2(0f, 0.50f);
                 nameTxt.rectTransform.anchorMax = new Vector2(1f, 0.90f);
                 nameTxt.rectTransform.offsetMin = new Vector2(128f, 0f);
                 nameTxt.rectTransform.offsetMax = new Vector2(-10f, 0f);
 
-                var statusTxt = UIThemeConfig.CreateText(itemPanel.transform, "Status", "", 15f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+                var statusTxt = UIThemeConfig.CreateText(itemPanel.transform, "Status", "", UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, true, FontStyles.Bold);
                 statusTxt.raycastTarget = false;
-                statusTxt.enableAutoSizing = true;
-                statusTxt.fontSizeMin = 11f;
-                statusTxt.fontSizeMax = 15f;
                 statusTxt.rectTransform.anchorMin = new Vector2(0f, 0.12f);
                 statusTxt.rectTransform.anchorMax = new Vector2(1f, 0.50f);
                 statusTxt.rectTransform.offsetMin = new Vector2(128f, 0f);
