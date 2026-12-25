@@ -13,6 +13,17 @@ namespace Game.Loot
     {
         private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
 
+        /// <summary>
+        /// Число активных несобранных обычных ящиков с деталями на арене (без мини-боссов, боссов и событий).
+        /// </summary>
+        public static int ActiveRegularCrateCount { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticCounters()
+        {
+            ActiveRegularCrateCount = 0;
+        }
+
         private MaterialPropertyBlock _mpb;
         private PoolService _pools;
         private TankPartData _part;
@@ -20,14 +31,26 @@ namespace Game.Loot
         private System.Action<TankPartData> _onCollected;
         private Transform _lidTransform;
         private float _bobPhase;
+        private bool _countedAsActiveRegular;
 
-        public void Init(PoolService pools, TankPartData part, PlayerTankController3D player, System.Action<TankPartData> onCollected)
+        public void Init(PoolService pools, TankPartData part, PlayerTankController3D player, System.Action<TankPartData> onCollected, bool isRegularEnemyDrop = false)
         {
             _pools = pools;
             _part = part;
             _player = player;
             _onCollected = onCollected;
             _bobPhase = Random.value * 6.28f;
+
+            if (isRegularEnemyDrop && !_countedAsActiveRegular)
+            {
+                ActiveRegularCrateCount++;
+                _countedAsActiveRegular = true;
+            }
+            else if (!isRegularEnemyDrop && _countedAsActiveRegular)
+            {
+                ActiveRegularCrateCount = Mathf.Max(0, ActiveRegularCrateCount - 1);
+                _countedAsActiveRegular = false;
+            }
 
             if (_lidTransform == null) _lidTransform = transform.Find("Lid");
             if (_lidTransform != null) _lidTransform.localRotation = Quaternion.identity;
@@ -40,6 +63,15 @@ namespace Game.Loot
                 rends[i].GetPropertyBlock(_mpb);
                 _mpb.SetColor(EmissionColorId, hdr);
                 rends[i].SetPropertyBlock(_mpb);
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (_countedAsActiveRegular)
+            {
+                ActiveRegularCrateCount = Mathf.Max(0, ActiveRegularCrateCount - 1);
+                _countedAsActiveRegular = false;
             }
         }
 

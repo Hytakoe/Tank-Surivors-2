@@ -257,6 +257,12 @@ namespace Game.Core
         private bool _testDriveAppliedThisRun;
         private TestDriveOffer _activeRunTestDrive;
         private bool _runCompletionCountedThisRun;
+        private const int MaxActiveRegularCratesOnArena = 2;
+        private const float RegularCrateCooldownMin = 12f;
+        private const float RegularCrateCooldownMax = 30f;
+        private const float StoryDropProgressDurationSec = 450f;
+        private const float EndlessDropProgressDurationSec = 660f;
+        private float _nextRegularCrateAllowedTime;
         private System.Action<int> _cachedOnDroneShardPickedUp;
         private System.Action<float> _cachedOnXpCrystalPickedUp;
         private System.Action<int> _cachedOnScrapPickedUp;
@@ -751,6 +757,7 @@ namespace Game.Core
             DroneParticipatedThisRun = false;
             RunActiveDroneData = null;
             _runCompletionCountedThisRun = false;
+            _nextRegularCrateAllowedTime = 0f;
             _testDriveAppliedThisRun = false;
             _activeRunTestDrive = default;
 
@@ -1833,14 +1840,40 @@ namespace Game.Core
                 GetOrAdd<SimplePickup3D>(go).InitMedkit(pools, PlayerHealth);
             }
 
-            float partChance = data.isMiniBoss ? 1f : data.partDropChance;
-            if (lootCratePrefab != null && pools != null && Random.value <= partChance)
+            if (lootCratePrefab != null && pools != null)
             {
-                TankPartData rolled = RollPartForDrop(data.isMiniBoss);
-                if (rolled != null)
+                bool isMiniBoss = data != null && data.isMiniBoss;
+                bool shouldDrop = false;
+                float dropProgressT = 0f;
+
+                if (isMiniBoss)
                 {
-                    GameObject go = pools.Get(lootCratePrefab, pos + Vector3.up * 0.2f, Quaternion.identity);
-                    GetOrAdd<LootPartCrate3D>(go).Init(pools, rolled, PlayerHealth, OpenPartComparison);
+                    shouldDrop = true;
+                }
+                else if (LootPartCrate3D.ActiveRegularCrateCount < MaxActiveRegularCratesOnArena
+                         && RunTime >= _nextRegularCrateAllowedTime)
+                {
+                    dropProgressT = GetNormalizedRunProgress();
+                    float chanceMult = Mathf.Lerp(1.0f, 0.35f, dropProgressT);
+                    float partChance = data != null ? data.partDropChance * chanceMult : 0f;
+                    if (partChance > 0f && Random.value <= partChance)
+                    {
+                        shouldDrop = true;
+                    }
+                }
+
+                if (shouldDrop)
+                {
+                    TankPartData rolled = RollPartForDrop(isMiniBoss);
+                    if (rolled != null)
+                    {
+                        GameObject go = pools.Get(lootCratePrefab, pos + Vector3.up * 0.2f, Quaternion.identity);
+                        GetOrAdd<LootPartCrate3D>(go).Init(pools, rolled, PlayerHealth, OpenPartComparison, isRegularEnemyDrop: !isMiniBoss);
+                        if (!isMiniBoss)
+                        {
+                            _nextRegularCrateAllowedTime = RunTime + Mathf.Lerp(RegularCrateCooldownMin, RegularCrateCooldownMax, dropProgressT);
+                        }
+                    }
                 }
             }
 
@@ -2803,18 +2836,27 @@ namespace Game.Core
             }
         }
 
+        private float GetNormalizedRunProgress()
+        {
+            bool isEndless = (Waves != null && Waves.IsEndlessMode)
+                             || (_currentRunLevel != null && _currentRunLevel.isEndlessMode);
+            float duration = isEndless ? EndlessDropProgressDurationSec : StoryDropProgressDurationSec;
+            return Mathf.Clamp01(RunTime / duration);
+        }
+
         private Rarity RollRarityForPart(string partId, bool guaranteedHigh)
         {
             SkillTreeService tree = SkillTree;
             float highMult = tree != null ? tree.GetHighRarityWeightMultiplier(partId) : 1f;
             float threatCrateMult = 1f + _activeRunThreatMods.HighRarityCrateBonus;
-            if (highMult <= 1.0001f && threatCrateMult <= 1.0001f)
-            {
-                return RollRarity(guaranteedHigh);
-            }
 
             if (guaranteedHigh)
             {
+                if (highMult <= 1.0001f && threatCrateMult <= 1.0001f)
+                {
+                    return RollRarity(guaranteedHigh: true);
+                }
+
                 // На гарантированно высоком дропе (босс/мини-босс) бонус повышает веса Legendary и Mythic без 100% гарантии Mythic.
                 float legMult = (1f + (highMult - 1f) * 0.5f) * threatCrateMult;
                 float wE = 0.55f;
@@ -2827,48 +2869,80 @@ namespace Game.Core
                 return Rarity.Epic;
             }
 
-            float timeBoost = Mathf.Clamp01(RunTime / 900f) * 0.25f;
-            float bM = 0.02f + timeBoost * 0.15f;
-            float bL = (0.09f + timeBoost * 0.25f) - bM;
-            float bE = (0.22f + timeBoost * 0.35f) - (bM + bL);
-            float bR = Mathf.Max(0.01f, 0.46f - (bM + bL + bE));
-            float bU = 0.28f;
-            float bC = 0.26f;
-
-            float boostM = bM * highMult * threatCrateMult;
-            float boostL = bL * highMult * threatCrateMult;
-            float boostE = bE * highMult * threatCrateMult;
-            float boostR = bR * highMult;
-            float sum = bC + bU + boostR + boostE + boostL + boostM;
-
-            float r = Random.value * sum;
-            if (r < boostM) return Rarity.Mythic;
-            r -= boostM;
-            if (r < boostL) return Rarity.Legendary;
-            r -= boostL;
-            if (r < boostE) return Rarity.Epic;
-            r -= boostE;
-            if (r < boostR) return Rarity.Rare;
-            r -= boostR;
-            if (r < bU) return Rarity.Uncommon;
-            return Rarity.Common;
+            return RollRegularRarityByProgress(GetNormalizedRunProgress(), highMult, threatCrateMult);
         }
 
         private Rarity RollRarity(bool guaranteedHigh)
         {
-            float r = Random.value;
-            float timeBoost = Mathf.Clamp01(RunTime / 900f) * 0.25f;
             if (guaranteedHigh)
             {
+                float r = Random.value;
                 if (r < 0.16f) return Rarity.Mythic;
                 if (r < 0.45f) return Rarity.Legendary;
                 return Rarity.Epic;
             }
-            if (r < 0.02f + timeBoost * 0.15f) return Rarity.Mythic;
-            if (r < 0.09f + timeBoost * 0.25f) return Rarity.Legendary;
-            if (r < 0.22f + timeBoost * 0.35f) return Rarity.Epic;
-            if (r < 0.46f) return Rarity.Rare;
-            if (r < 0.74f) return Rarity.Uncommon;
+
+            return RollRegularRarityByProgress(GetNormalizedRunProgress(), 1f, 1f);
+        }
+
+        private static Rarity RollRegularRarityByProgress(float t, float highMult, float threatCrateMult)
+        {
+            float baseC;
+            float baseU;
+            float baseR;
+            float baseE;
+            float baseL;
+            float baseM;
+
+            if (t < 0.25f)
+            {
+                // Ранняя стадия (0:00–1:50 сюжет / 0:00–2:45 Endless)
+                baseC = 46f;
+                baseU = 32f;
+                baseR = 16f;
+                baseE = 5f;
+                baseL = 1f;
+                baseM = 0f;
+            }
+            else if (t < 0.60f)
+            {
+                // Средняя стадия (1:50–4:30 сюжет / 2:45–6:36 Endless)
+                baseC = 12f;
+                baseU = 24f;
+                baseR = 34f;
+                baseE = 20f;
+                baseL = 8f;
+                baseM = 2f;
+            }
+            else
+            {
+                // Поздняя стадия (4:30–7:30 сюжет / 6:36+ Endless)
+                baseC = 0f;
+                baseU = 8f;
+                baseR = 28f;
+                baseE = 32f;
+                baseL = 22f;
+                baseM = 10f;
+            }
+
+            float wC = baseC;
+            float wU = baseU;
+            float wR = baseR * highMult;
+            float wE = baseE * highMult * threatCrateMult;
+            float wL = baseL * highMult * threatCrateMult;
+            float wM = baseM * highMult * threatCrateMult;
+            float sum = wC + wU + wR + wE + wL + wM;
+
+            float roll = Random.value * sum;
+            if (roll < wM) return Rarity.Mythic;
+            roll -= wM;
+            if (roll < wL) return Rarity.Legendary;
+            roll -= wL;
+            if (roll < wE) return Rarity.Epic;
+            roll -= wE;
+            if (roll < wR) return Rarity.Rare;
+            roll -= wR;
+            if (roll < wU) return Rarity.Uncommon;
             return Rarity.Common;
         }
 

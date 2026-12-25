@@ -206,6 +206,36 @@ namespace Game.UI.Hangar
         private bool _updatingColorWheelUi;
         private bool _suppressSkinListRebuild;
 
+        private struct WorkshopUpgradeCardRef
+        {
+            public MetaUpgradeData Data;
+            public BeveledBorder CardBorder;
+            public TMP_Text TitleText;
+            public TMP_Text DescText;
+            public UnityEngine.UI.Button ActionBtn;
+            public Image BtnBg;
+            public BeveledBorder BtnBorder;
+            public TMP_Text BtnLabel;
+        }
+
+        private struct ShardSynthesisCardRef
+        {
+            public bool IsValid;
+            public BeveledBorder CardBorder;
+            public TMP_Text TitleText;
+            public TMP_Text DescText;
+            public UnityEngine.UI.Button ActionBtn;
+            public Image BtnBg;
+            public BeveledBorder BtnBorder;
+            public TMP_Text BtnLabel;
+        }
+
+        private readonly List<WorkshopUpgradeCardRef> _workshopCardRefs = new List<WorkshopUpgradeCardRef>(16);
+        private ShardSynthesisCardRef _shardSynthCardRef;
+        private bool _hasDeferredWorkshopScrollRestore;
+        private float _deferredWorkshopScrollAnchoredY;
+        private float _deferredWorkshopScrollNormY;
+
         private readonly List<GameObject> _spawnedRows = new List<GameObject>(24);
         private bool _isBuilt;
         private bool _platformSubscribed;
@@ -275,6 +305,14 @@ namespace Game.UI.Hangar
         private void Update()
         {
             if (!_isBuilt) return;
+            if (_hasDeferredWorkshopScrollRestore)
+            {
+                _hasDeferredWorkshopScrollRestore = false;
+                if (_activeTab == HangarTab.Workshop && _scrollRect != null && _contentParent != null)
+                {
+                    RestoreWorkshopScrollPosition(_deferredWorkshopScrollAnchoredY, _deferredWorkshopScrollNormY);
+                }
+            }
             if (_deferredShopScrollFrames > 0)
             {
                 _deferredShopScrollFrames--;
@@ -2403,6 +2441,18 @@ namespace Game.UI.Hangar
 
         private void RebuildActiveTabContent()
         {
+            RebuildActiveTabContent(preserveWorkshopScroll: false);
+        }
+
+        private void RebuildActiveTabContent(bool preserveWorkshopScroll)
+        {
+            bool shouldRestoreWorkshopScroll = preserveWorkshopScroll
+                                               && _activeTab == HangarTab.Workshop
+                                               && _scrollRect != null
+                                               && _contentParent != null;
+            float savedWorkshopAnchoredY = shouldRestoreWorkshopScroll ? _contentParent.anchoredPosition.y : 0f;
+            float savedWorkshopNormY = shouldRestoreWorkshopScroll ? _scrollRect.verticalNormalizedPosition : 1f;
+
             for (int i = 0; i < _spawnedRows.Count; i++)
             {
                 GameObject row = _spawnedRows[i];
@@ -2412,6 +2462,8 @@ namespace Game.UI.Hangar
                 Destroy(row);
             }
             _spawnedRows.Clear();
+            _workshopCardRefs.Clear();
+            _shardSynthCardRef = default;
             _activeCustomSkinRowSwatch = null;
             _localLbTitleRefs.Clear();
             _lbRowVisualRefs.Clear();
@@ -2437,16 +2489,37 @@ namespace Game.UI.Hangar
             Canvas.ForceUpdateCanvases();
             if (_scrollRect != null && _activeTab != HangarTab.Skins)
             {
-                if (_activeTab == HangarTab.Shop && _pendingShopFocusSection.HasValue)
+                if (shouldRestoreWorkshopScroll)
+                {
+                    RestoreWorkshopScrollPosition(savedWorkshopAnchoredY, savedWorkshopNormY);
+                    _deferredWorkshopScrollAnchoredY = savedWorkshopAnchoredY;
+                    _deferredWorkshopScrollNormY = savedWorkshopNormY;
+                    _hasDeferredWorkshopScrollRestore = true;
+                }
+                else if (_activeTab == HangarTab.Shop && _pendingShopFocusSection.HasValue)
                 {
                     ScrollToShopSectionIfPending();
                 }
                 else
                 {
+                    _hasDeferredWorkshopScrollRestore = false;
                     _scrollRect.StopMovement();
                     _scrollRect.verticalNormalizedPosition = 1f;
                 }
             }
+        }
+
+        private void RestoreWorkshopScrollPosition(float savedAnchoredY, float savedNormY)
+        {
+            if (_scrollRect == null || _contentParent == null) return;
+            _scrollRect.velocity = Vector2.zero;
+            float viewportH = _scrollRect.viewport != null ? _scrollRect.viewport.rect.height : 0f;
+            float maxScrollY = Mathf.Max(0f, _contentParent.rect.height - viewportH);
+            Vector2 pos = _contentParent.anchoredPosition;
+            pos.y = maxScrollY > 0.01f ? Mathf.Clamp(savedAnchoredY, 0f, maxScrollY) : 0f;
+            _contentParent.anchoredPosition = pos;
+            _scrollRect.verticalNormalizedPosition = maxScrollY > 0.01f ? Mathf.Clamp01(savedNormY) : 1f;
+            _scrollRect.velocity = Vector2.zero;
         }
 
         private void RefreshTestDriveDockPanel(TestDriveService td)
@@ -2763,6 +2836,9 @@ namespace Game.UI.Hangar
 
         private void BuildWorkshopTab(RunSessionController run)
         {
+            _workshopCardRefs.Clear();
+            _shardSynthCardRef = default;
+
             // Карточка «Синтез Осколков» (показывается только после открытия Дронов)
             bool dronesUnlocked = run.FeatureUnlocks != null && run.FeatureUnlocks.IsUnlocked(GameFeatureId.Drones);
             if (dronesUnlocked && run.HangarUpgrades != null)
@@ -2770,20 +2846,14 @@ namespace Game.UI.Hangar
                 BuildShardSynthesisCard(run);
             }
 
-            bool isTv = GameBootstrapper.Instance != null && GameBootstrapper.Instance.Platform != null && GameBootstrapper.Instance.Platform.IsTV;
             var metas = run.Catalog.metaUpgrades;
             for (int i = 0; i < metas.Count; i++)
             {
                 MetaUpgradeData m = metas[i];
                 if (m == null) continue;
-                int lvl = run.HangarUpgrades.GetUpgradeLevel(m.upgradeId);
-                bool isMax = lvl >= m.maxLevel;
-                int cost = m.GetCostForLevel(lvl);
-                bool canBuy = !isMax && run.HangarUpgrades.ScrapBalance >= cost;
-                bool redirectShop = !isMax && !canBuy && !isTv;
 
-                var card = CreateRowCard(104f, canBuy ? UIThemeConfig.HpGreen : UIThemeConfig.BorderSubtle);
-                var t = UIThemeConfig.CreateText(card.transform, "Title", $"{m.title.Get()}  <color=#207EE6>[{lvl}/{m.maxLevel}]</color>", UITypography.Subtitle, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+                var card = CreateRowCard(104f, UIThemeConfig.BorderSubtle);
+                var t = UIThemeConfig.CreateText(card.transform, "Title", string.Empty, UITypography.Subtitle, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
                 UITypography.ApplyAutoSize(t, UITypography.Subtitle, UITypography.Body);
                 t.rectTransform.anchorMin = new Vector2(0f, 0.52f);
                 t.rectTransform.anchorMax = new Vector2(0.71f, 0.94f);
@@ -2797,56 +2867,60 @@ namespace Game.UI.Hangar
                 d.rectTransform.offsetMin = new Vector2(16f, 0f);
                 d.rectTransform.offsetMax = Vector2.zero;
 
-                string btnText = isMax
-                    ? LocalizationService.T("max_level")
-                    : (redirectShop ? LocalizationService.Format("workshop_short_to_shop", cost) : $"{LocalizationService.T("upgrade_btn")}\n{cost}");
-                Color btnBg = canBuy
-                    ? UIThemeConfig.HpGreen
-                    : (redirectShop ? new Color(0.32f, 0.22f, 0.08f, 1f) : UIThemeConfig.SurfaceElevated);
-                Color btnFg = canBuy
-                    ? Color.white
-                    : (redirectShop ? UIThemeConfig.ScrapGold : UIThemeConfig.TextDisabled);
-                Color? btnOutline = redirectShop ? (Color?)UIThemeConfig.ActionAmber : null;
-
-                var btn = UIThemeConfig.CreateButton(card.transform, "UpBtn", btnText, btnBg, btnFg, UITypography.Body, btnOutline);
+                var btn = UIThemeConfig.CreateButton(card.transform, "UpBtn", string.Empty, UIThemeConfig.SurfaceElevated, UIThemeConfig.TextDisabled, UITypography.Body);
                 UITypography.ApplyAutoSize(btn.label, UITypography.Body, UITypography.Caption);
                 PlaceRowActionButton(btn.button.GetComponent<RectTransform>());
-                btn.button.interactable = canBuy || redirectShop;
+
+                MetaUpgradeData capturedMeta = m;
                 btn.button.onClick.AddListener(() =>
                 {
                     GameBootstrapper.Instance?.Audio?.PlayUiClick();
-                    if (redirectShop)
+                    var activeRun = RunSessionController.Instance;
+                    if (activeRun == null || activeRun.HangarUpgrades == null || capturedMeta == null) return;
+
+                    bool isTvNow = GameBootstrapper.Instance != null && GameBootstrapper.Instance.Platform != null && GameBootstrapper.Instance.Platform.IsTV;
+                    int curLvl = activeRun.HangarUpgrades.GetUpgradeLevel(capturedMeta.upgradeId);
+                    bool curMax = curLvl >= capturedMeta.maxLevel;
+                    int curCost = capturedMeta.GetCostForLevel(curLvl);
+                    bool curCanBuy = !curMax && activeRun.HangarUpgrades.ScrapBalance >= curCost;
+                    if (!curMax && !curCanBuy && !isTvNow)
                     {
                         OpenShopSection(ShopFocusSection.Scrap);
                         return;
                     }
-                    if (run.HangarUpgrades.TryPurchaseUpgrade(m))
+                    if (activeRun.HangarUpgrades.TryPurchaseUpgrade(capturedMeta))
                     {
                         RefreshHeaderAndTabs();
-                        RebuildActiveTabContent();
+                        RefreshWorkshopCardsInPlace();
                     }
                 });
+
+                var cardRef = new WorkshopUpgradeCardRef
+                {
+                    Data = m,
+                    CardBorder = card.GetComponent<BeveledBorder>(),
+                    TitleText = t,
+                    DescText = d,
+                    ActionBtn = btn.button,
+                    BtnBg = btn.bg,
+                    BtnBorder = btn.button.GetComponent<BeveledBorder>(),
+                    BtnLabel = btn.label
+                };
+                _workshopCardRefs.Add(cardRef);
             }
+
+            RefreshWorkshopCardsInPlace();
         }
 
         private void BuildShardSynthesisCard(RunSessionController run)
         {
-            var upgrades = run.HangarUpgrades;
-            int remaining = upgrades.GetShardSynthesisRemainingToday();
-            int maxPerDay = HangarUpgradeService.MaxShardSynthesisPerDay;
-            int cost = upgrades.GetCurrentShardSynthesisCost();
-            int rewardShards = HangarUpgradeService.ShardSynthesisRewardAmount;
-            bool hasLimit = remaining > 0;
-            bool canSynthesize = hasLimit && upgrades.ScrapBalance >= cost;
-
             Color accentPurple = new Color(0.56f, 0.42f, 1f, 1f);
-            var card = CreateRowCard(108f, canSynthesize ? accentPurple : UIThemeConfig.BorderSubtle);
+            var card = CreateRowCard(108f, UIThemeConfig.BorderSubtle);
 
-            string rewardTag = LocalizationService.Format("shard_synth_reward_tag", rewardShards);
             var t = UIThemeConfig.CreateText(
                 card.transform,
                 "SynthTitle",
-                $"{LocalizationService.T("shard_synth_title")}  <color=#B89CFF>[{rewardTag}]</color>",
+                string.Empty,
                 UITypography.Subtitle,
                 UIThemeConfig.TextPrimary,
                 TextAlignmentOptions.Left,
@@ -2858,51 +2932,174 @@ namespace Game.UI.Hangar
             t.rectTransform.offsetMin = new Vector2(16f, 0f);
             t.rectTransform.offsetMax = Vector2.zero;
 
-            string descText = hasLimit
-                ? LocalizationService.Format("shard_synth_desc", remaining, maxPerDay, cost)
-                : LocalizationService.Format("shard_synth_limit_desc", 0, maxPerDay);
-            var d = UIThemeConfig.CreateText(card.transform, "SynthDesc", descText, UITypography.Body, UIThemeConfig.TextSecondary);
+            var d = UIThemeConfig.CreateText(card.transform, "SynthDesc", string.Empty, UITypography.Body, UIThemeConfig.TextSecondary);
             UITypography.ApplyAutoSize(d, UITypography.Body, UITypography.Caption);
             d.rectTransform.anchorMin = new Vector2(0f, 0.08f);
             d.rectTransform.anchorMax = new Vector2(0.71f, 0.52f);
             d.rectTransform.offsetMin = new Vector2(16f, 0f);
             d.rectTransform.offsetMax = Vector2.zero;
 
-            bool isTv = GameBootstrapper.Instance != null && GameBootstrapper.Instance.Platform != null && GameBootstrapper.Instance.Platform.IsTV;
-            bool redirectShop = hasLimit && !canSynthesize && !isTv;
-            string btnText = !hasLimit
-                ? LocalizationService.T("shard_synth_limit_btn")
-                : (redirectShop ? LocalizationService.Format("workshop_short_to_shop", cost) : $"{LocalizationService.T("shard_synth_btn")}\n{cost}");
             var btn = UIThemeConfig.CreateButton(
                 card.transform,
                 "SynthBtn",
-                btnText,
-                canSynthesize ? accentPurple : (redirectShop ? new Color(0.32f, 0.22f, 0.08f, 1f) : UIThemeConfig.SurfaceElevated),
-                canSynthesize ? Color.white : (redirectShop ? UIThemeConfig.ScrapGold : UIThemeConfig.TextDisabled),
-                UITypography.Body,
-                redirectShop ? (Color?)UIThemeConfig.ActionAmber : null);
+                string.Empty,
+                UIThemeConfig.SurfaceElevated,
+                UIThemeConfig.TextDisabled,
+                UITypography.Body);
             UITypography.ApplyAutoSize(btn.label, UITypography.Body, UITypography.Caption);
             PlaceRowActionButton(btn.button.GetComponent<RectTransform>());
-            btn.button.interactable = canSynthesize || redirectShop;
             btn.button.onClick.AddListener(() =>
             {
                 GameBootstrapper.Instance?.Audio?.PlayUiClick();
-                if (redirectShop)
+                var activeRun = RunSessionController.Instance;
+                if (activeRun == null || activeRun.HangarUpgrades == null) return;
+
+                var upgrades = activeRun.HangarUpgrades;
+                bool isTvNow = GameBootstrapper.Instance != null && GameBootstrapper.Instance.Platform != null && GameBootstrapper.Instance.Platform.IsTV;
+                bool hasLimit = upgrades.GetShardSynthesisRemainingToday() > 0;
+                int curCost = upgrades.GetCurrentShardSynthesisCost();
+                bool canSynth = hasLimit && upgrades.ScrapBalance >= curCost;
+                if (hasLimit && !canSynth && !isTvNow)
                 {
                     OpenShopSection(ShopFocusSection.Scrap);
                     return;
                 }
-                if (run.HangarUpgrades.TrySynthesizeShards())
+                if (upgrades.TrySynthesizeShards())
                 {
                     EventBus.Publish(new ToastEvent
                     {
-                        Message = LocalizationService.Format("toast_shard_synthesized", rewardShards),
+                        Message = LocalizationService.Format("toast_shard_synthesized", HangarUpgradeService.ShardSynthesisRewardAmount),
                         AccentColor = accentPurple
                     });
                     RefreshHeaderAndTabs();
-                    RebuildActiveTabContent();
+                    RefreshWorkshopCardsInPlace();
                 }
             });
+
+            _shardSynthCardRef = new ShardSynthesisCardRef
+            {
+                IsValid = true,
+                CardBorder = card.GetComponent<BeveledBorder>(),
+                TitleText = t,
+                DescText = d,
+                ActionBtn = btn.button,
+                BtnBg = btn.bg,
+                BtnBorder = btn.button.GetComponent<BeveledBorder>(),
+                BtnLabel = btn.label
+            };
+        }
+
+        private void RefreshWorkshopCardsInPlace()
+        {
+            var run = RunSessionController.Instance;
+            if (run == null || run.HangarUpgrades == null || run.Catalog == null) return;
+            if (_workshopCardRefs.Count == 0 && !_shardSynthCardRef.IsValid)
+            {
+                RebuildActiveTabContent(preserveWorkshopScroll: true);
+                return;
+            }
+
+            var upgrades = run.HangarUpgrades;
+            bool isTv = GameBootstrapper.Instance != null && GameBootstrapper.Instance.Platform != null && GameBootstrapper.Instance.Platform.IsTV;
+
+            if (_shardSynthCardRef.IsValid)
+            {
+                Color accentPurple = new Color(0.56f, 0.42f, 1f, 1f);
+                int remaining = upgrades.GetShardSynthesisRemainingToday();
+                int maxPerDay = HangarUpgradeService.MaxShardSynthesisPerDay;
+                int cost = upgrades.GetCurrentShardSynthesisCost();
+                int rewardShards = HangarUpgradeService.ShardSynthesisRewardAmount;
+                bool hasLimit = remaining > 0;
+                bool canSynthesize = hasLimit && upgrades.ScrapBalance >= cost;
+                bool redirectShop = hasLimit && !canSynthesize && !isTv;
+
+                if (_shardSynthCardRef.CardBorder != null)
+                {
+                    _shardSynthCardRef.CardBorder.effectColor = canSynthesize ? accentPurple : UIThemeConfig.BorderSubtle;
+                }
+                if (_shardSynthCardRef.TitleText != null)
+                {
+                    string rewardTag = LocalizationService.Format("shard_synth_reward_tag", rewardShards);
+                    UIThemeConfig.SetDualText(_shardSynthCardRef.TitleText, $"{LocalizationService.T("shard_synth_title")}  <color=#B89CFF>[{rewardTag}]</color>");
+                }
+                if (_shardSynthCardRef.DescText != null)
+                {
+                    string descText = hasLimit
+                        ? LocalizationService.Format("shard_synth_desc", remaining, maxPerDay, cost)
+                        : LocalizationService.Format("shard_synth_limit_desc", 0, maxPerDay);
+                    UIThemeConfig.SetDualText(_shardSynthCardRef.DescText, descText);
+                }
+                if (_shardSynthCardRef.BtnLabel != null)
+                {
+                    string btnText = !hasLimit
+                        ? LocalizationService.T("shard_synth_limit_btn")
+                        : (redirectShop ? LocalizationService.Format("workshop_short_to_shop", cost) : $"{LocalizationService.T("shard_synth_btn")}\n{cost}");
+                    UIThemeConfig.SetDualText(_shardSynthCardRef.BtnLabel, btnText);
+                    _shardSynthCardRef.BtnLabel.color = canSynthesize ? Color.white : (redirectShop ? UIThemeConfig.ScrapGold : UIThemeConfig.TextDisabled);
+                }
+                if (_shardSynthCardRef.BtnBg != null)
+                {
+                    _shardSynthCardRef.BtnBg.color = canSynthesize ? accentPurple : (redirectShop ? new Color(0.32f, 0.22f, 0.08f, 1f) : UIThemeConfig.SurfaceElevated);
+                }
+                if (_shardSynthCardRef.BtnBorder != null)
+                {
+                    _shardSynthCardRef.BtnBorder.effectColor = redirectShop ? UIThemeConfig.ActionAmber : UIThemeConfig.ButtonInnerContour;
+                }
+                if (_shardSynthCardRef.ActionBtn != null)
+                {
+                    _shardSynthCardRef.ActionBtn.interactable = canSynthesize || redirectShop;
+                }
+            }
+
+            for (int i = 0; i < _workshopCardRefs.Count; i++)
+            {
+                WorkshopUpgradeCardRef r = _workshopCardRefs[i];
+                MetaUpgradeData m = r.Data;
+                if (m == null) continue;
+
+                int lvl = upgrades.GetUpgradeLevel(m.upgradeId);
+                bool isMax = lvl >= m.maxLevel;
+                int cost = m.GetCostForLevel(lvl);
+                bool canBuy = !isMax && upgrades.ScrapBalance >= cost;
+                bool redirectShop = !isMax && !canBuy && !isTv;
+
+                if (r.CardBorder != null)
+                {
+                    r.CardBorder.effectColor = canBuy ? UIThemeConfig.HpGreen : UIThemeConfig.BorderSubtle;
+                }
+                if (r.TitleText != null)
+                {
+                    UIThemeConfig.SetDualText(r.TitleText, $"{m.title.Get()}  <color=#207EE6>[{lvl}/{m.maxLevel}]</color>");
+                }
+                if (r.DescText != null)
+                {
+                    UIThemeConfig.SetDualText(r.DescText, m.description.Get());
+                }
+                if (r.BtnLabel != null)
+                {
+                    string btnText = isMax
+                        ? LocalizationService.T("max_level")
+                        : (redirectShop ? LocalizationService.Format("workshop_short_to_shop", cost) : $"{LocalizationService.T("upgrade_btn")}\n{cost}");
+                    UIThemeConfig.SetDualText(r.BtnLabel, btnText);
+                    r.BtnLabel.color = canBuy
+                        ? Color.white
+                        : (redirectShop ? UIThemeConfig.ScrapGold : UIThemeConfig.TextDisabled);
+                }
+                if (r.BtnBg != null)
+                {
+                    r.BtnBg.color = canBuy
+                        ? UIThemeConfig.HpGreen
+                        : (redirectShop ? new Color(0.32f, 0.22f, 0.08f, 1f) : UIThemeConfig.SurfaceElevated);
+                }
+                if (r.BtnBorder != null)
+                {
+                    r.BtnBorder.effectColor = redirectShop ? UIThemeConfig.ActionAmber : UIThemeConfig.ButtonInnerContour;
+                }
+                if (r.ActionBtn != null)
+                {
+                    r.ActionBtn.interactable = canBuy || redirectShop;
+                }
+            }
         }
 
         private void BuildSkinsTab(RunSessionController run)
@@ -4089,7 +4286,8 @@ namespace Game.UI.Hangar
         {
             UIThemeConfig.SetDualText(_scrapText, LocalizationService.Format("scrap_currency", e.TotalScrap));
             RefreshSkillTreeButtonState();
-            if (_activeTab == HangarTab.Workshop || _activeTab == HangarTab.Skins) RebuildActiveTabContent();
+            if (_activeTab == HangarTab.Workshop) RefreshWorkshopCardsInPlace();
+            else if (_activeTab == HangarTab.Skins) RebuildActiveTabContent();
         }
 
         private void OnDroneShardsChanged(DroneShardsChangedEvent e)

@@ -7,9 +7,9 @@
         false,
         false
     ],
-    "idSave": 3877,
+    "idSave": 3878,
     "schemaVersion": 1,
-    "scrapBalance": 1121,
+    "scrapBalance": 1036,
     "droneShards": 697,
     "metaUpgradeIds": [
         "meta_armor_hull",
@@ -28,7 +28,7 @@
         8,
         8,
         4,
-        1,
+        2,
         3
     ],
     "unlockedPartArchetypes": [],
