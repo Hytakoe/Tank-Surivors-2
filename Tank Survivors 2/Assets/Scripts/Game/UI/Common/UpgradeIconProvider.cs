@@ -53,6 +53,12 @@ namespace Game.UI.Common
                 return card.icon;
             }
 
+            if (!string.IsNullOrEmpty(card.iconKeyOverride))
+            {
+                Sprite byOverride = GetIconByKey(card.iconKeyOverride);
+                if (byOverride != null) return byOverride;
+            }
+
             if (!string.IsNullOrEmpty(card.upgradeId))
             {
                 Sprite byId = GetIconByKey(card.upgradeId);

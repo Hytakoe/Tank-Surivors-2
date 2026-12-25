@@ -39,7 +39,8 @@ namespace Game.Tank
             bool challengeDisableHealing = false,
             float striderFireRateCharge01 = 0f,
             bool isColossusSiegeActive = false,
-            float pulseDefuseFireRateBonus = 0f)
+            float pulseDefuseFireRateBonus = 0f,
+            float mechanicFireRateBonus = 0f)
         {
             Array.Clear(_flat, 0, StatCount);
             Array.Clear(_percent, 0, StatCount);
@@ -138,6 +139,12 @@ namespace Game.Tank
             if (pulseDefuseFireRateBonus > 0.001f)
             {
                 _final[(int)StatType.FireRate] *= 1f + pulseDefuseFireRateBonus;
+            }
+
+            // Механическая карточка «Боевой разгон» (KillAdrenaline): стаки скорострельности за убийства
+            if (mechanicFireRateBonus > 0.001f)
+            {
+                _final[(int)StatType.FireRate] *= 1f + mechanicFireRateBonus;
             }
 
             if (turret != null)

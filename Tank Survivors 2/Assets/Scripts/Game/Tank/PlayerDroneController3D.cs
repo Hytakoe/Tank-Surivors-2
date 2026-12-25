@@ -118,7 +118,7 @@ namespace Game.Tank
         public bool IsFrontalShieldActive => _isActive && _droneType == DroneType.Shield && _hasLevel5Ability;
 
         /// <summary>
-        /// Единый Zero-Allocation хук уведомления дронов о попаданиях оружия игрока.
+        /// Единый Zero-Allocation хук уведомления дронов и механических карточек о попаданиях оружия игрока.
         /// </summary>
         public static void NotifyWeaponDamageDealt(ICombatTarget target, float damage, bool isCrit)
         {
@@ -126,6 +126,7 @@ namespace Game.Tank
             {
                 ActiveInstance.HandlePlayerDealtDamage(target, damage, isCrit);
             }
+            RunMechanicsController3D.NotifyWeaponDamageDealt(target, damage, isCrit);
         }
 
         public void InitReferences(ModularTankAssembler assembler, PlayerTankController3D player, TankAimAndWeapon3D tankAim)

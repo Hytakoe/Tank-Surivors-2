@@ -13,5 +13,14 @@ namespace Game.Data
         public Sprite icon;
         public int maxStacks = 6;
         public List<StatModifier> mods = new List<StatModifier>();
+
+        [Header("Mechanical Run Modifier")]
+        public bool isMechanicalCard;
+        public RunMechanicId mechanicId = RunMechanicId.None;
+        public string iconKeyOverride;
+        public string titleLocKey;
+        public string descLocKey;
+
+        public bool IsMechanical => isMechanicalCard || mechanicId != RunMechanicId.None;
     }
 }

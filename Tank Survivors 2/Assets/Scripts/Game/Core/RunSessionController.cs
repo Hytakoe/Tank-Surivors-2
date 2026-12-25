@@ -79,6 +79,7 @@ namespace Game.Core
         public PlayerTankController3D PlayerHealth { get; private set; }
         public PlayerDroneController3D DroneController { get; private set; }
         public MythicAbilityController3D Mythic { get; private set; }
+        public RunMechanicsController3D RunMechanics { get; private set; }
         public WaveDirector Waves { get; } = new WaveDirector();
 
         public bool HasActiveFinalBoss => Waves.ActiveBoss != null && Waves.ActiveBoss.IsTargetAlive;
@@ -127,6 +128,8 @@ namespace Game.Core
         private readonly List<UpgradeCardData> _pickedCards = new List<UpgradeCardData>(24);
         private readonly List<int> _pickedCardStacks = new List<int>(24);
         private readonly List<UpgradeCardData> _currentCardChoices = new List<UpgradeCardData>(3);
+        private readonly List<UpgradeCardData> _previousCardChoices = new List<UpgradeCardData>(3);
+        private readonly List<UpgradeCardData> _eligibleCardPool = new List<UpgradeCardData>(64);
         private readonly List<TankPartData> _partPoolBuffer = new List<TankPartData>(64);
         private readonly List<string> _runUnlockedHullIds = new List<string>(16);
         private readonly List<string> _runUnlockedTurretIds = new List<string>(12);
@@ -177,6 +180,7 @@ namespace Game.Core
         private bool _reachedFinalBossPhaseThisRun;
         private bool _defeatConsolationGrantedThisRun;
         private System.Action<int> _cachedOnDroneShardPickedUp;
+        private System.Action<float> _cachedOnXpCrystalPickedUp;
 
         public event System.Action<IReadOnlyList<UpgradeCardData>> OnShowLevelUpCards;
         public event System.Action<TankPartData, int, int> OnShowPartComparison;
@@ -192,6 +196,7 @@ namespace Game.Core
             Instance = this;
             if (catalog == null) catalog = Resources.Load<GameCatalogDatabase>("Configs/GameCatalogDatabase");
             _cachedOnDroneShardPickedUp = HandleDroneShardPickedUp;
+            _cachedOnXpCrystalPickedUp = HandleXpCrystalPickedUp;
 
             var boot = GameBootstrapper.Instance;
             if (boot != null)
@@ -254,6 +259,18 @@ namespace Game.Core
 
             SetupPlayerComponents();
             PrewarmCorePools();
+            RunMechanics?.Init(
+                PlayerHealth,
+                TankMovement,
+                Stats,
+                boot.Pools,
+                boot.EnemyGrid,
+                projectilePlayerPrefab,
+                explosionPrefab,
+                shockwaveRingPrefab,
+                telegraphPrefab,
+                _hitSparkPool,
+                cameraRig);
 
             int obsLayer = LayerMask.NameToLayer("EnvironmentObstacle");
             if (obsLayer < 0) obsLayer = 8;
@@ -343,6 +360,7 @@ namespace Game.Core
             PlayerHealth = GetOrAdd<PlayerTankController3D>(playerTankRoot.gameObject);
             DroneController = GetOrAdd<PlayerDroneController3D>(playerTankRoot.gameObject);
             Mythic = GetOrAdd<MythicAbilityController3D>(playerTankRoot.gameObject);
+            RunMechanics = GetOrAdd<RunMechanicsController3D>(playerTankRoot.gameObject);
 
             TankAim.Init(TankAssembler, cameraRig != null ? cameraRig.CameraComponent : null, PlayerHealth, cameraRig);
             DroneController.InitReferences(TankAssembler, PlayerHealth, TankAim);
@@ -557,6 +575,7 @@ namespace Game.Core
             TankMovement.SetLocomotionType(TankAssembler.CurrentLocomotionType);
             Mythic.Init(TankAssembler);
             Mythic.ResetCooldowns();
+            RunMechanics?.ResetForNewRun();
             RebuildStats();
             PlayerHealth.Init(TankAssembler, Stats.Get(StatType.MaxHp));
             SpawnEquippedDroneForRun();
@@ -761,6 +780,7 @@ namespace Game.Core
             _hitSparkPool.ReleaseAll();
             CombatTargetRegistry.ClearAll();
             DroneController?.Deactivate();
+            RunMechanics?.Deactivate();
             DroneParticipatedThisRun = false;
             RunActiveDroneData = null;
             IsTutorialHintActive = false;
@@ -926,6 +946,14 @@ namespace Game.Core
             }
 
             DroneController?.TickDrone(dt);
+            if (RunMechanics != null)
+            {
+                RunMechanics.TickMechanics(dt, out bool mechStatDirty);
+                if (mechStatDirty)
+                {
+                    RebuildStats();
+                }
+            }
 
             // 4. Враги и Босс
             if (boot.CurrentState == AppState.Playing && PlayerHealth != null && !PlayerHealth.IsDead)
@@ -975,7 +1003,8 @@ namespace Game.Core
                 challengeDisableHeal,
                 Mythic != null ? Mythic.StriderFireRateCharge01 : 0f,
                 Mythic != null && Mythic.IsSiegeAnchorActive,
-                Mythic != null ? Mythic.PulseDefuseFireRateBonus : 0f);
+                Mythic != null ? Mythic.PulseDefuseFireRateBonus : 0f,
+                RunMechanics != null ? RunMechanics.KillAdrenalineFireRateBonus : 0f);
 
             PlayerHealth?.SyncMaxHpAndArmor(Stats.Get(StatType.MaxHp), Stats.Get(StatType.Armor));
         }
@@ -1009,7 +1038,8 @@ namespace Game.Core
             var grid = GameBootstrapper.Instance.EnemyGrid;
             if (projectilePlayerPrefab == null || pools == null) return;
             var p = pools.Get<Projectile3D>(projectilePlayerPrefab, pos, Quaternion.identity);
-            if (p != null) p.Launch(pools, grid, explosionPrefab, velocity, dmg, crit, pierce, blast, scaleMult, _obstacleMask, muzzleCheckOrigin, _hitSparkPool);
+            int ricochets = RunMechanics != null ? RunMechanics.GetRicochetCount() : 0;
+            if (p != null) p.Launch(pools, grid, explosionPrefab, velocity, dmg, crit, pierce, blast, scaleMult, _obstacleMask, muzzleCheckOrigin, _hitSparkPool, ricochets);
         }
 
         private void FirePlayerRailBeam(Vector3 origin, Vector3 dir, float dmg, bool isCrit)
@@ -1184,6 +1214,7 @@ namespace Game.Core
         private void HandlePlayerTankDamaged()
         {
             Mythic?.NotifyPlayerTookDamage();
+            RunMechanics?.NotifyPlayerTookHpDamage();
         }
 
         private void ExecutePulseCoreDischarge(TankTurretData turret)
@@ -1377,6 +1408,7 @@ namespace Game.Core
             Kills++;
             Score += Mathf.RoundToInt(10 + data.xpReward * 5f + (data.isMiniBoss ? 250f : 0f));
             Achievements?.NotifyEnemyKilled();
+            RunMechanics?.NotifyEnemyKilled(pos);
 
             if (data != null && data.isMiniBoss)
             {
@@ -1403,7 +1435,7 @@ namespace Game.Core
             if (xpCrystalPrefab != null && pools != null)
             {
                 GameObject go = pools.Get(xpCrystalPrefab, pos + Vector3.up * 0.35f, Quaternion.identity);
-                GetOrAdd<SimplePickup3D>(go).InitXp(pools, PlayerHealth, Stats, data.xpReward, AddXp);
+                GetOrAdd<SimplePickup3D>(go).InitXp(pools, PlayerHealth, Stats, data.xpReward, _cachedOnXpCrystalPickedUp);
             }
 
             if (scrapPickupPrefab != null && pools != null && Random.value <= data.scrapDropChance)
@@ -1527,6 +1559,7 @@ namespace Game.Core
         {
             FeatureUnlocks?.NotifyFirstBossOrMiniBossDefeated();
             Achievements?.NotifyBossKilled();
+            RunMechanics?.NotifyEnemyKilled(deathPos);
 
             if (Waves.IsEndlessMode)
             {
@@ -1817,6 +1850,12 @@ namespace Game.Core
             });
         }
 
+        private void HandleXpCrystalPickedUp(float rawXp)
+        {
+            RunMechanics?.NotifyXpCrystalPickedUp();
+            AddXp(rawXp);
+        }
+
         private void AddXp(float rawXp)
         {
             CurrentXp += rawXp * Stats.Get(StatType.XpGain);
@@ -1835,7 +1874,16 @@ namespace Game.Core
         public void OpenLevelUpCards()
         {
             RerollUsedForCurrentLevelUp = false;
-            GenerateCardChoices();
+            GenerateCardChoices(isReroll: false);
+            if (_currentCardChoices.Count == 0)
+            {
+                // Все совместимые карты достигли maxStacks: не блокируем игрока пустой модалкой.
+                if (PlayerHealth != null && !PlayerHealth.IsDead && !IsHealingDisabledByChallenge)
+                {
+                    PlayerHealth.Heal(PlayerHealth.MaxHp * 0.15f);
+                }
+                return;
+            }
             GameBootstrapper.Instance.SetAppState(AppState.LevelUpChoice);
             OnShowLevelUpCards?.Invoke(_currentCardChoices);
         }
@@ -1849,9 +1897,16 @@ namespace Game.Core
             boot.Platform.ShowRewarded("reroll_cards", () =>
             {
                 RerollUsedForCurrentLevelUp = true;
-                GenerateCardChoices();
+                GenerateCardChoices(isReroll: true);
                 OnShowLevelUpCards?.Invoke(_currentCardChoices);
             });
+        }
+
+        public int GetPickedCardStacks(UpgradeCardData card)
+        {
+            if (card == null) return 0;
+            int idx = _pickedCards.IndexOf(card);
+            return idx >= 0 ? _pickedCardStacks[idx] : 0;
         }
 
         public void TryClaimAllCardsViaRewardedAd()
@@ -1884,6 +1939,7 @@ namespace Game.Core
                     }
                 }
 
+                RunMechanics?.SyncPickedCards(_pickedCards, _pickedCardStacks);
                 RebuildStats();
                 boot.Audio?.PlayUiClick();
                 boot.SetAppState(AppState.Playing);
@@ -1903,6 +1959,7 @@ namespace Game.Core
                     _pickedCards.Add(chosen);
                     _pickedCardStacks.Add(1);
                 }
+                RunMechanics?.SyncPickedCards(_pickedCards, _pickedCardStacks);
                 RebuildStats();
             }
             GameBootstrapper.Instance.SetAppState(AppState.Playing);
@@ -2044,29 +2101,146 @@ namespace Game.Core
             AddXp(_partChoiceScrapXp);
         }
 
-        private void GenerateCardChoices()
+        private void GenerateCardChoices(bool isReroll = false)
         {
+            _previousCardChoices.Clear();
+            if (isReroll)
+            {
+                for (int i = 0; i < _currentCardChoices.Count; i++)
+                {
+                    if (_currentCardChoices[i] != null) _previousCardChoices.Add(_currentCardChoices[i]);
+                }
+            }
+
             _currentCardChoices.Clear();
+            _eligibleCardPool.Clear();
             if (catalog == null || catalog.runUpgrades == null || catalog.runUpgrades.Count == 0) return;
 
-            for (int c = 0; c < 3; c++)
+            TankWeaponData currentWeapon = TankAssembler != null ? TankAssembler.WeaponData : null;
+            for (int i = 0; i < catalog.runUpgrades.Count; i++)
+            {
+                UpgradeCardData cand = catalog.runUpgrades[i];
+                if (cand == null || cand.maxStacks <= 0) continue;
+                int pickedIdx = _pickedCards.IndexOf(cand);
+                if (pickedIdx >= 0 && _pickedCardStacks[pickedIdx] >= cand.maxStacks) continue;
+                if (!IsCardCompatibleWithWeapon(cand, currentWeapon)) continue;
+                _eligibleCardPool.Add(cand);
+            }
+
+            if (_eligibleCardPool.Count == 0) return;
+
+            // При реролле избегаем повторов предыдущей тройки, если в отфильтрованном пуле достаточно альтернатив
+            bool avoidPrevious = isReroll && _previousCardChoices.Count > 0 && (_eligibleCardPool.Count - _previousCardChoices.Count) >= 3;
+            if (avoidPrevious)
+            {
+                for (int i = _eligibleCardPool.Count - 1; i >= 0; i--)
+                {
+                    if (_previousCardChoices.Contains(_eligibleCardPool[i]))
+                    {
+                        int last = _eligibleCardPool.Count - 1;
+                        _eligibleCardPool[i] = _eligibleCardPool[last];
+                        _eligibleCardPool.RemoveAt(last);
+                    }
+                }
+            }
+
+            int slotsToFill = Mathf.Min(3, _eligibleCardPool.Count);
+            for (int c = 0; c < slotsToFill && _eligibleCardPool.Count > 0; c++)
             {
                 Rarity targetRarity = RollRarity(false);
-                UpgradeCardData pick = null;
-                for (int attempt = 0; attempt < 25; attempt++)
+                int chosenPoolIdx = -1;
+                int maxAttempts = Mathf.Min(25, _eligibleCardPool.Count * 3);
+                for (int attempt = 0; attempt < maxAttempts; attempt++)
                 {
-                    var cand = catalog.runUpgrades[Random.Range(0, catalog.runUpgrades.Count)];
-                    if (cand == null || _currentCardChoices.Contains(cand)) continue;
-                    int idx = _pickedCards.IndexOf(cand);
-                    if (idx >= 0 && _pickedCardStacks[idx] >= cand.maxStacks) continue;
+                    int randIdx = Random.Range(0, _eligibleCardPool.Count);
+                    UpgradeCardData cand = _eligibleCardPool[randIdx];
                     if (cand.rarity <= targetRarity || attempt > 14)
                     {
-                        pick = cand;
+                        chosenPoolIdx = randIdx;
                         break;
                     }
                 }
-                if (pick != null) _currentCardChoices.Add(pick);
+
+                if (chosenPoolIdx < 0)
+                {
+                    chosenPoolIdx = Random.Range(0, _eligibleCardPool.Count);
+                }
+
+                _currentCardChoices.Add(_eligibleCardPool[chosenPoolIdx]);
+
+                // Swap-remove исключает дубликаты и гарантирует отсутствие бесконечного цикла
+                int lastIdx = _eligibleCardPool.Count - 1;
+                _eligibleCardPool[chosenPoolIdx] = _eligibleCardPool[lastIdx];
+                _eligibleCardPool.RemoveAt(lastIdx);
             }
+        }
+
+        private static bool IsCardCompatibleWithWeapon(UpgradeCardData card, TankWeaponData weapon)
+        {
+            if (card == null) return false;
+            if (weapon == null) return true;
+
+            WeaponFireArchetype arch = weapon.fireArchetype;
+            bool isLaser = arch == WeaponFireArchetype.LaserBeam
+                           || arch == WeaponFireArchetype.LaserBurst
+                           || arch == WeaponFireArchetype.LaserPrism;
+            bool isRail = arch == WeaponFireArchetype.Kinetic && weapon.fireMode == WeaponFireMode.HitscanRailBeam;
+
+            if (isLaser || isRail)
+            {
+                if (card.mechanicId == RunMechanicId.Ricochet) return false;
+                if (CardHasStat(card, StatType.Projectiles)
+                    || CardHasStat(card, StatType.Pierce)
+                    || CardHasStat(card, StatType.BlastRadius)
+                    || CardHasStat(card, StatType.ProjectileSpeed))
+                {
+                    return false;
+                }
+                return true;
+            }
+
+            switch (arch)
+            {
+                case WeaponFireArchetype.PlasmaArc:
+                    // PlasmaArc масштабирует ширину дуги от BlastRadius (NewWeaponsPlasmaRig.cs),
+                    // но всегда выпускает 1 бесконечно пробивающую волну без рикошета.
+                    if (card.mechanicId == RunMechanicId.Ricochet) return false;
+                    if (CardHasStat(card, StatType.Projectiles) || CardHasStat(card, StatType.Pierce)) return false;
+                    return true;
+
+                case WeaponFireArchetype.PlasmaPulse:
+                    // PlasmaPulse поддерживает BlastRadius, ProjectileSpeed и Рикошет, но не использует +Projectiles и +Pierce.
+                    if (CardHasStat(card, StatType.Projectiles) || CardHasStat(card, StatType.Pierce)) return false;
+                    return true;
+
+                case WeaponFireArchetype.PlasmaMortar:
+                    // Мортира детонирует по цели/дистанции, без +Projectiles, +Pierce и Рикошета.
+                    if (card.mechanicId == RunMechanicId.Ricochet) return false;
+                    if (CardHasStat(card, StatType.Projectiles) || CardHasStat(card, StatType.Pierce)) return false;
+                    return true;
+
+                case WeaponFireArchetype.RocketSwarm:
+                case WeaponFireArchetype.RocketHunter:
+                case WeaponFireArchetype.RocketSalvo:
+                    // Ракеты взрываются при первом контакте: +Pierce и Рикошет на них не работают.
+                    if (card.mechanicId == RunMechanicId.Ricochet) return false;
+                    if (CardHasStat(card, StatType.Pierce)) return false;
+                    return true;
+
+                default:
+                    // 6 классических кинетических стволов (Standard, AP, Cannon, Duplex, MG, Shotgun): совместимы со всеми картами.
+                    return true;
+            }
+        }
+
+        private static bool CardHasStat(UpgradeCardData card, StatType statType)
+        {
+            if (card == null || card.mods == null) return false;
+            for (int i = 0; i < card.mods.Count; i++)
+            {
+                if (card.mods[i].type == statType) return true;
+            }
+            return false;
         }
 
         private void RefreshRunLootPools()

@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8e2eefdbfa1dd04ca0cb6e9674ee759, type: 3}
+  m_Name: mech_orbital_blades
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.UpgradeCardData
+  upgradeId: mech_orbital_blades
+  rarity: 4
+  title:
+    ru: "\u041E\u0440\u0431\u0438\u0442\u0430\u043B\u044C\u043D\u044B\u0435 \u043A\u043B\u0438\u043D\u043A\u0438"
+    en: Orbital Blades
+    tr: "Y\xF6r\xFCnge B\u0131\xE7aklar\u0131"
+  description:
+    ru: "1 \u044D\u043D\u0435\u0440\u0433\u043E\u043B\u0435\u0437\u0432\u0438\u0435
+      \u0432\u0440\u0430\u0449\u0430\u0435\u0442\u0441\u044F \u043D\u0430 \u043E\u0440\u0431\u0438\u0442\u0435
+      3.4\u043C \u0438 \u0431\u044C\u0451\u0442 \u0432\u0440\u0430\u0433\u043E\u0432
+      \u043D\u0430 75% \u0443\u0440\u043E\u043D\u0430"
+    en: 1 energy blade orbits at 3.4m, slashing foes for 75% weapon damage
+    tr: "1 enerji b\u0131\xE7a\u011F\u0131 3.4m y\xF6r\xFCngede d\xF6n\xFCp d\xFC\u015Fmanlara
+      %75 hasar verir"
+  icon: {fileID: 21300000, guid: 6ca008d6928fec9408458ee6d11735d5, type: 3}
+  maxStacks: 3
+  mods: []
+  isMechanicalCard: 1
+  mechanicId: 4
+  iconKeyOverride: upgrade_turn
+  titleLocKey: card_mech_orbital_blades_title
+  descLocKey: card_mech_orbital_blades_desc

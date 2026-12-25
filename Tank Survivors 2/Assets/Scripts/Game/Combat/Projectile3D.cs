@@ -1,4 +1,6 @@
 using Game.Core;
+using Game.Data;
+using Game.Enemies;
 using Game.Enemies.Bosses;
 using Game.Tank;
 using Game.World;
@@ -23,12 +25,16 @@ namespace Game.Combat
         private readonly float[] _pendingHitT = new float[MaxQueryCandidates];
         private readonly int[] _alreadyHitIds = new int[MaxHitTracking];
         private readonly int[] _aoeBuffer = new int[64];
+        private readonly int[] _ricochetCandIds = new int[12];
+        private readonly float[] _ricochetCandDistSq = new float[12];
 
         private int _alreadyHitCount;
         private Vector3 _velocity;
         private float _damage;
         private bool _isCrit;
         private int _pierceLeft;
+        private int _ricochetsLeft;
+        private bool _isRicochetBounce;
         private float _blastRadius;
         private float _life;
         private int _obstacleMask;
@@ -64,7 +70,8 @@ namespace Game.Combat
             float scaleMult,
             int obstacleMask = 0,
             Vector3? muzzleCheckOrigin = null,
-            HitSparkPool3D hitSparks = null)
+            HitSparkPool3D hitSparks = null,
+            int ricochets = 0)
         {
             _pools = pools;
             _grid = grid;
@@ -74,6 +81,8 @@ namespace Game.Combat
             _damage = damage;
             _isCrit = isCrit;
             _pierceLeft = pierce;
+            _ricochetsLeft = Mathf.Max(0, ricochets);
+            _isRicochetBounce = false;
             _blastRadius = blastRadius > 0f ? blastRadius * BlastRadiusMultiplier : 0f;
             _life = MaxLifetime;
             _alreadyHitCount = 0;
@@ -228,6 +237,10 @@ namespace Game.Combat
                 }
 
                 _hitSparks?.SpawnHit(hitPos, _velocity, _isCrit);
+                if (_isRicochetBounce)
+                {
+                    RunMechanicsController3D.ActiveInstance?.RecordExternalMechanicDamage(RunMechanicId.Ricochet, _damage);
+                }
                 PlayerDroneController3D.NotifyWeaponDamageDealt(target, _damage, _isCrit);
 
                 if (_blastRadius > 0f)
@@ -237,6 +250,10 @@ namespace Game.Combat
 
                 if (_pierceLeft <= 0)
                 {
+                    if (_ricochetsLeft > 0 && TryRicochetFrom(hitPos, targetId))
+                    {
+                        return false;
+                    }
                     transform.position = hitPos;
                     ReleaseSelf();
                     released = true;
@@ -353,6 +370,48 @@ namespace Game.Combat
             }
         }
 
+        private bool TryRicochetFrom(Vector3 hitPos, int hitTargetId)
+        {
+            if (_grid == null || _ricochetsLeft <= 0) return false;
+            int candCount = _grid.FindNearestCandidatesNonAlloc(
+                hitPos.x,
+                hitPos.z,
+                RunMechanicsController3D.RicochetSearchRadius,
+                _ricochetCandIds,
+                _ricochetCandDistSq,
+                _ricochetCandIds.Length);
+
+            for (int i = 0; i < candCount; i++)
+            {
+                int cid = _ricochetCandIds[i];
+                if (cid == hitTargetId || WasAlreadyHit(cid)) continue;
+                ICombatTarget cand = CombatTargetRegistry.Get(cid);
+                if (cand == null || !cand.IsTargetAlive) continue;
+                if (!(cand is HoverEnemyController3D || cand is BossController3D)) continue;
+
+                Vector3 toNext = cand.TargetPosition - hitPos;
+                toNext.y = 0f;
+                if (toNext.sqrMagnitude < 0.0025f) continue;
+
+                float speed = _velocity.magnitude;
+                if (speed < 4f) speed = 16f;
+                Vector3 nextDir = toNext.normalized;
+
+                _ricochetsLeft--;
+                _isRicochetBounce = true;
+                _damage *= RunMechanicsController3D.RicochetDamageMultiplier;
+                _velocity = nextDir * speed;
+                _life = Mathf.Max(_life, 1.2f);
+                _justLaunched = true;
+
+                transform.position = hitPos;
+                transform.rotation = Quaternion.LookRotation(nextDir, Vector3.up);
+                _hitSparks?.SpawnColoredHit(hitPos, nextDir, new Color(0.28f, 0.96f, 1f, 1f), new Color(1f, 0.90f, 0.35f, 1f), 4, 0.95f);
+                return true;
+            }
+            return false;
+        }
+
         private void OnDisable()
         {
             _alreadyHitCount = 0;
@@ -360,6 +419,8 @@ namespace Game.Combat
             _velocity = Vector3.zero;
             _hitSparks = null;
             _pierceLeft = 0;
+            _ricochetsLeft = 0;
+            _isRicochetBounce = false;
             _blastRadius = 0f;
             _life = 0f;
             _justLaunched = false;

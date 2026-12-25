@@ -185,6 +185,21 @@ namespace Game.Data
         DailyReward = 2
     }
 
+    public enum RunMechanicId
+    {
+        None = 0,
+        CorpseBlast = 1,
+        Ricochet = 2,
+        EmpNova = 3,
+        OrbitalBlades = 4,
+        CritSpark = 5,
+        Execute = 6,
+        CryoWake = 7,
+        KillAdrenaline = 8,
+        CritHeal = 9,
+        XpSurge = 10
+    }
+
     public static class RarityStyles
     {
         // Цвета редкости для светлого дружелюбного интерфейса (высокий контраст на светлых карточках)

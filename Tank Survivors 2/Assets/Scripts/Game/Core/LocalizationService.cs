@@ -1178,7 +1178,56 @@ namespace Game.Core
             ["daily_claim_x2_btn"] = new[] { "ЗАБРАТЬ x2 (ВИДЕО)", "CLAIM x2 (VIDEO)", "x2 AL (REKLAM)" },
             ["daily_claim_x2_drone_btn"] = new[] { "ДРОН + x2 ОСК. (ВИДЕО)", "DRONE + x2 SHARDS (VIDEO)", "DRON + x2 PARÇA (REKLAM)" },
             ["free_shards_rv_btn"] = new[] { "+{0} Оск. (Видео {1}/{2})", "+{0} Shards (Video {1}/{2})", "+{0} Parça (Reklam {1}/{2})" },
-            ["toast_free_shards_claimed"] = new[] { "Получено +{0} Осколков!", "Received +{0} Shards!", "+{0} Parça alındı!" }
+            ["toast_free_shards_claimed"] = new[] { "Получено +{0} Осколков!", "Received +{0} Shards!", "+{0} Parça alındı!" },
+
+            // Карточки левел-апа: бейдж модификатора, 2 карты CritDamage и 10 механических модификаторов
+            ["card_mod_badge"] = new[] { "МОД", "MOD", "MOD" },
+
+            ["card_critdmg_r_title"] = new[] { "Бронебойный крит", "Armor-Piercing Crit", "Zırh Delen Kritik" },
+            ["card_critdmg_r_desc"] = new[] { "+25% к критическому урону", "+25% Critical Damage", "+%25 Kritik Hasar" },
+            ["card_critdmg_l_title"] = new[] { "Фатальный резонанс", "Fatal Resonance", "Ölümcül Rezonans" },
+            ["card_critdmg_l_desc"] = new[] { "+55% к критическому урону", "+55% Critical Damage", "+%55 Kritik Hasar" },
+
+            ["card_mech_corpse_blast_title"] = new[] { "Детонация обломков", "Debris Detonation", "Enkaz Patlaması" },
+            ["card_mech_corpse_blast_desc_1"] = new[] { "Смерть врага: взрыв 2.8м на 35% урона орудия", "Enemy death triggers a 2.8m blast for 35% weapon damage", "Ölen düşman 2.8m alanda %35 silah hasarıyla patlar" },
+            ["card_mech_corpse_blast_desc_2"] = new[] { "Усиление: радиус взрыва 3.6м и 60% урона орудия", "Upgraded: 3.6m blast radius and 60% weapon damage", "Güçlendi: 3.6m patlama alanı ve %60 silah hasarı" },
+
+            ["card_mech_ricochet_title"] = new[] { "Рикошет", "Ricochet", "Sekme" },
+            ["card_mech_ricochet_desc_1"] = new[] { "Снаряд после пробития отскакивает в врага в 8м (65% урона, +1 отскок)", "After pierce ends, shot bounces to a foe within 8m (65% dmg, +1 bounce)", "Delme bitince mermi 8m içindeki düşmana seker (%65 hasar, +1 sekme)" },
+            ["card_mech_ricochet_desc_2"] = new[] { "Усиление: +2 отскока по врагам в радиусе 8м (65% урона)", "Upgraded: +2 bounces between foes within 8m (65% dmg)", "Güçlendi: 8m içindeki düşmanlar arasında +2 sekme (%65 hasar)" },
+
+            ["card_mech_emp_nova_title"] = new[] { "ЭМИ-реактивная броня", "EMP Reactive Armor", "EMP Reaktif Zırh" },
+            ["card_mech_emp_nova_desc_1"] = new[] { "При уроне по HP (КД 5с): волна 7м (120% урона, -40% скорости) и снос пуль в 4.5м", "On HP damage (5s CD): 7m EMP wave (120% dmg, 40% slow) clearing bullets in 4.5m", "HP hasarında (5sn BS): 7m EMP dalgası (%120 hasar, %40 yavaşlatma) ve 4.5m mermi silme" },
+            ["card_mech_emp_nova_desc_2"] = new[] { "Усиление (КД 3.5с): волна 7м на 180% урона, -40% скорости и снос пуль в 4.5м", "Upgraded (3.5s CD): 7m EMP wave for 180% dmg, 40% slow and 4.5m bullet clear", "Güçlendi (3.5sn BS): 7m alanda %180 hasar, %40 yavaşlatma ve 4.5m mermi silme" },
+
+            ["card_mech_orbital_blades_title"] = new[] { "Орбитальные клинки", "Orbital Blades", "Yörünge Bıçakları" },
+            ["card_mech_orbital_blades_desc_1"] = new[] { "1 энерголезвие вращается на орбите 3.4м и бьёт врагов на 75% урона", "1 energy blade orbits at 3.4m, slashing foes for 75% weapon damage", "1 enerji bıçağı 3.4m yörüngede dönüp düşmanlara %75 hasar verir" },
+            ["card_mech_orbital_blades_desc_2"] = new[] { "Усиление: 2 энерголезвия на орбите 3.4м (75% урона при касании)", "Upgraded: 2 energy blades orbiting at 3.4m (75% weapon damage on hit)", "Güçlendi: 3.4m yörüngede 2 enerji bıçağı (temasta %75 hasar)" },
+            ["card_mech_orbital_blades_desc_3"] = new[] { "Максимум: 3 энерголезвия на орбите 3.4м (75% урона при касании)", "Maxed: 3 energy blades orbiting at 3.4m (75% weapon damage on hit)", "Maksimum: 3.4m yörüngede 3 enerji bıçağı (temasta %75 hasar)" },
+
+            ["card_mech_crit_spark_title"] = new[] { "Грозовая дуга", "Storm Arc", "Fırtına Arkı" },
+            ["card_mech_crit_spark_desc_1"] = new[] { "Крит выпускает цепную искру в 2 врагов в 6.5м на 45% урона (КД 0.2с)", "Crits unleash a chain spark to 2 foes within 6.5m for 45% dmg (0.2s CD)", "Kritik vuruş 6.5m içindeki 2 düşmana %45 hasarlı zincir kıvılcım atar (0.2sn BS)" },
+            ["card_mech_crit_spark_desc_2"] = new[] { "Усиление: цепная искра в 3 врагов в 6.5м на 65% урона (КД 0.2с)", "Upgraded: chain spark hits 3 foes within 6.5m for 65% dmg (0.2s CD)", "Güçlendi: 6.5m içindeki 3 düşmana %65 hasarlı zincir kıvılcım atar (0.2sn BS)" },
+
+            ["card_mech_execute_title"] = new[] { "Казнь", "Execution", "İnfaz" },
+            ["card_mech_execute_desc_1"] = new[] { "Добивает обычных врагов ниже 15% HP; по боссам +20% урона ниже 30% HP", "Instantly finishes normal foes below 15% HP; +20% dmg to bosses below 30% HP", "%15 HP altındaki normal düşmanları anında yok eder; %30 HP altı bosslara +%20 hasar" },
+            ["card_mech_execute_desc_2"] = new[] { "Усиление: добивает обычных ниже 22% HP; по боссам +35% урона ниже 30% HP", "Upgraded: finishes normal foes below 22% HP; +35% dmg to bosses below 30% HP", "Güçlendi: %22 HP altı normal düşmanı yok eder; %30 HP altı bosslara +%35 hasar" },
+
+            ["card_mech_cryo_wake_title"] = new[] { "Крио-шлейф", "Cryo Wake", "Kriyo İzi" },
+            ["card_mech_cryo_wake_desc_1"] = new[] { "В движении оставляет крио-зоны 2.2м на 2.5с: -30% скорости и 20% урона/с", "Moving leaves 2.2m cryo zones for 2.5s: 30% slow and 20% weapon DPS", "Hareket ederken 2.5sn süren 2.2m kriyo alanları bırakır: %30 yavaşlatma ve %20 DPS" },
+            ["card_mech_cryo_wake_desc_2"] = new[] { "Усиление: крио-зоны 2.2м на 2.5с дают -45% скорости и 35% урона/с", "Upgraded: 2.2m cryo zones for 2.5s deal 45% slow and 35% weapon DPS", "Güçlendi: 2.5sn süren 2.2m kriyo alanları %45 yavaşlatma ve %35 DPS verir" },
+
+            ["card_mech_kill_adrenaline_title"] = new[] { "Боевой разгон", "Combat Overdrive", "Savaş İvmesi" },
+            ["card_mech_kill_adrenaline_desc_1"] = new[] { "Убийство даёт +4% скорострельности на 3.5с (до 10 стаков, до +40%)", "Each kill grants +4% Fire Rate for 3.5s (up to 10 stacks, max +40%)", "Her imha 3.5sn boyunca +%4 Atış Hızı verir (en fazla 10 kat, +%40)" },
+            ["card_mech_kill_adrenaline_desc_2"] = new[] { "Усиление: каждое убийство даёт +6% скорострельности на 3.5с (до +60%)", "Upgraded: each kill grants +6% Fire Rate for 3.5s (up to 10 stacks, +60%)", "Güçlendi: her imha 3.5sn boyunca +%6 Atış Hızı verir (en fazla 10 kat, +%60)" },
+
+            ["card_mech_crit_heal_title"] = new[] { "Крит-наниты", "Crit Nanites", "Kritik Nanitler" },
+            ["card_mech_crit_heal_desc_1"] = new[] { "Критическое попадание восстанавливает 1.5 HP танку (КД 0.6с)", "Critical hits repair 1.5 HP to your tank (0.6s CD)", "Kritik vuruşlar tanka 1.5 HP onarım sağlar (0.6sn BS)" },
+            ["card_mech_crit_heal_desc_2"] = new[] { "Усиление: критическое попадание восстанавливает 3.0 HP танку (КД 0.6с)", "Upgraded: critical hits repair 3.0 HP to your tank (0.6s CD)", "Güçlendi: kritik vuruşlar tanka 3.0 HP onarım sağlar (0.6sn BS)" },
+
+            ["card_mech_xp_surge_title"] = new[] { "Магнитный разряд", "Magnetic Surge", "Manyetik Boşalım" },
+            ["card_mech_xp_surge_desc_1"] = new[] { "Каждый 12-й кристалл опыта бьёт импульсом 6м вокруг танка на 110% урона", "Every 12th XP crystal picked up triggers a 6m pulse for 110% weapon damage", "Her 12. XP kristali tank çevresinde 6m alana %110 silah hasarı vurur" },
+            ["card_mech_xp_surge_desc_2"] = new[] { "Усиление: каждый 8-й кристалл опыта бьёт импульсом 6м на 160% урона", "Upgraded: every 8th XP crystal triggers a 6m pulse for 160% weapon damage", "Güçlendi: her 8. XP kristali 6m alana %160 silah hasarı vurur" }
         };
     }
 }

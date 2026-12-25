@@ -45,6 +45,9 @@ namespace Game.Combat
             public bool SpawnMoltenZone;
             public bool JustLaunched;
             public bool Active;
+            public int RicochetsLeft;
+            public int LastHitId;
+            public bool IsRicochetBounce;
         }
 
         private struct PlasmaArcSlot
@@ -70,6 +73,8 @@ namespace Game.Combat
         private readonly PlasmaArcSlot[] _arcs = new PlasmaArcSlot[MaxArcs];
         private readonly int[] _queryBuf = new int[QueryCapacity];
         private readonly int[] _aoeBuf = new int[QueryCapacity];
+        private readonly int[] _ricochetCandIds = new int[12];
+        private readonly float[] _ricochetCandDistSq = new float[12];
 
         private Transform _root;
         private PoolService _pools;
@@ -367,6 +372,11 @@ namespace Game.Combat
             slot.SpawnMoltenZone = spawnMoltenZone;
             slot.JustLaunched = true;
             slot.Active = true;
+            slot.RicochetsLeft = !isMortar && RunMechanicsController3D.ActiveInstance != null
+                ? RunMechanicsController3D.ActiveInstance.GetRicochetCount()
+                : 0;
+            slot.LastHitId = -1;
+            slot.IsRicochetBounce = false;
 
             slot.Tr.position = pos;
             if (vel.sqrMagnitude > 0.01f) slot.Tr.rotation = Quaternion.LookRotation(vel.normalized, Vector3.up);
@@ -424,6 +434,7 @@ namespace Game.Combat
                     for (int k = 0; k < c; k++)
                     {
                         int id = _queryBuf[k];
+                        if (id == s.LastHitId) continue;
                         ICombatTarget t = CombatTargetRegistry.Get(id);
                         if (t == null || !t.IsTargetAlive) continue;
                         Vector3 tp = t.TargetPosition;
@@ -435,6 +446,10 @@ namespace Game.Combat
                             directTargetId = id;
                             detonate = true;
                             t.ApplyDamage(s.Damage, s.IsCrit);
+                            if (s.IsRicochetBounce)
+                            {
+                                RunMechanicsController3D.ActiveInstance?.RecordExternalMechanicDamage(RunMechanicId.Ricochet, s.Damage);
+                            }
                             PlayerDroneController3D.NotifyWeaponDamageDealt(t, s.Damage, s.IsCrit);
                             _hitSparks?.SpawnColoredHit(s.Pos, s.Vel, s.IsMortar ? LimeColor : CyanColor, Color.white, s.IsCrit ? 5 : 3, 1.0f);
                             break;
@@ -470,7 +485,14 @@ namespace Game.Combat
                         Color fxCol = s.IsMortar ? LimeColor : (s.IsOverload ? OverloadColor : CyanColor);
                         DetonatePlasma(s.Pos, s.BlastRadius, s.Damage * (s.IsMortar ? 1f : 0.85f), s.IsCrit, directTargetId, fxCol, s.SpawnMoltenZone);
                     }
-                    DeactivateBolt(i);
+                    if (!s.IsMortar && directTargetId >= 0 && s.RicochetsLeft > 0 && TryRicochetBolt(ref s, directTargetId))
+                    {
+                        _bolts[i] = s;
+                    }
+                    else
+                    {
+                        DeactivateBolt(i);
+                    }
                 }
                 else
                 {
@@ -590,6 +612,47 @@ namespace Game.Combat
         private static void MarkArcHit(ref PlasmaArcSlot slot, int id)
         {
             if (slot.HitCount < MaxHitsPerArc) slot.HitIds[slot.HitCount++] = id;
+        }
+
+        private bool TryRicochetBolt(ref PlasmaBoltSlot s, int hitTargetId)
+        {
+            if (_grid == null || s.RicochetsLeft <= 0) return false;
+            int candCount = _grid.FindNearestCandidatesNonAlloc(
+                s.Pos.x,
+                s.Pos.z,
+                RunMechanicsController3D.RicochetSearchRadius,
+                _ricochetCandIds,
+                _ricochetCandDistSq,
+                _ricochetCandIds.Length);
+
+            for (int i = 0; i < candCount; i++)
+            {
+                int cid = _ricochetCandIds[i];
+                if (cid == hitTargetId || cid == s.LastHitId) continue;
+                ICombatTarget cand = CombatTargetRegistry.Get(cid);
+                if (cand == null || !cand.IsTargetAlive) continue;
+                if (!(cand is HoverEnemyController3D || cand is BossController3D)) continue;
+
+                Vector3 toNext = cand.TargetPosition - s.Pos;
+                toNext.y = 0f;
+                if (toNext.sqrMagnitude < 0.0025f) continue;
+
+                float speed = s.Vel.magnitude;
+                if (speed < 4f) speed = 16f;
+                Vector3 nextDir = toNext.normalized;
+
+                s.RicochetsLeft--;
+                s.LastHitId = hitTargetId;
+                s.IsRicochetBounce = true;
+                s.Damage *= RunMechanicsController3D.RicochetDamageMultiplier;
+                s.Vel = nextDir * speed;
+                s.Life = Mathf.Max(s.Life, 1.0f);
+                s.JustLaunched = true;
+                s.Tr.rotation = Quaternion.LookRotation(nextDir, Vector3.up);
+                _hitSparks?.SpawnColoredHit(s.Pos, nextDir, CyanColor, new Color(1f, 0.90f, 0.35f, 1f), 4, 0.95f);
+                return true;
+            }
+            return false;
         }
 
         private void DeactivateBolt(int i)

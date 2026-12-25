@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8e2eefdbfa1dd04ca0cb6e9674ee759, type: 3}
+  m_Name: mech_ricochet
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Data.UpgradeCardData
+  upgradeId: mech_ricochet
+  rarity: 2
+  title:
+    ru: "\u0420\u0438\u043A\u043E\u0448\u0435\u0442"
+    en: Ricochet
+    tr: Sekme
+  description:
+    ru: "\u0421\u043D\u0430\u0440\u044F\u0434 \u043F\u043E\u0441\u043B\u0435 \u043F\u0440\u043E\u0431\u0438\u0442\u0438\u044F
+      \u043E\u0442\u0441\u043A\u0430\u043A\u0438\u0432\u0430\u0435\u0442 \u0432 \u0432\u0440\u0430\u0433\u0430
+      \u0432 8\u043C (65% \u0443\u0440\u043E\u043D\u0430, +1 \u043E\u0442\u0441\u043A\u043E\u043A)"
+    en: After pierce ends, shot bounces to a foe within 8m (65% dmg, +1 bounce)
+    tr: "Delme bitince mermi 8m i\xE7indeki d\xFC\u015Fmana seker (%65 hasar, +1
+      sekme)"
+  icon: {fileID: 21300000, guid: 9bc8f028c66d85c4897cb66ad2e45bc2, type: 3}
+  maxStacks: 2
+  mods: []
+  isMechanicalCard: 1
+  mechanicId: 2
+  iconKeyOverride: upgrade_pierce
+  titleLocKey: card_mech_ricochet_title
+  descLocKey: card_mech_ricochet_desc

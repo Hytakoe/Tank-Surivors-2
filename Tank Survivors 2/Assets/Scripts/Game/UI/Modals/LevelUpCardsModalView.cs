@@ -16,12 +16,20 @@ namespace Game.UI.Modals
     public sealed class LevelUpCardsModalView : MonoBehaviour
     {
         private readonly UnityEngine.UI.Button[] _cardButtons = new UnityEngine.UI.Button[3];
+        private readonly UnityEngine.UI.Image[] _cardBgs = new UnityEngine.UI.Image[3];
         private readonly BeveledBorder[] _cardOutlines = new BeveledBorder[3];
         private readonly UnityEngine.UI.Image[] _cardHeaderBands = new UnityEngine.UI.Image[3];
+        private readonly UnityEngine.UI.Image[] _cardModBadges = new UnityEngine.UI.Image[3];
+        private readonly BeveledBorder[] _cardModBadgeBorders = new BeveledBorder[3];
+        private readonly TMP_Text[] _cardModBadgeTexts = new TMP_Text[3];
+        private readonly TMP_Text[] _cardHotkeys = new TMP_Text[3];
         private readonly UnityEngine.UI.Image[] _cardIcons = new UnityEngine.UI.Image[3];
         private readonly TMP_Text[] _cardRarity = new TMP_Text[3];
         private readonly TMP_Text[] _cardTitle = new TMP_Text[3];
         private readonly TMP_Text[] _cardDesc = new TMP_Text[3];
+        private readonly bool[] _cardIsMech = new bool[3];
+
+        private static readonly Color MechanicalCardBg = new Color(0.105f, 0.168f, 0.258f, 0.97f);
 
         private RectTransform _cardsContainer;
         private TMP_Text _titleText;
@@ -62,6 +70,7 @@ namespace Game.UI.Modals
                 int idx = i;
                 var cardBtnTuple = UIThemeConfig.CreateButton(_cardsContainer, "Card_" + i, string.Empty, UIThemeConfig.SurfaceCard, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
                 _cardButtons[i] = cardBtnTuple.button;
+                _cardBgs[i] = cardBtnTuple.bg;
                 _cardOutlines[i] = cardBtnTuple.button.GetComponent<BeveledBorder>();
                 if (_cardOutlines[i] != null) _cardOutlines[i].effectDistance = new Vector2(2.5f, -2.5f);
                 cardBtnTuple.label.gameObject.SetActive(false);
@@ -83,11 +92,21 @@ namespace Game.UI.Modals
                 _cardHeaderBands[i] = band;
 
                 _cardRarity[i] = UIThemeConfig.CreateText(band.transform, "Rarity", "RARE", UITypography.Body, Color.white, TextAlignmentOptions.Left, true, FontStyles.Bold);
+                _cardRarity[i].textWrappingMode = TextWrappingModes.NoWrap;
                 UITypography.ApplyAutoSize(_cardRarity[i], UITypography.Body, UITypography.Caption);
-                UIThemeConfig.StretchFull(_cardRarity[i].rectTransform, 14f, 2f, 54f, 2f);
+
+                var modBadge = UIThemeConfig.CreatePanel(band.transform, "ModBadge", new Color(0.06f, 0.22f, 0.32f, 0.96f), UIThemeConfig.TacticalCyan, false, true);
+                _cardModBadges[i] = modBadge;
+                _cardModBadgeBorders[i] = modBadge.GetComponent<BeveledBorder>();
+                _cardModBadgeTexts[i] = UIThemeConfig.CreateText(modBadge.transform, "ModLabel", "", UITypography.Caption, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
+                _cardModBadgeTexts[i].textWrappingMode = TextWrappingModes.NoWrap;
+                UITypography.ApplyAutoSize(_cardModBadgeTexts[i], UITypography.Caption, UITypography.Caption);
+                UIThemeConfig.StretchFull(_cardModBadgeTexts[i].rectTransform, 6f, 1f, 6f, 1f);
+                modBadge.gameObject.SetActive(false);
 
                 var hotkey = UIThemeConfig.CreateDigitsText(band.transform, "Hotkey", $"[{i + 1}]", UITypography.Body, Color.white, TextAlignmentOptions.Right);
-                UIThemeConfig.StretchFull(hotkey.rectTransform, 14f, 2f, 14f, 2f);
+                UITypography.ApplyAutoSize(hotkey, UITypography.Body, UITypography.Caption);
+                _cardHotkeys[i] = hotkey;
 
                 _cardIcons[i] = UIThemeConfig.CreateIconImage(cardTr, "UpgradeIcon", null, Color.white, Vector2.zero);
                 _cardIcons[i].preserveAspect = true;
@@ -131,6 +150,7 @@ namespace Game.UI.Modals
             for (int i = 0; i < 3; i++)
             {
                 if (_cardButtons[i] == null) continue;
+                bool isMech = _cardIsMech[i];
                 var rt = _cardButtons[i].GetComponent<RectTransform>();
                 if (isPortrait)
                 {
@@ -147,19 +167,21 @@ namespace Game.UI.Modals
                         bRt.offsetMin = Vector2.zero;
                         bRt.offsetMax = Vector2.zero;
                     }
+                    ApplyHeaderBandLayout(i, isPortrait: true, isMech: isMech);
+
                     if (_cardIcons[i] != null)
                     {
                         var iRt = _cardIcons[i].rectTransform;
                         iRt.anchorMin = new Vector2(0.04f, 0.12f);
-                        iRt.anchorMax = new Vector2(0.22f, 0.70f);
+                        iRt.anchorMax = new Vector2(isMech ? 0.21f : 0.22f, 0.70f);
                         iRt.offsetMin = Vector2.zero;
                         iRt.offsetMax = Vector2.zero;
                     }
                     if (_cardTitle[i] != null)
                     {
                         var tRt = _cardTitle[i].rectTransform;
-                        tRt.anchorMin = new Vector2(0.25f, 0.42f);
-                        tRt.anchorMax = new Vector2(0.96f, 0.72f);
+                        tRt.anchorMin = new Vector2(isMech ? 0.24f : 0.25f, isMech ? 0.49f : 0.42f);
+                        tRt.anchorMax = new Vector2(0.96f, isMech ? 0.73f : 0.72f);
                         tRt.offsetMin = Vector2.zero;
                         tRt.offsetMax = Vector2.zero;
                         _cardTitle[i].alignment = TextAlignmentOptions.Left;
@@ -167,8 +189,8 @@ namespace Game.UI.Modals
                     if (_cardDesc[i] != null)
                     {
                         var dRt = _cardDesc[i].rectTransform;
-                        dRt.anchorMin = new Vector2(0.25f, 0.08f);
-                        dRt.anchorMax = new Vector2(0.96f, 0.42f);
+                        dRt.anchorMin = new Vector2(isMech ? 0.24f : 0.25f, isMech ? 0.06f : 0.08f);
+                        dRt.anchorMax = new Vector2(0.96f, isMech ? 0.48f : 0.42f);
                         dRt.offsetMin = Vector2.zero;
                         dRt.offsetMax = Vector2.zero;
                         _cardDesc[i].alignment = TextAlignmentOptions.Left;
@@ -189,19 +211,21 @@ namespace Game.UI.Modals
                         bRt.offsetMin = Vector2.zero;
                         bRt.offsetMax = Vector2.zero;
                     }
+                    ApplyHeaderBandLayout(i, isPortrait: false, isMech: isMech);
+
                     if (_cardIcons[i] != null)
                     {
                         var iRt = _cardIcons[i].rectTransform;
-                        iRt.anchorMin = new Vector2(0.24f, 0.51f);
-                        iRt.anchorMax = new Vector2(0.76f, 0.79f);
+                        iRt.anchorMin = new Vector2(isMech ? 0.27f : 0.24f, isMech ? 0.56f : 0.51f);
+                        iRt.anchorMax = new Vector2(isMech ? 0.73f : 0.76f, 0.79f);
                         iRt.offsetMin = Vector2.zero;
                         iRt.offsetMax = Vector2.zero;
                     }
                     if (_cardTitle[i] != null)
                     {
                         var tRt = _cardTitle[i].rectTransform;
-                        tRt.anchorMin = new Vector2(0.06f, 0.30f);
-                        tRt.anchorMax = new Vector2(0.94f, 0.49f);
+                        tRt.anchorMin = new Vector2(isMech ? 0.05f : 0.06f, isMech ? 0.39f : 0.30f);
+                        tRt.anchorMax = new Vector2(isMech ? 0.95f : 0.94f, isMech ? 0.54f : 0.49f);
                         tRt.offsetMin = Vector2.zero;
                         tRt.offsetMax = Vector2.zero;
                         _cardTitle[i].alignment = TextAlignmentOptions.Center;
@@ -209,8 +233,8 @@ namespace Game.UI.Modals
                     if (_cardDesc[i] != null)
                     {
                         var dRt = _cardDesc[i].rectTransform;
-                        dRt.anchorMin = new Vector2(0.06f, 0.06f);
-                        dRt.anchorMax = new Vector2(0.94f, 0.29f);
+                        dRt.anchorMin = new Vector2(isMech ? 0.05f : 0.06f, isMech ? 0.05f : 0.06f);
+                        dRt.anchorMax = new Vector2(isMech ? 0.95f : 0.94f, isMech ? 0.38f : 0.29f);
                         dRt.offsetMin = Vector2.zero;
                         dRt.offsetMax = Vector2.zero;
                         _cardDesc[i].alignment = TextAlignmentOptions.Center;
@@ -285,6 +309,11 @@ namespace Game.UI.Modals
                 }
             }
 
+            for (int i = 0; i < 3; i++)
+            {
+                _cardIsMech[i] = cards != null && i < cards.Count && cards[i] != null && cards[i].IsMechanical;
+            }
+
             ApplyResponsiveLayout(Screen.width < Screen.height);
 
             for (int i = 0; i < 3; i++)
@@ -294,9 +323,18 @@ namespace Game.UI.Modals
                 if (!has) continue;
 
                 UpgradeCardData up = cards[i];
+                bool isMech = up.IsMechanical;
                 Color rCol = RarityStyles.GetUiColor(up.rarity);
-                if (_cardOutlines[i] != null) _cardOutlines[i].effectColor = rCol;
-                if (_cardHeaderBands[i] != null) _cardHeaderBands[i].color = new Color(rCol.r, rCol.g, rCol.b, 0.22f);
+                if (_cardBgs[i] != null) _cardBgs[i].color = isMech ? MechanicalCardBg : UIThemeConfig.SurfaceCard;
+                if (_cardOutlines[i] != null)
+                {
+                    _cardOutlines[i].effectColor = rCol;
+                    _cardOutlines[i].effectDistance = isMech ? new Vector2(3f, -3f) : new Vector2(2.5f, -2.5f);
+                }
+                if (_cardHeaderBands[i] != null)
+                {
+                    _cardHeaderBands[i].color = new Color(rCol.r, rCol.g, rCol.b, isMech ? 0.34f : 0.22f);
+                }
                 if (_cardIcons[i] != null)
                 {
                     Sprite iconSprite = UpgradeIconProvider.GetIcon(up);
@@ -307,23 +345,126 @@ namespace Game.UI.Modals
                 }
                 if (_cardRarity[i] != null) _cardRarity[i].color = rCol;
                 UIThemeConfig.SetDualText(_cardRarity[i], LocalizationService.T("rarity_" + up.rarity));
-                UIThemeConfig.SetDualText(_cardTitle[i], up.title.Get());
+                UIThemeConfig.SetDualText(_cardTitle[i], ResolveCardTitle(up));
 
-                _sb.Clear();
-                if (up.mods != null)
+                if (_cardModBadges[i] != null)
                 {
-                    for (int m = 0; m < up.mods.Count; m++)
+                    _cardModBadges[i].gameObject.SetActive(isMech);
+                    if (isMech)
                     {
-                        if (m > 0) _sb.Append('\n');
-                        string valStr = up.mods[m].FormatValueSigned();
-                        string statName = StatModifier.GetStatDisplayName(up.mods[m].type);
-                        _sb.Append($"<color=#1C9E4D>{valStr}</color>  {statName}");
+                        int curStacks = run != null ? run.GetPickedCardStacks(up) : 0;
+                        int maxStacks = Mathf.Max(1, up.maxStacks);
+                        int nextStack = Mathf.Clamp(curStacks + 1, 1, maxStacks);
+                        Color badgeAccent = up.rarity >= Rarity.Legendary ? UIThemeConfig.ScrapGold : UIThemeConfig.TacticalCyan;
+                        _cardModBadges[i].color = new Color(badgeAccent.r * 0.22f, badgeAccent.g * 0.22f, badgeAccent.b * 0.22f, 0.96f);
+                        if (_cardModBadgeBorders[i] != null) _cardModBadgeBorders[i].effectColor = badgeAccent;
+                        if (_cardModBadgeTexts[i] != null)
+                        {
+                            _cardModBadgeTexts[i].color = badgeAccent;
+                            _sb.Clear();
+                            _sb.Append(LocalizationService.T("card_mod_badge"));
+                            _sb.Append(' ');
+                            _sb.Append(nextStack);
+                            _sb.Append('/');
+                            _sb.Append(maxStacks);
+                            UIThemeConfig.SetDualText(_cardModBadgeTexts[i], _sb.ToString());
+                        }
                     }
                 }
-                UIThemeConfig.SetDualText(_cardDesc[i], _sb.ToString());
+
+                if (isMech)
+                {
+                    int curStacks = run != null ? run.GetPickedCardStacks(up) : 0;
+                    int nextStack = Mathf.Clamp(curStacks + 1, 1, Mathf.Max(1, up.maxStacks));
+                    if (_cardDesc[i] != null) _cardDesc[i].color = UIThemeConfig.TextPrimary;
+                    UIThemeConfig.SetDualText(_cardDesc[i], ResolveMechanicalDescription(up, nextStack));
+                }
+                else
+                {
+                    if (_cardDesc[i] != null) _cardDesc[i].color = UIThemeConfig.TextSecondary;
+                    _sb.Clear();
+                    if (up.mods != null)
+                    {
+                        for (int m = 0; m < up.mods.Count; m++)
+                        {
+                            if (m > 0) _sb.Append('\n');
+                            string valStr = up.mods[m].FormatValueSigned();
+                            string statName = StatModifier.GetStatDisplayName(up.mods[m].type);
+                            _sb.Append($"<color=#1C9E4D>{valStr}</color>  {statName}");
+                        }
+                    }
+                    UIThemeConfig.SetDualText(_cardDesc[i], _sb.ToString());
+                }
             }
 
             gameObject.SetActive(true);
+        }
+
+        private void ApplyHeaderBandLayout(int i, bool isPortrait, bool isMech)
+        {
+            if (_cardRarity[i] != null)
+            {
+                RectTransform rRt = _cardRarity[i].rectTransform;
+                rRt.anchorMin = Vector2.zero;
+                rRt.anchorMax = new Vector2(isMech ? 0.48f : 0.80f, 1f);
+                rRt.offsetMin = new Vector2(isPortrait ? 12f : 10f, 2f);
+                rRt.offsetMax = new Vector2(-4f, -2f);
+            }
+            if (_cardModBadges[i] != null)
+            {
+                RectTransform mRt = _cardModBadges[i].rectTransform;
+                mRt.anchorMin = new Vector2(0.49f, isPortrait ? 0.12f : 0.14f);
+                mRt.anchorMax = new Vector2(0.81f, isPortrait ? 0.88f : 0.86f);
+                mRt.offsetMin = Vector2.zero;
+                mRt.offsetMax = new Vector2(-2f, 0f);
+            }
+            if (_cardHotkeys[i] != null)
+            {
+                RectTransform hRt = _cardHotkeys[i].rectTransform;
+                hRt.anchorMin = new Vector2(0.81f, 0f);
+                hRt.anchorMax = Vector2.one;
+                hRt.offsetMin = new Vector2(0f, 2f);
+                hRt.offsetMax = new Vector2(isPortrait ? -12f : -10f, -2f);
+            }
+        }
+
+        private static string ResolveCardTitle(UpgradeCardData card)
+        {
+            if (card == null) return string.Empty;
+            if (!string.IsNullOrEmpty(card.titleLocKey))
+            {
+                string localized = LocalizationService.T(card.titleLocKey);
+                if (!string.Equals(localized, card.titleLocKey, System.StringComparison.Ordinal))
+                {
+                    return localized;
+                }
+            }
+            return card.title.Get();
+        }
+
+        private static string ResolveMechanicalDescription(UpgradeCardData card, int nextStack)
+        {
+            if (card == null) return string.Empty;
+            string baseKey = !string.IsNullOrEmpty(card.descLocKey)
+                ? card.descLocKey
+                : (!string.IsNullOrEmpty(card.upgradeId) ? "card_" + card.upgradeId + "_desc" : null);
+
+            if (!string.IsNullOrEmpty(baseKey))
+            {
+                string stackKey = baseKey + "_" + nextStack;
+                string stackLoc = LocalizationService.T(stackKey);
+                if (!string.Equals(stackLoc, stackKey, System.StringComparison.Ordinal))
+                {
+                    return stackLoc;
+                }
+                string exactLoc = LocalizationService.T(baseKey);
+                if (!string.Equals(exactLoc, baseKey, System.StringComparison.Ordinal))
+                {
+                    return exactLoc;
+                }
+            }
+
+            return card.description.Get();
         }
 
         public void Hide() => gameObject.SetActive(false);
