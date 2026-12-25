@@ -51,11 +51,14 @@ namespace Game.UI.Hangar
         private TMP_Text _weekLabel;
         private TMP_Text _progressLabel;
         private TMP_Text _clockWarningLabel;
+        private RectTransform _timerBoxRt;
         private TMP_Text _timerPrefixLabel;
         private TMP_Text _timerDigitsLabel;
 
         private Button _bottomClaimBtn;
         private TMP_Text _bottomClaimLabel;
+        private Button _bottomClaimDoubleAdBtn;
+        private TMP_Text _bottomClaimDoubleAdLabel;
         private Button _closeBtn;
         private TMP_Text _closeLabel;
 
@@ -194,6 +197,7 @@ namespace Game.UI.Hangar
 
             var timerBox = UIThemeConfig.CreatePanel(bottomRow, "TimerBox", UIThemeConfig.SurfaceCard, UIThemeConfig.BorderSubtle, false, true);
             var tRt = timerBox.rectTransform;
+            _timerBoxRt = tRt;
             tRt.anchorMin = new Vector2(0f, 0.08f);
             tRt.anchorMax = new Vector2(0.50f, 0.92f);
             tRt.offsetMin = Vector2.zero;
@@ -213,6 +217,7 @@ namespace Game.UI.Hangar
             _timerDigitsLabel.rectTransform.offsetMax = new Vector2(-10f, -2f);
 
             var claimBtn = UIThemeConfig.CreateButton(bottomRow, "ClaimTodayBtn", "", UIThemeConfig.HpGreen, Color.white, UITypography.Body);
+            UITypography.ApplyAutoSize(claimBtn.label, UITypography.Body, UITypography.Caption);
             var cRt = claimBtn.button.GetComponent<RectTransform>();
             cRt.anchorMin = new Vector2(0.51f, 0f);
             cRt.anchorMax = new Vector2(0.76f, 1f);
@@ -221,6 +226,18 @@ namespace Game.UI.Hangar
             _bottomClaimBtn = claimBtn.button;
             _bottomClaimLabel = claimBtn.label;
             _bottomClaimBtn.onClick.AddListener(OnClaimClicked);
+
+            var claimDoubleBtn = UIThemeConfig.CreateButton(bottomRow, "ClaimTodayDoubleAdBtn", "", UIThemeConfig.ActionAmber, Color.white, UITypography.Caption, UIThemeConfig.ScrapGold);
+            UITypography.ApplyAutoSize(claimDoubleBtn.label, UITypography.Body, UITypography.Caption);
+            var cdRt = claimDoubleBtn.button.GetComponent<RectTransform>();
+            cdRt.anchorMin = new Vector2(0.54f, 0f);
+            cdRt.anchorMax = new Vector2(0.81f, 1f);
+            cdRt.offsetMin = new Vector2(4f, 0f);
+            cdRt.offsetMax = new Vector2(-4f, 0f);
+            _bottomClaimDoubleAdBtn = claimDoubleBtn.button;
+            _bottomClaimDoubleAdLabel = claimDoubleBtn.label;
+            _bottomClaimDoubleAdBtn.onClick.AddListener(OnClaimDoubleAdClicked);
+            _bottomClaimDoubleAdBtn.gameObject.SetActive(false);
 
             var closeBtn = UIThemeConfig.CreateButton(bottomRow, "CloseBtn", "", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
             var clRt = closeBtn.button.GetComponent<RectTransform>();
@@ -521,8 +538,46 @@ namespace Game.UI.Hangar
             }
 
             bool canClaim = daily.CanClaimToday;
+            bool canDouble = daily.CanDoubleTodayReward(out DailyRewardEntry todayEntry);
             _bottomClaimBtn.gameObject.SetActive(canClaim);
             _bottomClaimBtn.interactable = canClaim;
+            if (_bottomClaimDoubleAdBtn != null)
+            {
+                _bottomClaimDoubleAdBtn.gameObject.SetActive(canDouble);
+                _bottomClaimDoubleAdBtn.interactable = canDouble;
+                if (canDouble)
+                {
+                    string dblKey = todayEntry.RewardType == DailyRewardType.UniqueDrone
+                        ? "daily_claim_x2_drone_btn"
+                        : "daily_claim_x2_btn";
+                    UIThemeConfig.SetDualText(_bottomClaimDoubleAdLabel, LocalizationService.T(dblKey));
+                }
+            }
+
+            if (_timerBoxRt != null && _bottomClaimBtn != null && _closeBtn != null)
+            {
+                var cRt = _bottomClaimBtn.GetComponent<RectTransform>();
+                var clRt = _closeBtn.GetComponent<RectTransform>();
+                if (canDouble && _bottomClaimDoubleAdBtn != null)
+                {
+                    _timerBoxRt.anchorMax = new Vector2(0.35f, 0.92f);
+                    cRt.anchorMin = new Vector2(0.36f, 0f);
+                    cRt.anchorMax = new Vector2(0.54f, 1f);
+                    var cdRt = _bottomClaimDoubleAdBtn.GetComponent<RectTransform>();
+                    cdRt.anchorMin = new Vector2(0.55f, 0f);
+                    cdRt.anchorMax = new Vector2(0.81f, 1f);
+                    clRt.anchorMin = new Vector2(0.82f, 0f);
+                    clRt.anchorMax = new Vector2(1f, 1f);
+                }
+                else
+                {
+                    _timerBoxRt.anchorMax = new Vector2(0.50f, 0.92f);
+                    cRt.anchorMin = new Vector2(0.51f, 0f);
+                    cRt.anchorMax = new Vector2(0.76f, 1f);
+                    clRt.anchorMin = new Vector2(0.76f, 0f);
+                    clRt.anchorMax = new Vector2(1f, 1f);
+                }
+            }
 
             _activeAvailableDayIndex = -1;
             for (int i = 0; i < DailyRewardService.CycleLength; i++)
@@ -645,6 +700,30 @@ namespace Game.UI.Hangar
                 return;
             }
 
+            PublishClaimToast(result);
+            Refresh();
+        }
+
+        private void OnClaimDoubleAdClicked()
+        {
+            var daily = RunSessionController.Instance?.DailyRewards;
+            var platform = GameBootstrapper.Instance?.Platform;
+            if (daily == null || platform == null || platform.IsAdShowing) return;
+            if (!daily.CanDoubleTodayReward()) return;
+
+            GameBootstrapper.Instance?.Audio?.PlayUiClick();
+            platform.ShowRewarded("double_daily_reward", () =>
+            {
+                if (daily.TryClaimToday(out DailyClaimResult result, doubleCurrency: true))
+                {
+                    PublishClaimToast(result);
+                }
+                Refresh();
+            });
+        }
+
+        private static void PublishClaimToast(DailyClaimResult result)
+        {
             string toastMsg;
             Color toastColor;
             switch (result.Entry.RewardType)
@@ -677,7 +756,6 @@ namespace Game.UI.Hangar
             }
 
             EventBus.Publish(new ToastEvent { Message = toastMsg, AccentColor = toastColor });
-            Refresh();
         }
 
         private void OnStateChanged(DailyRewardStateChangedEvent evt)

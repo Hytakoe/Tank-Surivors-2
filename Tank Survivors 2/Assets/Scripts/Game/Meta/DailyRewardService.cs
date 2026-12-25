@@ -197,7 +197,43 @@ namespace Game.Meta
             return YG2.saves != null && YG2.saves.ownedSkinIds != null && YG2.saves.ownedSkinIds.Contains(skinId);
         }
 
+        public bool CanDoubleTodayReward()
+        {
+            return CanDoubleTodayReward(out _);
+        }
+
+        public bool CanDoubleTodayReward(out DailyRewardEntry todayEntry)
+        {
+            todayEntry = default;
+            if (YG2.saves == null || !CanClaimToday) return false;
+
+            int claimsBefore = TotalClaims;
+            int weekNumber = (claimsBefore / CycleLength) + 1;
+            int dayIndex = claimsBefore % CycleLength;
+            bool isWeekOne = weekNumber == 1;
+            todayEntry = isWeekOne ? WeekOneRewards[dayIndex] : RepeatWeekRewards[dayIndex];
+
+            switch (todayEntry.RewardType)
+            {
+                case DailyRewardType.Scrap:
+                    return todayEntry.ScrapAmount > 0;
+                case DailyRewardType.DroneShards:
+                    return todayEntry.ShardsAmount > 0;
+                case DailyRewardType.UniqueDrone:
+                    return todayEntry.ShardsAmount > 0;
+                case DailyRewardType.Skin:
+                    return IsSkinOwnedByPlayer(todayEntry.SkinId) && todayEntry.ScrapAmount > 0;
+                default:
+                    return false;
+            }
+        }
+
         public bool TryClaimToday(out DailyClaimResult result)
+        {
+            return TryClaimToday(out result, doubleCurrency: false);
+        }
+
+        public bool TryClaimToday(out DailyClaimResult result, bool doubleCurrency)
         {
             result = default;
             if (YG2.saves == null || !CanClaimToday) return false;
@@ -207,6 +243,7 @@ namespace Game.Meta
             int dayIndex = claimsBefore % CycleLength;
             bool isWeekOne = weekNumber == 1;
             DailyRewardEntry entry = isWeekOne ? WeekOneRewards[dayIndex] : RepeatWeekRewards[dayIndex];
+            int mult = doubleCurrency ? 2 : 1;
 
             result.Success = true;
             result.Entry = entry;
@@ -214,17 +251,19 @@ namespace Game.Meta
             switch (entry.RewardType)
             {
                 case DailyRewardType.Scrap:
-                    _upgrades?.AddScrap(entry.ScrapAmount, false);
-                    result.GrantedScrap = entry.ScrapAmount;
+                    int scrapAmt = entry.ScrapAmount * mult;
+                    _upgrades?.AddScrap(scrapAmt, false);
+                    result.GrantedScrap = scrapAmt;
                     break;
 
                 case DailyRewardType.Skin:
                     bool alreadyOwned = IsSkinOwnedByPlayer(entry.SkinId);
                     if (alreadyOwned)
                     {
-                        _upgrades?.AddScrap(entry.ScrapAmount, false);
+                        int compScrap = entry.ScrapAmount * mult;
+                        _upgrades?.AddScrap(compScrap, false);
                         result.WasSkinCompensation = true;
-                        result.GrantedScrap = entry.ScrapAmount;
+                        result.GrantedScrap = compScrap;
                     }
                     else
                     {
@@ -234,8 +273,9 @@ namespace Game.Meta
                     break;
 
                 case DailyRewardType.DroneShards:
-                    _upgrades?.AddDroneShards(entry.ShardsAmount, false);
-                    result.GrantedShards = entry.ShardsAmount;
+                    int shardsAmt = entry.ShardsAmount * mult;
+                    _upgrades?.AddDroneShards(shardsAmt, false);
+                    result.GrantedShards = shardsAmt;
                     break;
 
                 case DailyRewardType.UniqueDrone:
@@ -243,8 +283,9 @@ namespace Game.Meta
                     result.UnlockedUniqueDrone = true;
                     if (entry.ShardsAmount > 0)
                     {
-                        _upgrades?.AddDroneShards(entry.ShardsAmount, false);
-                        result.GrantedShards = entry.ShardsAmount;
+                        int droneShardsAmt = entry.ShardsAmount * mult;
+                        _upgrades?.AddDroneShards(droneShardsAmt, false);
+                        result.GrantedShards = droneShardsAmt;
                     }
                     break;
             }

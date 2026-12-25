@@ -34,6 +34,8 @@ namespace Game.UI.Modals
         private GameObject _mythicFooterBox;
         private TMP_Text _mythicFooterText;
 
+        private Button _upgradeRarityAdBtn;
+        private TMP_Text _upgradeRarityAdText;
         private TMP_Text _equipBtnText;
         private TMP_Text _scrapBtnText;
 
@@ -134,8 +136,8 @@ namespace Game.UI.Modals
 
             // Таблица сравнения посередине со скроллом (raycastTarget = true для колеса мыши/тачпада/тача)
             var statsBox = UIThemeConfig.CreatePanel(frame.transform, "StatsComparison", UIThemeConfig.SurfaceCard, UIThemeConfig.BorderSubtle, true);
-            statsBox.rectTransform.anchorMin = new Vector2(0.04f, 0.25f);
-            statsBox.rectTransform.anchorMax = new Vector2(0.96f, 0.61f);
+            statsBox.rectTransform.anchorMin = new Vector2(0.04f, 0.30f);
+            statsBox.rectTransform.anchorMax = new Vector2(0.96f, 0.615f);
             statsBox.rectTransform.offsetMin = Vector2.zero;
             statsBox.rectTransform.offsetMax = Vector2.zero;
 
@@ -179,8 +181,8 @@ namespace Game.UI.Modals
             // Плашка мифического описания под статами
             var mythFooter = UIThemeConfig.CreatePanel(frame.transform, "MythicDescFooter", UIThemeConfig.MythicFooterBg, UIThemeConfig.DangerRed, false, true);
             _mythicFooterBox = mythFooter.gameObject;
-            mythFooter.rectTransform.anchorMin = new Vector2(0.04f, 0.16f);
-            mythFooter.rectTransform.anchorMax = new Vector2(0.96f, 0.235f);
+            mythFooter.rectTransform.anchorMin = new Vector2(0.04f, 0.22f);
+            mythFooter.rectTransform.anchorMax = new Vector2(0.96f, 0.29f);
             mythFooter.rectTransform.offsetMin = Vector2.zero;
             mythFooter.rectTransform.offsetMax = Vector2.zero;
 
@@ -194,12 +196,29 @@ namespace Game.UI.Modals
             UITypography.ApplyAutoSize(_mythicFooterText, UITypography.Body, UITypography.Caption);
             UIThemeConfig.StretchFull(_mythicFooterText.rectTransform, 48f, 4f, 16f, 4f);
 
+            // Кнопка RV: «Редкость +1 (Видео)» (1 раз за забег)
+            var upgBtn = UIThemeConfig.CreateButton(frame.transform, "UpgradeRarityAdBtn", "", new Color(0.56f, 0.26f, 0.92f, 1f), Color.white, UITypography.Body, UIThemeConfig.ScrapGold);
+            UITypography.ApplyAutoSize(upgBtn.label, UITypography.Body, UITypography.Caption);
+            var upgRt = upgBtn.button.GetComponent<RectTransform>();
+            upgRt.anchorMin = new Vector2(0.20f, 0.145f);
+            upgRt.anchorMax = new Vector2(0.80f, 0.21f);
+            upgRt.offsetMin = Vector2.zero;
+            upgRt.offsetMax = Vector2.zero;
+            _upgradeRarityAdBtn = upgBtn.button;
+            _upgradeRarityAdText = upgBtn.label;
+            _upgradeRarityAdBtn.onClick.AddListener(() =>
+            {
+                GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                RunSessionController.Instance?.TryUpgradePendingPartRarityViaRewardedAd();
+            });
+            _upgradeRarityAdBtn.gameObject.SetActive(false);
+
             // Кнопки Установить / Разобрать
             var eqBtn = UIThemeConfig.CreateButton(frame.transform, "EquipBtn", LocalizationService.T("equip_btn"), UIThemeConfig.HpGreen, Color.white, UITypography.Subtitle);
             UITypography.ApplyAutoSize(eqBtn.label, UITypography.Subtitle, UITypography.Body);
             var eqRt = eqBtn.button.GetComponent<RectTransform>();
-            eqRt.anchorMin = new Vector2(0.04f, 0.03f);
-            eqRt.anchorMax = new Vector2(0.48f, 0.14f);
+            eqRt.anchorMin = new Vector2(0.04f, 0.025f);
+            eqRt.anchorMax = new Vector2(0.48f, 0.125f);
             eqRt.offsetMin = Vector2.zero;
             eqRt.offsetMax = Vector2.zero;
             _equipBtnText = eqBtn.label;
@@ -212,8 +231,8 @@ namespace Game.UI.Modals
             var scBtn = UIThemeConfig.CreateButton(frame.transform, "ScrapBtn", LocalizationService.T("scrap_btn"), UIThemeConfig.ActionAmber, Color.white, UITypography.Body);
             UITypography.ApplyAutoSize(scBtn.label, UITypography.Body, UITypography.Caption);
             var scRt = scBtn.button.GetComponent<RectTransform>();
-            scRt.anchorMin = new Vector2(0.52f, 0.03f);
-            scRt.anchorMax = new Vector2(0.96f, 0.14f);
+            scRt.anchorMin = new Vector2(0.52f, 0.025f);
+            scRt.anchorMax = new Vector2(0.96f, 0.125f);
             scRt.offsetMin = Vector2.zero;
             scRt.offsetMax = Vector2.zero;
             _scrapBtnText = scBtn.label;
@@ -244,6 +263,21 @@ namespace Game.UI.Modals
             UIThemeConfig.SetDualText(_titleText, LocalizationService.T("part_found_title"));
             UIThemeConfig.SetDualText(_equipBtnText, LocalizationService.T("equip_btn"));
             UIThemeConfig.SetDualText(_scrapBtnText, LocalizationService.Format("scrap_btn", scrapXp, scrapCoins));
+
+            if (_upgradeRarityAdBtn != null)
+            {
+                TankPartData upgradedVariant = null;
+                bool canUpgrade = run != null && run.CanUpgradePendingPartRarity(out upgradedVariant) && upgradedVariant != null;
+                _upgradeRarityAdBtn.gameObject.SetActive(canUpgrade);
+                _upgradeRarityAdBtn.interactable = canUpgrade;
+                if (canUpgrade)
+                {
+                    UIThemeConfig.SetDualText(_upgradeRarityAdText,
+                        LocalizationService.Format("upgrade_part_rarity_ad_btn",
+                            LocalizationService.T("rarity_" + newPart.rarity),
+                            LocalizationService.T("rarity_" + upgradedVariant.rarity)));
+                }
+            }
 
             Color newCol = RarityStyles.GetUiColor(newPart.rarity);
             string newHex = ColorUtility.ToHtmlStringRGB(newCol);

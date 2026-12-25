@@ -182,7 +182,7 @@ namespace Game.UI.Modals
             PlaceBtn(dblBtn.button, 174f);
             _doubleScrapAdBtn = dblBtn.button;
             _doubleScrapAdLabel = dblBtn.label;
-            _doubleScrapAdBtn.onClick.AddListener(() => RunSessionController.Instance?.TryDoubleRunScrapViaRewardedAd(() => ShowResult(_isVictory)));
+            _doubleScrapAdBtn.onClick.AddListener(() => RunSessionController.Instance?.TryDoubleRunRewardsViaRewardedAd(() => ShowResult(_isVictory)));
 
             var retry = UIThemeConfig.CreateButton(rt, "RetryBtn", LocalizationService.T("play_again_btn"), UIThemeConfig.TacticalCyan, Color.white, UITypography.Subtitle);
             PlaceBtn(retry.button, 98f);
@@ -246,7 +246,7 @@ namespace Game.UI.Modals
             _hasCachedLineForCurrentShow = false;
             _reviveAdBtn.gameObject.SetActive(false);
             var run = RunSessionController.Instance;
-            bool showDouble = run != null && !run.DoubleScrapClaimedThisRun && run.RunScrapEarned > 0;
+            bool showDouble = run != null && !run.DoubleScrapClaimedThisRun && (run.RunScrapEarned > 0 || run.RunDroneShardsEarned > 0);
             _doubleScrapAdBtn.gameObject.SetActive(showDouble);
             _retryBtn.gameObject.SetActive(true);
             RefreshLocalization();
@@ -356,7 +356,18 @@ namespace Game.UI.Modals
             if (run.IsNewRecord) UIThemeConfig.SetDualText(_recordPillLabel, LocalizationService.T("new_record_badge"));
 
             UIThemeConfig.SetDualText(_reviveAdLabel, LocalizationService.T(_isBossOvertimeMode ? "boss_overtime_ad_btn" : "revive_ad_btn"));
-            UIThemeConfig.SetDualText(_doubleScrapAdLabel, LocalizationService.Format("double_scrap_ad_btn", run.RunScrapEarned));
+            if (run.RunScrapEarned > 0 && run.RunDroneShardsEarned > 0)
+            {
+                UIThemeConfig.SetDualText(_doubleScrapAdLabel, LocalizationService.Format("double_rewards_ad_btn", run.RunScrapEarned, run.RunDroneShardsEarned));
+            }
+            else if (run.RunDroneShardsEarned > 0)
+            {
+                UIThemeConfig.SetDualText(_doubleScrapAdLabel, LocalizationService.Format("double_shards_ad_btn", run.RunDroneShardsEarned));
+            }
+            else
+            {
+                UIThemeConfig.SetDualText(_doubleScrapAdLabel, LocalizationService.Format("double_scrap_ad_btn", run.RunScrapEarned));
+            }
             UIThemeConfig.SetDualText(_retryLabel, LocalizationService.T("play_again_btn"));
             UIThemeConfig.SetDualText(_hangarLabel, _isBossOvertimeMode
                 ? LocalizationService.T("boss_overtime_decline_btn")

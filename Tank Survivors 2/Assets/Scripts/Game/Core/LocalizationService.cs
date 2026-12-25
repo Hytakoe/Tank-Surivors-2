@@ -227,6 +227,11 @@ namespace Game.Core
             ["level_up_title"] = new[] { "ПОВЫШЕНИЕ УРОВНЯ", "LEVEL UP", "SEVİYE ATLADIN" },
             ["reroll_ad_btn"] = new[] { "ПЕРЕБРОСИТЬ КАРТЫ (ВИДЕО)", "REROLL CARDS (VIDEO)", "KARTLARI YENİLE (REKLAM)" },
             ["reroll_ad_used"] = new[] { "ИСПОЛЬЗОВАНО", "USED", "KULLANILDI" },
+            ["claim_all_cards_ad_btn"] = new[] { "ЗАБРАТЬ ВСЕ {0} (ВИДЕО)", "CLAIM ALL {0} (VIDEO)", "TÜMÜNÜ AL {0} (REKLAM)" },
+            ["claim_all_cards_ad_left"] = new[] { "ЗАБРАТЬ ВСЕ {0} (ВИДЕО {1}/{2})", "CLAIM ALL {0} (VIDEO {1}/{2})", "TÜMÜNÜ AL {0} (REKLAM {1}/{2})" },
+            ["claim_all_cards_ad_used"] = new[] { "ЛИМИТ НА ЗАБЕГ", "RUN LIMIT REACHED", "TUR LİMİTİ DOLDU" },
+            ["upgrade_part_rarity_ad_btn"] = new[] { "РЕДКОСТЬ +1: {0} -> {1} (ВИДЕО)", "RARITY +1: {0} -> {1} (VIDEO)", "NADİRLİK +1: {0} -> {1} (REKLAM)" },
+            ["toast_part_rarity_upgraded"] = new[] { "Редкость улучшена: {0}!", "Rarity upgraded: {0}!", "Nadirlik arttı: {0}!" },
             ["part_found_title"] = new[] { "НАЙДЕН МОДУЛЬ ТАНКА", "TANK MODULE FOUND", "TANK PARÇASI BULUNDU" },
             ["cmp_new"] = new[] { "НАЙДЕНО", "FOUND", "YENİ" },
             ["cmp_stat"] = new[] { "ПАРАМЕТР", "STAT", "ÖZELLİK" },
@@ -251,7 +256,9 @@ namespace Game.Core
             ["hud_tut_mobile_twinstick"] = new[] { "Левый стик — движение  •  Правый стик — прицел", "Left stick — move  •  Right stick — aim & fire", "Sol çubuk — hareket  •  Sağ çubuk — nişan ve ateş" },
             ["hud_tut_goal"] = new[] { "Уничтожай врагов, собирай опыт и ящики", "Destroy enemies, collect XP and crates", "Düşmanları yok et, XP ve sandıkları topla" },
             ["revive_ad_btn"] = new[] { "ВОЗРОДИТЬСЯ 100% HP (ВИДЕО)", "REVIVE 100% HP (VIDEO)", "CANLAN %100 HP (REKLAM)" },
-            ["double_scrap_ad_btn"] = new[] { "УДВОИТЬ ЛОМ: +{0} (ВИДЕО)", "DOUBLE SCRAP: +{0} (VIDEO)", "HURDAYI İKİYE KATLA: +{0} (REKLAM)" },
+            ["double_scrap_ad_btn"] = new[] { "x2 ЛОМ (+{0})", "x2 SCRAP (+{0})", "x2 HURDA (+{0})" },
+            ["double_shards_ad_btn"] = new[] { "x2 ОСКОЛКИ (+{0})", "x2 SHARDS (+{0})", "x2 PARÇA (+{0})" },
+            ["double_rewards_ad_btn"] = new[] { "x2 НАГРАДЫ (+{0} Лома, +{1} Оск.)", "x2 REWARDS (+{0} Scrap, +{1} Shards)", "x2 ÖDÜL (+{0} Hurda, +{1} Parça)" },
             ["play_again_btn"] = new[] { "ПОВТОРИТЬ", "RETRY", "TEKRAR" },
 
             // Диалоги и Туториал (пп. 2.2, 6.8)
@@ -1165,7 +1172,13 @@ namespace Game.Core
             ["shard_synth_limit_desc"] = new[] { "Лимит на сегодня исчерпан ({0}/{1})", "Daily limit reached ({0}/{1})", "Günlük limit doldu ({0}/{1})" },
             ["shard_synth_btn"] = new[] { "СИНТЕЗИРОВАТЬ", "SYNTHESIZE", "SENTEZLE" },
             ["shard_synth_limit_btn"] = new[] { "ЛИМИТ", "LIMIT", "LİMİT" },
-            ["toast_shard_synthesized"] = new[] { "Синтезировано +{0} Осколков!", "Synthesized +{0} Shards!", "+{0} Parça sentezlendi!" }
+            ["toast_shard_synthesized"] = new[] { "Синтезировано +{0} Осколков!", "Synthesized +{0} Shards!", "+{0} Parça sentezlendi!" },
+
+            // RV: x2 ежедневная награда и +3 Осколка за видео (UTC лимит 2/сутки)
+            ["daily_claim_x2_btn"] = new[] { "ЗАБРАТЬ x2 (ВИДЕО)", "CLAIM x2 (VIDEO)", "x2 AL (REKLAM)" },
+            ["daily_claim_x2_drone_btn"] = new[] { "ДРОН + x2 ОСК. (ВИДЕО)", "DRONE + x2 SHARDS (VIDEO)", "DRON + x2 PARÇA (REKLAM)" },
+            ["free_shards_rv_btn"] = new[] { "+{0} Оск. (Видео {1}/{2})", "+{0} Shards (Video {1}/{2})", "+{0} Parça (Reklam {1}/{2})" },
+            ["toast_free_shards_claimed"] = new[] { "Получено +{0} Осколков!", "Received +{0} Shards!", "+{0} Parça alındı!" }
         };
     }
 }

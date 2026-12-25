@@ -23,6 +23,9 @@ namespace Game.Meta
         public const int MaxFreeSupplyAdsPerDay = 5;
         private static readonly int[] FreeSupplyScrapByMaxLevel = { 150, 250, 350, 450, 600 };
 
+        public const int MaxFreeShardsAdsPerDay = 2;
+        public const int FreeShardsAdRewardAmount = 3;
+
         private readonly GameCatalogDatabase _catalog;
         private readonly IPlatformService _platform;
         private readonly List<int> _cachedLevels = new List<int>(16);
@@ -235,6 +238,46 @@ namespace Game.Meta
             EventBus.Publish(new ScrapChangedEvent { TotalScrap = YG2.saves.scrapBalance });
             _platform?.SaveProgress(true);
             return reward;
+        }
+
+        // ------------------------------------------------------------------
+        // Бесплатные Осколки за RV (общий дневной лимит по UTC: 2/сутки)
+        // ------------------------------------------------------------------
+
+        public int GetFreeShardsAdClaimsToday()
+        {
+            if (YG2.saves == null) return MaxFreeShardsAdsPerDay;
+            return GetDailyClaimCountUtc(
+                YG2.saves.lastFreeShardsAdUtcDate,
+                YG2.saves.freeShardsAdClaimsToday,
+                MaxFreeShardsAdsPerDay);
+        }
+
+        public int GetFreeShardsAdRemainingToday()
+        {
+            int used = GetFreeShardsAdClaimsToday();
+            return Mathf.Max(0, MaxFreeShardsAdsPerDay - used);
+        }
+
+        public bool CanClaimFreeShardsAd()
+        {
+            return YG2.saves != null && GetFreeShardsAdRemainingToday() > 0;
+        }
+
+        public int ClaimFreeShardsAdReward()
+        {
+            if (YG2.saves == null) return 0;
+            int used = GetFreeShardsAdClaimsToday();
+            if (used >= MaxFreeShardsAdsPerDay) return 0;
+
+            if (YG2.saves.droneShards < 0) YG2.saves.droneShards = 0;
+            YG2.saves.droneShards += FreeShardsAdRewardAmount;
+            YG2.saves.lastFreeShardsAdUtcDate = GetTodayUtcDateString();
+            YG2.saves.freeShardsAdClaimsToday = used + 1;
+
+            EventBus.Publish(new DroneShardsChangedEvent { TotalShards = YG2.saves.droneShards });
+            _platform?.SaveProgress(true);
+            return FreeShardsAdRewardAmount;
         }
 
         private static string GetTodayUtcDateString()

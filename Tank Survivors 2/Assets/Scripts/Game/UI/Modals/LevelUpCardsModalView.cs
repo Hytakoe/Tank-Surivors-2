@@ -27,6 +27,8 @@ namespace Game.UI.Modals
         private TMP_Text _titleText;
         private UnityEngine.UI.Button _rerollAdBtn;
         private TMP_Text _rerollAdText;
+        private UnityEngine.UI.Button _claimAllAdBtn;
+        private TMP_Text _claimAllAdText;
         private readonly StringBuilder _sb = new StringBuilder(160);
 
         public void Build(Transform parent)
@@ -101,18 +103,22 @@ namespace Game.UI.Modals
 
             var reroll = UIThemeConfig.CreateButton(frame.transform, "RerollAdBtn", LocalizationService.T("reroll_ad_btn"), UIThemeConfig.HpGreen, Color.white, UITypography.Body);
             UITypography.ApplyAutoSize(reroll.label, UITypography.Body, UITypography.Caption);
-            var rRt = reroll.button.GetComponent<RectTransform>();
-            rRt.anchorMin = new Vector2(0.5f, 0f);
-            rRt.anchorMax = new Vector2(0.5f, 0f);
-            rRt.pivot = new Vector2(0.5f, 0f);
-            rRt.anchoredPosition = new Vector2(0f, 18f);
-            rRt.sizeDelta = new Vector2(460f, 70f);
             _rerollAdBtn = reroll.button;
             _rerollAdText = reroll.label;
             _rerollAdBtn.onClick.AddListener(() =>
             {
                 GameBootstrapper.Instance?.Audio?.PlayUiClick();
                 RunSessionController.Instance?.TryRerollCardsViaRewardedAd();
+            });
+
+            var claimAll = UIThemeConfig.CreateButton(frame.transform, "ClaimAllCardsAdBtn", "", UIThemeConfig.ActionAmber, Color.white, UITypography.Body, UIThemeConfig.ScrapGold);
+            UITypography.ApplyAutoSize(claimAll.label, UITypography.Body, UITypography.Caption);
+            _claimAllAdBtn = claimAll.button;
+            _claimAllAdText = claimAll.label;
+            _claimAllAdBtn.onClick.AddListener(() =>
+            {
+                GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                RunSessionController.Instance?.TryClaimAllCardsViaRewardedAd();
             });
 
             ApplyResponsiveLayout(Screen.width < Screen.height);
@@ -213,14 +219,72 @@ namespace Game.UI.Modals
                 rt.offsetMin = Vector2.zero;
                 rt.offsetMax = Vector2.zero;
             }
+
+            if (_rerollAdBtn != null && _claimAllAdBtn != null)
+            {
+                var rRt = _rerollAdBtn.GetComponent<RectTransform>();
+                var cRt = _claimAllAdBtn.GetComponent<RectTransform>();
+                if (isPortrait)
+                {
+                    rRt.anchorMin = new Vector2(0.04f, 0f);
+                    rRt.anchorMax = new Vector2(0.49f, 0f);
+                    rRt.pivot = new Vector2(0.5f, 0f);
+                    rRt.offsetMin = new Vector2(0f, 16f);
+                    rRt.offsetMax = new Vector2(0f, 84f);
+
+                    cRt.anchorMin = new Vector2(0.51f, 0f);
+                    cRt.anchorMax = new Vector2(0.96f, 0f);
+                    cRt.pivot = new Vector2(0.5f, 0f);
+                    cRt.offsetMin = new Vector2(0f, 16f);
+                    cRt.offsetMax = new Vector2(0f, 84f);
+                }
+                else
+                {
+                    rRt.anchorMin = new Vector2(0.08f, 0f);
+                    rRt.anchorMax = new Vector2(0.49f, 0f);
+                    rRt.pivot = new Vector2(0.5f, 0f);
+                    rRt.offsetMin = new Vector2(0f, 18f);
+                    rRt.offsetMax = new Vector2(0f, 88f);
+
+                    cRt.anchorMin = new Vector2(0.51f, 0f);
+                    cRt.anchorMax = new Vector2(0.92f, 0f);
+                    cRt.pivot = new Vector2(0.5f, 0f);
+                    cRt.offsetMin = new Vector2(0f, 18f);
+                    cRt.offsetMax = new Vector2(0f, 88f);
+                }
+            }
         }
 
         public void Show(IReadOnlyList<UpgradeCardData> cards)
         {
             UIThemeConfig.SetDualText(_titleText, LocalizationService.T("level_up_title"));
-            bool rerollUsed = RunSessionController.Instance != null && RunSessionController.Instance.RerollUsedForCurrentLevelUp;
+            var run = RunSessionController.Instance;
+            bool rerollUsed = run != null && run.RerollUsedForCurrentLevelUp;
             if (_rerollAdBtn != null) _rerollAdBtn.interactable = !rerollUsed;
             UIThemeConfig.SetDualText(_rerollAdText, LocalizationService.T(rerollUsed ? "reroll_ad_used" : "reroll_ad_btn"));
+
+            int cardCount = cards != null ? cards.Count : 0;
+            bool canClaimAll = run != null && run.CanClaimAllCardsThisRun && cardCount >= 2;
+            if (_claimAllAdBtn != null)
+            {
+                _claimAllAdBtn.gameObject.SetActive(cardCount >= 2);
+                _claimAllAdBtn.interactable = canClaimAll;
+                if (run != null)
+                {
+                    if (canClaimAll)
+                    {
+                        string claimText = run.ClaimAllCardsLimitThisRun > 1
+                            ? LocalizationService.Format("claim_all_cards_ad_left", cardCount, run.ClaimAllCardsRemainingThisRun, run.ClaimAllCardsLimitThisRun)
+                            : LocalizationService.Format("claim_all_cards_ad_btn", cardCount);
+                        UIThemeConfig.SetDualText(_claimAllAdText, claimText);
+                    }
+                    else
+                    {
+                        UIThemeConfig.SetDualText(_claimAllAdText, LocalizationService.T("claim_all_cards_ad_used"));
+                    }
+                }
+            }
+
             ApplyResponsiveLayout(Screen.width < Screen.height);
 
             for (int i = 0; i < 3; i++)

@@ -7,10 +7,10 @@
         false,
         false
     ],
-    "idSave": 3148,
+    "idSave": 3165,
     "schemaVersion": 1,
-    "scrapBalance": 6614,
-    "droneShards": 867,
+    "scrapBalance": 152,
+    "droneShards": 877,
     "metaUpgradeIds": [
         "meta_armor_hull",
         "meta_ordnance",
@@ -33,9 +33,11 @@
     "lastDailyRewardUtcDate": "2026-12-25",
     "hasDailyUniqueDroneReward": true,
     "lastShardSynthesisUtcDate": "2026-12-25",
-    "shardSynthesisClaimsToday": 2,
+    "shardSynthesisClaimsToday": 4,
     "lastFreeSupplyAdUtcDate": "2026-12-25",
     "freeSupplyAdClaimsToday": 5,
+    "lastFreeShardsAdUtcDate": "",
+    "freeShardsAdClaimsToday": 0,
     "equippedSkinId": "Skin_3D_Shogun",
     "ownedSkinIds": [
         "skin_default",

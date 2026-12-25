@@ -91,6 +91,8 @@ namespace Game.UI.Modals
         private TMP_Text _titleLabel;
         private TMP_Text _scrapLabel;
         private TMP_Text _shardsLabel;
+        private Button _freeShardsAdBtn;
+        private TMP_Text _freeShardsAdLabel;
         private readonly Button[] _catTabBtns = new Button[3];
         private readonly Image[] _catTabBgs = new Image[3];
         private readonly TMP_Text[] _catTabLabels = new TMP_Text[3];
@@ -332,8 +334,8 @@ namespace Game.UI.Modals
 
             var scrapPill = UIThemeConfig.CreatePanel(_currenciesRt, "ScrapPill", UIThemeConfig.ScrapBadgeBg, UIThemeConfig.ActionAmber, false, true);
             var scLe = scrapPill.gameObject.AddComponent<LayoutElement>();
-            scLe.preferredWidth = 236f;
-            scLe.minWidth = 132f;
+            scLe.preferredWidth = 176f;
+            scLe.minWidth = 110f;
             scLe.flexibleWidth = 0f;
             _scrapLabel = UIThemeConfig.CreateText(scrapPill.transform, "ScrapVal", "0", UITypography.Body, UIThemeConfig.ScrapGold, TextAlignmentOptions.Center, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_scrapLabel, UITypography.Body, UITypography.Caption);
@@ -342,13 +344,24 @@ namespace Game.UI.Modals
 
             var shardsPill = UIThemeConfig.CreatePanel(_currenciesRt, "ShardsPill", ShardsPillBg, ShardsAccent, false, true);
             var shLe = shardsPill.gameObject.AddComponent<LayoutElement>();
-            shLe.preferredWidth = 188f;
-            shLe.minWidth = 110f;
+            shLe.preferredWidth = 148f;
+            shLe.minWidth = 96f;
             shLe.flexibleWidth = 0f;
             _shardsLabel = UIThemeConfig.CreateText(shardsPill.transform, "ShardsVal", "0", UITypography.Body, new Color(0.84f, 0.76f, 1f, 1f), TextAlignmentOptions.Center, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_shardsLabel, UITypography.Body, UITypography.Caption);
             _shardsLabel.textWrappingMode = TextWrappingModes.NoWrap;
             UIThemeConfig.StretchFull(_shardsLabel.rectTransform, 14f, 4f, 14f, 4f);
+
+            var rvShardsBtn = UIThemeConfig.CreateButton(_currenciesRt, "FreeShardsAdBtn", "", new Color(0.50f, 0.28f, 0.88f, 1f), Color.white, UITypography.Caption, UIThemeConfig.ScrapGold);
+            var rvLe = rvShardsBtn.button.gameObject.AddComponent<LayoutElement>();
+            rvLe.preferredWidth = 200f;
+            rvLe.minWidth = 128f;
+            rvLe.flexibleWidth = 0f;
+            UITypography.ApplyAutoSize(rvShardsBtn.label, UITypography.Body, UITypography.Caption);
+            rvShardsBtn.label.textWrappingMode = TextWrappingModes.NoWrap;
+            _freeShardsAdBtn = rvShardsBtn.button;
+            _freeShardsAdLabel = rvShardsBtn.label;
+            _freeShardsAdBtn.onClick.AddListener(OnFreeShardsAdClicked);
 
             var xBtn = UIThemeConfig.CreateButton(_currenciesRt, "CloseXBtn", "X", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
             var xLe = xBtn.button.gameObject.AddComponent<LayoutElement>();
@@ -529,12 +542,12 @@ namespace Game.UI.Modals
                 _titleLabel.rectTransform.offsetMin = Vector2.zero;
                 _titleLabel.rectTransform.offsetMax = Vector2.zero;
 
-                _tabsRowRt.anchorMin = new Vector2(0.25f, 0.06f);
-                _tabsRowRt.anchorMax = new Vector2(0.62f, 0.94f);
+                _tabsRowRt.anchorMin = new Vector2(0.24f, 0.06f);
+                _tabsRowRt.anchorMax = new Vector2(0.56f, 0.94f);
                 _tabsRowRt.offsetMin = Vector2.zero;
                 _tabsRowRt.offsetMax = Vector2.zero;
 
-                _currenciesRt.anchorMin = new Vector2(0.63f, 0.06f);
+                _currenciesRt.anchorMin = new Vector2(0.57f, 0.06f);
                 _currenciesRt.anchorMax = new Vector2(1f, 0.94f);
                 _currenciesRt.offsetMin = Vector2.zero;
                 _currenciesRt.offsetMax = Vector2.zero;
@@ -1494,6 +1507,7 @@ namespace Game.UI.Modals
             int shards = run?.HangarUpgrades?.DroneShardsBalance ?? (YG2.saves != null ? YG2.saves.droneShards : 0);
             UIThemeConfig.SetDualText(_scrapLabel, LocalizationService.Format("scrap_currency", scrap));
             UIThemeConfig.SetDualText(_shardsLabel, LocalizationService.Format("shards_currency", shards));
+            RefreshFreeShardsAdButton();
 
             for (int i = 0; i < 3; i++)
             {
@@ -1505,6 +1519,49 @@ namespace Game.UI.Modals
 
             RefreshNodeVisuals();
             RefreshInspector();
+        }
+
+        private void RefreshFreeShardsAdButton()
+        {
+            if (_freeShardsAdBtn == null) return;
+            var run = RunSessionController.Instance;
+            bool dronesUnlocked = (run != null && run.FeatureUnlocks != null && run.FeatureUnlocks.AreDronesUnlocked) ||
+                                  (YG2.saves != null && YG2.saves.dronesUnlocked);
+            _freeShardsAdBtn.gameObject.SetActive(dronesUnlocked);
+            if (!dronesUnlocked) return;
+
+            var upgrades = run != null ? run.HangarUpgrades : null;
+            int remaining = upgrades != null ? upgrades.GetFreeShardsAdRemainingToday() : 0;
+            bool canClaim = upgrades != null && upgrades.CanClaimFreeShardsAd();
+            _freeShardsAdBtn.interactable = canClaim;
+            UIThemeConfig.SetDualText(_freeShardsAdLabel, LocalizationService.Format(
+                "free_shards_rv_btn",
+                HangarUpgradeService.FreeShardsAdRewardAmount,
+                remaining,
+                HangarUpgradeService.MaxFreeShardsAdsPerDay));
+        }
+
+        private void OnFreeShardsAdClicked()
+        {
+            var upgrades = RunSessionController.Instance?.HangarUpgrades;
+            var platform = GameBootstrapper.Instance?.Platform;
+            if (upgrades == null || platform == null || platform.IsAdShowing) return;
+            if (!upgrades.CanClaimFreeShardsAd()) return;
+
+            GameBootstrapper.Instance?.Audio?.PlayUiClick();
+            platform.ShowRewarded("free_shards_rv", () =>
+            {
+                int granted = upgrades.ClaimFreeShardsAdReward();
+                if (granted > 0)
+                {
+                    EventBus.Publish(new ToastEvent
+                    {
+                        Message = LocalizationService.Format("toast_free_shards_claimed", granted),
+                        AccentColor = ShardsAccent
+                    });
+                }
+                RefreshAllVisible();
+            });
         }
 
         private void RefreshNodeVisuals()

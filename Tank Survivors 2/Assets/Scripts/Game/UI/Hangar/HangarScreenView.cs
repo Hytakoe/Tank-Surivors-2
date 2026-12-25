@@ -1980,6 +1980,13 @@ namespace Game.UI.Hangar
 
         private void BuildWorkshopTab(RunSessionController run)
         {
+            // Карточка «Синтез Осколков» (показывается только после открытия Дронов)
+            bool dronesUnlocked = run.FeatureUnlocks != null && run.FeatureUnlocks.IsUnlocked(GameFeatureId.Drones);
+            if (dronesUnlocked && run.HangarUpgrades != null)
+            {
+                BuildShardSynthesisCard(run);
+            }
+
             var metas = run.Catalog.metaUpgrades;
             for (int i = 0; i < metas.Count; i++)
             {
@@ -2019,13 +2026,6 @@ namespace Game.UI.Hangar
                         RebuildActiveTabContent();
                     }
                 });
-            }
-
-            // Карточка «Синтез Осколков» (показывается только после открытия Дронов)
-            bool dronesUnlocked = run.FeatureUnlocks != null && run.FeatureUnlocks.IsUnlocked(GameFeatureId.Drones);
-            if (dronesUnlocked && run.HangarUpgrades != null)
-            {
-                BuildShardSynthesisCard(run);
             }
         }
 

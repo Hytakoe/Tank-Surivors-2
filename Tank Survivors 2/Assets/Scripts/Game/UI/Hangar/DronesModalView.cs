@@ -85,6 +85,8 @@ namespace Game.UI.Hangar
 
         private TMP_Text _titleLabel;
         private TMP_Text _shardsLabel;
+        private Button _freeShardsAdBtn;
+        private TMP_Text _freeShardsAdLabel;
         private TMP_Text _closeLabel;
 
         // Детали выбранного дрона
@@ -198,20 +200,33 @@ namespace Game.UI.Hangar
             UITypography.ApplyAutoSize(_titleLabel, UITypography.Title, UITypography.Body);
             _titleLabel.textWrappingMode = TextWrappingModes.NoWrap;
             _titleLabel.rectTransform.anchorMin = new Vector2(0.03f, 1f);
-            _titleLabel.rectTransform.anchorMax = new Vector2(0.52f, 1f);
+            _titleLabel.rectTransform.anchorMax = new Vector2(0.46f, 1f);
             _titleLabel.rectTransform.pivot = new Vector2(0f, 1f);
             _titleLabel.rectTransform.anchoredPosition = new Vector2(0f, -15f);
             _titleLabel.rectTransform.sizeDelta = new Vector2(0f, 44f);
 
             var shardsPill = UIThemeConfig.CreatePanel(_panelRt, "ShardsPill", new Color(0.14f, 0.11f, 0.24f, 0.96f), new Color(0.56f, 0.42f, 1f, 1f), false, true);
-            shardsPill.rectTransform.anchorMin = new Vector2(0.58f, 1f);
-            shardsPill.rectTransform.anchorMax = new Vector2(0.90f, 1f);
+            shardsPill.rectTransform.anchorMin = new Vector2(0.47f, 1f);
+            shardsPill.rectTransform.anchorMax = new Vector2(0.68f, 1f);
             shardsPill.rectTransform.pivot = new Vector2(0.5f, 1f);
             shardsPill.rectTransform.anchoredPosition = new Vector2(0f, -16f);
             shardsPill.rectTransform.sizeDelta = new Vector2(0f, 42f);
             _shardsLabel = UIThemeConfig.CreateText(shardsPill.transform, "ShardsVal", "0", UITypography.Body, new Color(0.86f, 0.78f, 1f, 1f), TextAlignmentOptions.Center, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_shardsLabel, UITypography.Body, UITypography.Caption);
             UIThemeConfig.StretchFull(_shardsLabel.rectTransform, 10f, 2f, 10f, 2f);
+
+            var rvBtn = UIThemeConfig.CreateButton(_panelRt, "FreeShardsAdBtn", "", new Color(0.50f, 0.28f, 0.88f, 1f), Color.white, UITypography.Caption, UIThemeConfig.ScrapGold);
+            UITypography.ApplyAutoSize(rvBtn.label, UITypography.Body, UITypography.Caption);
+            rvBtn.label.textWrappingMode = TextWrappingModes.NoWrap;
+            var rvRt = rvBtn.button.GetComponent<RectTransform>();
+            rvRt.anchorMin = new Vector2(0.69f, 1f);
+            rvRt.anchorMax = new Vector2(0.93f, 1f);
+            rvRt.pivot = new Vector2(0.5f, 1f);
+            rvRt.anchoredPosition = new Vector2(0f, -16f);
+            rvRt.sizeDelta = new Vector2(0f, 42f);
+            _freeShardsAdBtn = rvBtn.button;
+            _freeShardsAdLabel = rvBtn.label;
+            _freeShardsAdBtn.onClick.AddListener(OnFreeShardsAdClicked);
 
             var xBtn = UIThemeConfig.CreateButton(_panelRt, "CloseXBtn", "X", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
             var xRt = xBtn.button.GetComponent<RectTransform>();
@@ -633,6 +648,7 @@ namespace Game.UI.Hangar
             UIThemeConfig.SetDualText(_titleLabel, LocalizationService.T("drones_modal_title"));
             UIThemeConfig.SetDualText(_shardsLabel, LocalizationService.Format("drones_shards_short", drones.DroneShardsBalance));
             UIThemeConfig.SetDualText(_closeLabel, LocalizationService.T("close_btn"));
+            RefreshFreeShardsAdButton();
 
             string equippedId = drones.EquippedDroneId;
 
@@ -785,6 +801,44 @@ namespace Game.UI.Hangar
                 _maxBadge.SetActive(true);
                 UIThemeConfig.SetDualText(_maxBadgeLabel, LocalizationService.T("drones_max_badge"));
             }
+        }
+
+        private void RefreshFreeShardsAdButton()
+        {
+            if (_freeShardsAdBtn == null) return;
+            var upgrades = RunSessionController.Instance?.HangarUpgrades;
+            int remaining = upgrades != null ? upgrades.GetFreeShardsAdRemainingToday() : 0;
+            bool canClaim = upgrades != null && upgrades.CanClaimFreeShardsAd();
+            _freeShardsAdBtn.gameObject.SetActive(true);
+            _freeShardsAdBtn.interactable = canClaim;
+            UIThemeConfig.SetDualText(_freeShardsAdLabel, LocalizationService.Format(
+                "free_shards_rv_btn",
+                HangarUpgradeService.FreeShardsAdRewardAmount,
+                remaining,
+                HangarUpgradeService.MaxFreeShardsAdsPerDay));
+        }
+
+        private void OnFreeShardsAdClicked()
+        {
+            var upgrades = RunSessionController.Instance?.HangarUpgrades;
+            var platform = GameBootstrapper.Instance?.Platform;
+            if (upgrades == null || platform == null || platform.IsAdShowing) return;
+            if (!upgrades.CanClaimFreeShardsAd()) return;
+
+            GameBootstrapper.Instance?.Audio?.PlayUiClick();
+            platform.ShowRewarded("free_shards_rv", () =>
+            {
+                int granted = upgrades.ClaimFreeShardsAdReward();
+                if (granted > 0)
+                {
+                    EventBus.Publish(new ToastEvent
+                    {
+                        Message = LocalizationService.Format("toast_free_shards_claimed", granted),
+                        AccentColor = new Color(0.56f, 0.42f, 1f, 1f)
+                    });
+                }
+                RefreshView();
+            });
         }
 
         private void ApplyPreviewOnPodium()

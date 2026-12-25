@@ -48,6 +48,10 @@ namespace YG
         public string lastFreeSupplyAdUtcDate = "";
         public int freeSupplyAdClaimsToday = 0;
 
+        // Бесплатные Осколки за RV (общий дневной лимит по UTC: 2/сутки)
+        public string lastFreeShardsAdUtcDate = "";
+        public int freeShardsAdClaimsToday = 0;
+
         // Скины и покупки за Ян
         public string equippedSkinId = "skin_default";
         public List<string> ownedSkinIds = new List<string> { "skin_default" };

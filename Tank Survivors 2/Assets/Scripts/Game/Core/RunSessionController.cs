@@ -98,6 +98,11 @@ namespace Game.Core
         public bool ReviveUsedThisRun { get; private set; }
         public bool BossOvertimeUsedThisRun { get; private set; }
         public bool RerollUsedForCurrentLevelUp { get; private set; }
+        public int ClaimAllCardsUsedThisRun { get; private set; }
+        public int ClaimAllCardsLimitThisRun => (Waves != null && Waves.IsEndlessMode) ? 2 : 1;
+        public int ClaimAllCardsRemainingThisRun => Mathf.Max(0, ClaimAllCardsLimitThisRun - ClaimAllCardsUsedThisRun);
+        public bool CanClaimAllCardsThisRun => ClaimAllCardsUsedThisRun < ClaimAllCardsLimitThisRun && _currentCardChoices.Count >= 2;
+        public bool PartRarityUpgradeUsedThisRun { get; private set; }
         public bool IsTutorialHintActive { get; private set; }
         public bool DoubleScrapClaimedThisRun { get; private set; }
         public bool LastRunVictory { get; private set; }
@@ -520,6 +525,8 @@ namespace Game.Core
             ReviveUsedThisRun = false;
             BossOvertimeUsedThisRun = false;
             RerollUsedForCurrentLevelUp = false;
+            ClaimAllCardsUsedThisRun = 0;
+            PartRarityUpgradeUsedThisRun = false;
             _endlessBossKillsThisRun = 0;
             _reachedFinalBossPhaseThisRun = false;
             _defeatConsolationGrantedThisRun = false;
@@ -1775,14 +1782,37 @@ namespace Game.Core
 
         public void TryDoubleRunScrapViaRewardedAd(System.Action onDoubled = null)
         {
-            if (DoubleScrapClaimedThisRun || RunScrapEarned <= 0) return;
-            GameBootstrapper.Instance.Platform.ShowRewarded("double_scrap", () =>
+            TryDoubleRunRewardsViaRewardedAd(onDoubled);
+        }
+
+        public void TryDoubleRunRewardsViaRewardedAd(System.Action onDoubled = null)
+        {
+            if (DoubleScrapClaimedThisRun || (RunScrapEarned <= 0 && RunDroneShardsEarned <= 0)) return;
+            var boot = GameBootstrapper.Instance;
+            if (boot == null || boot.Platform == null || boot.Platform.IsAdShowing) return;
+
+            boot.Platform.ShowRewarded("double_rewards", () =>
             {
+                if (DoubleScrapClaimedThisRun) return;
                 DoubleScrapClaimedThisRun = true;
-                int bonus = RunScrapEarned;
-                RunScrapEarned += bonus;
-                HangarUpgrades.AddScrap(bonus);
-                Achievements?.NotifyScrapCollected(bonus);
+
+                int bonusScrap = RunScrapEarned;
+                int bonusShards = RunDroneShardsEarned;
+
+                if (bonusScrap > 0)
+                {
+                    RunScrapEarned += bonusScrap;
+                    HangarUpgrades?.AddScrap(bonusScrap, saveImmediately: false);
+                    Achievements?.NotifyScrapCollected(bonusScrap);
+                }
+
+                if (bonusShards > 0)
+                {
+                    RunDroneShardsEarned += bonusShards;
+                    HangarUpgrades?.AddDroneShards(bonusShards, saveImmediately: false);
+                }
+
+                boot.Platform.SaveProgress(true);
                 onDoubled?.Invoke();
             });
         }
@@ -1813,11 +1843,50 @@ namespace Game.Core
         public void TryRerollCardsViaRewardedAd()
         {
             if (RerollUsedForCurrentLevelUp) return;
-            GameBootstrapper.Instance.Platform.ShowRewarded("reroll_cards", () =>
+            var boot = GameBootstrapper.Instance;
+            if (boot == null || boot.Platform == null || boot.Platform.IsAdShowing) return;
+
+            boot.Platform.ShowRewarded("reroll_cards", () =>
             {
                 RerollUsedForCurrentLevelUp = true;
                 GenerateCardChoices();
                 OnShowLevelUpCards?.Invoke(_currentCardChoices);
+            });
+        }
+
+        public void TryClaimAllCardsViaRewardedAd()
+        {
+            if (!CanClaimAllCardsThisRun) return;
+            var boot = GameBootstrapper.Instance;
+            if (boot == null || boot.Platform == null || boot.Platform.IsAdShowing) return;
+
+            boot.Platform.ShowRewarded("claim_all_cards", () =>
+            {
+                if (ClaimAllCardsUsedThisRun >= ClaimAllCardsLimitThisRun) return;
+                ClaimAllCardsUsedThisRun++;
+
+                for (int i = 0; i < _currentCardChoices.Count; i++)
+                {
+                    UpgradeCardData chosen = _currentCardChoices[i];
+                    if (chosen == null) continue;
+                    int found = _pickedCards.IndexOf(chosen);
+                    if (found >= 0)
+                    {
+                        if (_pickedCardStacks[found] < chosen.maxStacks)
+                        {
+                            _pickedCardStacks[found]++;
+                        }
+                    }
+                    else if (chosen.maxStacks > 0)
+                    {
+                        _pickedCards.Add(chosen);
+                        _pickedCardStacks.Add(1);
+                    }
+                }
+
+                RebuildStats();
+                boot.Audio?.PlayUiClick();
+                boot.SetAppState(AppState.Playing);
             });
         }
 
@@ -1847,6 +1916,87 @@ namespace Game.Core
             _partChoiceScrapCoins = (4 + (int)part.rarity * 4);
             GameBootstrapper.Instance.SetAppState(AppState.PartCompareChoice);
             OnShowPartComparison?.Invoke(part, _partChoiceScrapXp, _partChoiceScrapCoins);
+        }
+
+        public bool CanUpgradePendingPartRarity(out TankPartData upgradedPart)
+        {
+            upgradedPart = null;
+            if (PartRarityUpgradeUsedThisRun || _pendingPartChoice == null) return false;
+            if (_pendingPartChoice.rarity >= Rarity.Mythic) return false;
+
+            Rarity nextRarity = (Rarity)((int)_pendingPartChoice.rarity + 1);
+            if (_hasActiveChallenge && _activeChallengeDef.HasMaxPartRarityLimit && nextRarity > _activeChallengeDef.MaxPartRarity)
+            {
+                return false;
+            }
+
+            upgradedPart = FindNextRarityVariant(_pendingPartChoice, nextRarity);
+            return upgradedPart != null;
+        }
+
+        public void TryUpgradePendingPartRarityViaRewardedAd()
+        {
+            if (!CanUpgradePendingPartRarity(out TankPartData upgradedPart) || upgradedPart == null) return;
+            var boot = GameBootstrapper.Instance;
+            if (boot == null || boot.Platform == null || boot.Platform.IsAdShowing) return;
+
+            boot.Platform.ShowRewarded("upgrade_part_rarity", () =>
+            {
+                if (PartRarityUpgradeUsedThisRun || _pendingPartChoice == null) return;
+                if (!CanUpgradePendingPartRarity(out TankPartData target) || target == null) return;
+
+                PartRarityUpgradeUsedThisRun = true;
+                _pendingPartChoice = target;
+                _partChoiceScrapXp = 10 + RunLevel * 2 + (int)target.rarity * 5;
+                _partChoiceScrapCoins = (4 + (int)target.rarity * 4);
+
+                Achievements?.NotifyPartPickedUp(target.rarity);
+                boot.Audio?.PlayUiClick();
+                EventBus.Publish(new ToastEvent
+                {
+                    Message = LocalizationService.Format("toast_part_rarity_upgraded", LocalizationService.T("rarity_" + target.rarity)),
+                    AccentColor = new Color(0.984f, 0.749f, 0.141f, 1f)
+                });
+                OnShowPartComparison?.Invoke(target, _partChoiceScrapXp, _partChoiceScrapCoins);
+            });
+        }
+
+        private TankPartData FindNextRarityVariant(TankPartData current, Rarity nextRarity)
+        {
+            if (current == null) return null;
+
+            SkillTreeService tree = SkillTree;
+            if (tree != null)
+            {
+                TankPartData exact = tree.GetExactPartForRarity(current.partId, nextRarity);
+                if (exact != null) return exact;
+            }
+
+            if (catalog == null) return null;
+            string archKey = !string.IsNullOrEmpty(current.archetypeId) ? current.archetypeId.Trim() : string.Empty;
+            if (string.IsNullOrEmpty(archKey)) return null;
+
+            return current.SlotType switch
+            {
+                PartSlotType.Hull => FindPartVariantByArchetype(catalog.hulls, archKey, nextRarity),
+                PartSlotType.Turret => FindPartVariantByArchetype(catalog.turrets, archKey, nextRarity),
+                _ => FindPartVariantByArchetype(catalog.weapons, archKey, nextRarity)
+            };
+        }
+
+        private static TankPartData FindPartVariantByArchetype<T>(List<T> list, string archetypeId, Rarity targetRarity) where T : TankPartData
+        {
+            if (list == null) return null;
+            for (int i = 0; i < list.Count; i++)
+            {
+                T part = list[i];
+                if (part != null && part.rarity == targetRarity &&
+                    string.Equals(part.archetypeId, archetypeId, System.StringComparison.OrdinalIgnoreCase))
+                {
+                    return part;
+                }
+            }
+            return null;
         }
 
         public void EquipPendingPart()
