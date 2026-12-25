@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <mask id="m1"><rect width="256" height="256" fill="#FFFFFF"/>
+      <polygon points="128,102 154,128 128,154 102,128" fill="#000000"/>
+    </mask>
+  </defs>
+  <g mask="url(#m1)">
+  <polygon points="128,44 148,108 212,128 148,148 128,212 108,148 44,128 108,108" fill="#FFFFFF"/>
+  </g>
+  <path d="M42,84 L42,56 L56,42 L84,42" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="butt" stroke-linejoin="miter"/>
+  <path d="M172,42 L200,42 L214,56 L214,84" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="butt" stroke-linejoin="miter"/>
+  <path d="M42,172 L42,200 L56,214 L84,214" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="butt" stroke-linejoin="miter"/>
+  <path d="M172,214 L200,214 L214,200 L214,172" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="butt" stroke-linejoin="miter"/>
+</svg>

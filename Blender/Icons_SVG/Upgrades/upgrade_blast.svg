@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <mask id="m1"><rect width="256" height="256" fill="#FFFFFF"/>
+      <circle cx="128" cy="128" r="42" fill="#000000"/>
+    </mask>
+  </defs>
+  <g mask="url(#m1)">
+  <polygon points="128,36 148,80 196,60 176,108 220,128 176,148 196,196 148,176 128,220 108,176 60,196 80,148 36,128 80,108 60,60 108,80" fill="#FFFFFF"/>
+  </g>
+  <circle cx="128" cy="128" r="22" fill="#FFFFFF"/>
+</svg>

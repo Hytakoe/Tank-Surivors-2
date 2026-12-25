@@ -18,6 +18,7 @@ namespace Game.UI.Modals
         private readonly UnityEngine.UI.Button[] _cardButtons = new UnityEngine.UI.Button[3];
         private readonly BeveledBorder[] _cardOutlines = new BeveledBorder[3];
         private readonly UnityEngine.UI.Image[] _cardHeaderBands = new UnityEngine.UI.Image[3];
+        private readonly UnityEngine.UI.Image[] _cardIcons = new UnityEngine.UI.Image[3];
         private readonly TMP_Text[] _cardRarity = new TMP_Text[3];
         private readonly TMP_Text[] _cardTitle = new TMP_Text[3];
         private readonly TMP_Text[] _cardDesc = new TMP_Text[3];
@@ -86,19 +87,16 @@ namespace Game.UI.Modals
                 var hotkey = UIThemeConfig.CreateDigitsText(band.transform, "Hotkey", $"[{i + 1}]", UITypography.Body, Color.white, TextAlignmentOptions.Right);
                 UIThemeConfig.StretchFull(hotkey.rectTransform, 14f, 2f, 14f, 2f);
 
+                _cardIcons[i] = UIThemeConfig.CreateIconImage(cardTr, "UpgradeIcon", null, Color.white, Vector2.zero);
+                _cardIcons[i].preserveAspect = true;
+                _cardIcons[i].color = Color.white;
+                _cardIcons[i].raycastTarget = false;
+
                 _cardTitle[i] = UIThemeConfig.CreateText(cardTr, "CardTitle", "Upgrade", UITypography.Subtitle, UIThemeConfig.TextPrimary, TextAlignmentOptions.Center, true, FontStyles.Bold);
                 UITypography.ApplyAutoSize(_cardTitle[i], UITypography.Subtitle, UITypography.Body);
-                _cardTitle[i].rectTransform.anchorMin = new Vector2(0.06f, 0.50f);
-                _cardTitle[i].rectTransform.anchorMax = new Vector2(0.94f, 0.79f);
-                _cardTitle[i].rectTransform.offsetMin = Vector2.zero;
-                _cardTitle[i].rectTransform.offsetMax = Vector2.zero;
 
                 _cardDesc[i] = UIThemeConfig.CreateText(cardTr, "CardDesc", "", UITypography.Body, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center, true, FontStyles.Bold);
                 UITypography.ApplyAutoSize(_cardDesc[i], UITypography.Body, UITypography.Caption);
-                _cardDesc[i].rectTransform.anchorMin = new Vector2(0.06f, 0.10f);
-                _cardDesc[i].rectTransform.anchorMax = new Vector2(0.94f, 0.48f);
-                _cardDesc[i].rectTransform.offsetMin = Vector2.zero;
-                _cardDesc[i].rectTransform.offsetMax = Vector2.zero;
             }
 
             var reroll = UIThemeConfig.CreateButton(frame.transform, "RerollAdBtn", LocalizationService.T("reroll_ad_btn"), UIThemeConfig.HpGreen, Color.white, UITypography.Body);
@@ -134,6 +132,41 @@ namespace Game.UI.Modals
                     float yMin = yMax - 0.31f;
                     rt.anchorMin = new Vector2(0f, yMin);
                     rt.anchorMax = new Vector2(1f, yMax);
+
+                    if (_cardHeaderBands[i] != null)
+                    {
+                        var bRt = _cardHeaderBands[i].rectTransform;
+                        bRt.anchorMin = new Vector2(0.03f, 0.76f);
+                        bRt.anchorMax = new Vector2(0.97f, 0.94f);
+                        bRt.offsetMin = Vector2.zero;
+                        bRt.offsetMax = Vector2.zero;
+                    }
+                    if (_cardIcons[i] != null)
+                    {
+                        var iRt = _cardIcons[i].rectTransform;
+                        iRt.anchorMin = new Vector2(0.04f, 0.12f);
+                        iRt.anchorMax = new Vector2(0.22f, 0.70f);
+                        iRt.offsetMin = Vector2.zero;
+                        iRt.offsetMax = Vector2.zero;
+                    }
+                    if (_cardTitle[i] != null)
+                    {
+                        var tRt = _cardTitle[i].rectTransform;
+                        tRt.anchorMin = new Vector2(0.25f, 0.42f);
+                        tRt.anchorMax = new Vector2(0.96f, 0.72f);
+                        tRt.offsetMin = Vector2.zero;
+                        tRt.offsetMax = Vector2.zero;
+                        _cardTitle[i].alignment = TextAlignmentOptions.Left;
+                    }
+                    if (_cardDesc[i] != null)
+                    {
+                        var dRt = _cardDesc[i].rectTransform;
+                        dRt.anchorMin = new Vector2(0.25f, 0.08f);
+                        dRt.anchorMax = new Vector2(0.96f, 0.42f);
+                        dRt.offsetMin = Vector2.zero;
+                        dRt.offsetMax = Vector2.zero;
+                        _cardDesc[i].alignment = TextAlignmentOptions.Left;
+                    }
                 }
                 else
                 {
@@ -141,6 +174,41 @@ namespace Game.UI.Modals
                     float xMax = xMin + 0.32f;
                     rt.anchorMin = new Vector2(xMin, 0f);
                     rt.anchorMax = new Vector2(xMax, 1f);
+
+                    if (_cardHeaderBands[i] != null)
+                    {
+                        var bRt = _cardHeaderBands[i].rectTransform;
+                        bRt.anchorMin = new Vector2(0.05f, 0.82f);
+                        bRt.anchorMax = new Vector2(0.95f, 0.94f);
+                        bRt.offsetMin = Vector2.zero;
+                        bRt.offsetMax = Vector2.zero;
+                    }
+                    if (_cardIcons[i] != null)
+                    {
+                        var iRt = _cardIcons[i].rectTransform;
+                        iRt.anchorMin = new Vector2(0.24f, 0.51f);
+                        iRt.anchorMax = new Vector2(0.76f, 0.79f);
+                        iRt.offsetMin = Vector2.zero;
+                        iRt.offsetMax = Vector2.zero;
+                    }
+                    if (_cardTitle[i] != null)
+                    {
+                        var tRt = _cardTitle[i].rectTransform;
+                        tRt.anchorMin = new Vector2(0.06f, 0.30f);
+                        tRt.anchorMax = new Vector2(0.94f, 0.49f);
+                        tRt.offsetMin = Vector2.zero;
+                        tRt.offsetMax = Vector2.zero;
+                        _cardTitle[i].alignment = TextAlignmentOptions.Center;
+                    }
+                    if (_cardDesc[i] != null)
+                    {
+                        var dRt = _cardDesc[i].rectTransform;
+                        dRt.anchorMin = new Vector2(0.06f, 0.06f);
+                        dRt.anchorMax = new Vector2(0.94f, 0.29f);
+                        dRt.offsetMin = Vector2.zero;
+                        dRt.offsetMax = Vector2.zero;
+                        _cardDesc[i].alignment = TextAlignmentOptions.Center;
+                    }
                 }
                 rt.offsetMin = Vector2.zero;
                 rt.offsetMax = Vector2.zero;
@@ -163,6 +231,14 @@ namespace Game.UI.Modals
                 Color rCol = RarityStyles.GetUiColor(up.rarity);
                 if (_cardOutlines[i] != null) _cardOutlines[i].effectColor = rCol;
                 if (_cardHeaderBands[i] != null) _cardHeaderBands[i].color = new Color(rCol.r, rCol.g, rCol.b, 0.22f);
+                if (_cardIcons[i] != null)
+                {
+                    Sprite iconSprite = UpgradeIconProvider.GetIcon(up);
+                    _cardIcons[i].sprite = iconSprite;
+                    _cardIcons[i].color = Color.white;
+                    _cardIcons[i].preserveAspect = true;
+                    _cardIcons[i].enabled = iconSprite != null;
+                }
                 if (_cardRarity[i] != null) _cardRarity[i].color = rCol;
                 UIThemeConfig.SetDualText(_cardRarity[i], LocalizationService.T("rarity_" + up.rarity));
                 UIThemeConfig.SetDualText(_cardTitle[i], up.title.Get());

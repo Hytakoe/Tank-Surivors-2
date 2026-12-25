@@ -7,9 +7,9 @@
         false,
         false
     ],
-    "idSave": 2704,
+    "idSave": 2714,
     "schemaVersion": 1,
-    "scrapBalance": 2757,
+    "scrapBalance": 2775,
     "droneShards": 841,
     "metaUpgradeIds": [
         "meta_armor_hull",
@@ -75,10 +75,10 @@
     "completedChallengeIds": [],
     "claimedChallengeRewardIds": [],
     "hasVisitedChallengesScreen": true,
-    "totalEnemiesKilled": 3403,
+    "totalEnemiesKilled": 3460,
     "totalBossesKilled": 8,
-    "totalDecorDestroyed": 329,
-    "totalScrapCollected": 5723,
+    "totalDecorDestroyed": 346,
+    "totalScrapCollected": 5741,
     "bestEndlessSeconds": 619,
     "totalMissionVictories": 2,
     "achievementIds": [

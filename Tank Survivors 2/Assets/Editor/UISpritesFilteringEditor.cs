@@ -23,6 +23,7 @@ namespace Game.Editor
         private static readonly FolderRule[] TargetRules =
         {
             new FolderRule { RelativePath = "Assets/Resources/Icons/Parts", DefaultMaxSize = 256, ForceAlpha = true },
+            new FolderRule { RelativePath = "Assets/Resources/Icons/Upgrades", DefaultMaxSize = 256, ForceAlpha = true },
             new FolderRule { RelativePath = "Assets/Resources/Portraits/Drones", DefaultMaxSize = 512, ForceAlpha = false },
             new FolderRule { RelativePath = "Assets/Resources/Portraits", DefaultMaxSize = 512, ForceAlpha = false },
             new FolderRule { RelativePath = "Assets/UI/Icons", DefaultMaxSize = 512, ForceAlpha = true },

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <mask id="m1"><rect width="256" height="256" fill="#FFFFFF"/>
+      <polygon points="124,80 176,132 164,144 112,92" fill="#000000"/>
+    </mask>
+    <mask id="m2"><rect width="256" height="256" fill="#FFFFFF"/>
+      <polygon points="96,142 114,124 132,142 114,160" fill="#000000"/>
+    </mask>
+  </defs>
+  <g mask="url(#m2)">
+  <g mask="url(#m1)">
+  <polygon points="202,54 138,66 68,136 120,188 190,118" fill="#FFFFFF"/>
+  </g>
+  <polygon points="58,146 38,166 58,186 78,166" fill="#FFFFFF"/>
+  <polygon points="70,198 90,218 110,198 90,178" fill="#FFFFFF"/>
+  </g>
+</svg>

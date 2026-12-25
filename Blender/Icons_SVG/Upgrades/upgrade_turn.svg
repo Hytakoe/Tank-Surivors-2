@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <mask id="m1"><rect width="256" height="256" fill="#FFFFFF"/>
+      <polygon points="106,118 126,118 126,138 106,138" fill="#000000"/>
+    </mask>
+  </defs>
+  <g mask="url(#m1)">
+  <path d="M60.9,92.3 A76,76 0 0,1 178.9,71.5" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="butt"/>
+  <polygon points="180,50 206,80 168,88" fill="#FFFFFF"/>
+  <path d="M195.1,163.7 A76,76 0 0,1 77.1,184.5" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="butt"/>
+  <polygon points="76,206 50,176 88,168" fill="#FFFFFF"/>
+  <polygon points="88,100 140,100 150,110 150,146 140,156 88,156 78,146 78,110" fill="#FFFFFF"/>
+  <polygon points="144,119 186,119 186,137 144,137" fill="#FFFFFF"/>
+  </g>
+</svg>
