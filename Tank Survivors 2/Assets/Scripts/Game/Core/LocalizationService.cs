@@ -1453,7 +1453,43 @@ namespace Game.Core
                 "Победа в кампании: +2 000 Лома и +25 Осколков!",
                 "Campaign Victory: +2,000 Scrap & +25 Shards!",
                 "Sefer Zaferi: +2.000 Hurda ve +25 Parça!"
-            }
+            },
+
+            // Пропуск Командира (Этап 7, Чат 10)
+            ["title_vanguard_commander"] = new[] { "Командир Авангарда", "Vanguard Commander", "Öncü Komutan" },
+            ["title_grand_commander"] = new[] { "Гранд-Командир", "Grand Commander", "Büyük Komutan" },
+
+            ["shop_commander_pass_title"] = new[] { "Пропуск Командира (Премиум)", "Commander Pass (Premium)", "Komutan Bileti (Premium)" },
+            ["shop_commander_pass_desc"] = new[] { "Открывает всю Премиум-дорожку (20 ур.): +320 Осколков, +12 000 Лома, эксклюзивная Рамка Лидерборда и звание Гранд-Командир!", "Unlocks the full Premium track (20 lvls): +320 Shards, +12,000 Scrap, exclusive Leaderboard Frame & Grand Commander title!", "Tüm Premium yolunu açar (20 sv.): +320 Parça, +12.000 Hurda, özel Sıralama Çerçevesi ve Büyük Komutan unvanı!" },
+            ["shop_pass_badge"] = new[] { "ПРОПУСК", "PASS", "BİLET" },
+            ["toast_commander_pass_purchased"] = new[] { "Премиум-пропуск Командира активирован! Награды доступны к сбору!", "Commander Pass Premium activated! Rewards are ready to claim!", "Komutan Bileti Premium açıldı! Ödüller alınmaya hazır!" },
+            ["lb_frame_commander_pass"] = new[] { "Рамка Пропуска", "Pass Frame", "Bilet Çerçevesi" },
+
+            ["pass_btn"] = new[] { "ПРОПУСК", "PASS", "BİLET" },
+            ["pass_modal_title"] = new[] { "ПРОПУСК КОМАНДИРА", "COMMANDER PASS", "KOMUTAN BİLETİ" },
+            ["pass_level_label"] = new[] { "Ур. {0} / {1}", "Lv. {0} / {1}", "Sv. {0} / {1}" },
+            ["pass_xp_progress"] = new[] { "{0} / {1} XP", "{0} / {1} XP", "{0} / {1} XP" },
+            ["pass_xp_max"] = new[] { "МАКС. УРОВЕНЬ", "MAX LEVEL", "MAKS. SEVİYE" },
+            ["pass_claim_all_btn"] = new[] { "ЗАБРАТЬ ВСЁ ({0})", "CLAIM ALL ({0})", "TÜMÜNÜ AL ({0})" },
+            ["pass_claim_all_empty"] = new[] { "НЕТ НАГРАД", "NO REWARDS", "ÖDÜL YOK" },
+            ["pass_buy_premium_btn"] = new[] { "ОТКРЫТЬ ПРЕМИУМ — {0}", "UNLOCK PREMIUM — {0}", "PREMİUM AÇ — {0}" },
+            ["pass_buy_premium_noprice"] = new[] { "ОТКРЫТЬ ПРЕМИУМ", "UNLOCK PREMIUM", "PREMİUM AÇ" },
+            ["pass_premium_active_badge"] = new[] { "ПРЕМИУМ АКТИВЕН", "PREMIUM ACTIVE", "PREMİUM AKTİF" },
+            ["pass_free_col"] = new[] { "БЕСПЛАТНО", "FREE", "ÜCRETSİZ" },
+            ["pass_premium_col"] = new[] { "ПРЕМИУМ", "PREMIUM", "PREMİUM" },
+            ["pass_status_locked"] = new[] { "ЗАКРЫТО", "LOCKED", "KİLİTLİ" },
+            ["pass_status_claim"] = new[] { "ЗАБРАТЬ", "CLAIM", "AL" },
+            ["pass_status_claimed"] = new[] { "ЗАБРАНО", "CLAIMED", "ALINDI" },
+            ["pass_reward_scrap"] = new[] { "+{0} Лома", "+{0} Scrap", "+{0} Hurda" },
+            ["pass_reward_shards"] = new[] { "+{0} Оск.", "+{0} Shards", "+{0} Parça" },
+            ["pass_reward_frame"] = new[] { "Рамка Лидерборда", "Leaderboard Frame", "Sıralama Çerçevesi" },
+            ["pass_reward_title_short"] = new[] { "Звание: {0}", "Title: {0}", "Unvan: {0}" },
+            ["pass_lvl_cell"] = new[] { "УР. {0}", "LV. {0}", "SV. {0}" },
+            ["pass_toast_claimed_single"] = new[] { "Награда Пропуска получена: {0}", "Pass reward claimed: {0}", "Bilet ödülü alındı: {0}" },
+            ["pass_toast_claimed_all"] = new[] { "Собрано наград Пропуска: {0} (+{1} Лома, +{2} Оск.)", "Claimed {0} Pass rewards (+{1} Scrap, +{2} Shards)", "{0} Bilet ödülü alındı (+{1} Hurda, +{2} Parça)" },
+            ["pass_toast_level_up"] = new[] { "Пропуск Командира: достигнут Ур. {0}!", "Commander Pass reached Lv. {0}!", "Komutan Bileti Sv. {0}!" },
+            ["result_pass_xp"] = new[] { "+{0} XP Пропуска", "+{0} Pass XP", "+{0} Bilet XP" },
+            ["result_pass_xp_levelup"] = new[] { "+{0} XP Пропуска   /   Ур. Пропуска ↑ {1}!", "+{0} Pass XP   /   Pass Lv. ↑ {1}!", "+{0} Bilet XP   /   Bilet Sv. ↑ {1}!" }
         };
     }
 }

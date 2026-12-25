@@ -106,6 +106,7 @@ namespace Game.Core
         public SkinLoadoutService Skins { get; private set; }
         public DailyRewardService DailyRewards { get; private set; }
         public DailyContractService DailyContracts { get; private set; }
+        public CommanderPassService CommanderPass { get; private set; }
         public YandexShopService YandexShop { get; private set; }
         public TestDriveService TestDrive { get; private set; }
         public DialogueDirector Dialogues { get; private set; }
@@ -259,6 +260,13 @@ namespace Game.Core
         private System.Action<int> _cachedOnDroneShardPickedUp;
         private System.Action<float> _cachedOnXpCrystalPickedUp;
         private System.Action<int> _cachedOnScrapPickedUp;
+        private System.Action<Vector3, float> _cachedOnSpawnMine;
+        private System.Action<Vector3, Vector3, float> _cachedOnAuxTurretFire;
+        private System.Action<Vector3, float, float> _cachedOnThornsPulse;
+        private System.Action<Vector3, Vector3, float> _cachedOnMythicRailBeam;
+        private System.Action<Vector3, float> _cachedOnOrbitalStrike;
+        private System.Action<float> _cachedOnCircularNova;
+        private System.Action _cachedOnRequestStatRebuild;
 
         public event System.Action<IReadOnlyList<UpgradeCardData>> OnShowLevelUpCards;
         public event System.Action<TankPartData, int, int> OnShowPartComparison;
@@ -276,6 +284,13 @@ namespace Game.Core
             _cachedOnDroneShardPickedUp = HandleDroneShardPickedUp;
             _cachedOnXpCrystalPickedUp = HandleXpCrystalPickedUp;
             _cachedOnScrapPickedUp = HandleScrapPickedUp;
+            _cachedOnSpawnMine = SpawnMine;
+            _cachedOnAuxTurretFire = HandleAuxTurretFire;
+            _cachedOnThornsPulse = ExecuteThornsPulse;
+            _cachedOnMythicRailBeam = FireMythicRailBeam;
+            _cachedOnOrbitalStrike = ExecuteOrbitalCannonStrike;
+            _cachedOnCircularNova = ExecuteCircularNova;
+            _cachedOnRequestStatRebuild = RebuildStats;
 
             var boot = GameBootstrapper.Instance;
             if (boot != null)
@@ -332,6 +347,9 @@ namespace Game.Core
             LevelProgression.EnsureThreatProgressMigrated(saveIfChanged: true);
             DailyContracts ??= new DailyContractService(boot.Platform, HangarUpgrades, FeatureUnlocks, SkillTree, Drones);
             DailyContracts.EnsureDailyContractsCurrent(saveIfChanged: true);
+            CommanderPass ??= new CommanderPassService(boot.Platform, HangarUpgrades, Achievements, DailyContracts);
+            CommanderPass.AttachContracts(DailyContracts);
+            CommanderPass.SyncUnlockedTitlesFromClaims(saveIfChanged: true);
             TestDrive ??= new TestDriveService(catalog, boot.Platform, Skins, Drones, SkillTree, FeatureUnlocks);
             Skins.RefreshFromSaves();
             if (boot.YandexPlatform != null)
@@ -670,6 +688,7 @@ namespace Game.Core
             _activeRunThreatMods = LevelProgressionService.GetThreatModifiers(ActiveRunThreatLevel);
             Waves.SetThreatModifiers(_activeRunThreatMods.EnemyHpMult, _activeRunThreatMods.EnemyDamageMult, _activeRunThreatMods.EnemySpeedMult);
             DailyContracts?.BeginRun();
+            CommanderPass?.ResetLastRunStats();
 
             if (_hasActiveChallenge)
             {
@@ -1142,13 +1161,13 @@ namespace Game.Core
             Mythic.TickMythics(
                 Stats,
                 boot.EnemyGrid,
-                SpawnMine,
-                (pos, vel, dmg) => SpawnPlayerProjectile(pos, vel, dmg, false, Stats.GetInt(StatType.Pierce), Stats.Get(StatType.BlastRadius), 0.9f),
-                ExecuteThornsPulse,
-                FireMythicRailBeam,
-                ExecuteOrbitalCannonStrike,
-                ExecuteCircularNova,
-                RebuildStats,
+                _cachedOnSpawnMine,
+                _cachedOnAuxTurretFire,
+                _cachedOnThornsPulse,
+                _cachedOnMythicRailBeam,
+                _cachedOnOrbitalStrike,
+                _cachedOnCircularNova,
+                _cachedOnRequestStatRebuild,
                 dt);
             Mythic.TickTacticalTurrets(
                 boot.EnemyGrid,
@@ -2013,6 +2032,7 @@ namespace Game.Core
             RecordRunCompletedIfNeeded();
             ClearAppliedTestDriveIfNeeded();
             DailyContracts?.FlushRunProgress(RunTime, GetRunDroneDamage(), isRunEnd: true, saveImmediately: false);
+            CommanderPass?.AwardXpForRunEnd(isVictory: true, isEndless: false, isChallenge: _hasActiveChallenge, threatLevel: ActiveRunThreatLevel, survivalSeconds: RunTime, endlessBossKills: _endlessBossKillsThisRun, saveImmediately: false);
             SaveRunRecords();
 
             LastRunVictory = true;
@@ -2071,6 +2091,7 @@ namespace Game.Core
             RecordRunCompletedIfNeeded();
             ClearAppliedTestDriveIfNeeded();
             DailyContracts?.FlushRunProgress(RunTime, GetRunDroneDamage(), isRunEnd: true, saveImmediately: false);
+            CommanderPass?.AwardXpForRunEnd(isVictory: true, isEndless: true, isChallenge: _hasActiveChallenge, threatLevel: ActiveRunThreatLevel, survivalSeconds: RunTime, endlessBossKills: _endlessBossKillsThisRun, saveImmediately: false);
             SaveRunRecords();
             LastRunVictory = true;
             GameBootstrapper.Instance.SetAppState(AppState.VictoryResult);
@@ -2106,6 +2127,7 @@ namespace Game.Core
             RecordRunCompletedIfNeeded();
             ClearAppliedTestDriveIfNeeded();
             DailyContracts?.FlushRunProgress(RunTime, GetRunDroneDamage(), isRunEnd: true, saveImmediately: false);
+            CommanderPass?.AwardXpForRunEnd(isVictory: false, isEndless: Waves != null && Waves.IsEndlessMode, isChallenge: _hasActiveChallenge, threatLevel: ActiveRunThreatLevel, survivalSeconds: RunTime, endlessBossKills: _endlessBossKillsThisRun, saveImmediately: false);
             SaveRunRecords();
             LastRunVictory = false;
             GameBootstrapper.Instance.SetAppState(AppState.DefeatResult);
@@ -2154,6 +2176,7 @@ namespace Game.Core
                 RecordRunCompletedIfNeeded();
                 ClearAppliedTestDriveIfNeeded();
                 DailyContracts?.FlushRunProgress(RunTime, GetRunDroneDamage(), isRunEnd: true, saveImmediately: false);
+                CommanderPass?.AwardXpForRunEnd(isVictory: false, isEndless: Waves != null && Waves.IsEndlessMode, isChallenge: _hasActiveChallenge, threatLevel: ActiveRunThreatLevel, survivalSeconds: RunTime, endlessBossKills: _endlessBossKillsThisRun, saveImmediately: false);
                 SaveRunRecords();
                 Waves.ResetAllBossesAndTimers();
                 Waves.ResetChallengeModifiers();
@@ -2189,6 +2212,7 @@ namespace Game.Core
             RecordRunCompletedIfNeeded();
             ClearAppliedTestDriveIfNeeded();
             DailyContracts?.FlushRunProgress(RunTime, GetRunDroneDamage(), isRunEnd: true, saveImmediately: false);
+            CommanderPass?.AwardXpForRunEnd(isVictory: false, isEndless: Waves != null && Waves.IsEndlessMode, isChallenge: _hasActiveChallenge, threatLevel: ActiveRunThreatLevel, survivalSeconds: RunTime, endlessBossKills: _endlessBossKillsThisRun, saveImmediately: false);
             SaveRunRecords();
             Waves.ResetAllBossesAndTimers();
             Waves.ResetChallengeModifiers();
@@ -2905,12 +2929,18 @@ namespace Game.Core
                 }
             }
 
+            string rawFrameId = YG2.saves != null ? YG2.saves.selectedLeaderboardFrameId : string.Empty;
+            bool hasPassFrame = CommanderPass != null ? CommanderPass.HasUnlockedFrame : CommanderPassService.HasUnlockedPassFrameInSaves();
+            string effectiveFrameId = Skins != null
+                ? Skins.GetEffectiveLeaderboardFrameId(rawFrameId, hasPassFrame)
+                : (!string.IsNullOrEmpty(rawFrameId) ? rawFrameId : (hasPassFrame ? CommanderPassService.CommanderPassFrameId : string.Empty));
+
             return new Game.Platform.LeaderboardBuildData
             {
                 Version = Game.Platform.LeaderboardExtraDataHelper.CurrentVersion,
                 HasBuild = hull != null || turret != null || weapon != null,
                 TitleId = YG2.saves != null ? YG2.saves.equippedTitleId : string.Empty,
-                FrameId = YG2.saves != null ? YG2.saves.selectedLeaderboardFrameId : string.Empty,
+                FrameId = effectiveFrameId,
                 SkinId = activeSkin != null ? activeSkin.skinId : string.Empty,
                 CustomColorHex = customHex,
                 DroneId = droneId,
@@ -2969,6 +2999,7 @@ namespace Game.Core
             FeatureUnlocks?.RefreshFromSaves();
             LevelProgression?.EnsureThreatProgressMigrated(saveIfChanged: false);
             DailyContracts?.EnsureDailyContractsCurrent(saveIfChanged: false);
+            CommanderPass?.SyncUnlockedTitlesFromClaims(saveIfChanged: false);
             Drones?.SyncFromSaves(saveIfChanged: false);
             SkillTree?.SyncFromSaves(saveIfChanged: false);
             SpecialChallenges?.RefreshFromSaves();
@@ -2980,6 +3011,7 @@ namespace Game.Core
             EventBus.Publish(new AchievementStateChangedEvent());
             EventBus.Publish(new SkillTreeStateChangedEvent());
             EventBus.Publish(new DailyContractStateChangedEvent());
+            EventBus.Publish(new CommanderPassStateChangedEvent());
         }
 
         private void OnApplicationPause(bool paused)
@@ -2991,8 +3023,14 @@ namespace Game.Core
             }
         }
 
+        private void HandleAuxTurretFire(Vector3 pos, Vector3 vel, float dmg)
+        {
+            SpawnPlayerProjectile(pos, vel, dmg, false, Stats.GetInt(StatType.Pierce), Stats.Get(StatType.BlastRadius), 0.9f);
+        }
+
         private void OnDestroy()
         {
+            CommanderPass?.Dispose();
             Achievements?.FlushCombatCounters(saveIfDirty: false);
             Achievements?.Dispose();
             _newWeaponsRig.Dispose();

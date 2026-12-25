@@ -142,7 +142,7 @@ namespace Game.Meta
         public const string SkinArchitect = "Skin_3D_Architect";
         public const string SkinVictoria = "Skin_3D_Victoria";
 
-        // ID всех 18 званий
+        // ID всех 20 званий (18 достижений + 2 Пропуска Командира)
         public const string TitleSteelReaper = "title_steel_reaper";
         public const string TitleTitanSlayer = "title_titan_slayer";
         public const string TitleWrecker = "title_wrecker";
@@ -161,6 +161,8 @@ namespace Game.Meta
         public const string TitleMidnightRider = "title_midnight_rider";
         public const string TitleArchitect = "title_architect";
         public const string TitleVictoria = "title_victoria";
+        public const string TitleVanguardCommander = "title_vanguard_commander";
+        public const string TitleGrandCommander = "title_grand_commander";
 
         public const int MainAchievementCount = 14;
         public const int StoryMissionTargetCount = 5;
@@ -194,7 +196,9 @@ namespace Game.Meta
             new TitleDefinition(TitleGuardsman, "title_guardsman", TitleAccentTier.Rare, RareColor),
             new TitleDefinition(TitleMidnightRider, "title_midnight_rider", TitleAccentTier.Secret, SecretRuslanColor),
             new TitleDefinition(TitleArchitect, "title_architect", TitleAccentTier.Secret, SecretArchitectColor),
-            new TitleDefinition(TitleVictoria, "title_victoria", TitleAccentTier.Secret, SecretVictoriaColor)
+            new TitleDefinition(TitleVictoria, "title_victoria", TitleAccentTier.Secret, SecretVictoriaColor),
+            new TitleDefinition(TitleVanguardCommander, "title_vanguard_commander", TitleAccentTier.Rare, new Color(0.24f, 0.92f, 0.86f, 1f)),
+            new TitleDefinition(TitleGrandCommander, "title_grand_commander", TitleAccentTier.Master, MasterGoldColor)
         };
 
         private static readonly AchievementDefinition[] Achievements =

@@ -842,7 +842,12 @@ namespace Game.Platform
             LeaderboardSnapshot snap = new LeaderboardSnapshot();
             string localPlayerId = ReadPlayerIdSafe();
             string localEquippedTitle = YG2.saves != null ? YG2.saves.equippedTitleId : string.Empty;
-            string localSelectedFrame = YG2.saves != null ? YG2.saves.selectedLeaderboardFrameId : string.Empty;
+            string rawLocalFrame = YG2.saves != null ? YG2.saves.selectedLeaderboardFrameId : string.Empty;
+            var skinsRef = Game.Core.RunSessionController.Instance != null ? Game.Core.RunSessionController.Instance.Skins : null;
+            bool hasLocalPassFrame = Game.Meta.CommanderPassService.HasUnlockedPassFrameInSaves();
+            string localSelectedFrame = skinsRef != null
+                ? skinsRef.GetEffectiveLeaderboardFrameId(rawLocalFrame, hasLocalPassFrame)
+                : (!string.IsNullOrEmpty(rawLocalFrame) ? rawLocalFrame : (hasLocalPassFrame ? Game.Meta.CommanderPassService.CommanderPassFrameId : string.Empty));
 
             if (data != null && data.players != null)
             {

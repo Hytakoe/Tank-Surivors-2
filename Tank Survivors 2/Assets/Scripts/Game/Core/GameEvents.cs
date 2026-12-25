@@ -231,6 +231,10 @@ namespace Game.Core
     {
     }
 
+    public struct CommanderPassStateChangedEvent
+    {
+    }
+
     public struct ThreatLevelChangedEvent
     {
         public int LevelIndex;

@@ -372,6 +372,27 @@ namespace Game.Cosmetics
             return IsSecretSkin(skin) ? skin : null;
         }
 
+        /// <summary>
+        /// Возвращает эффективный ID рамки лидерборда:
+        /// секретные рамки за промокоды имеют высший приоритет и не перезаписываются;
+        /// во всех остальных случаях при открытой рамке Пропуска Командира возвращается её ID.
+        /// </summary>
+        public string GetEffectiveLeaderboardFrameId(string explicitFrameId, bool hasPassFrame)
+        {
+            if (!string.IsNullOrEmpty(explicitFrameId))
+            {
+                if (ResolveLeaderboardFrameSkin(explicitFrameId) != null)
+                {
+                    return explicitFrameId;
+                }
+                if (Game.Meta.CommanderPassService.IsPassFrameId(explicitFrameId))
+                {
+                    return Game.Meta.CommanderPassService.CommanderPassFrameId;
+                }
+            }
+            return hasPassFrame ? Game.Meta.CommanderPassService.CommanderPassFrameId : string.Empty;
+        }
+
         /// <summary>Заполняет буфер всеми секретными скинами каталога без аллокаций.</summary>
         public void GetAllSecretFrameSkins(List<TankSkinData> buffer)
         {

@@ -47,6 +47,8 @@ namespace Game.UI.Hud
         private UnityEngine.UI.Button _mythicBtn;
         private UnityEngine.UI.Image _mythicFill;
         private TMP_Text _mythicLabel;
+        private int _lastMythicVisualState = -1;
+        private int _lastMythicSeconds = -1;
 
         // Активная тактическая способность класса корпуса (Zero-Allocation в Update)
         private GameObject _hullAbilityRoot;
@@ -440,6 +442,8 @@ namespace Game.UI.Hud
                 ResetKillStreakVisualImmediate();
                 HideSynergyToastImmediate();
                 _midRunEventHud.HideImmediate();
+                _lastMythicVisualState = -1;
+                _lastMythicSeconds = -1;
                 return;
             }
             ApplyResponsiveLayout(Screen.width < Screen.height);
@@ -548,6 +552,8 @@ namespace Game.UI.Hud
             RefreshHullAbilityVisual(forceRefresh: true);
             RefreshChallengeBadge();
             RefreshThreatBadge();
+            _lastMythicVisualState = -1;
+            _lastMythicSeconds = -1;
             _midRunEventHud.RefreshLocalization();
             if (_tutHintActive) RefreshTutorialHintTexts();
         }
@@ -650,21 +656,38 @@ namespace Game.UI.Hud
 
             if (run.Mythic.IsBuffActive)
             {
-                _mythicBtn.interactable = false;
-                UIThemeConfig.SetDualText(_mythicLabel, LocalizationService.Format("mythic_active", Mathf.CeilToInt(run.Mythic.BuffRemaining)));
-                _mythicFill.color = UIThemeConfig.HpGreen;
+                int sec = Mathf.CeilToInt(run.Mythic.BuffRemaining);
+                if (_lastMythicVisualState != 1 || _lastMythicSeconds != sec)
+                {
+                    _lastMythicVisualState = 1;
+                    _lastMythicSeconds = sec;
+                    _mythicBtn.interactable = false;
+                    UIThemeConfig.SetDualText(_mythicLabel, LocalizationService.Format("mythic_active", sec));
+                    _mythicFill.color = UIThemeConfig.HpGreen;
+                }
             }
             else if (run.Mythic.CanActivate)
             {
-                _mythicBtn.interactable = true;
-                UIThemeConfig.SetDualText(_mythicLabel, LocalizationService.T("mythic_ready"));
-                _mythicFill.color = UIThemeConfig.DangerRed;
+                if (_lastMythicVisualState != 2)
+                {
+                    _lastMythicVisualState = 2;
+                    _lastMythicSeconds = 0;
+                    _mythicBtn.interactable = true;
+                    UIThemeConfig.SetDualText(_mythicLabel, LocalizationService.T("mythic_ready"));
+                    _mythicFill.color = UIThemeConfig.DangerRed;
+                }
             }
             else
             {
-                _mythicBtn.interactable = false;
-                UIThemeConfig.SetDualText(_mythicLabel, LocalizationService.Format("mythic_cd", Mathf.CeilToInt(run.Mythic.CooldownRemaining)));
-                _mythicFill.color = UIThemeConfig.SurfaceElevated;
+                int sec = Mathf.CeilToInt(run.Mythic.CooldownRemaining);
+                if (_lastMythicVisualState != 3 || _lastMythicSeconds != sec)
+                {
+                    _lastMythicVisualState = 3;
+                    _lastMythicSeconds = sec;
+                    _mythicBtn.interactable = false;
+                    UIThemeConfig.SetDualText(_mythicLabel, LocalizationService.Format("mythic_cd", sec));
+                    _mythicFill.color = UIThemeConfig.SurfaceElevated;
+                }
             }
         }
 

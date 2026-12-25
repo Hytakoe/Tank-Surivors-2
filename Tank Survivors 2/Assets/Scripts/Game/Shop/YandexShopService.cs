@@ -29,6 +29,7 @@ namespace Game.Shop
         public bool IsSpecialOffer;
         public bool IsNoAdsPack;
         public bool IsStarterPack;
+        public bool IsCommanderPass;
         public bool IsConsumable;
         public int GrantDroneShards;
         public int GrantScrap;
@@ -46,6 +47,7 @@ namespace Game.Shop
         public readonly int ScrapAmount;
         public readonly bool GrantsNoAds;
         public readonly bool IsStarterPack;
+        public readonly bool GrantsCommanderPass;
         public readonly string TitleKey;
         public readonly string DescKey;
         public readonly string BadgeKey;
@@ -57,6 +59,7 @@ namespace Game.Shop
             int scrapAmount,
             bool grantsNoAds,
             bool isStarterPack,
+            bool grantsCommanderPass,
             string titleKey,
             string descKey,
             string badgeKey)
@@ -67,6 +70,7 @@ namespace Game.Shop
             ScrapAmount = scrapAmount;
             GrantsNoAds = grantsNoAds;
             IsStarterPack = isStarterPack;
+            GrantsCommanderPass = grantsCommanderPass;
             TitleKey = titleKey;
             DescKey = descKey;
             BadgeKey = badgeKey;
@@ -108,6 +112,7 @@ namespace Game.Shop
 
         public const string NoAdsPackId = "no_ads_pack";
         public const string StarterPackId = "starter_pack";
+        public const string CommanderPassId = "commander_pass";
 
         public const string ShardsPack50Id = "shards_pack_50";
         public const string ShardsPack150Id = "shards_pack_150";
@@ -123,8 +128,9 @@ namespace Game.Shop
         /// </summary>
         private static readonly BuiltInSpecialOfferDef[] BuiltInSpecialOffers =
         {
-            new BuiltInSpecialOfferDef(NoAdsPackId, 149, 100, 0, true, false, "shop_no_ads_title", "shop_no_ads_desc", ""),
-            new BuiltInSpecialOfferDef(StarterPackId, 59, 75, 2000, false, true, "shop_starter_pack_title", "shop_starter_pack_desc", "shop_starter_badge"),
+            new BuiltInSpecialOfferDef(NoAdsPackId, 149, 100, 0, true, false, false, "shop_no_ads_title", "shop_no_ads_desc", ""),
+            new BuiltInSpecialOfferDef(StarterPackId, 59, 75, 2000, false, true, false, "shop_starter_pack_title", "shop_starter_pack_desc", "shop_starter_badge"),
+            new BuiltInSpecialOfferDef(CommanderPassId, 279, 0, 0, false, false, true, "shop_commander_pass_title", "shop_commander_pass_desc", "shop_pass_badge"),
         };
 
         /// <summary>
@@ -270,6 +276,7 @@ namespace Game.Shop
             if (isSpecialOffer ||
                 string.Equals(productId, NoAdsPackId, StringComparison.Ordinal) ||
                 string.Equals(productId, StarterPackId, StringComparison.Ordinal) ||
+                string.Equals(productId, CommanderPassId, StringComparison.Ordinal) ||
                 string.Equals(productId, CommanderBundleId, StringComparison.Ordinal))
             {
                 return ShopFocusSection.Featured;
@@ -507,6 +514,11 @@ namespace Game.Shop
                         YG2.saves.hasSeenStarterOfferPopup = true;
                         changed = true;
                     }
+                    else if (string.Equals(prodId, CommanderPassId, StringComparison.Ordinal) && !YG2.saves.hasCommanderPassPremium)
+                    {
+                        YG2.saves.hasCommanderPassPremium = true;
+                        changed = true;
+                    }
                 }
             }
 
@@ -527,6 +539,11 @@ namespace Game.Shop
                     RecordPermanentProductOwned(StarterPackId);
                     changed = true;
                 }
+            }
+            if (YG2.saves.hasCommanderPassPremium && !IsPermanentProductRecorded(CommanderPassId))
+            {
+                RecordPermanentProductOwned(CommanderPassId);
+                changed = true;
             }
 
             if (changed)
@@ -644,6 +661,7 @@ namespace Game.Shop
                     IsSpecialOffer = true,
                     IsNoAdsPack = offer.GrantsNoAds,
                     IsStarterPack = offer.IsStarterPack,
+                    IsCommanderPass = offer.GrantsCommanderPass,
                     IsConsumable = false,
                     GrantDroneShards = offer.ShardsAmount,
                     GrantScrap = offer.ScrapAmount,
@@ -700,6 +718,7 @@ namespace Game.Shop
                         IsSpecialOffer = hasSpecialOffer,
                         IsNoAdsPack = hasSpecialOffer && offerDef.GrantsNoAds,
                         IsStarterPack = hasSpecialOffer && offerDef.IsStarterPack,
+                        IsCommanderPass = hasSpecialOffer && offerDef.GrantsCommanderPass,
                         IsConsumable = isConsumable,
                         GrantDroneShards = shardCount,
                         GrantScrap = scrapCount,
@@ -798,6 +817,7 @@ namespace Game.Shop
                 IsSpecialOffer = hasSpecialOffer,
                 IsNoAdsPack = hasSpecialOffer && offerDef.GrantsNoAds,
                 IsStarterPack = hasSpecialOffer && offerDef.IsStarterPack,
+                IsCommanderPass = hasSpecialOffer && offerDef.GrantsCommanderPass,
                 IsConsumable = isConsumable,
                 GrantDroneShards = shardCount,
                 GrantScrap = scrapCount,
@@ -916,6 +936,10 @@ namespace Game.Shop
                 LastStatusMessage = LocalizationService.T("toast_starter_pack_purchased");
                 grantedShards = 75;
             }
+            else if (string.Equals(productId, CommanderPassId, StringComparison.Ordinal))
+            {
+                LastStatusMessage = LocalizationService.T("toast_commander_pass_purchased");
+            }
             else if (TryGetGrantedShardsForProduct(productId, out grantedShards) && grantedShards > 0)
             {
                 LastStatusMessage = LocalizationService.Format("toast_shards_purchased", grantedShards);
@@ -972,6 +996,15 @@ namespace Game.Shop
                     if (offer.ShardsAmount > 0) GrantDroneShardsInternal(offer.ShardsAmount);
                     if (offer.ScrapAmount > 0) _hangar?.AddScrap(offer.ScrapAmount, saveImmediately: false);
                     RecordPermanentProductOwned(StarterPackId);
+                    grantedAny = true;
+                }
+                else if (offer.GrantsCommanderPass)
+                {
+                    // Защита от повторной выдачи Премиум-пропуска Командира
+                    if (YG2.saves.hasCommanderPassPremium && IsPermanentProductRecorded(CommanderPassId)) return;
+                    YG2.saves.hasCommanderPassPremium = true;
+                    RecordPermanentProductOwned(CommanderPassId);
+                    EventBus.Publish(new CommanderPassStateChangedEvent());
                     grantedAny = true;
                 }
             }
@@ -1098,6 +1131,10 @@ namespace Game.Shop
             if (string.Equals(productId, StarterPackId, StringComparison.Ordinal))
             {
                 return YG2.saves.hasStarterPackPurchased || IsPermanentProductRecorded(StarterPackId);
+            }
+            if (string.Equals(productId, CommanderPassId, StringComparison.Ordinal))
+            {
+                return YG2.saves.hasCommanderPassPremium || IsPermanentProductRecorded(CommanderPassId);
             }
 
             if (def != null)

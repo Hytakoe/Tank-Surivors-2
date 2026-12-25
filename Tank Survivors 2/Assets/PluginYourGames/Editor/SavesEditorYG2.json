@@ -7,10 +7,10 @@
         false,
         false
     ],
-    "idSave": 3866,
+    "idSave": 3877,
     "schemaVersion": 1,
-    "scrapBalance": 1113,
-    "droneShards": 682,
+    "scrapBalance": 1121,
+    "droneShards": 697,
     "metaUpgradeIds": [
         "meta_armor_hull",
         "meta_ordnance",
@@ -63,13 +63,14 @@
     "selectedLeaderboardFrameId": "Skin_3D_Architect",
     "ownedPermanentProductIds": [
         "skin_royal",
-        "no_ads_pack"
+        "no_ads_pack",
+        "commander_pass"
     ],
     "hasDoubleScrapMultiplier": false,
     "hasNoAds": true,
     "hasStarterPackPurchased": false,
     "hasSeenStarterOfferPopup": true,
-    "runsCompleted": 0,
+    "runsCompleted": 5,
     "processedPurchaseTokens": [],
     "highestUnlockedLevelIndex": 2,
     "completedLevelIds": [
@@ -112,8 +113,8 @@
         10
     ],
     "dailyContractProgress": [
-        52,
-        62,
+        118,
+        75,
         0
     ],
     "dailyContractClaimed": [
@@ -122,14 +123,18 @@
         false
     ],
     "dailyContractBonusChestClaimed": false,
+    "commanderPassXp": 0,
+    "hasCommanderPassPremium": true,
+    "commanderPassFreeClaimedMask": 0,
+    "commanderPassPremiumClaimedMask": 1,
     "shownFeatureUnlockMask": 108,
     "completedChallengeIds": [],
     "claimedChallengeRewardIds": [],
     "hasVisitedChallengesScreen": true,
-    "totalEnemiesKilled": 7336,
+    "totalEnemiesKilled": 7349,
     "totalBossesKilled": 18,
-    "totalDecorDestroyed": 705,
-    "totalScrapCollected": 15740,
+    "totalDecorDestroyed": 710,
+    "totalScrapCollected": 15748,
     "bestEndlessSeconds": 619,
     "totalMissionVictories": 4,
     "achievementIds": [
@@ -231,7 +236,7 @@
     "bestSurvivalTime": 1203.3499755859375,
     "bestKills": 1603,
     "bestRunLevel": 52,
-    "manualLanguageCode": "tr",
+    "manualLanguageCode": "ru",
     "masterVolume": 1.0,
     "musicVolume": 0.0,
     "sfxVolume": 0.15000000596046449,

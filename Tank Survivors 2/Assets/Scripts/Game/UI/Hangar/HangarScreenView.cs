@@ -63,9 +63,13 @@ namespace Game.UI.Hangar
         private GameObject _dailyRewardsBadgeDot;
         private DailyRewardsModalView _dailyRewardsModal;
         private DailyContractsModalView _dailyContractsModal;
+        private CommanderPassModalView _commanderPassModal;
         private UnityEngine.UI.Button _contractsBtn;
         private TMP_Text _contractsBtnLabel;
         private GameObject _contractsBadgeDot;
+        private UnityEngine.UI.Button _passBtn;
+        private TMP_Text _passBtnLabel;
+        private GameObject _passBadgeDot;
         private ChallengesModalView _challengesModal;
         private AchievementsModalView _achievementsModal;
         private DronesModalView _dronesModal;
@@ -222,6 +226,7 @@ namespace Game.UI.Hangar
             BuildSettingsModal();
             BuildDailyRewardsModal();
             BuildDailyContractsModal();
+            BuildCommanderPassModal();
             BuildChallengesModal();
             BuildAchievementsModal();
             BuildDronesModal();
@@ -237,6 +242,7 @@ namespace Game.UI.Hangar
             EventBus.Subscribe<SkillTreeStateChangedEvent>(OnSkillTreeStateChanged);
             EventBus.Subscribe<DailyRewardStateChangedEvent>(OnDailyRewardStateChanged);
             EventBus.Subscribe<DailyContractStateChangedEvent>(OnDailyContractStateChanged);
+            EventBus.Subscribe<CommanderPassStateChangedEvent>(OnCommanderPassStateChanged);
             EventBus.Subscribe<ThreatLevelChangedEvent>(OnThreatLevelChanged);
             EventBus.Subscribe<ChallengeStateChangedEvent>(OnChallengeStateChanged);
             EventBus.Subscribe<AchievementStateChangedEvent>(OnAchievementStateChanged);
@@ -312,7 +318,11 @@ namespace Game.UI.Hangar
             if (_dailyRewardsModal != null && _dailyRewardsModal.gameObject.activeSelf) return;
 
             // Закрытие полноэкранных модалок по Esc
-            if (_dailyContractsModal != null && _dailyContractsModal.gameObject.activeSelf)
+            if (_commanderPassModal != null && _commanderPassModal.gameObject.activeSelf)
+            {
+                _commanderPassModal.Hide();
+            }
+            else if (_dailyContractsModal != null && _dailyContractsModal.gameObject.activeSelf)
             {
                 _dailyContractsModal.Hide();
             }
@@ -366,6 +376,7 @@ namespace Game.UI.Hangar
             EventBus.Unsubscribe<SkillTreeStateChangedEvent>(OnSkillTreeStateChanged);
             EventBus.Unsubscribe<DailyRewardStateChangedEvent>(OnDailyRewardStateChanged);
             EventBus.Unsubscribe<DailyContractStateChangedEvent>(OnDailyContractStateChanged);
+            EventBus.Unsubscribe<CommanderPassStateChangedEvent>(OnCommanderPassStateChanged);
             EventBus.Unsubscribe<ThreatLevelChangedEvent>(OnThreatLevelChanged);
             EventBus.Unsubscribe<ChallengeStateChangedEvent>(OnChallengeStateChanged);
             EventBus.Unsubscribe<AchievementStateChangedEvent>(OnAchievementStateChanged);
@@ -464,17 +475,17 @@ namespace Game.UI.Hangar
             _titleText.textWrappingMode = TextWrappingModes.NoWrap;
             UITypography.ApplyAutoSize(_titleText, UITypography.Title, UITypography.Body);
             _titleText.rectTransform.anchorMin = new Vector2(0f, 0f);
-            _titleText.rectTransform.anchorMax = new Vector2(0.24f, 1f);
+            _titleText.rectTransform.anchorMax = new Vector2(0.20f, 1f);
             _titleText.rectTransform.offsetMin = new Vector2(20f, 6f);
             _titleText.rectTransform.offsetMax = new Vector2(0f, -6f);
 
             var rightRow = UIThemeConfig.CreateRect(bRt, "TopActionsRow");
-            rightRow.anchorMin = new Vector2(0.24f, 0f);
+            rightRow.anchorMin = new Vector2(0.20f, 0f);
             rightRow.anchorMax = new Vector2(1f, 1f);
             rightRow.offsetMin = new Vector2(6f, 12f);
             rightRow.offsetMax = new Vector2(-14f, -12f);
             var hl = rightRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-            hl.spacing = 8f;
+            hl.spacing = 6f;
             hl.childAlignment = TextAnchor.MiddleRight;
             hl.childControlWidth = true;
             hl.childControlHeight = true;
@@ -553,8 +564,8 @@ namespace Game.UI.Hangar
             // Кнопка ежедневных контрактов (появляется после 1-го сыгранного боя)
             var contractsBtn = UIThemeConfig.CreateButton(rightRow, "DailyContractsBtn", "", new Color(0.08f, 0.44f, 0.62f, 1f), Color.white, UITypography.Body, UIThemeConfig.TacticalCyan);
             var ctLe = contractsBtn.button.gameObject.AddComponent<LayoutElement>();
-            ctLe.preferredWidth = 148f;
-            ctLe.minWidth = 104f;
+            ctLe.preferredWidth = 130f;
+            ctLe.minWidth = 96f;
             _contractsBtn = contractsBtn.button;
             _contractsBtnLabel = contractsBtn.label;
             UITypography.ApplyAutoSize(_contractsBtnLabel, UITypography.Body, UITypography.Caption);
@@ -579,6 +590,36 @@ namespace Game.UI.Hangar
             _contractsBadgeDot.SetActive(false);
             _contractsBtn.onClick.AddListener(OpenDailyContractsModal);
             _contractsBtn.gameObject.SetActive(false);
+
+            // Кнопка Пропуска Командира (появляется после 1-го сыгранного боя)
+            var passBtn = UIThemeConfig.CreateButton(rightRow, "CommanderPassBtn", "", new Color(0.10f, 0.38f, 0.42f, 1f), Color.white, UITypography.Body, CommanderPassService.FrameGoldAccent);
+            var pLe = passBtn.button.gameObject.AddComponent<LayoutElement>();
+            pLe.preferredWidth = 124f;
+            pLe.minWidth = 92f;
+            _passBtn = passBtn.button;
+            _passBtnLabel = passBtn.label;
+            UITypography.ApplyAutoSize(_passBtnLabel, UITypography.Body, UITypography.Caption);
+            _passBtnLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            var pBadgeGo = new GameObject("PassBadgeDot", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            pBadgeGo.transform.SetParent(passBtn.button.transform, false);
+            pBadgeGo.GetComponent<LayoutElement>().ignoreLayout = true;
+            var pBadgeImg = pBadgeGo.GetComponent<Image>();
+            pBadgeImg.color = UIThemeConfig.DangerRed;
+            pBadgeImg.raycastTarget = false;
+            if (UIThemeConfig.Assets.CircleSprite != null) pBadgeImg.sprite = UIThemeConfig.Assets.CircleSprite;
+            var pBadgeOutline = pBadgeGo.AddComponent<Outline>();
+            pBadgeOutline.effectColor = Color.white;
+            pBadgeOutline.effectDistance = new Vector2(1.5f, -1.5f);
+            var pBadgeRt = pBadgeImg.rectTransform;
+            pBadgeRt.anchorMin = new Vector2(1f, 1f);
+            pBadgeRt.anchorMax = new Vector2(1f, 1f);
+            pBadgeRt.pivot = new Vector2(0.5f, 0.5f);
+            pBadgeRt.anchoredPosition = new Vector2(-6f, -6f);
+            pBadgeRt.sizeDelta = new Vector2(18f, 18f);
+            _passBadgeDot = pBadgeGo;
+            _passBadgeDot.SetActive(false);
+            _passBtn.onClick.AddListener(OpenCommanderPassModal);
+            _passBtn.gameObject.SetActive(false);
 
             // Бесплатный ящик снабжения за видеорекламу (п. 4.5.1, скейлинг от уровня и лимит 5/UTC)
             var freeBtn = UIThemeConfig.CreateButton(rightRow, "FreeSupplyAdBtn", "", UIThemeConfig.HpGreen, Color.white, UITypography.Body);
@@ -1541,6 +1582,14 @@ namespace Game.UI.Hangar
             _dailyContractsModal.Build(transform);
         }
 
+        private void BuildCommanderPassModal()
+        {
+            var go = new GameObject("CommanderPassModal", typeof(RectTransform));
+            go.transform.SetParent(transform, false);
+            _commanderPassModal = go.AddComponent<CommanderPassModalView>();
+            _commanderPassModal.Build(transform);
+        }
+
         private void BuildChallengesModal()
         {
             var go = new GameObject("ChallengesModal", typeof(RectTransform));
@@ -1772,6 +1821,7 @@ namespace Game.UI.Hangar
             _achievementsModal?.Hide();
             _dailyRewardsModal?.Hide();
             _dailyContractsModal?.Hide();
+            _commanderPassModal?.Hide();
             CloseSettingsModal();
             CloseStarterOfferModal();
 
@@ -2001,6 +2051,12 @@ namespace Game.UI.Hangar
             _dailyContractsModal?.Show();
         }
 
+        public void OpenCommanderPassModal()
+        {
+            GameBootstrapper.Instance?.Audio?.PlayUiClick();
+            _commanderPassModal?.Show();
+        }
+
         private void TryAutoOpenDailyRewards()
         {
             if (_autoOpenedDailyThisSession) return;
@@ -2079,6 +2135,7 @@ namespace Game.UI.Hangar
             }
             _dailyRewardsModal?.ApplyResponsiveLayout(isPortrait);
             _dailyContractsModal?.ApplyResponsiveLayout(isPortrait);
+            _commanderPassModal?.ApplyResponsiveLayout(isPortrait);
             _challengesModal?.ApplyResponsiveLayout(isPortrait);
             _achievementsModal?.ApplyResponsiveLayout(isPortrait);
             _dronesModal?.ApplyResponsiveLayout(isPortrait);
@@ -2100,6 +2157,7 @@ namespace Game.UI.Hangar
             if (_starterOfferModal != null && _starterOfferModal.activeSelf) RefreshStarterOfferModal();
             if (_dailyRewardsModal != null && _dailyRewardsModal.gameObject.activeSelf) _dailyRewardsModal.RefreshLocalization();
             if (_dailyContractsModal != null && _dailyContractsModal.gameObject.activeSelf) _dailyContractsModal.RefreshLocalization();
+            if (_commanderPassModal != null && _commanderPassModal.gameObject.activeSelf) _commanderPassModal.RefreshLocalization();
             if (_challengesModal != null && _challengesModal.gameObject.activeSelf) _challengesModal.RefreshLocalization();
             if (_achievementsModal != null && _achievementsModal.gameObject.activeSelf) _achievementsModal.RefreshLocalization();
             if (_dronesModal != null && _dronesModal.gameObject.activeSelf) _dronesModal.RefreshLocalization();
@@ -2203,6 +2261,7 @@ namespace Game.UI.Hangar
             bool canClaimDaily = dailyUnlocked && (RunSessionController.Instance?.DailyRewards?.CanClaimToday ?? false);
             if (_dailyRewardsBadgeDot != null) _dailyRewardsBadgeDot.SetActive(canClaimDaily);
             RefreshContractsButtonState();
+            RefreshPassButtonState();
             var hangarUpgrades = RunSessionController.Instance?.HangarUpgrades;
             if (hangarUpgrades != null)
             {
@@ -3103,6 +3162,7 @@ namespace Game.UI.Hangar
 
                 BuildShopItemIfPresent(run, shop, YandexShopService.NoAdsPackId, purchaseBusy, isMobile);
                 BuildShopItemIfPresent(run, shop, YandexShopService.StarterPackId, purchaseBusy, isMobile);
+                BuildShopItemIfPresent(run, shop, YandexShopService.CommanderPassId, purchaseBusy, isMobile);
                 BuildShopItemIfPresent(run, shop, YandexShopService.CommanderBundleId, purchaseBusy, isMobile);
 
                 for (int i = 0; i < shop.VisibleItems.Count; i++)
@@ -3110,7 +3170,7 @@ namespace Game.UI.Hangar
                     ShopItemViewModel item = shop.VisibleItems[i];
                     if (item.Section != ShopFocusSection.Featured) continue;
                     string id = YandexShopService.GetItemProductId(in item);
-                    if (id == YandexShopService.NoAdsPackId || id == YandexShopService.StarterPackId || id == YandexShopService.CommanderBundleId) continue;
+                    if (id == YandexShopService.NoAdsPackId || id == YandexShopService.StarterPackId || id == YandexShopService.CommanderPassId || id == YandexShopService.CommanderBundleId) continue;
                     BuildShopProductCard(run, shop, in item, purchaseBusy, isMobile);
                 }
             }
@@ -3317,7 +3377,7 @@ namespace Game.UI.Hangar
                 var bLbl = UIThemeConfig.CreateText(
                     bRt,
                     "IconText",
-                    item.IsNoAdsPack ? "NO\nAD" : "x2",
+                    item.IsNoAdsPack ? "NO\nAD" : (item.IsCommanderPass ? "PASS" : "x2"),
                     UITypography.Caption,
                     specialAccent,
                     TextAlignmentOptions.Center,
@@ -3452,7 +3512,11 @@ namespace Game.UI.Hangar
 
             var run = RunSessionController.Instance;
             var skins = run != null ? run.Skins : null;
-            string localFrameId = skins != null ? skins.SelectedLeaderboardFrameId : (YG2.saves != null ? YG2.saves.selectedLeaderboardFrameId : string.Empty);
+            string rawLocalFrame = skins != null ? skins.SelectedLeaderboardFrameId : (YG2.saves != null ? YG2.saves.selectedLeaderboardFrameId : string.Empty);
+            bool hasPassFrame = CommanderPassService.HasUnlockedPassFrameInSaves();
+            string localFrameId = skins != null
+                ? skins.GetEffectiveLeaderboardFrameId(rawLocalFrame, hasPassFrame)
+                : (!string.IsNullOrEmpty(rawLocalFrame) ? rawLocalFrame : (hasPassFrame ? CommanderPassService.CommanderPassFrameId : string.Empty));
 
             var loadingCard = CreateRowCard(78f, UIThemeConfig.TacticalCyan);
             _lbStatusCardBg = loadingCard;
@@ -3866,6 +3930,12 @@ namespace Game.UI.Hangar
                 if (border != null) border.effectColor = isSelected ? Color.Lerp(accent, Color.white, 0.25f) : accent;
                 bg.color = Color.Lerp(UIThemeConfig.SurfaceCard, accent, isSelected ? 0.26f : 0.16f);
             }
+            else if (CommanderPassService.IsPassFrameId(frameId))
+            {
+                Color accent = CommanderPassService.FrameAccentColor;
+                if (border != null) border.effectColor = isSelected ? Color.Lerp(accent, CommanderPassService.FrameGoldAccent, 0.55f) : accent;
+                bg.color = Color.Lerp(UIThemeConfig.SurfaceCard, accent, isSelected ? 0.24f : 0.14f);
+            }
             else
             {
                 if (border != null) border.effectColor = isSelected ? UIThemeConfig.TacticalCyan : fallbackOutline;
@@ -4129,6 +4199,23 @@ namespace Game.UI.Hangar
         private void OnDailyContractStateChanged(DailyContractStateChangedEvent e)
         {
             RefreshContractsButtonState();
+        }
+
+        private void OnCommanderPassStateChanged(CommanderPassStateChangedEvent e)
+        {
+            RefreshPassButtonState();
+        }
+
+        private void RefreshPassButtonState()
+        {
+            if (_passBtn == null) return;
+            bool showBtn = RunSessionController.GetEffectiveRunsCompleted() >= 1;
+            _passBtn.gameObject.SetActive(showBtn);
+            if (!showBtn) return;
+
+            UIThemeConfig.SetDualText(_passBtnLabel, LocalizationService.T("pass_btn"));
+            bool hasClaimable = RunSessionController.Instance?.CommanderPass?.HasClaimableRewards() ?? false;
+            if (_passBadgeDot != null) _passBadgeDot.SetActive(hasClaimable);
         }
 
         private void OnThreatLevelChanged(ThreatLevelChangedEvent e)

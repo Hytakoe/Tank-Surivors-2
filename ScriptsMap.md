@@ -40,8 +40,11 @@
 - `Game/Tank/WalkerLegAnimator3D.cs` — процедурная анимация ног шагохода.
 - `Game/Tank/TankAimAndWeapon3D.cs` — наведение башни на ближайшую цель и автоматическая стрельба.
 - `Game/Tank/RunStatsCalculator.cs` — расчёт итоговых характеристик танка с учётом деталей, мета-апгрейдов и карточек.
+- `Game/Tank/BuildSynergyEvaluator.cs` — Zero-Allocation оценщик 5 системных синергий сборки (пороги 2/3 и 3/3).
 - `Game/Tank/MythicAbilityController3D.cs` — управление мифическими/уникальными способностями танка в бою.
 - `Game/Tank/HullTacticalAbilityController3D.cs` — активная тактическая способность класса корпуса (Таранный щит / Сейсмический скачок / Фазовый дэш), защита от препятствий и единая точка учёта урона корпуса.
+- `Game/Tank/RunMechanicsController3D.cs` — изолированный боевой контроллер 10 механических карточек левел-апа (Zero-Allocation).
+- `Game/Tank/RunMechanicsVfxRig.cs` — пулируемый набор 3D-визуалов для механических карточек (орбитальные клинки, крио-зоны, дуги).
 - `Game/Cosmetics/SkinLoadoutService.cs` — выбор и применение косметических скинов танка.
 
 ## Enemies
@@ -73,6 +76,9 @@
 ## UI
 - `Game/UI/Common/UIRootController.cs` — корневой контроллер UI, переключение экранов и модальных окон.
 - `Game/UI/Common/UIThemeConfig.cs` — конфигурация цветов, шрифтов и стилей интерфейса.
+- `Game/UI/Common/UITypography.cs` — единая шкала типографики из 4 констант (`Title`, `Subtitle`, `Body`, `Caption`).
+- `Game/UI/Common/PartIconProvider.cs` — провайдер иконок деталей танка.
+- `Game/UI/Common/UpgradeIconProvider.cs` — провайдер иконок карточек улучшений.
 - `Game/UI/Common/SafeAreaFitter.cs` — адаптация UI под вырезы экрана (Safe Area).
 - `Game/UI/Common/BeveledBorder.cs` — процедурная/графическая рамка со скошенными углами для UI.
 - `Game/UI/Common/ToastNotificationView.cs` — всплывающие уведомления (тосты).
@@ -83,6 +89,7 @@
 - `Game/UI/Hangar/ChallengesModalView.cs` — модальное окно специальных испытаний.
 - `Game/UI/Hangar/DailyRewardsModalView.cs` — модальное окно ежедневных наград.
 - `Game/UI/Hangar/DailyContractsModalView.cs` — модальное окно ежедневных боевых контрактов (3 квеста/день UTC + бонусный сундук 3/3).
+- `Game/UI/Hangar/CommanderPassModalView.cs` — модальное окно локального Пропуска Командира (20 уровней Free/Premium, авто-скролл, закрытие по `Esc`).
 - `Game/UI/Hangar/LeaderboardPreviewPanelView.cs` — панель Лидерборда 2.0 с 3D-превью сборки танка.
 - `Game/UI/Hangar/TitlePickerOverlayView.cs` — оверлей выбора титула игрока.
 - `Game/UI/Hangar/FeatureUnlockBannerView.cs` — процедурное модальное уведомление «Новая возможность открыта!» в ангаре.
@@ -103,6 +110,7 @@
 - `Game/Meta/AchievementService.cs` — сервис отслеживания прогресса и выдачи наград за достижения.
 - `Game/Meta/DailyRewardService.cs` — сервис ежедневных наград.
 - `Game/Meta/DailyContractService.cs` — сервис ежедневных боевых контрактов (умный фильтр пула, Zero-Allocation учёт, бонусный сундук 3/3, хук для Пропуска Командира).
+- `Game/Meta/CommanderPassService.cs` — сервис локального Пропуска Командира (20 уровней, Free/Premium дорожки, битовые маски, интеграция с контрактами и боем).
 - `Game/Meta/SkillTreeService.cs` — сервис дерева навыков (`SkillTree`) и их прокачки.
 - `Game/Meta/SpecialChallengeService.cs` — сервис специальных испытаний.
 - `Game/Meta/LeaderboardTankPreview3D.cs` — 3D-превью сборки танка для Лидерборда 2.0.
@@ -111,6 +119,7 @@
 - `Game/Meta/FeatureUnlockService.cs` — единый реестр (`GameFeatureId`) и сервис поэтапной разблокировки возможностей, хуков дронов и уведомлений.
 - `Game/Meta/TestDriveService.cs` — сервис «Тест-драйв» перед боем за RV (лимит 2/сутки по UTC, временное Mythic-орудие / дрон ур. 5 / 3D-скин + Эпик-корпус строго в RAM с гарантированной очисткой).
 - `Game/Meta/HangarPodiumController3D.cs` — управление 3D-подиумом танка в ангаре (вращение, показ).
+- `Game/Meta/HangarEnvironmentAnimator.cs` — лёгкая фоновая анимация окружения 3D-ангара.
 - `Game/Loot/LootPartCrate3D.cs` — ящики с деталями танка, выпадающие на арене.
 - `Game/Loot/SimplePickup3D.cs` — подбираемые предметы (опыт, монеты, аптечки).
 - `Game/Shop/YandexShopService.cs` — внутриигровой магазин и покупки (включая интеграцию с Яндексом).
@@ -148,6 +157,7 @@
 - `Game/Editor/TS2CombatPrefabsBuilder.cs` — сборщик боевых префабов.
 - `Game/Editor/TS2ContentGenerator.cs` — генератор контента и ScriptableObject-ассетов проекта.
 - `Game/Editor/TS2SceneBuilder.cs` — сборщик игровых сцен.
+- `Game/Editor/HangarEnvironmentSetup.cs` — Editor-скрипт настройки окружения 3D-ангара.
 
 ## WebGL
 - Отдельных WebGL-специфичных скриптов в `Assets/Scripts` нет; интеграция с WebGL и браузерной платформой выполняется через `YandexPlatformService.cs` и `YandexShopService.cs` (PluginYG2).

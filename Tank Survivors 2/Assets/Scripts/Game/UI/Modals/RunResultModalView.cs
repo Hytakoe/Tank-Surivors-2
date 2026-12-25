@@ -25,6 +25,8 @@ namespace Game.UI.Modals
         private TMP_Text _challengeBannerLabel;
         private GameObject _contractsBanner;
         private TMP_Text _contractsBannerLabel;
+        private GameObject _passXpBanner;
+        private TMP_Text _passXpBannerLabel;
         private GameObject _droneQuoteBlock;
         private Image _droneQuoteBorderImg;
         private BeveledBorder _droneQuoteBorder;
@@ -135,6 +137,22 @@ namespace Game.UI.Modals
             _contractsBannerLabel.textWrappingMode = TextWrappingModes.NoWrap;
             UIThemeConfig.StretchFull(_contractsBannerLabel.rectTransform, 14f, 2f, 14f, 2f);
             _contractsBanner.SetActive(false);
+
+            // Компактная 1-строчная подпись XP Пропуска Командира
+            var passBanner = UIThemeConfig.CreatePanel(rt, "PassXpBanner", new Color(0.08f, 0.16f, 0.22f, 0.94f), CommanderPassService.FrameAccentColor, false, true);
+            _passXpBanner = passBanner.gameObject;
+            var pxRt = passBanner.rectTransform;
+            pxRt.anchorMin = new Vector2(0.08f, 1f);
+            pxRt.anchorMax = new Vector2(0.92f, 1f);
+            pxRt.pivot = new Vector2(0.5f, 1f);
+            pxRt.anchoredPosition = new Vector2(0f, -280f);
+            pxRt.sizeDelta = new Vector2(0f, 34f);
+
+            _passXpBannerLabel = UIThemeConfig.CreateText(passBanner.transform, "PassXpBannerText", "", UITypography.Caption, CommanderPassService.FrameAccentColor, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_passXpBannerLabel, UITypography.Body, UITypography.Caption);
+            _passXpBannerLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            UIThemeConfig.StretchFull(_passXpBannerLabel.rectTransform, 14f, 2f, 14f, 2f);
+            _passXpBanner.SetActive(false);
 
             // Компактный блок реплики экипированного дрона
             var quote = UIThemeConfig.CreatePanel(rt, "DroneQuoteBlock", new Color(0.08f, 0.11f, 0.19f, 0.96f), UIThemeConfig.TacticalCyan, false);
@@ -376,6 +394,28 @@ namespace Game.UI.Modals
                     }
                     topContentBottomY += 46f;
                     UIThemeConfig.SetDualText(_contractsBannerLabel, LocalizationService.Format("result_contracts_completed_banner", completedContractsCount));
+                }
+            }
+
+            int passXpEarned = (!isOfferMode && run.CommanderPass != null) ? run.CommanderPass.LastRunXpEarned : 0;
+            bool showPassXpBanner = passXpEarned > 0;
+            if (_passXpBanner != null)
+            {
+                _passXpBanner.SetActive(showPassXpBanner);
+                if (showPassXpBanner)
+                {
+                    var pxRt = _passXpBanner.GetComponent<RectTransform>();
+                    if (pxRt != null)
+                    {
+                        pxRt.anchoredPosition = new Vector2(0f, -topContentBottomY - 8f);
+                        pxRt.sizeDelta = new Vector2(0f, 34f);
+                    }
+                    topContentBottomY += 42f;
+                    bool leveledUp = run.CommanderPass.LastRunLeveledUp;
+                    UIThemeConfig.SetDualText(_passXpBannerLabel, leveledUp
+                        ? LocalizationService.Format("result_pass_xp_levelup", passXpEarned, run.CommanderPass.LastRunNewLevel)
+                        : LocalizationService.Format("result_pass_xp", passXpEarned));
+                    _passXpBannerLabel.color = leveledUp ? CommanderPassService.FrameGoldAccent : CommanderPassService.FrameAccentColor;
                 }
             }
 

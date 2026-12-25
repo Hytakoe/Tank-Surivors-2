@@ -87,6 +87,12 @@ namespace YG
         public bool[] dailyContractClaimed = new bool[3];
         public bool dailyContractBonusChestClaimed = false;
 
+        // Пропуск Командира (20 уровней, локальный, без сезонного таймера)
+        public int commanderPassXp = 0;
+        public bool hasCommanderPassPremium = false;
+        public int commanderPassFreeClaimedMask = 0;
+        public int commanderPassPremiumClaimedMask = 0;
+
         // Система разблокировки возможностей (FeatureUnlockService)
         public int shownFeatureUnlockMask = 0;
 

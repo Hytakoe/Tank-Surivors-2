@@ -737,12 +737,16 @@ namespace Game.UI.Hangar
         private void ApplyFrameAccentVisual(string frameId)
         {
             Color accent = UIThemeConfig.TacticalCyan;
-            if (_skins != null && !string.IsNullOrEmpty(frameId))
+            if (!string.IsNullOrEmpty(frameId))
             {
-                TankSkinData frameSkin = _skins.ResolveLeaderboardFrameSkin(frameId);
+                TankSkinData frameSkin = _skins != null ? _skins.ResolveLeaderboardFrameSkin(frameId) : null;
                 if (frameSkin != null)
                 {
                     accent = SkinLoadoutService.GetFrameAccentColor(frameSkin);
+                }
+                else if (CommanderPassService.IsPassFrameId(frameId))
+                {
+                    accent = CommanderPassService.FrameAccentColor;
                 }
             }
 
