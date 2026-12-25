@@ -122,8 +122,22 @@ namespace Game.UI.Modals
             skipBtn.button.navigation = new Navigation { mode = Navigation.Mode.None };
             skipBtn.button.onClick.AddListener(() => RunSessionController.Instance?.Dialogues?.SkipAll());
 
-            ApplyResponsiveLayout(Screen.width < Screen.height);
+            ApplyResponsiveLayout(ResolveIsPortrait());
             gameObject.SetActive(false);
+        }
+
+        private bool ResolveIsPortrait()
+        {
+            RectTransform parentRt = transform.parent as RectTransform;
+            if (parentRt != null)
+            {
+                Rect r = parentRt.rect;
+                if (r.width > 1f && r.height > 1f)
+                {
+                    return r.width < r.height;
+                }
+            }
+            return Screen.width < Screen.height;
         }
 
         public void ApplyResponsiveLayout(bool isPortrait)
@@ -290,7 +304,7 @@ namespace Game.UI.Modals
             _activeTotalLines = Mathf.Max(1, totalCount);
             _hasActiveLine = true;
 
-            bool currentPortrait = Screen.width < Screen.height;
+            bool currentPortrait = ResolveIsPortrait();
             if (currentPortrait != _isPortraitLayout)
             {
                 ApplyResponsiveLayout(currentPortrait);

@@ -206,6 +206,133 @@ namespace Game.Dialogue
             return true;
         }
 
+        public static bool HasExistingProgressForIntroSkip()
+        {
+            var saves = YG2.saves;
+            if (saves == null) return false;
+
+            if (saves.highestUnlockedLevelIndex > 0) return true;
+            if (saves.completedLevelIds != null && saves.completedLevelIds.Count > 0) return true;
+            if (saves.scrapBalance > 0 || saves.totalScrapCollected > 0 || saves.droneShards > 0) return true;
+            if (saves.totalEnemiesKilled > 0 || saves.totalBossesKilled > 0 || saves.totalMissionVictories > 0) return true;
+            if (saves.bestScore > 0 || saves.bestSurvivalTime > 0f || saves.bestKills > 0 || saves.bestRunLevel > 0) return true;
+            if (saves.tutorialCompleted ||
+                saves.hasDefeatedFirstBossOrMiniBoss ||
+                saves.hasPickedUpFirstDroneShard ||
+                saves.hasSeenDroneShardDialogue ||
+                saves.hasCompletedDroneHangarTutorial ||
+                saves.hasSeenSkillTreeTutorial ||
+                saves.dronesUnlocked ||
+                saves.endlessModeUnlocked)
+            {
+                return true;
+            }
+
+            if (saves.metaUpgradeLevels != null)
+            {
+                for (int i = 0; i < saves.metaUpgradeLevels.Count; i++)
+                {
+                    if (saves.metaUpgradeLevels[i] > 0) return true;
+                }
+            }
+
+            if (saves.skillTreeNodes != null)
+            {
+                for (int i = 0; i < saves.skillTreeNodes.Count; i++)
+                {
+                    if (saves.skillTreeNodes[i] != null && saves.skillTreeNodes[i].unlocked) return true;
+                }
+            }
+
+            return false;
+        }
+
+        public bool ShouldPlayIntroDialogue()
+        {
+            return YG2.saves != null &&
+                   !YG2.saves.hasCompletedIntroDialogue &&
+                   !HasExistingProgressForIntroSkip();
+        }
+
+        public bool TryPlayIntroDialogue(Action onCompleted = null)
+        {
+            if (YG2.saves == null || IsPlaying || !ShouldPlayIntroDialogue())
+            {
+                onCompleted?.Invoke();
+                return false;
+            }
+
+            return PlayIntroDialogueInternal(markCompletedOnFinish: true, onCompleted);
+        }
+
+#if UNITY_EDITOR
+        public bool DebugPlayIntroDialogue(Action onCompleted = null)
+        {
+            if (IsPlaying)
+            {
+                onCompleted?.Invoke();
+                return false;
+            }
+
+            return PlayIntroDialogueInternal(markCompletedOnFinish: false, onCompleted);
+        }
+#endif
+
+        private bool PlayIntroDialogueInternal(bool markCompletedOnFinish, Action onCompleted)
+        {
+            _droneDialogueBuffer.Clear();
+            _droneDialogueBuffer.Add(new RuntimeDialogueLine
+            {
+                SpeakerNameLocKey = "speaker_commander_name",
+                SpeakerRoleLocKey = "speaker_commander_role",
+                TextLocKey = "intro_dlg_line1",
+                PortraitKey = DialoguePortraitProvider.CommanderAlert,
+                AccentColor = DefaultDanger
+            });
+            _droneDialogueBuffer.Add(new RuntimeDialogueLine
+            {
+                SpeakerNameLocKey = "speaker_commander_name",
+                SpeakerRoleLocKey = "speaker_commander_role",
+                TextLocKey = "intro_dlg_line2",
+                PortraitKey = DialoguePortraitProvider.CommanderNeutral,
+                AccentColor = DefaultCyan
+            });
+            _droneDialogueBuffer.Add(new RuntimeDialogueLine
+            {
+                SpeakerNameLocKey = "speaker_engineer_name",
+                SpeakerRoleLocKey = "speaker_engineer_role",
+                TextLocKey = "intro_dlg_line3",
+                PortraitKey = DialoguePortraitProvider.EngineerNeutral,
+                AccentColor = DefaultGold
+            });
+            _droneDialogueBuffer.Add(new RuntimeDialogueLine
+            {
+                SpeakerNameLocKey = "speaker_engineer_name",
+                SpeakerRoleLocKey = "speaker_engineer_role",
+                TextLocKey = "intro_dlg_line4",
+                PortraitKey = DialoguePortraitProvider.EngineerNeutral,
+                AccentColor = DefaultGold
+            });
+            _droneDialogueBuffer.Add(new RuntimeDialogueLine
+            {
+                SpeakerNameLocKey = "speaker_commander_name",
+                SpeakerRoleLocKey = "speaker_commander_role",
+                TextLocKey = "intro_dlg_line5",
+                PortraitKey = DialoguePortraitProvider.CommanderNeutral,
+                AccentColor = DefaultGreen
+            });
+
+            return TryPlayRuntimeSequence(null, _droneDialogueBuffer, false, () =>
+            {
+                if (markCompletedOnFinish && YG2.saves != null && !YG2.saves.hasCompletedIntroDialogue)
+                {
+                    YG2.saves.hasCompletedIntroDialogue = true;
+                    _platform?.SaveProgress(true);
+                }
+                onCompleted?.Invoke();
+            });
+        }
+
         public bool TryPlayFirstDroneShardDialogue(FeatureUnlockService unlocks, Action onCompleted = null)
         {
             if (YG2.saves == null || YG2.saves.hasSeenDroneShardDialogue || IsPlaying)

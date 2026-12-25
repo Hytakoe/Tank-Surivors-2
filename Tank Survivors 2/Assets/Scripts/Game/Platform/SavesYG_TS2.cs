@@ -55,6 +55,7 @@ namespace YG
         public List<string> seenDialogueIds = new List<string>();
         public bool endlessModeUnlocked = false;
         public bool tutorialCompleted = false;
+        public bool hasCompletedIntroDialogue = false;
 
         // Система разблокировки возможностей (FeatureUnlockService)
         public int shownFeatureUnlockMask = 0;

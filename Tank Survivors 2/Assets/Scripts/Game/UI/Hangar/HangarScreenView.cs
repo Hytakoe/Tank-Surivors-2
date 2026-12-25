@@ -58,6 +58,14 @@ namespace Game.UI.Hangar
 
         private UnityEngine.UI.Button _deployBtn;
         private TMP_Text _deployBtnLabel;
+        private Image _deployHighlightFrame;
+        private RectTransform _deployPointerArrowRt;
+        private Image _deployPointerArrowImg;
+        private bool _isDeployHighlighted;
+        private static readonly Color DeployHighlightBase = new Color(1f, 0.78f, 0.12f, 0.92f);
+        private static readonly Color DeployHighlightPulse = new Color(1f, 0.96f, 0.55f, 1f);
+        private static readonly Vector2 DeployArrowBasePos = new Vector2(0f, 10f);
+        private Vector2 _deployArrowAnimPos;
         private UnityEngine.UI.Button _challengesBtn;
         private UnityEngine.UI.Image _challengesBtnBg;
         private TMP_Text _challengesBtnLabel;
@@ -194,6 +202,7 @@ namespace Game.UI.Hangar
             EventBus.Subscribe<LeaderboardFrameChangedEvent>(OnLeaderboardFrameChanged);
             EventBus.Subscribe<FeatureUnlockedEvent>(OnFeatureUnlocked);
             EventBus.Subscribe<SkinChangedEvent>(OnSkinChanged);
+            EventBus.Subscribe<IntroDialogueCompletedEvent>(OnIntroDialogueCompleted);
 
             var run = RunSessionController.Instance;
             if (run != null && run.YandexShop != null)
@@ -219,6 +228,26 @@ namespace Game.UI.Hangar
             if (!_isBuilt) return;
             var boot = GameBootstrapper.Instance;
             if (boot == null || boot.CurrentState != AppState.HangarHub) return;
+
+            if (_isDeployHighlighted)
+            {
+                float t = Time.unscaledTime;
+                float pulse = 0.5f + 0.5f * Mathf.Sin(t * 4.2f);
+                if (_deployHighlightFrame != null)
+                {
+                    _deployHighlightFrame.color = Color.Lerp(DeployHighlightBase, DeployHighlightPulse, pulse);
+                }
+                if (_deployPointerArrowRt != null)
+                {
+                    _deployArrowAnimPos.x = DeployArrowBasePos.x;
+                    _deployArrowAnimPos.y = DeployArrowBasePos.y + Mathf.Sin(t * 5.0f) * 8f;
+                    _deployPointerArrowRt.anchoredPosition = _deployArrowAnimPos;
+                }
+                if (_deployPointerArrowImg != null)
+                {
+                    _deployPointerArrowImg.color = Color.Lerp(DeployHighlightBase, DeployHighlightPulse, pulse);
+                }
+            }
 
             Keyboard kb = Keyboard.current;
             if (kb == null || !kb.escapeKey.wasPressedThisFrame) return;
@@ -281,6 +310,7 @@ namespace Game.UI.Hangar
             EventBus.Unsubscribe<LeaderboardFrameChangedEvent>(OnLeaderboardFrameChanged);
             EventBus.Unsubscribe<FeatureUnlockedEvent>(OnFeatureUnlocked);
             EventBus.Unsubscribe<SkinChangedEvent>(OnSkinChanged);
+            EventBus.Unsubscribe<IntroDialogueCompletedEvent>(OnIntroDialogueCompleted);
             UnsubscribeDialogueAutoDaily();
             UnsubscribeDialogueUnlockBanner();
 
@@ -710,12 +740,90 @@ namespace Game.UI.Hangar
             _deployBtn = deploy.button;
             _deployBtnLabel = deploy.label;
             UITypography.ApplyAutoSize(_deployBtnLabel, UITypography.Subtitle, UITypography.Body);
+            BuildDeployHighlightVisuals(_deployBtn.transform);
             _deployBtn.onClick.AddListener(() =>
             {
+                ClearDeployHighlight();
                 GameBootstrapper.Instance?.Audio?.PlayUiClick();
                 RunSessionController.Instance?.Skins?.ClearPreview();
                 RunSessionController.Instance?.StartSelectedOperation();
             });
+        }
+
+        private void BuildDeployHighlightVisuals(Transform deployBtnTransform)
+        {
+            // Пульсирующая рамка вокруг кнопки «В бой» (не перехватывает клики)
+            var frameGo = new GameObject("DeployHighlightFrame", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            frameGo.transform.SetParent(deployBtnTransform, false);
+            frameGo.GetComponent<LayoutElement>().ignoreLayout = true;
+            _deployHighlightFrame = frameGo.GetComponent<Image>();
+            _deployHighlightFrame.raycastTarget = false;
+            _deployHighlightFrame.color = DeployHighlightBase;
+            if (UIThemeConfig.Assets.BevelBorderSprite != null)
+            {
+                _deployHighlightFrame.sprite = UIThemeConfig.Assets.BevelBorderSprite;
+                _deployHighlightFrame.type = Image.Type.Sliced;
+            }
+            else if (UIThemeConfig.Assets.RoundedPanelSprite != null)
+            {
+                _deployHighlightFrame.sprite = UIThemeConfig.Assets.RoundedPanelSprite;
+                _deployHighlightFrame.type = Image.Type.Sliced;
+                _deployHighlightFrame.fillCenter = false;
+                var outline = frameGo.AddComponent<Outline>();
+                outline.effectColor = DeployHighlightPulse;
+                outline.effectDistance = new Vector2(3f, -3f);
+            }
+            var fRt = _deployHighlightFrame.rectTransform;
+            fRt.anchorMin = Vector2.zero;
+            fRt.anchorMax = Vector2.one;
+            fRt.offsetMin = new Vector2(-6f, -6f);
+            fRt.offsetMax = new Vector2(6f, 6f);
+            frameGo.SetActive(false);
+
+            // Стрелка-указатель сверху кнопки «В бой» (не перехватывает клики)
+            if (UIThemeConfig.Assets.ArrowDownIcon != null)
+            {
+                var arrowGo = new GameObject("DeployPointerArrow", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+                arrowGo.transform.SetParent(deployBtnTransform, false);
+                arrowGo.GetComponent<LayoutElement>().ignoreLayout = true;
+                _deployPointerArrowImg = arrowGo.GetComponent<Image>();
+                _deployPointerArrowImg.sprite = UIThemeConfig.Assets.ArrowDownIcon;
+                _deployPointerArrowImg.preserveAspect = true;
+                _deployPointerArrowImg.raycastTarget = false;
+                _deployPointerArrowImg.color = DeployHighlightPulse;
+                var outline = arrowGo.AddComponent<Outline>();
+                outline.effectColor = UIThemeConfig.TextOnLight;
+                outline.effectDistance = new Vector2(2f, -2f);
+                _deployPointerArrowRt = _deployPointerArrowImg.rectTransform;
+                _deployPointerArrowRt.anchorMin = new Vector2(0.5f, 1f);
+                _deployPointerArrowRt.anchorMax = new Vector2(0.5f, 1f);
+                _deployPointerArrowRt.pivot = new Vector2(0.5f, 0f);
+                _deployPointerArrowRt.anchoredPosition = DeployArrowBasePos;
+                _deployPointerArrowRt.sizeDelta = new Vector2(44f, 44f);
+                arrowGo.SetActive(false);
+            }
+        }
+
+        private void OnIntroDialogueCompleted(IntroDialogueCompletedEvent evt)
+        {
+            SetDeployHighlightActive(true);
+        }
+
+        private void SetDeployHighlightActive(bool active)
+        {
+            _isDeployHighlighted = active;
+            if (_deployHighlightFrame != null) _deployHighlightFrame.gameObject.SetActive(active);
+            if (_deployPointerArrowRt != null) _deployPointerArrowRt.gameObject.SetActive(active);
+            if (active && _deployPointerArrowRt != null)
+            {
+                _deployPointerArrowRt.anchoredPosition = DeployArrowBasePos;
+            }
+        }
+
+        private void ClearDeployHighlight()
+        {
+            SetDeployHighlightActive(false);
+            RunSessionController.Instance?.ClearDeployHighlightPending();
         }
 
         private static GameObject CreateCounterBadge(Transform parent, string name, out TMP_Text countText)
@@ -1180,6 +1288,11 @@ namespace Game.UI.Hangar
             {
                 RefreshHeaderAndTabs();
                 RebuildActiveTabContent();
+                var run = RunSessionController.Instance;
+                if (run != null && run.IsDeployHighlightPending)
+                {
+                    SetDeployHighlightActive(true);
+                }
                 TryShowPendingFeatureUnlockBanner();
                 TryAutoOpenDailyRewards();
             }
@@ -1316,7 +1429,7 @@ namespace Game.UI.Hangar
                 return;
             }
 
-            if (run.Dialogues != null && run.Dialogues.IsPlaying)
+            if (run.Dialogues != null && run.IsIntroDialoguePendingOrPlaying)
             {
                 if (!_waitingDialogueForUnlockBanner)
                 {
@@ -1407,7 +1520,7 @@ namespace Game.UI.Hangar
                 return;
             }
 
-            if (run.Dialogues != null && run.Dialogues.IsPlaying)
+            if (run.Dialogues != null && run.IsIntroDialoguePendingOrPlaying)
             {
                 if (!_waitingDialogueForAutoDaily)
                 {

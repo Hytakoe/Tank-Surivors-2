@@ -294,6 +294,31 @@ namespace Game.Core
                 "Tank is ready, good luck on the mission!",
                 "Tank hazır, görevde bol şans!"
             },
+            ["intro_dlg_line1"] = new[] {
+                "ТРЕВОГА! Началось вторжение! Орды вражеской техники прорываются в наши сектора.",
+                "ALERT! The invasion has begun! Hordes of enemy machines are breaching our sectors.",
+                "ALARM! İstila başladı! Düşman makineleri sektörlerimize saldırıyor."
+            },
+            ["intro_dlg_line2"] = new[] {
+                "Твоя задача - удержать рубеж, прорвать оборону врага и уничтожить боссов секторов.",
+                "Your mission is to hold the line, break through enemy defenses, and destroy sector bosses.",
+                "Görevin hattı savunmak, düşman savunmasını yarmak ve sektör bosslarını yok etmek."
+            },
+            ["intro_dlg_line3"] = new[] {
+                "Танк готов! В бою собирай опыт с врагов, чтобы открывать мощные боевые улучшения.",
+                "Your tank is ready! Collect XP from fallen enemies to unlock powerful combat upgrades.",
+                "Tankın hazır! Güçlü savaş geliştirmeleri açmak için düşmanlardan XP topla."
+            },
+            ["intro_dlg_line4"] = new[] {
+                "Подбирай ящики с деталями - корпус, башню и орудие разной редкости - и копи Лом на апгрейды в ангаре.",
+                "Grab loot crates for new tank parts - hull, turret, and weapon of various rarities - and save Scrap for hangar upgrades.",
+                "Yeni tank parçaları - farklı nadirlikte gövde, kule ve silah - için sandıkları topla ve hangarda geliştirmek için Hurda biriktir."
+            },
+            ["intro_dlg_line5"] = new[] {
+                "Бойцы готовы к высадке. Жми «В бой» и покажи им, на что способен наш рубеж!",
+                "All systems are green. Hit DEPLOY and show them what our frontier can do!",
+                "Tüm sistemler hazır. SAVAŞA GİR butonuna bas ve cephemizin gücünü göster!"
+            },
             ["boss_timer_alert_mission"] = new[] {
                 "ТРЕВОГА! Обнаружен босс сектора! Уничтожьте его за {0}, иначе поражение! Не уходите далеко - иначе босс ускорится!",
                 "ALERT! Sector Boss detected! Destroy it within {0} or fail the mission! Stay close - fleeing or low time triggers enrage!",

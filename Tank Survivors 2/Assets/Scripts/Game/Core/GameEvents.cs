@@ -206,4 +206,8 @@ namespace Game.Core
     public struct SkillTreeStateChangedEvent
     {
     }
+
+    public struct IntroDialogueCompletedEvent
+    {
+    }
 }

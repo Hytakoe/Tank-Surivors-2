@@ -148,6 +148,16 @@ namespace Game.Core
         private int _obstacleMask;
         private bool _servicesInitialized;
         private bool _wasPausedBeforeDialogue;
+        private bool _hasCheckedHangarIntroDialogue;
+        public bool IsDeployHighlightPending { get; private set; }
+        public bool IsIntroDialoguePendingOrPlaying =>
+            (Dialogues != null && Dialogues.IsPlaying) ||
+            (!_hasCheckedHangarIntroDialogue && Dialogues != null && Dialogues.ShouldPlayIntroDialogue());
+
+        public void ClearDeployHighlightPending()
+        {
+            IsDeployHighlightPending = false;
+        }
 
         private bool _hasActiveChallenge;
         private SpecialChallengeDefinition _activeChallengeDef;
@@ -267,6 +277,31 @@ namespace Game.Core
 
             EventBus.Subscribe<SkinChangedEvent>(OnSkinChanged);
             YandexShop.SyncAndConsumeAtStartup();
+
+            StartHangarDialogueChain();
+        }
+
+        private void StartHangarDialogueChain()
+        {
+            _hasCheckedHangarIntroDialogue = true;
+
+            if (Dialogues != null && Dialogues.ShouldPlayIntroDialogue())
+            {
+                Dialogues.TryPlayIntroDialogue(() =>
+                {
+                    IsDeployHighlightPending = true;
+                    EventBus.Publish(new IntroDialogueCompletedEvent());
+                    TryStartDroneHangarTutorialIfNeeded();
+                });
+                return;
+            }
+
+            // Защита для старых сохранений: если у игрока уже есть прогресс,
+            // тихо помечаем вступление как пройденное без показа диалога и подсветки.
+            if (YG2.saves != null && !YG2.saves.hasCompletedIntroDialogue && DialogueDirector.HasExistingProgressForIntroSkip())
+            {
+                YG2.saves.hasCompletedIntroDialogue = true;
+            }
 
             if (catalog != null && catalog.firstHangarDialogue != null)
             {
@@ -2553,6 +2588,35 @@ namespace Game.Core
         private void ContextResetTutorialForTest()
         {
             ResetTutorialForTest();
+        }
+
+        [ContextMenu("Tutorial & Dialogues/Preview Hangar Intro Dialogue (Test)")]
+        private void ContextPreviewHangarIntroDialogue()
+        {
+            if (Dialogues == null) return;
+            if (Dialogues.IsPlaying)
+            {
+                Debug.LogWarning("[IntroDialogue] Another dialogue is already playing.");
+                return;
+            }
+            Dialogues.DebugPlayIntroDialogue(() =>
+            {
+                IsDeployHighlightPending = true;
+                EventBus.Publish(new IntroDialogueCompletedEvent());
+            });
+            Debug.Log("[IntroDialogue] Previewing hangar intro dialogue. Highlight on DEPLOY button will activate on close.");
+        }
+
+        [ContextMenu("Tutorial & Dialogues/Reset Intro Dialogue Flag (Test)")]
+        private void ContextResetIntroDialogueFlag()
+        {
+            if (YG2.saves != null)
+            {
+                YG2.saves.hasCompletedIntroDialogue = false;
+            }
+            IsDeployHighlightPending = false;
+            GameBootstrapper.Instance?.Platform?.SaveProgress(true);
+            Debug.Log("[IntroDialogue] hasCompletedIntroDialogue reset to false and saved immediately.");
         }
 
         [ContextMenu("Tutorial & Dialogues/Platform Override: Auto")]
