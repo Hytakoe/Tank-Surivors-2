@@ -115,6 +115,18 @@ namespace Game.Core
     {
     }
 
+    public struct SynergiesChangedEvent
+    {
+        public int ActiveCount;
+    }
+
+    public struct SynergyTierUpEvent
+    {
+        public int SynergyId;
+        public int Tier;
+        public int MatchCount;
+    }
+
     public struct ToastEvent
     {
         public string Message;

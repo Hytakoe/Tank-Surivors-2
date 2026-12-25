@@ -1,5 +1,7 @@
 using System;
+using Game.Data;
 using Game.Enemies;
+using Game.Tank;
 using Game.World;
 using UnityEngine;
 
@@ -153,7 +155,10 @@ namespace Game.Core
 
             if (burnDmg > 0f)
             {
+                DamageSourceCategory prevSrc = RunSessionController.ActiveDamageSource;
+                RunSessionController.ActiveDamageSource = DamageSourceCategory.Drone;
                 ApplyDamage(burnDmg, false);
+                RunSessionController.ActiveDamageSource = prevSrc;
                 if (!_isAlive) return;
             }
 
@@ -255,7 +260,14 @@ namespace Game.Core
         {
             if (!_isAlive || amount <= 0f) return;
             float finalDmg = amount * _status.VulnerabilityMultiplier;
+            BuildSynergyBonuses syn = RunSessionController.ActiveSynergyBonuses;
+            if (syn.SlowedEnemyDamagePct > 0f && (_status.IsSlowed || _status.IsFrozen))
+            {
+                finalDmg *= 1f + syn.SlowedEnemyDamagePct;
+            }
+            float dealt = Mathf.Clamp(finalDmg, 0f, Mathf.Max(0f, _hp));
             _hp -= finalDmg;
+            RunSessionController.RecordDamageDealt(RunSessionController.ActiveDamageSource, dealt);
             _hitFlashTimer = HitFlashDuration;
             _needsVisualRefresh = true;
             UpdateHpBarVisual();

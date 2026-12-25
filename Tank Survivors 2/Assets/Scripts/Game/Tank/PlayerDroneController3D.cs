@@ -429,6 +429,8 @@ namespace Game.Tank
 
             if (_enemyGrid == null) return;
             int hits = _enemyGrid.QueryRadiusNonAlloc(targetPos.x, targetPos.z, splashR, _aoeBuffer);
+            DamageSourceCategory prevSrc = RunSessionController.ActiveDamageSource;
+            RunSessionController.ActiveDamageSource = DamageSourceCategory.Drone;
             for (int i = 0; i < hits; i++)
             {
                 ICombatTarget t = CombatTargetRegistry.Get(_aoeBuffer[i]);
@@ -436,6 +438,7 @@ namespace Game.Tank
                 t.ApplyDamage(dmg, false);
                 if (t.IsTargetAlive) st.ApplyBurn(burnDps, burnDur);
             }
+            RunSessionController.ActiveDamageSource = prevSrc;
         }
 
         private void TickIris(float dt)
@@ -593,7 +596,10 @@ namespace Game.Tank
                 {
                     if (step > 0 || applyArcToFirstFromOrigin)
                     {
+                        DamageSourceCategory prevSrc = RunSessionController.ActiveDamageSource;
+                        RunSessionController.ActiveDamageSource = DamageSourceCategory.Drone;
                         current.ApplyDamage(stepDmg, false);
+                        RunSessionController.ActiveDamageSource = prevSrc;
                     }
                     if (current.IsTargetAlive && current is IStatusEffectTarget st)
                     {

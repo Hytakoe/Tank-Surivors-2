@@ -41,7 +41,8 @@ namespace Game.Tank
             bool isColossusSiegeActive = false,
             float pulseDefuseFireRateBonus = 0f,
             float mechanicFireRateBonus = 0f,
-            float killStreakFireRateBonus = 0f)
+            float killStreakFireRateBonus = 0f,
+            BuildSynergyBonuses synergyBonuses = default)
         {
             Array.Clear(_flat, 0, StatCount);
             Array.Clear(_percent, 0, StatCount);
@@ -219,6 +220,24 @@ namespace Game.Tank
                 _final[(int)StatType.Damage] *= Mathf.Max(0.1f, challengeDamageMult);
             if (challengeDisableHealing)
                 _final[(int)StatType.Regen] = 0f;
+
+            // 7.7 Бонусы активных синергий сборки (пересчитываются только при смене деталей/дрона)
+            if (synergyBonuses.DamagePct > 0f)
+                _final[(int)StatType.Damage] *= 1f + synergyBonuses.DamagePct;
+            if (synergyBonuses.MoveSpeedPct > 0f)
+                _final[(int)StatType.MoveSpeed] *= 1f + synergyBonuses.MoveSpeedPct;
+            if (synergyBonuses.FireRatePct > 0f)
+                _final[(int)StatType.FireRate] *= 1f + synergyBonuses.FireRatePct;
+            if (synergyBonuses.CritChanceFlat > 0f)
+                _final[(int)StatType.CritChance] += synergyBonuses.CritChanceFlat;
+            if (synergyBonuses.CritDamageFlat > 0f)
+                _final[(int)StatType.CritDamage] += synergyBonuses.CritDamageFlat;
+            if (synergyBonuses.ArmorFlat > 0f)
+                _final[(int)StatType.Armor] += synergyBonuses.ArmorFlat;
+            if (synergyBonuses.RegenFlat > 0f && !challengeDisableHealing)
+                _final[(int)StatType.Regen] += synergyBonuses.RegenFlat;
+            if (synergyBonuses.BlastRadiusPct > 0f && _final[(int)StatType.BlastRadius] > 0f)
+                _final[(int)StatType.BlastRadius] *= 1f + synergyBonuses.BlastRadiusPct;
 
             // 8. Пределы безопасности
             _final[(int)StatType.MaxHp] = Mathf.Max(20f, _final[(int)StatType.MaxHp]);

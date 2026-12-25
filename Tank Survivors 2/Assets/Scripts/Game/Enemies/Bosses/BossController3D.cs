@@ -1759,7 +1759,20 @@ namespace Game.Enemies.Bosses
             {
                 amount *= _status.VulnerabilityMultiplier;
             }
+
+            BuildSynergyBonuses syn = RunSessionController.ActiveSynergyBonuses;
+            if (syn.BossDamagePct > 0f)
+            {
+                amount *= 1f + syn.BossDamagePct;
+            }
+            if (syn.SlowedEnemyDamagePct > 0f && (_status.IsSlowed || _status.IsFrozen))
+            {
+                amount *= 1f + syn.SlowedEnemyDamagePct;
+            }
+
+            float dealt = Mathf.Clamp(amount, 0f, Mathf.Max(0f, _hp));
             _hp -= amount;
+            RunSessionController.RecordDamageDealt(RunSessionController.ActiveDamageSource, dealt);
             _hitFlash?.TriggerFlash(isCrit);
             GameBootstrapper.Instance?.Audio?.PlayHitMarker();
             EvaluatePhaseTransition();

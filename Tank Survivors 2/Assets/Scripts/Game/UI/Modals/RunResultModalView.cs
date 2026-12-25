@@ -36,6 +36,19 @@ namespace Game.UI.Modals
         private string _cachedDroneLineText = string.Empty;
         private bool _hasCachedLineForCurrentShow;
 
+        // Блок «Разбор урона» (DPS Breakdown) — предвыделенные 5 строк без аллокаций в Update
+        private const int MaxDmgRows = (int)DamageSourceCategory.Count;
+        private GameObject _dpsBlock;
+        private RectTransform _dpsBlockRt;
+        private TMP_Text _dpsHeaderText;
+        private readonly GameObject[] _dpsRowRoots = new GameObject[MaxDmgRows];
+        private readonly RectTransform[] _dpsRowRts = new RectTransform[MaxDmgRows];
+        private readonly TMP_Text[] _dpsRowNames = new TMP_Text[MaxDmgRows];
+        private readonly Image[] _dpsRowFills = new Image[MaxDmgRows];
+        private readonly TMP_Text[] _dpsRowValues = new TMP_Text[MaxDmgRows];
+        private readonly int[] _dpsSortOrder = new int[MaxDmgRows];
+        private readonly float[] _dpsSortValues = new float[MaxDmgRows];
+
         private UnityEngine.UI.Button _reviveAdBtn;
         private TMP_Text _reviveAdLabel;
         private UnityEngine.UI.Button _doubleScrapAdBtn;
@@ -148,6 +161,8 @@ namespace Game.UI.Modals
             _droneLineLabel.rectTransform.offsetMin = new Vector2(150f, 0f);
             _droneLineLabel.rectTransform.offsetMax = new Vector2(-14f, 0f);
             _droneQuoteBlock.SetActive(false);
+
+            BuildDpsBreakdownBlock(rt);
 
             // Графический бейдж НОВЫЙ РЕКОРД со спрайтом звезды
             var rec = UIThemeConfig.CreatePanel(rt, "NewRecordPill", UIThemeConfig.ScrapBadgeBg, UIThemeConfig.ActionAmber, false, true);
@@ -292,23 +307,32 @@ namespace Game.UI.Modals
             DroneData equippedDrone = (!isOfferMode && run.DroneParticipatedThisRun) ? run.RunActiveDroneData : null;
             bool showDroneQuote = equippedDrone != null;
 
-            float panelHeight = 570f;
-            if (showChallengeBanner) panelHeight += 74f;
-            if (showDroneQuote) panelHeight += 154f;
-            if (_panelRt != null)
+            bool showDpsBreakdown = !isOfferMode && run.DamageStats != null && run.DamageStats.TotalDamage > 0.5f;
+            int visibleDpsRows = showDpsBreakdown ? PrepareDpsBreakdownRows(run) : 0;
+            if (visibleDpsRows <= 0) showDpsBreakdown = false;
+
+            bool isPortrait = Screen.width < Screen.height;
+            bool twoColumnDps = showDpsBreakdown && showDroneQuote && !isPortrait;
+            float dpsBlockHeight = showDpsBreakdown ? (38f + visibleDpsRows * 26f) : 0f;
+
+            float topContentBottomY = 262f; // title (-22..-74) + statsCard (-86..-262)
+            if (_statsCardRt != null)
             {
-                _panelRt.sizeDelta = new Vector2(showDroneQuote ? 680f : 620f, panelHeight);
+                _statsCardRt.sizeDelta = new Vector2(0f, 176f);
             }
 
-            float nextTopY = -280f;
             if (_challengeBanner != null)
             {
                 _challengeBanner.SetActive(showChallengeBanner);
                 if (showChallengeBanner && SpecialChallengeService.TryGetById(run.LastRunCompletedChallengeId, out chDef))
                 {
                     var cbRt = _challengeBanner.GetComponent<RectTransform>();
-                    if (cbRt != null) cbRt.anchoredPosition = new Vector2(0f, nextTopY);
-                    nextTopY -= 74f;
+                    if (cbRt != null)
+                    {
+                        cbRt.anchoredPosition = new Vector2(0f, -topContentBottomY - 10f);
+                        cbRt.sizeDelta = new Vector2(0f, 58f);
+                    }
+                    topContentBottomY += 68f;
 
                     string bannerText = run.LastRunChallengeNewlyCompleted
                         ? LocalizationService.Format("ch_result_banner_new", LocalizationService.T(chDef.TitleKey))
@@ -317,13 +341,83 @@ namespace Game.UI.Modals
                 }
             }
 
+            float midRowTopY = topContentBottomY + 10f;
+            if (twoColumnDps)
+            {
+                float droneH = 136f;
+                float rowH = Mathf.Max(dpsBlockHeight, droneH);
+                if (_dpsBlock != null && _dpsBlockRt != null)
+                {
+                    _dpsBlock.SetActive(true);
+                    _dpsBlockRt.anchorMin = new Vector2(0.05f, 1f);
+                    _dpsBlockRt.anchorMax = new Vector2(0.51f, 1f);
+                    _dpsBlockRt.pivot = new Vector2(0.5f, 1f);
+                    _dpsBlockRt.anchoredPosition = new Vector2(0f, -midRowTopY);
+                    _dpsBlockRt.sizeDelta = new Vector2(0f, rowH);
+                }
+                if (_droneQuoteBlock != null)
+                {
+                    var dqRt = _droneQuoteBlock.GetComponent<RectTransform>();
+                    if (dqRt != null)
+                    {
+                        dqRt.anchorMin = new Vector2(0.53f, 1f);
+                        dqRt.anchorMax = new Vector2(0.95f, 1f);
+                        dqRt.pivot = new Vector2(0.5f, 1f);
+                        dqRt.anchoredPosition = new Vector2(0f, -midRowTopY);
+                        dqRt.sizeDelta = new Vector2(0f, rowH);
+                    }
+                }
+                topContentBottomY = midRowTopY + rowH;
+            }
+            else
+            {
+                if (_dpsBlock != null && _dpsBlockRt != null)
+                {
+                    _dpsBlock.SetActive(showDpsBreakdown);
+                    if (showDpsBreakdown)
+                    {
+                        _dpsBlockRt.anchorMin = new Vector2(0.06f, 1f);
+                        _dpsBlockRt.anchorMax = new Vector2(0.94f, 1f);
+                        _dpsBlockRt.pivot = new Vector2(0.5f, 1f);
+                        _dpsBlockRt.anchoredPosition = new Vector2(0f, -midRowTopY);
+                        _dpsBlockRt.sizeDelta = new Vector2(0f, dpsBlockHeight);
+                        midRowTopY += dpsBlockHeight + 10f;
+                        topContentBottomY = midRowTopY - 10f;
+                    }
+                }
+                if (_droneQuoteBlock != null)
+                {
+                    var dqRt = _droneQuoteBlock.GetComponent<RectTransform>();
+                    if (dqRt != null)
+                    {
+                        dqRt.anchorMin = new Vector2(0.06f, 1f);
+                        dqRt.anchorMax = new Vector2(0.94f, 1f);
+                        dqRt.pivot = new Vector2(0.5f, 1f);
+                        dqRt.anchoredPosition = new Vector2(0f, -midRowTopY);
+                        dqRt.sizeDelta = new Vector2(0f, 134f);
+                    }
+                    if (showDroneQuote)
+                    {
+                        topContentBottomY = midRowTopY + 134f;
+                    }
+                }
+            }
+
+            bool showRecord = run.IsNewRecord && !isOfferMode;
+            float buttonsAreaH = isOfferMode ? 172f : 246f;
+            float recordH = showRecord ? 42f : 0f;
+            float panelWidth = twoColumnDps ? 960f : (showDroneQuote ? 660f : 620f);
+            float panelHeight = Mathf.Max(550f, topContentBottomY + 16f + recordH + buttonsAreaH);
+            if (_panelRt != null)
+            {
+                _panelRt.sizeDelta = new Vector2(panelWidth, panelHeight);
+            }
+
             if (_droneQuoteBlock != null)
             {
                 _droneQuoteBlock.SetActive(showDroneQuote);
                 if (showDroneQuote)
                 {
-                    var dqRt = _droneQuoteBlock.GetComponent<RectTransform>();
-                    if (dqRt != null) dqRt.anchoredPosition = new Vector2(0f, nextTopY);
                     if (_droneQuoteBorder != null) _droneQuoteBorder.effectColor = equippedDrone.accentColor;
                     if (_droneAvatarFrame != null)
                     {
@@ -356,8 +450,8 @@ namespace Game.UI.Modals
                 }
             }
 
-            _recordPill.SetActive(run.IsNewRecord && !isOfferMode);
-            if (run.IsNewRecord) UIThemeConfig.SetDualText(_recordPillLabel, LocalizationService.T("new_record_badge"));
+            _recordPill.SetActive(showRecord);
+            if (showRecord) UIThemeConfig.SetDualText(_recordPillLabel, LocalizationService.T("new_record_badge"));
 
             UIThemeConfig.SetDualText(_reviveAdLabel, LocalizationService.T(_isBossOvertimeMode ? "boss_overtime_ad_btn" : "revive_ad_btn"));
             if (run.RunScrapEarned > 0 && run.RunDroneShardsEarned > 0)
@@ -393,6 +487,166 @@ namespace Game.UI.Modals
             if (victory) _lastVictoryLineIndex = idx;
             else _lastDefeatLineIndex = idx;
             return pool[idx].Get();
+        }
+
+        private void BuildDpsBreakdownBlock(Transform parent)
+        {
+            var box = UIThemeConfig.CreatePanel(parent, "DpsBreakdownBlock", UIThemeConfig.SurfaceCard, UIThemeConfig.BorderSubtle, false);
+            _dpsBlock = box.gameObject;
+            _dpsBlockRt = box.rectTransform;
+            _dpsBlockRt.anchorMin = new Vector2(0.06f, 1f);
+            _dpsBlockRt.anchorMax = new Vector2(0.94f, 1f);
+            _dpsBlockRt.pivot = new Vector2(0.5f, 1f);
+            _dpsBlockRt.anchoredPosition = new Vector2(0f, -276f);
+            _dpsBlockRt.sizeDelta = new Vector2(0f, 168f);
+
+            _dpsHeaderText = UIThemeConfig.CreateText(_dpsBlockRt, "DpsHeader", "", UITypography.Body, UIThemeConfig.ScrapGold, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _dpsHeaderText.textWrappingMode = TextWrappingModes.NoWrap;
+            UITypography.ApplyAutoSize(_dpsHeaderText, UITypography.Body, UITypography.Caption);
+            _dpsHeaderText.rectTransform.anchorMin = new Vector2(0f, 1f);
+            _dpsHeaderText.rectTransform.anchorMax = new Vector2(1f, 1f);
+            _dpsHeaderText.rectTransform.pivot = new Vector2(0.5f, 1f);
+            _dpsHeaderText.rectTransform.anchoredPosition = new Vector2(0f, -6f);
+            _dpsHeaderText.rectTransform.sizeDelta = new Vector2(-24f, 24f);
+
+            for (int i = 0; i < MaxDmgRows; i++)
+            {
+                var rowGo = new GameObject("DpsRow_" + i, typeof(RectTransform));
+                rowGo.transform.SetParent(_dpsBlockRt, false);
+                var rRt = rowGo.GetComponent<RectTransform>();
+                rRt.anchorMin = new Vector2(0f, 1f);
+                rRt.anchorMax = new Vector2(1f, 1f);
+                rRt.pivot = new Vector2(0.5f, 1f);
+                rRt.anchoredPosition = new Vector2(0f, -34f - i * 26f);
+                rRt.sizeDelta = new Vector2(-24f, 22f);
+
+                _dpsRowRoots[i] = rowGo;
+                _dpsRowRts[i] = rRt;
+
+                var nameTxt = UIThemeConfig.CreateText(rRt, "Name", "", UITypography.Caption, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+                nameTxt.textWrappingMode = TextWrappingModes.NoWrap;
+                UITypography.ApplyAutoSize(nameTxt, UITypography.Caption, UITypography.Caption);
+                nameTxt.rectTransform.anchorMin = new Vector2(0f, 0f);
+                nameTxt.rectTransform.anchorMax = new Vector2(0.36f, 1f);
+                nameTxt.rectTransform.offsetMin = Vector2.zero;
+                nameTxt.rectTransform.offsetMax = new Vector2(-6f, 0f);
+                _dpsRowNames[i] = nameTxt;
+
+                var bar = UIThemeConfig.CreateBar(rRt, "ShareBar", UIThemeConfig.SliderTrack, UIThemeConfig.TacticalCyan);
+                bar.bg.rectTransform.anchorMin = new Vector2(0.37f, 0.22f);
+                bar.bg.rectTransform.anchorMax = new Vector2(0.71f, 0.78f);
+                bar.bg.rectTransform.offsetMin = Vector2.zero;
+                bar.bg.rectTransform.offsetMax = Vector2.zero;
+                _dpsRowFills[i] = bar.fill;
+
+                var valTxt = UIThemeConfig.CreateDigitsText(rRt, "Value", "", UITypography.Caption, UIThemeConfig.TextPrimary, TextAlignmentOptions.Right);
+                valTxt.textWrappingMode = TextWrappingModes.NoWrap;
+                UITypography.ApplyAutoSize(valTxt, UITypography.Caption, UITypography.Caption);
+                valTxt.rectTransform.anchorMin = new Vector2(0.72f, 0f);
+                valTxt.rectTransform.anchorMax = new Vector2(1f, 1f);
+                valTxt.rectTransform.offsetMin = new Vector2(4f, 0f);
+                valTxt.rectTransform.offsetMax = Vector2.zero;
+                _dpsRowValues[i] = valTxt;
+
+                rowGo.SetActive(false);
+            }
+
+            _dpsBlock.SetActive(false);
+        }
+
+        private int PrepareDpsBreakdownRows(RunSessionController run)
+        {
+            RunDamageStats ds = run.DamageStats;
+            float total = ds.TotalDamage;
+            float activeSeconds = Mathf.Max(1f, run.RunTime);
+            float avgDps = total / activeSeconds;
+
+            UIThemeConfig.SetDualText(_dpsHeaderText,
+                LocalizationService.Format("dps_breakdown_header", FormatCompactNumber(total), FormatCompactNumber(avgDps)));
+
+            int count = 0;
+            for (int i = 0; i < MaxDmgRows; i++)
+            {
+                float v = ds.GetByIndex(i);
+                if (v <= 0.5f) continue;
+                _dpsSortOrder[count] = i;
+                _dpsSortValues[count] = v;
+                count++;
+            }
+
+            // Простая сортировка вставками по убыванию (5 элементов, 0 аллокаций)
+            for (int i = 1; i < count; i++)
+            {
+                int keyCat = _dpsSortOrder[i];
+                float keyVal = _dpsSortValues[i];
+                int j = i - 1;
+                while (j >= 0 && _dpsSortValues[j] < keyVal)
+                {
+                    _dpsSortOrder[j + 1] = _dpsSortOrder[j];
+                    _dpsSortValues[j + 1] = _dpsSortValues[j];
+                    j--;
+                }
+                _dpsSortOrder[j + 1] = keyCat;
+                _dpsSortValues[j + 1] = keyVal;
+            }
+
+            for (int i = 0; i < MaxDmgRows; i++)
+            {
+                if (i >= count)
+                {
+                    _dpsRowRoots[i].SetActive(false);
+                    continue;
+                }
+
+                DamageSourceCategory cat = (DamageSourceCategory)_dpsSortOrder[i];
+                float val = _dpsSortValues[i];
+                float share = total > 0f ? Mathf.Clamp01(val / total) : 0f;
+                int pct = Mathf.RoundToInt(share * 100f);
+                Color barColor = GetDamageSourceColor(cat);
+
+                UIThemeConfig.SetDualText(_dpsRowNames[i], LocalizationService.T(GetDamageSourceLocKey(cat)));
+                _dpsRowFills[i].color = barColor;
+                _dpsRowFills[i].rectTransform.localScale = new Vector3(Mathf.Max(0.02f, share), 1f, 1f);
+                _dpsRowValues[i].color = barColor;
+                _dpsRowValues[i].text = $"{pct}%  {FormatCompactNumber(val)}";
+                _dpsRowRts[i].anchoredPosition = new Vector2(0f, -34f - i * 26f);
+                _dpsRowRoots[i].SetActive(true);
+            }
+
+            return count;
+        }
+
+        private static string FormatCompactNumber(float value)
+        {
+            if (value >= 1000000f) return (value / 1000000f).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "M";
+            if (value >= 1000f) return (value / 1000f).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "K";
+            return Mathf.RoundToInt(value).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        private static string GetDamageSourceLocKey(DamageSourceCategory cat)
+        {
+            return cat switch
+            {
+                DamageSourceCategory.MainWeapon => "dmg_src_main_weapon",
+                DamageSourceCategory.TacticalTurret => "dmg_src_tactical_turret",
+                DamageSourceCategory.Drone => "dmg_src_drone",
+                DamageSourceCategory.MechanicalCards => "dmg_src_mech_cards",
+                DamageSourceCategory.AbilitiesAndMythic => "dmg_src_abilities_mythic",
+                _ => "dmg_src_main_weapon"
+            };
+        }
+
+        private static Color GetDamageSourceColor(DamageSourceCategory cat)
+        {
+            return cat switch
+            {
+                DamageSourceCategory.MainWeapon => UIThemeConfig.TacticalCyan,
+                DamageSourceCategory.TacticalTurret => UIThemeConfig.ActionAmber,
+                DamageSourceCategory.Drone => new Color(0.68f, 0.44f, 1.00f, 1f),
+                DamageSourceCategory.MechanicalCards => UIThemeConfig.TacticalLime,
+                DamageSourceCategory.AbilitiesAndMythic => UIThemeConfig.DangerRed,
+                _ => UIThemeConfig.TacticalCyan
+            };
         }
     }
 }

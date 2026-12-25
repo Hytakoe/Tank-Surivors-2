@@ -1,4 +1,6 @@
 using Game.Core;
+using Game.Data;
+using Game.Tank;
 using Game.UI.Common;
 using Game.World;
 using TMPro;
@@ -37,6 +39,8 @@ namespace Game.UI.Modals
         private BeveledBorder _shakeBorder;
         private TMP_Text _langLabel;
         private TMP_Text _hangarLabel;
+        private TMP_Text _synergyHeaderText;
+        private TMP_Text _synergyBodyText;
 
         public void Build(Transform parent)
         {
@@ -48,7 +52,7 @@ namespace Game.UI.Modals
             var pRt = panel.rectTransform;
             pRt.anchorMin = new Vector2(0.5f, 0.5f);
             pRt.anchorMax = new Vector2(0.5f, 0.5f);
-            pRt.sizeDelta = new Vector2(600f, 720f);
+            pRt.sizeDelta = new Vector2(640f, 848f);
 
             _titleText = UIThemeConfig.CreateText(pRt, "Title", LocalizationService.T("pause_title"), UITypography.Title, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
             _titleText.rectTransform.anchorMin = new Vector2(0f, 1f);
@@ -166,9 +170,27 @@ namespace Game.UI.Modals
             }
             lang.button.onClick.AddListener(() => LocalizationService.CycleLanguage(GameBootstrapper.Instance?.Platform));
 
+            // Компактный блок «Активные синергии» (помогает видеть, какую деталь искать в ящиках)
+            var synBox = UIThemeConfig.CreatePanel(pRt, "SynergiesBox", UIThemeConfig.SurfaceCard, UIThemeConfig.BorderSubtle, false);
+            PlaceRow(synBox.rectTransform, -572f, 166f);
+
+            _synergyHeaderText = UIThemeConfig.CreateText(synBox.rectTransform, "SynHeader", LocalizationService.T("pause_synergies_title"), UITypography.Body, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _synergyHeaderText.rectTransform.anchorMin = new Vector2(0f, 1f);
+            _synergyHeaderText.rectTransform.anchorMax = new Vector2(1f, 1f);
+            _synergyHeaderText.rectTransform.pivot = new Vector2(0.5f, 1f);
+            _synergyHeaderText.rectTransform.anchoredPosition = new Vector2(0f, -6f);
+            _synergyHeaderText.rectTransform.sizeDelta = new Vector2(-24f, 26f);
+
+            _synergyBodyText = UIThemeConfig.CreateText(synBox.rectTransform, "SynBody", "", UITypography.Caption, UIThemeConfig.TextPrimary, TextAlignmentOptions.TopLeft, false);
+            UITypography.ApplyAutoSize(_synergyBodyText, UITypography.Caption, UITypography.Caption);
+            _synergyBodyText.rectTransform.anchorMin = new Vector2(0f, 0f);
+            _synergyBodyText.rectTransform.anchorMax = new Vector2(1f, 1f);
+            _synergyBodyText.rectTransform.offsetMin = new Vector2(12f, 8f);
+            _synergyBodyText.rectTransform.offsetMax = new Vector2(-12f, -34f);
+
             var hangar = UIThemeConfig.CreateButton(pRt, "HangarBtn", LocalizationService.T("hangar_return_btn"), UIThemeConfig.DangerRed, Color.white, UITypography.Subtitle);
             UITypography.ApplyAutoSize(hangar.label, UITypography.Subtitle, UITypography.Body);
-            PlaceRow(hangar.button.GetComponent<RectTransform>(), -594f, 64f);
+            PlaceRow(hangar.button.GetComponent<RectTransform>(), -754f, 64f);
             _hangarLabel = hangar.label;
             hangar.button.onClick.AddListener(() => RunSessionController.Instance?.ReturnToHangar(true));
 
@@ -263,6 +285,69 @@ namespace Game.UI.Modals
 
             UIThemeConfig.SetDualText(_langLabel, $"{LocalizationService.T("language_label")} {LocalizationService.GetNativeName()}");
             UIThemeConfig.SetDualText(_hangarLabel, LocalizationService.T("hangar_return_btn"));
+            RefreshSynergiesBlock();
+        }
+
+        private void RefreshSynergiesBlock()
+        {
+            if (_synergyHeaderText == null || _synergyBodyText == null) return;
+            UIThemeConfig.SetDualText(_synergyHeaderText, LocalizationService.T("pause_synergies_title"));
+
+            var run = RunSessionController.Instance;
+            if (run == null || run.Synergies == null)
+            {
+                UIThemeConfig.SetDualText(_synergyBodyText, LocalizationService.T("pause_synergies_none"));
+                return;
+            }
+
+            var sb = new System.Text.StringBuilder(320);
+            int shown = 0;
+            // Сначала активные (3/3 и 2/3), затем частичные (1/3) если активных нет
+            for (int pass = 0; pass < 2; pass++)
+            {
+                if (pass == 1 && shown > 0) break;
+                for (int i = 0; i < BuildSynergyEvaluator.SynergyCount; i++)
+                {
+                    BuildSynergyState s = run.Synergies.GetStateByIndex(i);
+                    bool match = pass == 0 ? s.Tier > 0 : s.MatchCount == 1;
+                    if (!match) continue;
+
+                    if (shown > 0) sb.Append('\n');
+                    string name = LocalizationService.T(BuildSynergyEvaluator.GetNameLocKey(s.Id));
+                    string colorHex = s.Tier >= 2 ? "FBBF24" : (s.Tier == 1 ? "38BDF8" : "94A3B8");
+                    sb.Append("<color=#").Append(colorHex).Append("><b>").Append(name).Append(" ").Append(s.MatchCount).Append("/3</b></color>");
+
+                    BuildSynergyEvaluator.GetComponentLocKeys(s.Id, out string kA, out string kB, out string kD);
+                    sb.Append("  (");
+                    AppendComp(sb, LocalizationService.T(kA), s.HasSlotA);
+                    sb.Append(", ");
+                    AppendComp(sb, LocalizationService.T(kB), s.HasSlotB);
+                    sb.Append(", ");
+                    AppendComp(sb, LocalizationService.T(kD), s.HasDrone);
+                    sb.Append(')');
+
+                    if (s.Tier > 0)
+                    {
+                        sb.Append('\n').Append("<color=#10B981>").Append(LocalizationService.T(BuildSynergyEvaluator.GetBonusLocKey(s.Id, s.Tier))).Append("</color>");
+                    }
+                    shown++;
+                }
+            }
+
+            if (shown == 0)
+            {
+                UIThemeConfig.SetDualText(_synergyBodyText, LocalizationService.T("pause_synergies_none"));
+            }
+            else
+            {
+                UIThemeConfig.SetDualText(_synergyBodyText, sb.ToString());
+            }
+        }
+
+        private static void AppendComp(System.Text.StringBuilder sb, string label, bool active)
+        {
+            if (active) sb.Append("<color=#F8FAFC>").Append(label).Append("</color>");
+            else sb.Append("<color=#64748B>").Append(label).Append("</color>");
         }
     }
 }

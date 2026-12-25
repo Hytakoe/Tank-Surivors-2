@@ -1,4 +1,5 @@
 using Game.Core;
+using Game.Data;
 using Game.Tank;
 using UnityEngine;
 
@@ -109,6 +110,8 @@ namespace Game.Combat
 
             if (!triggered) return;
 
+            DamageSourceCategory prevSrc = RunSessionController.ActiveDamageSource;
+            RunSessionController.ActiveDamageSource = DamageSourceCategory.AbilitiesAndMythic;
             int aoe = _grid.QueryRadiusNonAlloc(p.x, p.z, _blastRadius, _queryBuffer);
             for (int i = 0; i < aoe; i++)
             {
@@ -119,6 +122,7 @@ namespace Game.Combat
                     PlayerDroneController3D.NotifyWeaponDamageDealt(t, _damage, false);
                 }
             }
+            RunSessionController.ActiveDamageSource = prevSrc;
 
             if (_explosionPrefab != null && _pools != null)
             {

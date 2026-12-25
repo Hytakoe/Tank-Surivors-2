@@ -1,4 +1,5 @@
 using Game.Core;
+using Game.Data;
 using Game.Tank;
 using UnityEngine;
 
@@ -28,6 +29,7 @@ namespace Game.Combat
         private float _tickDamage;
         private float _tickInterval;
         private float _tickTimer;
+        private DamageSourceCategory _damageSource = DamageSourceCategory.AbilitiesAndMythic;
 
         public int GenerationId { get; private set; }
 
@@ -101,7 +103,8 @@ namespace Game.Combat
             float duration,
             float tickDamage,
             float tickInterval,
-            Color color)
+            Color color,
+            DamageSourceCategory damageSource = DamageSourceCategory.AbilitiesAndMythic)
         {
             GenerationId++;
             _pools = pools;
@@ -109,6 +112,7 @@ namespace Game.Combat
             _enemyGrid = enemyGrid;
             _isHazardPool = false;
             _isPlayerIonZone = true;
+            _damageSource = damageSource;
             _onComplete = null;
             _duration = Mathf.Max(0.25f, duration);
             _elapsed = 0f;
@@ -214,6 +218,8 @@ namespace Game.Combat
             _tickTimer = _tickInterval;
             Vector3 me = transform.position;
             int count = _enemyGrid.QueryRadiusNonAlloc(me.x, me.z, _radius, IonHitBuffer);
+            DamageSourceCategory prevSrc = RunSessionController.ActiveDamageSource;
+            RunSessionController.ActiveDamageSource = _damageSource;
             for (int i = 0; i < count; i++)
             {
                 ICombatTarget target = CombatTargetRegistry.Get(IonHitBuffer[i]);
@@ -223,6 +229,7 @@ namespace Game.Combat
                     PlayerDroneController3D.NotifyWeaponDamageDealt(target, _tickDamage, false);
                 }
             }
+            RunSessionController.ActiveDamageSource = prevSrc;
         }
 
         private void UpdateVisual(float t)

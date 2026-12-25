@@ -7,9 +7,9 @@
         false,
         false
     ],
-    "idSave": 3776,
+    "idSave": 3787,
     "schemaVersion": 1,
-    "scrapBalance": 6312,
+    "scrapBalance": 7425,
     "droneShards": 903,
     "metaUpgradeIds": [
         "meta_armor_hull",
@@ -28,7 +28,7 @@
         2
     ],
     "unlockedPartArchetypes": [],
-    "equippedHullId": "Hull_standard_Common",
+    "equippedHullId": "Hull_Hover_Dart_Mythic",
     "dailyRewardTotalClaims": 4,
     "lastDailyRewardUtcDate": "2026-12-25",
     "hasDailyUniqueDroneReward": true,
@@ -122,9 +122,9 @@
     ],
     "achievementClaimedTiers": [
         2,
-        1,
         2,
-        1,
+        2,
+        2,
         2,
         1,
         1,
@@ -150,7 +150,7 @@
     "hasPickedUpFirstDroneShard": true,
     "hasSeenDroneShardDialogue": true,
     "hasCompletedDroneHangarTutorial": true,
-    "equippedDroneId": "drone_iris",
+    "equippedDroneId": "drone_nova",
     "droneProgress": [
         {
             "id": "drone_mira",

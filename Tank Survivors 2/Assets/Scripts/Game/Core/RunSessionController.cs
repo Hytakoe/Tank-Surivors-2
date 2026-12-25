@@ -17,6 +17,44 @@ using YG;
 namespace Game.Core
 {
     /// <summary>
+    /// Zero-Allocation трекер фактически нанесённого урона по категориям (без словарей/списков/LINQ).
+    /// </summary>
+    public sealed class RunDamageStats
+    {
+        public const int CategoryCount = (int)DamageSourceCategory.Count;
+
+        private readonly float[] _totals = new float[CategoryCount];
+
+        public float TotalDamage { get; private set; }
+
+        public void Reset()
+        {
+            System.Array.Clear(_totals, 0, CategoryCount);
+            TotalDamage = 0f;
+        }
+
+        public void Add(DamageSourceCategory category, float actualDamage)
+        {
+            if (actualDamage <= 0f) return;
+            int idx = (int)category;
+            if (idx < 0 || idx >= CategoryCount) return;
+            _totals[idx] += actualDamage;
+            TotalDamage += actualDamage;
+        }
+
+        public float Get(DamageSourceCategory category)
+        {
+            int idx = (int)category;
+            return (idx >= 0 && idx < CategoryCount) ? _totals[idx] : 0f;
+        }
+
+        public float GetByIndex(int index)
+        {
+            return (index >= 0 && index < CategoryCount) ? _totals[index] : 0f;
+        }
+    }
+
+    /// <summary>
     /// Главный координатор боевого забега и мета-сервисов Tank Survivors 2.
     /// Связывает Ангар, Скин-лодаут, Магазин за Ян, Диалоги, Биомы, Игрока-танк, Волны и Финальных боссов.
     /// </summary>
@@ -72,6 +110,25 @@ namespace Game.Core
         public DroneService Drones => GameBootstrapper.Instance != null ? GameBootstrapper.Instance.Drones : null;
         public SkillTreeService SkillTree => GameBootstrapper.Instance != null ? GameBootstrapper.Instance.SkillTree : null;
         public RunStatsCalculator Stats { get; } = new RunStatsCalculator();
+        public BuildSynergyEvaluator Synergies { get; } = new BuildSynergyEvaluator();
+        public RunDamageStats DamageStats { get; } = new RunDamageStats();
+
+        /// <summary>
+        /// Текущий источник урона для Zero-Allocation атрибуции внутри ApplyDamage (однопоточный WebGL).
+        /// </summary>
+        public static DamageSourceCategory ActiveDamageSource = DamageSourceCategory.MainWeapon;
+
+        /// <summary>
+        /// Быстрый Zero-Allocation доступ к бонусам активных синергий (обновляется только при смене деталей/дрона).
+        /// </summary>
+        public static BuildSynergyBonuses ActiveSynergyBonuses { get; private set; }
+
+        public static void RecordDamageDealt(DamageSourceCategory category, float actualDamage)
+        {
+            RunSessionController inst = Instance;
+            if (inst == null || actualDamage <= 0f) return;
+            inst.DamageStats.Add(category, actualDamage);
+        }
 
         public ModularTankAssembler TankAssembler { get; private set; }
         public TankMovement3D TankMovement { get; private set; }
@@ -577,6 +634,10 @@ namespace Game.Core
             _pickedCards.Clear();
             _pickedCardStacks.Clear();
             _shownEndlessBossIdsThisRun.Clear();
+            DamageStats.Reset();
+            ActiveDamageSource = DamageSourceCategory.MainWeapon;
+            Synergies.Reset();
+            ActiveSynergyBonuses = default;
             RefreshRunLootPools();
             RunTime = 0f;
             RunLevel = 1;
@@ -629,9 +690,10 @@ namespace Game.Core
             Mythic.ResetCooldowns();
             HullAbility?.ResetForNewRun();
             RunMechanics?.ResetForNewRun();
+            SpawnEquippedDroneForRun();
+            RefreshSynergies(notifyChanges: false);
             RebuildStats();
             PlayerHealth.Init(TankAssembler, Stats.Get(StatType.MaxHp));
-            SpawnEquippedDroneForRun();
 
             if (biomeStreamer != null && lvl.biome != null)
             {
@@ -1133,6 +1195,21 @@ namespace Game.Core
             }
         }
 
+        public void RefreshSynergies(bool notifyChanges)
+        {
+            TankHullData h = TankAssembler != null ? TankAssembler.HullData : null;
+            TankTurretData t = TankAssembler != null ? TankAssembler.TurretData : null;
+            TankWeaponData w = TankAssembler != null ? TankAssembler.WeaponData : null;
+            DroneData d = RunActiveDroneData;
+            if (d == null && DroneController != null && DroneController.IsDroneActive)
+            {
+                d = DroneController.ActiveDroneData;
+            }
+            Synergies.Evaluate(h, t, w, d, notifyChanges);
+            ActiveSynergyBonuses = Synergies.Bonuses;
+            HullAbility?.SetCooldownMultiplier(1f - ActiveSynergyBonuses.HullAbilityCooldownReductionPct);
+        }
+
         public void RebuildStats()
         {
             ChallengePassiveBonuses passiveBonuses = SpecialChallenges != null
@@ -1162,7 +1239,8 @@ namespace Game.Core
                 Mythic != null && Mythic.IsSiegeAnchorActive,
                 Mythic != null ? Mythic.PulseDefuseFireRateBonus : 0f,
                 RunMechanics != null ? RunMechanics.KillAdrenalineFireRateBonus : 0f,
-                GetKillStreakFireRateBonus());
+                GetKillStreakFireRateBonus(),
+                Synergies.Bonuses);
 
             PlayerHealth?.SyncMaxHpAndArmor(Stats.Get(StatType.MaxHp), Stats.Get(StatType.Armor));
         }
@@ -1223,7 +1301,7 @@ namespace Game.Core
             dir.y = 0f;
             dir.Normalize();
 
-            HitTargetsAlongRay(grid, origin, dir, 30f, 1.4f, dmg, true, true);
+            HitTargetsAlongRay(grid, origin, dir, 30f, 1.4f, dmg, true, true, DamageSourceCategory.AbilitiesAndMythic);
             if (railBeamPrefab != null && pools != null)
             {
                 var beam = pools.Get<RailBeam3D>(railBeamPrefab, origin, Quaternion.identity);
@@ -1233,7 +1311,7 @@ namespace Game.Core
             GameBootstrapper.Instance?.Audio?.PlayExplosion();
         }
 
-        private void HitTargetsAlongRay(SpatialHashGridXZ grid, Vector3 start, Vector3 dir, float length, float halfWidth, float dmg, bool isCrit, bool isMythicBeam = false)
+        private void HitTargetsAlongRay(SpatialHashGridXZ grid, Vector3 start, Vector3 dir, float length, float halfWidth, float dmg, bool isCrit, bool isMythicBeam = false, DamageSourceCategory damageSource = DamageSourceCategory.MainWeapon)
         {
             if (grid == null) return;
             Color sparkPrimary = isMythicBeam ? new Color(1f, 0.35f, 0.42f, 1f) : new Color(0.45f, 0.98f, 1f, 1f);
@@ -1241,6 +1319,8 @@ namespace Game.Core
             int sparkCount = isMythicBeam ? 7 : 5;
             float sparkIntensity = isMythicBeam ? 1.35f : 1.15f;
 
+            DamageSourceCategory prevSrc = ActiveDamageSource;
+            ActiveDamageSource = damageSource;
             Vector3 mid = start + dir * (length * 0.5f);
             int count = grid.QueryRadiusNonAlloc(mid.x, mid.z, length * 0.55f, _abilityHitBuffer);
             for (int i = 0; i < count; i++)
@@ -1262,6 +1342,7 @@ namespace Game.Core
                     _hitSparkPool.SpawnColoredHit(hitPos, dir, sparkPrimary, sparkSecondary, sparkCount, sparkIntensity);
                 }
             }
+            ActiveDamageSource = prevSrc;
         }
 
         private void SpawnMine(Vector3 pos, float dmg)
@@ -1278,6 +1359,8 @@ namespace Game.Core
         {
             var grid = GameBootstrapper.Instance.EnemyGrid;
             if (grid == null) return;
+            DamageSourceCategory prevSrc = ActiveDamageSource;
+            ActiveDamageSource = DamageSourceCategory.AbilitiesAndMythic;
             int count = grid.QueryRadiusNonAlloc(center.x, center.z, radius, _abilityHitBuffer);
             for (int i = 0; i < count; i++)
             {
@@ -1288,6 +1371,7 @@ namespace Game.Core
                     PlayerDroneController3D.NotifyWeaponDamageDealt(t, dmg, false);
                 }
             }
+            ActiveDamageSource = prevSrc;
         }
 
         private void ExecuteKnockbackWavePulse(
@@ -1297,13 +1381,16 @@ namespace Game.Core
             float knockbackDist,
             Color ringColor,
             float ringDuration,
-            float cameraTrauma)
+            float cameraTrauma,
+            DamageSourceCategory damageSource = DamageSourceCategory.AbilitiesAndMythic)
         {
             var boot = GameBootstrapper.Instance;
             if (boot == null) return;
             var grid = boot.EnemyGrid;
             if (grid != null)
             {
+                DamageSourceCategory prevSrc = ActiveDamageSource;
+                ActiveDamageSource = damageSource;
                 int count = grid.QueryRadiusNonAlloc(center.x, center.z, radius, _abilityHitBuffer);
                 for (int i = 0; i < count; i++)
                 {
@@ -1321,6 +1408,7 @@ namespace Game.Core
                         enemy.ApplyKnockback(push, knockbackDist);
                     }
                 }
+                ActiveDamageSource = prevSrc;
             }
 
             if (shockwaveRingPrefab != null && boot.Pools != null)
@@ -1393,7 +1481,8 @@ namespace Game.Core
                 knockback,
                 new Color(0.20f, 0.92f, 1.0f, 1f),
                 0.34f,
-                0.24f);
+                0.24f,
+                DamageSourceCategory.TacticalTurret);
 
             TankAssembler?.TacticalTurretAnimator?.TriggerPulseDischargeFlash();
 
@@ -1442,6 +1531,8 @@ namespace Game.Core
                 SpatialHashGridXZ grid = curBoot.EnemyGrid;
                 if (grid != null)
                 {
+                    DamageSourceCategory prevSrc = ActiveDamageSource;
+                    ActiveDamageSource = DamageSourceCategory.TacticalTurret;
                     int count = grid.QueryRadiusNonAlloc(pos.x, pos.z, radius, _abilityHitBuffer);
                     for (int i = 0; i < count; i++)
                     {
@@ -1452,6 +1543,7 @@ namespace Game.Core
                             PlayerDroneController3D.NotifyWeaponDamageDealt(t, dmg, true);
                         }
                     }
+                    ActiveDamageSource = prevSrc;
                 }
 
                 // Вертикальный орбитальный луч с неба (пулированный RailBeam3D)
@@ -1500,7 +1592,8 @@ namespace Game.Core
                                 scorchDur,
                                 scorchDmg,
                                 scorchTick,
-                                new Color(1.0f, 0.50f, 0.12f, 1f));
+                                new Color(1.0f, 0.50f, 0.12f, 1f),
+                                DamageSourceCategory.TacticalTurret);
                         }
                     }
                 }
@@ -1519,6 +1612,8 @@ namespace Game.Core
             var tz = pools.Get<TelegraphZone3D>(telegraphPrefab, targetPos, Quaternion.identity);
             tz?.Show(pools, targetPos, 4.5f, 0.45f, new Color(1f, 0.35f, 0.15f), pos =>
             {
+                DamageSourceCategory prevSrc = ActiveDamageSource;
+                ActiveDamageSource = DamageSourceCategory.AbilitiesAndMythic;
                 int count = grid.QueryRadiusNonAlloc(pos.x, pos.z, 4.8f, _abilityHitBuffer);
                 for (int i = 0; i < count; i++)
                 {
@@ -1529,6 +1624,7 @@ namespace Game.Core
                         PlayerDroneController3D.NotifyWeaponDamageDealt(t, dmg, true);
                     }
                 }
+                ActiveDamageSource = prevSrc;
                 if (explosionPrefab != null)
                 {
                     var fx = pools.Get<Explosion3D>(explosionPrefab, pos + Vector3.up * 0.5f, Quaternion.identity);
@@ -2251,6 +2347,7 @@ namespace Game.Core
             Mythic.RefreshEquippedMythics();
             HullAbility?.SyncHullClass(resetCooldown: true);
             _newWeaponsRig.ResetWeaponState();
+            RefreshSynergies(notifyChanges: true);
             RebuildStats();
             PlayerHealth?.SetIncomingDamageMultiplier(Mythic.IsSiegeAnchorActive ? 0.75f : 1f);
             _pendingPartChoice = null;
@@ -3721,6 +3818,7 @@ namespace Game.Core
                 TankAssembler.Assemble(TankAssembler.HullData ?? catalog.defaultHull, TankAssembler.TurretData ?? catalog.defaultTurret, weapon, Skins.ActiveSkin, Skins.CustomColor);
                 Mythic?.RefreshEquippedMythics();
                 _newWeaponsRig.ResetWeaponState();
+                RefreshSynergies(notifyChanges: true);
                 RebuildStats();
                 EventBus.Publish(new PartsUpdatedEvent());
             }
@@ -3748,6 +3846,7 @@ namespace Game.Core
             {
                 TankAssembler.Assemble(TankAssembler.HullData ?? catalog.defaultHull, turret, TankAssembler.WeaponData ?? catalog.defaultWeapon, Skins.ActiveSkin, Skins.CustomColor);
                 Mythic?.RefreshEquippedMythics();
+                RefreshSynergies(notifyChanges: true);
                 RebuildStats();
                 EventBus.Publish(new PartsUpdatedEvent());
             }
@@ -3783,6 +3882,7 @@ namespace Game.Core
                 TankMovement?.SetLocomotionType(TankAssembler.CurrentLocomotionType);
                 Mythic?.RefreshEquippedMythics();
                 HullAbility?.SyncHullClass(resetCooldown: true);
+                RefreshSynergies(notifyChanges: true);
                 RebuildStats();
                 PlayerHealth?.SetIncomingDamageMultiplier(1f);
                 EventBus.Publish(new PartsUpdatedEvent());

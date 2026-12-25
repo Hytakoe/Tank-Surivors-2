@@ -1286,7 +1286,53 @@ namespace Game.Core
             ["event_alert_ov_reward_stock"] = new[] { "НАГРАДА: x2 XP, 100-155 Лома и бонус XP", "REWARD: x2 XP, 100-155 Scrap & bonus XP", "ÖDÜL: x2 XP, 100-155 Hurda ve bonus XP" },
             ["event_alert_ov_started_action"] = new[] { "ПЕРЕГРУЗКА 25с! Враги быстрее и плотнее!", "OVERLOAD 25s! Faster, denser enemy waves!", "AŞIRI YÜK 25sn! Daha hızlı ve yoğun dalgalar!" },
             ["event_alert_ov_started_reward"] = new[] { "АКТИВЕН x2 XP! Выживи ради Эпического+ лута", "x2 XP ACTIVE! Survive for an Epic+ crate", "x2 XP AKTİF! Epik+ sandık için hayatta kal" },
-            ["event_alert_ov_started_reward_stock"] = new[] { "АКТИВЕН x2 XP! Выживи ради бонус Лома и XP", "x2 XP ACTIVE! Survive for bonus Scrap & XP", "x2 XP AKTİF! Bonus Hurda ve XP için dayan" }
+            ["event_alert_ov_started_reward_stock"] = new[] { "АКТИВЕН x2 XP! Выживи ради бонус Лома и XP", "x2 XP ACTIVE! Survive for bonus Scrap & XP", "x2 XP AKTİF! Bonus Hurda ve XP için dayan" },
+
+            // Синергии сборки (Этап 7)
+            ["syn_energy_circuit_name"] = new[] { "Энергоконтур", "Energy Circuit", "Enerji Devresi" },
+            ["syn_siege_barrage_name"] = new[] { "Осадный шквал", "Siege Barrage", "Kuşatma Yaylımı" },
+            ["syn_storm_pulse_name"] = new[] { "Грозовой импульс", "Storm Pulse", "Fırtına Darbesi" },
+            ["syn_cryo_bastion_name"] = new[] { "Крио-бастион", "Cryo Bastion", "Kriyo Burç" },
+            ["syn_fireline_name"] = new[] { "Огневой рубеж", "Fireline", "Ateş Hattı" },
+
+            ["syn_energy_circuit_t1"] = new[] { "+15% урон, -15% КД корпуса", "+15% DMG, -15% hull CD", "+%15 hasar, -%15 gövde BS" },
+            ["syn_energy_circuit_t2"] = new[] { "+30% урон, -25% КД корпуса, +10% скор.", "+30% DMG, -25% hull CD, +10% speed", "+%30 hasar, -%25 gövde BS, +%10 hız" },
+            ["syn_siege_barrage_t1"] = new[] { "+15% радиус взр., +15% по боссам", "+15% blast, +15% vs bosses", "+%15 patlama, +%15 boss hasarı" },
+            ["syn_siege_barrage_t2"] = new[] { "+30% радиус взр., +30% по боссам, +12% ск-ть", "+30% blast, +30% vs bosses, +12% ROF", "+%30 patlama, +%30 boss, +%12 atış hızı" },
+            ["syn_storm_pulse_t1"] = new[] { "+10% крит. шанс, +20% крит. урон", "+10% crit chance, +20% crit DMG", "+%10 kritik şans, +%20 kritik hasar" },
+            ["syn_storm_pulse_t2"] = new[] { "+18% крит. шанс, +45% крит. урон, +10% ск-ть", "+18% crit, +45% crit DMG, +10% ROF", "+%18 kritik, +%45 kritik, +%10 atış hızı" },
+            ["syn_cryo_bastion_t1"] = new[] { "+8% броня, +15% по замедленным", "+8% armor, +15% vs slowed", "+%8 zırh, +%15 yavaşlayanlara" },
+            ["syn_cryo_bastion_t2"] = new[] { "+15% броня, +30% по замедл., +1.5 HP/с", "+15% armor, +30% vs slowed, +1.5 HP/s", "+%15 zırh, +%30 yavaş., +1.5 HP/sn" },
+            ["syn_fireline_t1"] = new[] { "+12% скор-ть, +1.2 HP/с реген", "+12% ROF, +1.2 HP/s regen", "+%12 atış hızı, +1.2 HP/sn yenil." },
+            ["syn_fireline_t2"] = new[] { "+22% скор-ть, +2.5 HP/с, +15% урон", "+22% ROF, +2.5 HP/s, +15% DMG", "+%22 atış hızı, +2.5 HP/sn, +%15 hasar" },
+
+            ["syn_comp_hover"] = new[] { "Ховер", "Hover", "Hover" },
+            ["syn_comp_walker"] = new[] { "Шагоход", "Walker", "Yürüyen" },
+            ["syn_comp_tracked"] = new[] { "Гусеницы", "Tracked", "Paletli" },
+            ["syn_comp_tactical_turret"] = new[] { "Такт. башня", "Tac. Turret", "Tak. Taret" },
+            ["syn_comp_kinetic"] = new[] { "Кинетика", "Kinetic", "Kinetik" },
+            ["syn_comp_plasma"] = new[] { "Плазма", "Plasma", "Plazma" },
+            ["syn_comp_rocket"] = new[] { "Ракеты", "Rockets", "Roket" },
+            ["syn_comp_laser"] = new[] { "Лазер", "Laser", "Lazer" },
+            ["syn_comp_drone_nova"] = new[] { "Нова", "Nova", "Nova" },
+            ["syn_comp_drone_kira"] = new[] { "Кира", "Kira", "Kira" },
+            ["syn_comp_drone_volta"] = new[] { "Вольта", "Volta", "Volta" },
+            ["syn_comp_drone_iris"] = new[] { "Айрис", "Iris", "Iris" },
+            ["syn_comp_drone_mira"] = new[] { "Мира", "Mira", "Mira" },
+
+            ["syn_toast_activated"] = new[] { "СИНЕРГИЯ: {0} ({1}/3)", "SYNERGY: {0} ({1}/3)", "SİNERJİ: {0} ({1}/3)" },
+            ["syn_toast_upgraded"] = new[] { "СИНЕРГИЯ УР. 2: {0} ({1}/3)", "SYNERGY LV. 2: {0} ({1}/3)", "SİNERJİ SV. 2: {0} ({1}/3)" },
+            ["pause_synergies_title"] = new[] { "Активные синергии", "Active Synergies", "Aktif Sinerjiler" },
+            ["pause_synergies_none"] = new[] { "Соберите 2 из 3 деталей (корпус/башня/оружие + дрон)", "Match 2 of 3 parts (hull/turret/weapon + drone)", "3 parçadan 2'sini eşleştirin (gövde/taret/silah + dron)" },
+            ["part_cmp_synergy_gain"] = new[] { "+ Синергия: {0} ({1})", "+ Synergy: {0} ({1})", "+ Sinerji: {0} ({1})" },
+
+            // Разбор урона (DPS Breakdown)
+            ["dps_breakdown_header"] = new[] { "Разбор урона: {0}  /  {1} DPS", "Damage Breakdown: {0}  /  {1} DPS", "Hasar Dağılımı: {0}  /  {1} DPS" },
+            ["dmg_src_main_weapon"] = new[] { "Основное орудие", "Main Weapon", "Ana Silah" },
+            ["dmg_src_tactical_turret"] = new[] { "Такт. башня", "Tactical Turret", "Tak. Taret" },
+            ["dmg_src_drone"] = new[] { "Боевой дрон", "Combat Drone", "Savaş Dronu" },
+            ["dmg_src_mech_cards"] = new[] { "Модификаторы", "Card Modifiers", "Kart Modülleri" },
+            ["dmg_src_abilities_mythic"] = new[] { "Способн. и Мифики", "Abilities & Mythic", "Yetenek ve Mitik" }
         };
     }
 }

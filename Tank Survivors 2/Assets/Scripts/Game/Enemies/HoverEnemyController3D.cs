@@ -325,7 +325,10 @@ namespace Game.Enemies
                     new Color(1f, 0.82f, 0.22f, 1f),
                     2,
                     0.72f);
+                DamageSourceCategory prevSrc = RunSessionController.ActiveDamageSource;
+                RunSessionController.ActiveDamageSource = DamageSourceCategory.Drone;
                 ApplyDamage(burnDmg, false);
+                RunSessionController.ActiveDamageSource = prevSrc;
                 if (!_isAlive || _isDead) return;
             }
 
@@ -566,7 +569,20 @@ namespace Game.Enemies
                 amount *= _status.VulnerabilityMultiplier;
             }
 
+            // Бонусы синергий сборки (нулевые аллокации, прямой доступ к struct)
+            BuildSynergyBonuses syn = RunSessionController.ActiveSynergyBonuses;
+            if (syn.BossDamagePct > 0f && _data != null && _data.isMiniBoss)
+            {
+                amount *= 1f + syn.BossDamagePct;
+            }
+            if (syn.SlowedEnemyDamagePct > 0f && (_status.IsSlowed || _status.IsFrozen))
+            {
+                amount *= 1f + syn.SlowedEnemyDamagePct;
+            }
+
+            float dealt = Mathf.Clamp(amount, 0f, Mathf.Max(0f, _hp));
             _hp -= amount;
+            RunSessionController.RecordDamageDealt(RunSessionController.ActiveDamageSource, dealt);
 
             _hitFlash?.TriggerFlash(isCrit);
             GameBootstrapper.Instance?.Audio?.PlayHitMarker();

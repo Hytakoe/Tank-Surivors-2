@@ -90,6 +90,7 @@ namespace Game.Tank
         private float _activeDuration;
         private float _cooldownRemaining;
         private float _cooldownTotal = TrackedCooldownSec;
+        private float _externalCooldownMult = 1f;
         private float _postShieldVisualTimer;
         private float _postShieldVisualTotal;
         private float _inputGraceTimer;
@@ -190,6 +191,16 @@ namespace Game.Tank
             _inputGraceTimer = 0f;
         }
 
+        public void SetCooldownMultiplier(float mult)
+        {
+            _externalCooldownMult = Mathf.Clamp(mult, 0.35f, 1.5f);
+            _cooldownTotal = GetCooldownForClass(_currentHullClass) * _externalCooldownMult;
+            if (_cooldownRemaining > _cooldownTotal)
+            {
+                _cooldownRemaining = _cooldownTotal;
+            }
+        }
+
         public void SyncHullClass(bool resetCooldown)
         {
             HullLocomotionType nextClass = _assembler != null ? _assembler.CurrentLocomotionType : HullLocomotionType.Tracked;
@@ -200,7 +211,7 @@ namespace Game.Tank
                 _currentHullClass = nextClass;
             }
 
-            _cooldownTotal = GetCooldownForClass(_currentHullClass);
+            _cooldownTotal = GetCooldownForClass(_currentHullClass) * _externalCooldownMult;
             if (resetCooldown || changed)
             {
                 _cooldownRemaining = 0f;
@@ -388,7 +399,7 @@ namespace Game.Tank
         {
             _isActive = false;
             _visualLiftY = 0f;
-            _cooldownTotal = GetCooldownForClass(_currentHullClass);
+            _cooldownTotal = GetCooldownForClass(_currentHullClass) * _externalCooldownMult;
             _cooldownRemaining = _cooldownTotal;
 
             Vector3 finalPos = ClampWorldBounds(transform.position);
@@ -552,7 +563,10 @@ namespace Game.Tank
         public void DealHullAbilityDamage(HullLocomotionType hullClass, ICombatTarget target, float damage, bool isCrit = false)
         {
             if (target == null || !target.IsTargetAlive || damage <= 0f) return;
+            DamageSourceCategory prevSrc = RunSessionController.ActiveDamageSource;
+            RunSessionController.ActiveDamageSource = DamageSourceCategory.AbilitiesAndMythic;
             target.ApplyDamage(damage, isCrit);
+            RunSessionController.ActiveDamageSource = prevSrc;
             TotalHullAbilityDamageDealt += damage;
             OnHullAbilityDamageDealt?.Invoke(hullClass, damage);
             PlayerDroneController3D.NotifyWeaponDamageDealt(target, damage, isCrit);

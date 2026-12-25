@@ -200,6 +200,26 @@ namespace Game.Data
         XpSurge = 10
     }
 
+    public enum DamageSourceCategory
+    {
+        MainWeapon = 0,
+        TacticalTurret = 1,
+        Drone = 2,
+        MechanicalCards = 3,
+        AbilitiesAndMythic = 4,
+        Count = 5
+    }
+
+    public enum BuildSynergyId
+    {
+        EnergyCircuit = 0,
+        SiegeBarrage = 1,
+        StormPulse = 2,
+        CryoBastion = 3,
+        Fireline = 4,
+        Count = 5
+    }
+
     public static class RarityStyles
     {
         // Цвета редкости для светлого дружелюбного интерфейса (высокий контраст на светлых карточках)

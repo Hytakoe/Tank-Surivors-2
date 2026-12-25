@@ -1,5 +1,6 @@
 using Game.Combat;
 using Game.Core;
+using Game.Data;
 using Game.Enemies;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -423,6 +424,8 @@ namespace Game.Tank
                     float freezeDur = s.FreezeDuration;
                     float splashRadius = s.SplashRadius;
 
+                    DamageSourceCategory prevSrc = RunSessionController.ActiveDamageSource;
+                    RunSessionController.ActiveDamageSource = DamageSourceCategory.Drone;
                     t.ApplyDamage(damage, false);
                     if (t.IsTargetAlive && t is IStatusEffectTarget statusTarget)
                     {
@@ -445,6 +448,7 @@ namespace Game.Tank
                             }
                         }
                     }
+                    RunSessionController.ActiveDamageSource = prevSrc;
 
                     sparks?.SpawnColoredHit(hitPos, s.Velocity, new Color(0.28f, 0.94f, 1.0f, 1.0f), Color.white, 6, 1.05f);
                     if (shockwaveRingPrefab != null && pools != null && splashRadius > 0.05f)

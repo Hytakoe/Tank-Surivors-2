@@ -285,7 +285,10 @@ namespace Game.Tank
 
             RecordExternalMechanicDamage(sourceMechanic, recordedDamage);
             float toApply = overrideAppliedDamage > 0f ? overrideAppliedDamage : recordedDamage;
+            DamageSourceCategory prevSrc = RunSessionController.ActiveDamageSource;
+            RunSessionController.ActiveDamageSource = DamageSourceCategory.MechanicalCards;
             target.ApplyDamage(toApply, isCrit);
+            RunSessionController.ActiveDamageSource = prevSrc;
         }
 
         public void TickMechanics(float dt, out bool requestStatRebuild)

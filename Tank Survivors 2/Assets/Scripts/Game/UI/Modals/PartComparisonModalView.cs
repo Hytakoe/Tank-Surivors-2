@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Game.Core;
 using Game.Data;
+using Game.Tank;
 using Game.UI.Common;
 using TMPro;
 using UnityEngine;
@@ -28,6 +29,8 @@ namespace Game.UI.Modals
         private BeveledBorder _curCardOutline;
         private GameObject _newMythicBadge;
         private TMP_Text _newMythicBadgeText;
+        private GameObject _newSynergyPill;
+        private TMP_Text _newSynergyPillText;
 
         private ScrollRect _statsScrollRect;
         private RectTransform _rowsRoot;
@@ -107,6 +110,19 @@ namespace Game.UI.Modals
 
             _newMythicBadgeText = UIThemeConfig.CreateText(mythPill.transform, "Label", "МИФ", UITypography.Caption, Color.white, TextAlignmentOptions.Center, true, FontStyles.Bold);
             UIThemeConfig.StretchFull(_newMythicBadgeText.rectTransform, 26f, 2f, 6f, 2f);
+
+            // Зелёная метка активации/усиления синергии
+            var synPill = UIThemeConfig.CreatePanel(newCard.transform, "SynergyPreviewBadge", new Color(0.05f, 0.28f, 0.18f, 0.96f), UIThemeConfig.HpGreen, false, true);
+            _newSynergyPill = synPill.gameObject;
+            synPill.rectTransform.anchorMin = new Vector2(0.38f, 0.04f);
+            synPill.rectTransform.anchorMax = new Vector2(0.97f, 0.24f);
+            synPill.rectTransform.offsetMin = Vector2.zero;
+            synPill.rectTransform.offsetMax = Vector2.zero;
+
+            _newSynergyPillText = UIThemeConfig.CreateText(synPill.transform, "Label", "", UITypography.Caption, UIThemeConfig.HpGreen, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            UITypography.ApplyAutoSize(_newSynergyPillText, UITypography.Caption, UITypography.Caption);
+            UIThemeConfig.StretchFull(_newSynergyPillText.rectTransform, 8f, 2f, 8f, 2f);
+            _newSynergyPill.SetActive(false);
 
             // Правая карточка (Текущая деталь)
             var curCard = UIThemeConfig.CreatePanel(frame.transform, "CurCard", UIThemeConfig.SurfaceCard, UIThemeConfig.BorderSubtle, false);
@@ -288,6 +304,21 @@ namespace Game.UI.Modals
             bool isMythic = newPart.rarity == Rarity.Mythic || newPart.mythicAbility != MythicAbilityId.None;
             _newMythicBadge.SetActive(isMythic);
             if (isMythic) UIThemeConfig.SetDualText(_newMythicBadgeText, LocalizationService.T("mythic_tag"));
+
+            if (_newSynergyPill != null)
+            {
+                TankHullData ch = run != null && run.TankAssembler != null ? run.TankAssembler.HullData : null;
+                TankTurretData ct = run != null && run.TankAssembler != null ? run.TankAssembler.TurretData : null;
+                TankWeaponData cw = run != null && run.TankAssembler != null ? run.TankAssembler.WeaponData : null;
+                DroneData dr = run != null ? run.RunActiveDroneData : null;
+                bool hasSynGain = BuildSynergyEvaluator.PreviewPartUpgrade(ch, ct, cw, dr, newPart, out BuildSynergyId synId, out int nextTier);
+                _newSynergyPill.SetActive(hasSynGain);
+                if (hasSynGain && _newSynergyPillText != null)
+                {
+                    string synName = LocalizationService.T(BuildSynergyEvaluator.GetNameLocKey(synId));
+                    UIThemeConfig.SetDualText(_newSynergyPillText, LocalizationService.Format("part_cmp_synergy_gain", synName, nextTier >= 2 ? "3/3" : "2/3"));
+                }
+            }
 
             if (curPart != null)
             {

@@ -90,6 +90,23 @@ namespace Game.UI.Hud
         private TMP_Text _challengeConditionText;
         private readonly char[] _challengeProgressChars = { '0', '/', '2' };
 
+        // Компактный ряд бейджей активных синергий сборки и ненавязчивый тост на 2.5с
+        private const int MaxSynergyPills = (int)BuildSynergyId.Count;
+        private RectTransform _synergyRowRt;
+        private readonly GameObject[] _synergyPillRoots = new GameObject[MaxSynergyPills];
+        private readonly RectTransform[] _synergyPillRts = new RectTransform[MaxSynergyPills];
+        private readonly BeveledBorder[] _synergyPillBorders = new BeveledBorder[MaxSynergyPills];
+        private readonly TMP_Text[] _synergyPillLabels = new TMP_Text[MaxSynergyPills];
+        private GameObject _synergyToastRoot;
+        private RectTransform _synergyToastRt;
+        private CanvasGroup _synergyToastCg;
+        private BeveledBorder _synergyToastBorder;
+        private TMP_Text _synergyToastTitle;
+        private TMP_Text _synergyToastBonus;
+        private float _synergyToastTimer;
+        private const float SynergyToastDuration = 2.5f;
+        private const float SynergyToastFade = 0.45f;
+
         // Неблокирующая подсказка управления для 1-го боя (0 аллокаций в Update)
         private GameObject _tutHintRoot;
         private RectTransform _tutHintRt;
@@ -324,6 +341,7 @@ namespace Game.UI.Hud
 
             BuildHullAbilityWidget();
             BuildKillStreakBadge();
+            BuildSynergyWidgets();
             _midRunEventHud.Build(transform);
 
             // 8. Неблокирующая подсказка управления для 1-го боя (внизу по центру, raycastTarget = false)
@@ -368,6 +386,8 @@ namespace Game.UI.Hud
             EventBus.Subscribe<BossStateEvent>(OnBossChanged);
             EventBus.Subscribe<PartsUpdatedEvent>(OnPartsChanged);
             EventBus.Subscribe<ChallengeProgressChangedEvent>(OnChallengeProgressChanged);
+            EventBus.Subscribe<SynergiesChangedEvent>(OnSynergiesChanged);
+            EventBus.Subscribe<SynergyTierUpEvent>(OnSynergyTierUp);
         }
 
         private void OnDestroy()
@@ -379,6 +399,8 @@ namespace Game.UI.Hud
             EventBus.Unsubscribe<BossStateEvent>(OnBossChanged);
             EventBus.Unsubscribe<PartsUpdatedEvent>(OnPartsChanged);
             EventBus.Unsubscribe<ChallengeProgressChangedEvent>(OnChallengeProgressChanged);
+            EventBus.Unsubscribe<SynergiesChangedEvent>(OnSynergiesChanged);
+            EventBus.Unsubscribe<SynergyTierUpEvent>(OnSynergyTierUp);
         }
 
         public void SetVisible(bool visible)
@@ -390,11 +412,13 @@ namespace Game.UI.Hud
                 if (_bossBarRoot != null) _bossBarRoot.SetActive(false);
                 HideTutorialHintImmediate();
                 ResetKillStreakVisualImmediate();
+                HideSynergyToastImmediate();
                 _midRunEventHud.HideImmediate();
                 return;
             }
             ApplyResponsiveLayout(Screen.width < Screen.height);
             RefreshParts();
+            RefreshSynergyPills();
             RefreshHullAbilityVisual(forceRefresh: true);
             RefreshChallengeBadge();
             RefreshTutorialHintVisibility();
@@ -464,6 +488,7 @@ namespace Game.UI.Hud
             }
 
             ApplyHullAbilityAndStreakLayout(isPortrait);
+            ApplySynergyLayout(isPortrait);
             _midRunEventHud.ApplyResponsiveLayout(isPortrait);
         }
 
@@ -472,6 +497,7 @@ namespace Game.UI.Hud
             UIThemeConfig.SetDualText(_pauseBtnText, LocalizationService.T("hud_pause"));
             if (_streakTitleText != null) UIThemeConfig.SetDualText(_streakTitleText, LocalizationService.T("kill_streak_label"));
             RefreshParts();
+            RefreshSynergyPills();
             RefreshHullAbilityVisual(forceRefresh: true);
             RefreshChallengeBadge();
             _midRunEventHud.RefreshLocalization();
@@ -536,6 +562,7 @@ namespace Game.UI.Hud
             TickTutorialHint(run, Time.deltaTime);
             TickHullAbilityHud(run);
             TickKillStreakHud(run, Time.unscaledDeltaTime);
+            TickSynergyToast(Time.unscaledDeltaTime);
             _midRunEventHud.Tick(run, Screen.width < Screen.height);
 
             if (_bossBarRoot != null && _bossBarRoot.activeSelf && run.HasActiveFinalBoss)
@@ -1235,6 +1262,204 @@ namespace Game.UI.Hud
             if (_streakCg != null) _streakCg.alpha = 0f;
             if (_streakRt != null) _streakRt.localScale = Vector3.one;
             if (_streakRoot != null) _streakRoot.SetActive(false);
+        }
+
+        private void BuildSynergyWidgets()
+        {
+            var rowGo = new GameObject("SynergyPillsRow", typeof(RectTransform));
+            rowGo.transform.SetParent(transform, false);
+            _synergyRowRt = rowGo.GetComponent<RectTransform>();
+            _synergyRowRt.anchorMin = new Vector2(0f, 1f);
+            _synergyRowRt.anchorMax = new Vector2(0f, 1f);
+            _synergyRowRt.pivot = new Vector2(0f, 1f);
+            _synergyRowRt.anchoredPosition = new Vector2(20f, -200f);
+            _synergyRowRt.sizeDelta = new Vector2(248f, 170f);
+
+            for (int i = 0; i < MaxSynergyPills; i++)
+            {
+                var pill = UIThemeConfig.CreatePanel(_synergyRowRt, "SynergyPill_" + i, UIThemeConfig.HudPillBg, UIThemeConfig.TacticalCyan, false, true);
+                pill.raycastTarget = false;
+                _synergyPillRoots[i] = pill.gameObject;
+                _synergyPillRts[i] = pill.rectTransform;
+                _synergyPillBorders[i] = pill.GetComponent<BeveledBorder>();
+
+                RectTransform pRt = pill.rectTransform;
+                pRt.anchorMin = new Vector2(0f, 1f);
+                pRt.anchorMax = new Vector2(0f, 1f);
+                pRt.pivot = new Vector2(0f, 1f);
+                pRt.anchoredPosition = new Vector2(0f, -i * 34f);
+                pRt.sizeDelta = new Vector2(248f, 30f);
+
+                TMP_Text lbl = UIThemeConfig.CreateText(pRt, "Label", "", UITypography.Caption, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+                lbl.raycastTarget = false;
+                lbl.textWrappingMode = TextWrappingModes.NoWrap;
+                lbl.overflowMode = TextOverflowModes.Ellipsis;
+                UITypography.ApplyAutoSize(lbl, UITypography.Caption, UITypography.Caption * 0.72f);
+                UIThemeConfig.StretchFull(lbl.rectTransform, 12f, 2f, 10f, 2f);
+                _synergyPillLabels[i] = lbl;
+
+                _synergyPillRoots[i].SetActive(false);
+            }
+
+            // Ненавязчивый тост активации / апгрейда синергии (2.5с, без паузы игры)
+            var toastPanel = UIThemeConfig.CreatePanel(transform, "SynergyToast", UIThemeConfig.HudPillBg, UIThemeConfig.TacticalCyan, false, true);
+            toastPanel.raycastTarget = false;
+            _synergyToastRoot = toastPanel.gameObject;
+            _synergyToastRt = toastPanel.rectTransform;
+            _synergyToastBorder = toastPanel.GetComponent<BeveledBorder>();
+            _synergyToastRt.anchorMin = new Vector2(0.5f, 1f);
+            _synergyToastRt.anchorMax = new Vector2(0.5f, 1f);
+            _synergyToastRt.pivot = new Vector2(0.5f, 1f);
+            _synergyToastRt.anchoredPosition = new Vector2(0f, -182f);
+            _synergyToastRt.sizeDelta = new Vector2(440f, 56f);
+
+            _synergyToastCg = _synergyToastRoot.AddComponent<CanvasGroup>();
+            _synergyToastCg.blocksRaycasts = false;
+            _synergyToastCg.interactable = false;
+            _synergyToastCg.alpha = 0f;
+
+            _synergyToastTitle = UIThemeConfig.CreateText(_synergyToastRt, "ToastTitle", "", UITypography.Body, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _synergyToastTitle.raycastTarget = false;
+            _synergyToastTitle.textWrappingMode = TextWrappingModes.NoWrap;
+            UITypography.ApplyAutoSize(_synergyToastTitle, UITypography.Body, UITypography.Caption);
+            _synergyToastTitle.rectTransform.anchorMin = new Vector2(0f, 0.48f);
+            _synergyToastTitle.rectTransform.anchorMax = new Vector2(1f, 1f);
+            _synergyToastTitle.rectTransform.offsetMin = new Vector2(14f, 0f);
+            _synergyToastTitle.rectTransform.offsetMax = new Vector2(-14f, -4f);
+
+            _synergyToastBonus = UIThemeConfig.CreateText(_synergyToastRt, "ToastBonus", "", UITypography.Caption, UIThemeConfig.TextPrimary, TextAlignmentOptions.Center, false);
+            _synergyToastBonus.raycastTarget = false;
+            _synergyToastBonus.textWrappingMode = TextWrappingModes.NoWrap;
+            UITypography.ApplyAutoSize(_synergyToastBonus, UITypography.Caption, UITypography.Caption);
+            _synergyToastBonus.rectTransform.anchorMin = new Vector2(0f, 0f);
+            _synergyToastBonus.rectTransform.anchorMax = new Vector2(1f, 0.50f);
+            _synergyToastBonus.rectTransform.offsetMin = new Vector2(14f, 4f);
+            _synergyToastBonus.rectTransform.offsetMax = new Vector2(-14f, 0f);
+
+            _synergyToastRoot.SetActive(false);
+        }
+
+        private void ApplySynergyLayout(bool isPortrait)
+        {
+            if (_synergyRowRt != null)
+            {
+                _synergyRowRt.anchoredPosition = new Vector2(isPortrait ? 16f : 20f, isPortrait ? -194f : -200f);
+                _synergyRowRt.sizeDelta = new Vector2(isPortrait ? 220f : 248f, isPortrait ? 160f : 170f);
+            }
+
+            if (_synergyToastRt != null)
+            {
+                _synergyToastRt.anchoredPosition = new Vector2(0f, isPortrait ? -172f : -180f);
+                _synergyToastRt.sizeDelta = new Vector2(isPortrait ? 380f : 460f, 56f);
+            }
+
+            RefreshSynergyPills();
+        }
+
+        private void OnSynergiesChanged(SynergiesChangedEvent e)
+        {
+            RefreshSynergyPills();
+        }
+
+        private void OnSynergyTierUp(SynergyTierUpEvent e)
+        {
+            if (_synergyToastRoot == null) return;
+            BuildSynergyId id = (BuildSynergyId)e.SynergyId;
+            Color accent = e.Tier >= 2 ? UIThemeConfig.ScrapGold : BuildSynergyEvaluator.GetAccentColor(id);
+            string synName = LocalizationService.T(BuildSynergyEvaluator.GetNameLocKey(id));
+            string bonus = LocalizationService.T(BuildSynergyEvaluator.GetBonusLocKey(id, e.Tier));
+            string titleKey = e.Tier >= 2 ? "syn_toast_upgraded" : "syn_toast_activated";
+
+            if (_synergyToastBorder != null) _synergyToastBorder.effectColor = accent;
+            if (_synergyToastTitle != null)
+            {
+                _synergyToastTitle.color = accent;
+                UIThemeConfig.SetDualText(_synergyToastTitle, LocalizationService.Format(titleKey, synName, e.MatchCount));
+            }
+            if (_synergyToastBonus != null)
+            {
+                UIThemeConfig.SetDualText(_synergyToastBonus, bonus);
+            }
+
+            _synergyToastTimer = SynergyToastDuration;
+            if (_synergyToastCg != null) _synergyToastCg.alpha = 1f;
+            _synergyToastRoot.SetActive(true);
+        }
+
+        private void RefreshSynergyPills()
+        {
+            if (_synergyRowRt == null) return;
+            var run = RunSessionController.Instance;
+            if (run == null || run.Synergies == null)
+            {
+                for (int i = 0; i < MaxSynergyPills; i++)
+                {
+                    if (_synergyPillRoots[i] != null) _synergyPillRoots[i].SetActive(false);
+                }
+                return;
+            }
+
+            bool isPortrait = Screen.width < Screen.height;
+            float pillW = isPortrait ? 220f : 248f;
+            float pillH = isPortrait ? 28f : 30f;
+            float gapY = 4f;
+
+            int visibleIdx = 0;
+            for (int i = 0; i < MaxSynergyPills; i++)
+            {
+                BuildSynergyState state = run.Synergies.GetStateByIndex(i);
+                if (state.Tier <= 0) continue;
+                if (visibleIdx >= MaxSynergyPills) break;
+
+                GameObject root = _synergyPillRoots[visibleIdx];
+                RectTransform rt = _synergyPillRts[visibleIdx];
+                BeveledBorder border = _synergyPillBorders[visibleIdx];
+                TMP_Text lbl = _synergyPillLabels[visibleIdx];
+
+                Color accent = state.Tier >= 2 ? UIThemeConfig.ScrapGold : BuildSynergyEvaluator.GetAccentColor(state.Id);
+                if (border != null) border.effectColor = accent;
+                if (lbl != null)
+                {
+                    lbl.color = state.Tier >= 2 ? UIThemeConfig.ScrapGold : UIThemeConfig.TextPrimary;
+                    string synName = LocalizationService.T(BuildSynergyEvaluator.GetNameLocKey(state.Id));
+                    UIThemeConfig.SetDualText(lbl, $"{synName}  {state.MatchCount}/3");
+                }
+
+                rt.anchoredPosition = new Vector2(0f, -visibleIdx * (pillH + gapY));
+                rt.sizeDelta = new Vector2(pillW, pillH);
+                root.SetActive(true);
+                visibleIdx++;
+            }
+
+            for (int i = visibleIdx; i < MaxSynergyPills; i++)
+            {
+                if (_synergyPillRoots[i] != null) _synergyPillRoots[i].SetActive(false);
+            }
+        }
+
+        private void TickSynergyToast(float dt)
+        {
+            if (_synergyToastTimer <= 0f || _synergyToastRoot == null) return;
+            _synergyToastTimer -= dt;
+            if (_synergyToastTimer <= 0f)
+            {
+                HideSynergyToastImmediate();
+                return;
+            }
+            if (_synergyToastCg != null)
+            {
+                float a = _synergyToastTimer < SynergyToastFade
+                    ? Mathf.Clamp01(_synergyToastTimer / SynergyToastFade)
+                    : 1f;
+                _synergyToastCg.alpha = a;
+            }
+        }
+
+        private void HideSynergyToastImmediate()
+        {
+            _synergyToastTimer = 0f;
+            if (_synergyToastCg != null) _synergyToastCg.alpha = 0f;
+            if (_synergyToastRoot != null) _synergyToastRoot.SetActive(false);
         }
     }
 }
