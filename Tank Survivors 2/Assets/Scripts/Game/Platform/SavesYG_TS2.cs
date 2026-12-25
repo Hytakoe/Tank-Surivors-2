@@ -40,6 +40,14 @@ namespace YG
         public string lastDailyRewardUtcDate = "";
         public bool hasDailyUniqueDroneReward = false;
 
+        // Синтезатор Осколков за Лом (дневной лимит по UTC)
+        public string lastShardSynthesisUtcDate = "";
+        public int shardSynthesisClaimsToday = 0;
+
+        // Бесплатный ящик снабжения за RV (дневной лимит по UTC)
+        public string lastFreeSupplyAdUtcDate = "";
+        public int freeSupplyAdClaimsToday = 0;
+
         // Скины и покупки за Ян
         public string equippedSkinId = "skin_default";
         public List<string> ownedSkinIds = new List<string> { "skin_default" };

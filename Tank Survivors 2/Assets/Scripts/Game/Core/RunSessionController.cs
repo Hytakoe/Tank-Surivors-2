@@ -97,6 +97,7 @@ namespace Game.Core
         public bool IsNewRecord { get; private set; }
         public bool ReviveUsedThisRun { get; private set; }
         public bool BossOvertimeUsedThisRun { get; private set; }
+        public bool RerollUsedForCurrentLevelUp { get; private set; }
         public bool IsTutorialHintActive { get; private set; }
         public bool DoubleScrapClaimedThisRun { get; private set; }
         public bool LastRunVictory { get; private set; }
@@ -167,6 +168,9 @@ namespace Game.Core
         private LevelConfigData _currentRunLevel;
         private string _lastRunChallengeId;
         private int _runGenerationId;
+        private int _endlessBossKillsThisRun;
+        private bool _reachedFinalBossPhaseThisRun;
+        private bool _defeatConsolationGrantedThisRun;
         private System.Action<int> _cachedOnDroneShardPickedUp;
 
         public event System.Action<IReadOnlyList<UpgradeCardData>> OnShowLevelUpCards;
@@ -515,6 +519,10 @@ namespace Game.Core
             IsNewRecord = false;
             ReviveUsedThisRun = false;
             BossOvertimeUsedThisRun = false;
+            RerollUsedForCurrentLevelUp = false;
+            _endlessBossKillsThisRun = 0;
+            _reachedFinalBossPhaseThisRun = false;
+            _defeatConsolationGrantedThisRun = false;
             IsTutorialHintActive = false;
             DoubleScrapClaimedThisRun = false;
             LastRunVictory = false;
@@ -1425,6 +1433,7 @@ namespace Game.Core
 
         private void HandleFinalBossTriggered(BossEncounterData bossData)
         {
+            _reachedFinalBossPhaseThisRun = true;
             ShowBossIntroDialogue(bossData, isEndlessCyclicBoss: false);
         }
 
@@ -1556,6 +1565,7 @@ namespace Game.Core
                     }
                 }
 
+                _endlessBossKillsThisRun++;
                 SpawnDroneShardsBurst(deathPos, RollFinalBossShardCount());
                 PublishKillsScore();
                 float bonusXp = Mathf.Max(35f, 25f + RunLevel * 8f);
@@ -1675,6 +1685,7 @@ namespace Game.Core
 
         private void FinalizeBossTimeoutDefeat()
         {
+            GrantDefeatConsolationIfEligible();
             Waves.ResetAllBossesAndTimers();
             Waves.ResetChallengeModifiers();
             PlayerHealth?.SetHealingDisabled(false);
@@ -1715,13 +1726,15 @@ namespace Game.Core
 
         private void HandlePlayerDestroyed()
         {
-            SaveRunRecords();
             if (!ReviveUsedThisRun)
             {
+                SaveRunRecords();
                 GameBootstrapper.Instance.SetAppState(AppState.ReviveOffer);
             }
             else
             {
+                GrantDefeatConsolationIfEligible();
+                SaveRunRecords();
                 Waves.ResetAllBossesAndTimers();
                 Waves.ResetChallengeModifiers();
                 PlayerHealth?.SetHealingDisabled(false);
@@ -1751,6 +1764,8 @@ namespace Game.Core
 
         public void DeclineReviveAndFinish()
         {
+            GrantDefeatConsolationIfEligible();
+            SaveRunRecords();
             Waves.ResetAllBossesAndTimers();
             Waves.ResetChallengeModifiers();
             PlayerHealth?.SetHealingDisabled(false);
@@ -1789,6 +1804,7 @@ namespace Game.Core
 
         public void OpenLevelUpCards()
         {
+            RerollUsedForCurrentLevelUp = false;
             GenerateCardChoices();
             GameBootstrapper.Instance.SetAppState(AppState.LevelUpChoice);
             OnShowLevelUpCards?.Invoke(_currentCardChoices);
@@ -1796,8 +1812,10 @@ namespace Game.Core
 
         public void TryRerollCardsViaRewardedAd()
         {
+            if (RerollUsedForCurrentLevelUp) return;
             GameBootstrapper.Instance.Platform.ShowRewarded("reroll_cards", () =>
             {
+                RerollUsedForCurrentLevelUp = true;
                 GenerateCardChoices();
                 OnShowLevelUpCards?.Invoke(_currentCardChoices);
             });
@@ -2325,14 +2343,63 @@ namespace Game.Core
             return comp != null ? comp : go.AddComponent<T>();
         }
 
-        private const float BossShardDropMultiplier = 1.5f;
+        private float GetCurrentShardDropMultiplier()
+        {
+            if (Waves != null && Waves.IsEndlessMode)
+            {
+                return Mathf.Min(2.5f, 1.0f + 0.15f * Mathf.Max(0, _endlessBossKillsThisRun - 1));
+            }
+
+            LevelConfigData lvl = _currentRunLevel != null ? _currentRunLevel : LevelProgression?.GetSelectedLevel();
+            int levelIndex = lvl != null ? Mathf.Clamp(lvl.levelIndex, 0, 4) : 0;
+            return 1.0f + 0.2f * levelIndex;
+        }
+
+        private void GrantDefeatConsolationIfEligible()
+        {
+            if (_defeatConsolationGrantedThisRun) return;
+            if ((Waves != null && Waves.IsEndlessMode) || _hasActiveChallenge) return;
+
+            LevelConfigData lvl = _currentRunLevel != null ? _currentRunLevel : LevelProgression?.GetSelectedLevel();
+            if (lvl == null || lvl.isEndlessMode) return;
+
+            _defeatConsolationGrantedThisRun = true;
+
+            float scrapPercent = 0f;
+            if (RunTime >= 360f) scrapPercent = 0.35f;
+            else if (RunTime >= 240f) scrapPercent = 0.20f;
+            else if (RunTime >= 120f) scrapPercent = 0.10f;
+
+            if (scrapPercent > 0f && lvl.completionScrapReward > 0)
+            {
+                int scrapBonus = Mathf.RoundToInt(lvl.completionScrapReward * scrapPercent * Stats.Get(StatType.ScrapGain));
+                if (scrapBonus > 0)
+                {
+                    RunScrapEarned += scrapBonus;
+                    HangarUpgrades?.AddScrap(scrapBonus, saveImmediately: false);
+                    Achievements?.NotifyScrapCollected(scrapBonus);
+                }
+            }
+
+            float bossTriggerSeconds = lvl.waveConfig != null
+                ? lvl.waveConfig.GetFinalBossTriggerSeconds()
+                : lvl.operationDurationSeconds;
+            if (bossTriggerSeconds <= 0f) bossTriggerSeconds = 450f;
+
+            if (_reachedFinalBossPhaseThisRun || RunTime >= bossTriggerSeconds)
+            {
+                int shardBonus = lvl.levelIndex <= 1 ? 2 : 3;
+                RunDroneShardsEarned += shardBonus;
+                HangarUpgrades?.AddDroneShards(shardBonus, saveImmediately: false);
+            }
+        }
 
         private int RollMiniBossShardCount()
         {
             int min = Mathf.Max(0, miniBossMinShards);
             int max = Mathf.Max(min, miniBossMaxShards);
             int baseRoll = Random.Range(min, max + 1);
-            return baseRoll > 0 ? Mathf.CeilToInt(baseRoll * BossShardDropMultiplier) : 0;
+            return baseRoll > 0 ? Mathf.CeilToInt(baseRoll * GetCurrentShardDropMultiplier()) : 0;
         }
 
         private int RollFinalBossShardCount()
@@ -2340,7 +2407,7 @@ namespace Game.Core
             int min = Mathf.Max(0, finalBossMinShards);
             int max = Mathf.Max(min, finalBossMaxShards);
             int baseRoll = Random.Range(min, max + 1);
-            return baseRoll > 0 ? Mathf.CeilToInt(baseRoll * BossShardDropMultiplier) : 0;
+            return baseRoll > 0 ? Mathf.CeilToInt(baseRoll * GetCurrentShardDropMultiplier()) : 0;
         }
 
         private void SpawnDroneShardsBurst(Vector3 centerPos, int count)

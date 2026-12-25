@@ -46,6 +46,7 @@ namespace Game.UI.Hangar
         private SkillTreeModalView _skillTreeModal;
         private FeatureUnlockBannerView _featureUnlockBanner;
         private LeaderboardPreviewPanelView _lbPreviewPanel;
+        private UnityEngine.UI.Button _freeSupplyBtn;
         private TMP_Text _freeSupplyBtnLabel;
         private UnityEngine.UI.Button _authTopBtn;
         private TMP_Text _authTopBtnLabel;
@@ -467,18 +468,25 @@ namespace Game.UI.Hangar
             _dailyRewardsBadgeDot.SetActive(false);
             _dailyRewardsBtn.onClick.AddListener(OpenDailyRewardsModal);
 
-            // Бесплатный ящик снабжения за видеорекламу (п. 4.5.1)
+            // Бесплатный ящик снабжения за видеорекламу (п. 4.5.1, скейлинг от уровня и лимит 5/UTC)
             var freeBtn = UIThemeConfig.CreateButton(rightRow, "FreeSupplyAdBtn", "", UIThemeConfig.HpGreen, Color.white, UITypography.Body);
             freeBtn.button.gameObject.AddComponent<LayoutElement>().preferredWidth = 216f;
+            _freeSupplyBtn = freeBtn.button;
             _freeSupplyBtnLabel = freeBtn.label;
             UITypography.ApplyAutoSize(_freeSupplyBtnLabel, UITypography.Body, UITypography.Caption);
             freeBtn.button.onClick.AddListener(() =>
             {
+                var upgrades = RunSessionController.Instance?.HangarUpgrades;
+                if (upgrades == null || !upgrades.CanClaimFreeSupplyAd()) return;
                 GameBootstrapper.Instance?.Audio?.PlayUiClick();
                 GameBootstrapper.Instance?.Platform?.ShowRewarded("hangar_free_supply", () =>
                 {
-                    RunSessionController.Instance?.HangarUpgrades?.AddScrap(120);
-                    EventBus.Publish(new ToastEvent { Message = "+120", AccentColor = UIThemeConfig.ActionAmber });
+                    int granted = upgrades.ClaimFreeSupplyAdReward();
+                    if (granted > 0)
+                    {
+                        EventBus.Publish(new ToastEvent { Message = $"+{granted}", AccentColor = UIThemeConfig.ActionAmber });
+                    }
+                    RefreshHeaderAndTabs();
                 });
             });
 
@@ -1699,7 +1707,30 @@ namespace Game.UI.Hangar
 
             bool canClaimDaily = dailyUnlocked && (RunSessionController.Instance?.DailyRewards?.CanClaimToday ?? false);
             if (_dailyRewardsBadgeDot != null) _dailyRewardsBadgeDot.SetActive(canClaimDaily);
-            UIThemeConfig.SetDualText(_freeSupplyBtnLabel, LocalizationService.T("daily_supply_ad"));
+            var hangarUpgrades = RunSessionController.Instance?.HangarUpgrades;
+            if (hangarUpgrades != null)
+            {
+                int remainingSupply = hangarUpgrades.GetFreeSupplyAdRemainingToday();
+                int supplyReward = hangarUpgrades.GetCurrentFreeSupplyScrapReward();
+                if (_freeSupplyBtn != null) _freeSupplyBtn.interactable = remainingSupply > 0;
+                if (remainingSupply > 0)
+                {
+                    UIThemeConfig.SetDualText(
+                        _freeSupplyBtnLabel,
+                        LocalizationService.Format("daily_supply_ad_scaled", supplyReward, remainingSupply, HangarUpgradeService.MaxFreeSupplyAdsPerDay));
+                }
+                else
+                {
+                    UIThemeConfig.SetDualText(
+                        _freeSupplyBtnLabel,
+                        LocalizationService.Format("daily_supply_ad_limit", 0, HangarUpgradeService.MaxFreeSupplyAdsPerDay));
+                }
+            }
+            else
+            {
+                if (_freeSupplyBtn != null) _freeSupplyBtn.interactable = false;
+                UIThemeConfig.SetDualText(_freeSupplyBtnLabel, LocalizationService.T("daily_supply_ad"));
+            }
             UIThemeConfig.SetDualText(_langTopLabel, LocalizationService.GetNativeName());
             UIThemeConfig.SetDualText(_deployBtnLabel, LocalizationService.T("deploy_btn"));
             RefreshDronesButtonState();
@@ -1989,6 +2020,81 @@ namespace Game.UI.Hangar
                     }
                 });
             }
+
+            // Карточка «Синтез Осколков» (показывается только после открытия Дронов)
+            bool dronesUnlocked = run.FeatureUnlocks != null && run.FeatureUnlocks.IsUnlocked(GameFeatureId.Drones);
+            if (dronesUnlocked && run.HangarUpgrades != null)
+            {
+                BuildShardSynthesisCard(run);
+            }
+        }
+
+        private void BuildShardSynthesisCard(RunSessionController run)
+        {
+            var upgrades = run.HangarUpgrades;
+            int remaining = upgrades.GetShardSynthesisRemainingToday();
+            int maxPerDay = HangarUpgradeService.MaxShardSynthesisPerDay;
+            int cost = upgrades.GetCurrentShardSynthesisCost();
+            int rewardShards = HangarUpgradeService.ShardSynthesisRewardAmount;
+            bool hasLimit = remaining > 0;
+            bool canSynthesize = hasLimit && upgrades.ScrapBalance >= cost;
+
+            Color accentPurple = new Color(0.56f, 0.42f, 1f, 1f);
+            var card = CreateRowCard(108f, canSynthesize ? accentPurple : UIThemeConfig.BorderSubtle);
+
+            string rewardTag = LocalizationService.Format("shard_synth_reward_tag", rewardShards);
+            var t = UIThemeConfig.CreateText(
+                card.transform,
+                "SynthTitle",
+                $"{LocalizationService.T("shard_synth_title")}  <color=#B89CFF>[{rewardTag}]</color>",
+                UITypography.Subtitle,
+                UIThemeConfig.TextPrimary,
+                TextAlignmentOptions.Left,
+                true,
+                FontStyles.Bold);
+            UITypography.ApplyAutoSize(t, UITypography.Subtitle, UITypography.Body);
+            t.rectTransform.anchorMin = new Vector2(0f, 0.52f);
+            t.rectTransform.anchorMax = new Vector2(0.71f, 0.94f);
+            t.rectTransform.offsetMin = new Vector2(16f, 0f);
+            t.rectTransform.offsetMax = Vector2.zero;
+
+            string descText = hasLimit
+                ? LocalizationService.Format("shard_synth_desc", remaining, maxPerDay, cost)
+                : LocalizationService.Format("shard_synth_limit_desc", 0, maxPerDay);
+            var d = UIThemeConfig.CreateText(card.transform, "SynthDesc", descText, UITypography.Body, UIThemeConfig.TextSecondary);
+            UITypography.ApplyAutoSize(d, UITypography.Body, UITypography.Caption);
+            d.rectTransform.anchorMin = new Vector2(0f, 0.08f);
+            d.rectTransform.anchorMax = new Vector2(0.71f, 0.52f);
+            d.rectTransform.offsetMin = new Vector2(16f, 0f);
+            d.rectTransform.offsetMax = Vector2.zero;
+
+            string btnText = hasLimit
+                ? $"{LocalizationService.T("shard_synth_btn")}\n{cost}"
+                : LocalizationService.T("shard_synth_limit_btn");
+            var btn = UIThemeConfig.CreateButton(
+                card.transform,
+                "SynthBtn",
+                btnText,
+                canSynthesize ? accentPurple : UIThemeConfig.SurfaceElevated,
+                canSynthesize ? Color.white : UIThemeConfig.TextDisabled,
+                UITypography.Body);
+            UITypography.ApplyAutoSize(btn.label, UITypography.Body, UITypography.Caption);
+            PlaceRowActionButton(btn.button.GetComponent<RectTransform>());
+            btn.button.interactable = canSynthesize;
+            btn.button.onClick.AddListener(() =>
+            {
+                GameBootstrapper.Instance?.Audio?.PlayUiClick();
+                if (run.HangarUpgrades.TrySynthesizeShards())
+                {
+                    EventBus.Publish(new ToastEvent
+                    {
+                        Message = LocalizationService.Format("toast_shard_synthesized", rewardShards),
+                        AccentColor = accentPurple
+                    });
+                    RefreshHeaderAndTabs();
+                    RebuildActiveTabContent();
+                }
+            });
         }
 
         private void BuildSkinsTab(RunSessionController run)

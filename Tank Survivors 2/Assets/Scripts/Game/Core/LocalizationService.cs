@@ -179,7 +179,9 @@ namespace Game.Core
             ["shop_shards_locked_hint"] = new[] { "Осколки сохранятся на балансе и пригодятся после открытия Дронов и Дерева технологий.", "Shards are saved to your balance for Drones and the Tech Tree.", "Parçalar bakiyene kaydedilir ve Dronlar ile Teknoloji Ağacı için kullanılır." },
             ["shop_bonus_badge"] = new[] { "+{0}%", "+{0}%", "+%{0}" },
             ["toast_shards_purchased"] = new[] { "Получено +{0} Осколков!", "Received +{0} Shards!", "+{0} Parça alındı!" },
-            ["daily_supply_ad"] = new[] { "ЯЩИК +120 ЛОМА (ВИДЕО)", "SUPPLY +120 SCRAP (VIDEO)", "SANDIK +120 HURDA (REKLAM)" },
+            ["daily_supply_ad"] = new[] { "ЯЩИК +150 ЛОМА (ВИДЕО)", "SUPPLY +150 SCRAP (VIDEO)", "SANDIK +150 HURDA (REKLAM)" },
+            ["daily_supply_ad_scaled"] = new[] { "+{0} ЛОМА ({1}/{2})", "+{0} SCRAP ({1}/{2})", "+{0} HURDA ({1}/{2})" },
+            ["daily_supply_ad_limit"] = new[] { "ЛИМИТ ({0}/{1})", "LIMIT ({0}/{1})", "LİMİT ({0}/{1})" },
 
             // Настройки, авторизация, поддержка (пп. 1.2.1, 6.1, 6.9)
             ["settings_title"] = new[] { "НАСТРОЙКИ", "SETTINGS", "AYARLAR" },
@@ -224,6 +226,7 @@ namespace Game.Core
             // Карточки и Сравнение деталей
             ["level_up_title"] = new[] { "ПОВЫШЕНИЕ УРОВНЯ", "LEVEL UP", "SEVİYE ATLADIN" },
             ["reroll_ad_btn"] = new[] { "ПЕРЕБРОСИТЬ КАРТЫ (ВИДЕО)", "REROLL CARDS (VIDEO)", "KARTLARI YENİLE (REKLAM)" },
+            ["reroll_ad_used"] = new[] { "ИСПОЛЬЗОВАНО", "USED", "KULLANILDI" },
             ["part_found_title"] = new[] { "НАЙДЕН МОДУЛЬ ТАНКА", "TANK MODULE FOUND", "TANK PARÇASI BULUNDU" },
             ["cmp_new"] = new[] { "НАЙДЕНО", "FOUND", "YENİ" },
             ["cmp_stat"] = new[] { "ПАРАМЕТР", "STAT", "ÖZELLİK" },
@@ -1153,7 +1156,16 @@ namespace Game.Core
             ["wtrait_rotary"] = new[] { "Высокая скорострельность", "Rotary rapid fire", "Döner seri ateş" },
             ["wtrait_pulse_bolt"] = new[] { "Быстрые энергосгустки", "Fast plasma bolts", "Hızlı plazma atışı" },
             ["wtrait_heavy_mortar"] = new[] { "Тяжёлый плазменный шар", "Heavy plasma orb", "Ağır plazma küresi" },
-            ["wtrait_wide_arc"] = new[] { "Широкая дуга", "Wide plasma arc", "Geniş plazma yayı" }
+            ["wtrait_wide_arc"] = new[] { "Широкая дуга", "Wide plasma arc", "Geniş plazma yayı" },
+
+            // Синтезатор Осколков за Лом (Мастерская, UTC лимит 5/сутки)
+            ["shard_synth_title"] = new[] { "Синтез Осколков", "Shard Synthesis", "Parça Sentezi" },
+            ["shard_synth_reward_tag"] = new[] { "+{0} Осколков", "+{0} Shards", "+{0} Parça" },
+            ["shard_synth_desc"] = new[] { "Осталось сегодня: {0}/{1}  |  Цена: {2} лома", "Remaining today: {0}/{1}  |  Cost: {2} scrap", "Bugün kalan: {0}/{1}  |  Fiyat: {2} hurda" },
+            ["shard_synth_limit_desc"] = new[] { "Лимит на сегодня исчерпан ({0}/{1})", "Daily limit reached ({0}/{1})", "Günlük limit doldu ({0}/{1})" },
+            ["shard_synth_btn"] = new[] { "СИНТЕЗИРОВАТЬ", "SYNTHESIZE", "SENTEZLE" },
+            ["shard_synth_limit_btn"] = new[] { "ЛИМИТ", "LIMIT", "LİMİT" },
+            ["toast_shard_synthesized"] = new[] { "Синтезировано +{0} Осколков!", "Synthesized +{0} Shards!", "+{0} Parça sentezlendi!" }
         };
     }
 }

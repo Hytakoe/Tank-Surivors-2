@@ -218,7 +218,9 @@ namespace Game.UI.Modals
         public void Show(IReadOnlyList<UpgradeCardData> cards)
         {
             UIThemeConfig.SetDualText(_titleText, LocalizationService.T("level_up_title"));
-            UIThemeConfig.SetDualText(_rerollAdText, LocalizationService.T("reroll_ad_btn"));
+            bool rerollUsed = RunSessionController.Instance != null && RunSessionController.Instance.RerollUsedForCurrentLevelUp;
+            if (_rerollAdBtn != null) _rerollAdBtn.interactable = !rerollUsed;
+            UIThemeConfig.SetDualText(_rerollAdText, LocalizationService.T(rerollUsed ? "reroll_ad_used" : "reroll_ad_btn"));
             ApplyResponsiveLayout(Screen.width < Screen.height);
 
             for (int i = 0; i < 3; i++)
