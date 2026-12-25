@@ -1095,7 +1095,32 @@ namespace Game.Core
             ["mythic_title_WeaponLaserBurstMirrorRicochet"] = new[] { "Зеркальный рикошет", "Mirror Ricochet", "Ayna Sekmesi" },
             ["mythic_desc_WeaponLaserBurstMirrorRicochet"] = new[] { "Каждый крит-импульс рикошетит в 1-2 ближайших врагов.", "Every crit pulse reflects onto 1-2 nearby enemies.", "Her kritik darbe yakındaki 1-2 düşmana seker." },
             ["mythic_title_WeaponLaserPrismPhotonFlash"] = new[] { "Фотонная вспышка", "Photon Flash", "Foton Parlaması" },
-            ["mythic_desc_WeaponLaserPrismPhotonFlash"] = new[] { "Гибель врага от луча вызывает световую вспышку с AoE-уроном.", "Killing an enemy with the beam triggers an AoE light flash.", "Işınla ölen düşman alan hasarı veren ışık patlaması yaratır." }
+            ["mythic_desc_WeaponLaserPrismPhotonFlash"] = new[] { "Гибель врага от луча вызывает световую вспышку с AoE-уроном.", "Killing an enemy with the beam triggers an AoE light flash.", "Işınla ölen düşman alan hasarı veren ışık patlaması yaratır." },
+
+            // Особенности оружия в инспекторе SkillTree (Ru / En / Tr)
+            ["skill_tree_weapon_traits_header"] = new[] { "ОСОБЕННОСТИ ОРУЖИЯ", "WEAPON TRAITS", "SİLAH ÖZELLİKLERİ" },
+            ["wtrait_fixed_1_beam"] = new[] { "Всегда 1 луч", "Always 1 beam", "Her zaman 1 ışın" },
+            ["wtrait_fixed_burst_3"] = new[] { "Очередь: 3 импульса", "3-pulse burst", "3 darbeli seri atış" },
+            ["wtrait_prism_split"] = new[] { "1 основной + 2 боковых луча", "1 main + 2 split beams", "1 ana + 2 yan ışın" },
+            ["wtrait_scales_proj"] = new[] { "Масштабируется от +снарядов", "Scales with +Projectiles", "+Mermi bonusu ile artar" },
+            ["wtrait_no_proj_scale"] = new[] { "Не зависит от +снарядов", "Ignores +Projectiles", "+Mermi bonusundan etkilenmez" },
+            ["wtrait_instant_beam"] = new[] { "Мгновенный луч", "Instant beam", "Anlık ışın" },
+            ["wtrait_pierce_inf"] = new[] { "Бесконечное пробитие", "Infinite pierce", "Sınırsız delme" },
+            ["wtrait_pierce_arc"] = new[] { "Пробивает насквозь", "Pierces through foes", "Düşmanları delip geçer" },
+            ["wtrait_no_pierce"] = new[] { "Без пробития", "No pierce", "Delme yok" },
+            ["wtrait_splash_blast"] = new[] { "Взрывной сплеш", "Explosive splash", "Patlayıcı alan hasarı" },
+            ["wtrait_no_splash"] = new[] { "Без сплеша", "No splash", "Alan hasarı yok" },
+            ["wtrait_heat_ramp"] = new[] { "Разогрев 1x -> 2.2x", "Heat ramp 1x -> 2.2x", "Isınma 1x -> 2.2x" },
+            ["wtrait_homing"] = new[] { "Самонаведение", "Homing", "Güdümlü" },
+            ["wtrait_priority_boss"] = new[] { "Приоритет: босс / макс. HP", "Targets boss / max HP", "Hedef: boss / maks. HP" },
+            ["wtrait_fan_salvo"] = new[] { "Веерный залп (неупр.)", "Unguided fan salvo", "Güdümsüz yelpaze yaylım" },
+            ["wtrait_knockback"] = new[] { "Отталкивание", "Heavy knockback", "Güçlü geri itme" },
+            ["wtrait_buckshot"] = new[] { "Картечь (мин. 3 дробины)", "Buckshot (min. 3)", "Saçma (min. 3)" },
+            ["wtrait_dual_alt"] = new[] { "Два ствола (поочерёдно)", "Dual alternating", "Çift namlu (sıralı)" },
+            ["wtrait_rotary"] = new[] { "Высокая скорострельность", "Rotary rapid fire", "Döner seri ateş" },
+            ["wtrait_pulse_bolt"] = new[] { "Быстрые энергосгустки", "Fast plasma bolts", "Hızlı plazma atışı" },
+            ["wtrait_heavy_mortar"] = new[] { "Тяжёлый плазменный шар", "Heavy plasma orb", "Ağır plazma küresi" },
+            ["wtrait_wide_arc"] = new[] { "Широкая дуга", "Wide plasma arc", "Geniş plazma yayı" }
         };
     }
 }

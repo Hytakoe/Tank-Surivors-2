@@ -41,7 +41,7 @@ MonoBehaviour:
     serializedVersion: 2
     x: 2010
     y: 0
-    width: 450
+    width: 199
     height: 1293
   m_MinSize: {x: 232, y: 276}
   m_MaxSize: {x: 10002, y: 10026}
@@ -92,9 +92,9 @@ MonoBehaviour:
   m_Children: []
   m_Position:
     serializedVersion: 2
-    x: 2460
+    x: 2209
     y: 0
-    width: 100
+    width: 351
     height: 1293
   m_MinSize: {x: 276, y: 76}
   m_MaxSize: {x: 4001, y: 4026}
@@ -609,7 +609,7 @@ MonoBehaviour:
     serializedVersion: 2
     x: 2011
     y: 24
-    width: 448
+    width: 197
     height: 1267
   m_SerializedDataModeController:
     m_DataMode: 0
@@ -637,7 +637,7 @@ MonoBehaviour:
     m_SkipHidden: 0
     m_SearchArea: 1
     m_Folders:
-    - Assets
+    - Assets/Scripts/Game/Shop
     m_Globs: []
     m_ProductIds: 
     m_AnyWithAssetOrigin: 0
@@ -647,7 +647,7 @@ MonoBehaviour:
   m_ViewMode: 1
   m_StartGridSize: 64
   m_LastFolders:
-  - Assets
+  - Assets/Scripts/Game/Shop
   m_LastFoldersGridSize: -1
   m_LastProjectPath: H:\UnityProjects\Tank Survivors 2\Tank Survivors 2
   m_LockTracker:
@@ -656,9 +656,9 @@ MonoBehaviour:
   m_FolderTreeState:
     scrollPos: {x: 0, y: 0}
     m_SelectedIDs:
-    - m_rawData: 568105584918850526
+    - m_rawData: 568105584918849970
     m_LastClickedID:
-      m_rawData: 568105584918850526
+      m_rawData: 568105584918849970
     m_ExpandedIDs:
     - m_rawData: 0
     - m_rawData: 568105584918849784
@@ -740,10 +740,10 @@ MonoBehaviour:
       m_ResourceFile: 
   m_ListAreaState:
     m_SelectedInstanceIDs:
-    - m_rawData: 568105584918849706
+    - m_rawData: 568105584918844952
     m_LastClickedEntityId:
-      m_rawData: 568105584918849706
-    m_HadKeyboardFocusLastEvent: 0
+      m_rawData: 568105584918844952
+    m_HadKeyboardFocusLastEvent: 1
     m_ExpandedInstanceIDs: []
     m_RenameOverlay:
       m_UserAcceptedRename: 0
@@ -796,9 +796,9 @@ MonoBehaviour:
     m_TextWithWhitespace: "Inspector\u200B"
   m_Pos:
     serializedVersion: 2
-    x: 2461
+    x: 2210
     y: 24
-    width: 99
+    width: 350
     height: 1267
   m_SerializedDataModeController:
     m_DataMode: 0
@@ -876,7 +876,7 @@ MonoBehaviour:
       m_LastClickedID:
         m_rawData: 0
       m_ExpandedIDs:
-      - m_rawData: 568105589213752306
+      - m_rawData: 568105589213755968
       m_RenameOverlay:
         m_UserAcceptedRename: 0
         m_Name: 
@@ -894,7 +894,7 @@ MonoBehaviour:
         m_OriginalEventType: 11
         m_IsRenamingFilename: 0
         m_TrimLeadingAndTrailingWhitespace: 0
-        m_ClientGUIView: {fileID: 0}
+        m_ClientGUIView: {fileID: 5}
       m_SearchString: 
     m_ExpandedScenes: []
     m_CurrenRootEntityId:

@@ -20,6 +20,10 @@ namespace Game.UI.Modals
         private TMP_Text _titleText;
         private TMP_Text _newHeaderText;
         private TMP_Text _curHeaderText;
+        private Image _newIconFrame;
+        private Image _newIconImg;
+        private Image _curIconFrame;
+        private Image _curIconImg;
         private BeveledBorder _newCardOutline;
         private BeveledBorder _curCardOutline;
         private GameObject _newMythicBadge;
@@ -66,8 +70,25 @@ namespace Game.UI.Modals
             newCard.rectTransform.offsetMin = Vector2.zero;
             newCard.rectTransform.offsetMax = Vector2.zero;
 
-            _newHeaderText = UIThemeConfig.CreateText(newCard.transform, "NewTitle", "", 21f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
-            UIThemeConfig.StretchFull(_newHeaderText.rectTransform, 16f, 12f, 16f, 12f);
+            // Иконка новой детали поверх цветной плашки редкости (масштабируется по высоте карточки)
+            _newIconFrame = UIThemeConfig.CreatePanel(newCard.transform, "NewIconFrame", UIThemeConfig.SurfaceElevated, UIThemeConfig.TacticalCyan, false, true);
+            var nIfRt = _newIconFrame.rectTransform;
+            nIfRt.anchorMin = new Vector2(0.03f, 0.08f);
+            nIfRt.anchorMax = new Vector2(0.35f, 0.92f);
+            nIfRt.offsetMin = Vector2.zero;
+            nIfRt.offsetMax = Vector2.zero;
+            _newIconImg = UIThemeConfig.CreateIconImage(nIfRt, "NewPartIcon", null, Color.white, new Vector2(128f, 128f));
+            _newIconImg.preserveAspect = true;
+            UIThemeConfig.StretchFull(_newIconImg.rectTransform, 6f, 6f, 6f, 6f);
+
+            _newHeaderText = UIThemeConfig.CreateText(newCard.transform, "NewTitle", "", 22f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _newHeaderText.enableAutoSizing = true;
+            _newHeaderText.fontSizeMin = 14f;
+            _newHeaderText.fontSizeMax = 24f;
+            _newHeaderText.rectTransform.anchorMin = new Vector2(0.38f, 0.08f);
+            _newHeaderText.rectTransform.anchorMax = new Vector2(0.97f, 0.92f);
+            _newHeaderText.rectTransform.offsetMin = Vector2.zero;
+            _newHeaderText.rectTransform.offsetMax = Vector2.zero;
 
             // Графическая плашка МИФ со звездой-спрайтом
             var mythPill = UIThemeConfig.CreatePanel(newCard.transform, "MythicBadge", UIThemeConfig.DangerRed, null, false, true);
@@ -95,8 +116,25 @@ namespace Game.UI.Modals
             curCard.rectTransform.offsetMin = Vector2.zero;
             curCard.rectTransform.offsetMax = Vector2.zero;
 
-            _curHeaderText = UIThemeConfig.CreateText(curCard.transform, "CurTitle", "", 21f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, true, FontStyles.Bold);
-            UIThemeConfig.StretchFull(_curHeaderText.rectTransform, 16f, 12f, 16f, 12f);
+            // Иконка текущей детали поверх цветной плашки редкости (масштабируется по высоте карточки)
+            _curIconFrame = UIThemeConfig.CreatePanel(curCard.transform, "CurIconFrame", UIThemeConfig.SurfaceElevated, UIThemeConfig.BorderSubtle, false, true);
+            var cIfRt = _curIconFrame.rectTransform;
+            cIfRt.anchorMin = new Vector2(0.03f, 0.08f);
+            cIfRt.anchorMax = new Vector2(0.35f, 0.92f);
+            cIfRt.offsetMin = Vector2.zero;
+            cIfRt.offsetMax = Vector2.zero;
+            _curIconImg = UIThemeConfig.CreateIconImage(cIfRt, "CurPartIcon", null, Color.white, new Vector2(128f, 128f));
+            _curIconImg.preserveAspect = true;
+            UIThemeConfig.StretchFull(_curIconImg.rectTransform, 6f, 6f, 6f, 6f);
+
+            _curHeaderText = UIThemeConfig.CreateText(curCard.transform, "CurTitle", "", 22f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _curHeaderText.enableAutoSizing = true;
+            _curHeaderText.fontSizeMin = 14f;
+            _curHeaderText.fontSizeMax = 24f;
+            _curHeaderText.rectTransform.anchorMin = new Vector2(0.38f, 0.08f);
+            _curHeaderText.rectTransform.anchorMax = new Vector2(0.97f, 0.92f);
+            _curHeaderText.rectTransform.offsetMin = Vector2.zero;
+            _curHeaderText.rectTransform.offsetMax = Vector2.zero;
 
             // Таблица сравнения посередине со скроллом (raycastTarget = true для колеса мыши/тачпада/тача)
             var statsBox = UIThemeConfig.CreatePanel(frame.transform, "StatsComparison", UIThemeConfig.SurfaceCard, UIThemeConfig.BorderSubtle, true);
@@ -214,6 +252,7 @@ namespace Game.UI.Modals
             Color newCol = RarityStyles.GetUiColor(newPart.rarity);
             string newHex = ColorUtility.ToHtmlStringRGB(newCol);
             _newCardOutline.effectColor = newCol;
+            ApplyPartIcon(_newIconFrame, _newIconImg, newPart, newCol);
             UIThemeConfig.SetDualText(_newHeaderText, $"{LocalizationService.T("cmp_new")}:\n<color=#{newHex}>{newPart.title.Get()} ({LocalizationService.T("rarity_" + newPart.rarity)})</color>");
 
             bool isMythic = newPart.rarity == Rarity.Mythic || newPart.mythicAbility != MythicAbilityId.None;
@@ -225,11 +264,13 @@ namespace Game.UI.Modals
                 Color curCol = RarityStyles.GetUiColor(curPart.rarity);
                 string curHex = ColorUtility.ToHtmlStringRGB(curCol);
                 _curCardOutline.effectColor = curCol;
+                ApplyPartIcon(_curIconFrame, _curIconImg, curPart, curCol);
                 UIThemeConfig.SetDualText(_curHeaderText, $"{LocalizationService.T("cmp_current")}:\n<color=#{curHex}>{curPart.title.Get()} ({LocalizationService.T("rarity_" + curPart.rarity)})</color>");
             }
             else
             {
                 _curCardOutline.effectColor = UIThemeConfig.BorderSubtle;
+                ApplyPartIcon(_curIconFrame, _curIconImg, null, UIThemeConfig.BorderSubtle);
                 UIThemeConfig.SetDualText(_curHeaderText, LocalizationService.T("nothing_equipped"));
             }
 
@@ -246,6 +287,20 @@ namespace Game.UI.Modals
         }
 
         public void Hide() => gameObject.SetActive(false);
+
+        private static void ApplyPartIcon(Image frame, Image iconImg, TankPartData part, Color rarityColor)
+        {
+            if (frame != null)
+            {
+                frame.color = new Color(rarityColor.r * 0.22f, rarityColor.g * 0.22f, rarityColor.b * 0.22f, 0.96f);
+                var border = frame.GetComponent<BeveledBorder>();
+                if (border != null) border.effectColor = rarityColor;
+            }
+            if (iconImg == null) return;
+            Sprite sp = PartIconProvider.GetIcon(part);
+            iconImg.sprite = sp;
+            iconImg.gameObject.SetActive(sp != null);
+        }
 
         private void BuildComparisonRows(TankPartData newPart, TankPartData curPart)
         {

@@ -27,6 +27,8 @@ namespace Game.UI.Hud
 
         private readonly BeveledBorder[] _slotOutlines = new BeveledBorder[3];
         private readonly UnityEngine.UI.Image[] _slotStrips = new UnityEngine.UI.Image[3];
+        private readonly UnityEngine.UI.Image[] _slotIconBgs = new UnityEngine.UI.Image[3];
+        private readonly UnityEngine.UI.Image[] _slotIcons = new UnityEngine.UI.Image[3];
         private readonly TMP_Text[] _slotLabels = new TMP_Text[3];
 
         private GameObject _bossBarRoot;
@@ -115,6 +117,20 @@ namespace Game.UI.Hud
                 _slotOutlines[i] = pill.GetComponent<BeveledBorder>();
                 _slotStrips[i] = UIThemeConfig.CreateRarityStrip(rt, UIThemeConfig.TextSecondary);
 
+                var iconBg = UIThemeConfig.CreatePanel(rt, "IconPlate", UIThemeConfig.SurfaceElevated, UIThemeConfig.BorderSubtle, false, true);
+                var ibRt = iconBg.rectTransform;
+                ibRt.anchorMin = new Vector2(0f, 0.5f);
+                ibRt.anchorMax = new Vector2(0f, 0.5f);
+                ibRt.pivot = new Vector2(0f, 0.5f);
+                ibRt.anchoredPosition = new Vector2(12f, 0f);
+                ibRt.sizeDelta = new Vector2(28f, 28f);
+                _slotIconBgs[i] = iconBg;
+
+                var iconImg = UIThemeConfig.CreateIconImage(ibRt, "PartIcon", null, Color.white, new Vector2(24f, 24f));
+                iconImg.preserveAspect = true;
+                UIThemeConfig.StretchFull(iconImg.rectTransform, 2f, 2f, 2f, 2f);
+                _slotIcons[i] = iconImg;
+
                 var lbl = UIThemeConfig.CreateText(rt, "Label", "", 16f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
                 lbl.textWrappingMode = TextWrappingModes.NoWrap;
                 lbl.enableAutoSizing = true;
@@ -122,7 +138,7 @@ namespace Game.UI.Hud
                 lbl.fontSizeMax = 16f;
                 lbl.rectTransform.anchorMin = new Vector2(0f, 0f);
                 lbl.rectTransform.anchorMax = new Vector2(1f, 1f);
-                lbl.rectTransform.offsetMin = new Vector2(16f, 3f);
+                lbl.rectTransform.offsetMin = new Vector2(46f, 3f);
                 lbl.rectTransform.offsetMax = new Vector2(-10f, -3f);
                 _slotLabels[i] = lbl;
             }
@@ -591,11 +607,25 @@ namespace Game.UI.Hud
             if (part == null)
             {
                 _slotLabels[idx].text = "-";
+                if (_slotIcons[idx] != null) _slotIcons[idx].gameObject.SetActive(false);
+                if (_slotIconBgs[idx] != null) _slotIconBgs[idx].color = UIThemeConfig.SurfaceElevated;
                 return;
             }
             Color rCol = RarityStyles.GetUiColor(part.rarity);
             if (_slotOutlines[idx] != null) _slotOutlines[idx].effectColor = new Color(rCol.r, rCol.g, rCol.b, 0.6f);
             if (_slotStrips[idx] != null) _slotStrips[idx].color = rCol;
+            if (_slotIconBgs[idx] != null)
+            {
+                _slotIconBgs[idx].color = new Color(rCol.r * 0.24f, rCol.g * 0.24f, rCol.b * 0.24f, 0.96f);
+                var ib = _slotIconBgs[idx].GetComponent<BeveledBorder>();
+                if (ib != null) ib.effectColor = new Color(rCol.r, rCol.g, rCol.b, 0.85f);
+            }
+            if (_slotIcons[idx] != null)
+            {
+                Sprite sp = PartIconProvider.GetIcon(part);
+                _slotIcons[idx].sprite = sp;
+                _slotIcons[idx].gameObject.SetActive(sp != null);
+            }
             _slotLabels[idx].color = UIThemeConfig.TextPrimary;
             UIThemeConfig.SetDualText(_slotLabels[idx], part.title.Get());
         }

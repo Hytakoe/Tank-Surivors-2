@@ -7,9 +7,9 @@
         false,
         false
     ],
-    "idSave": 2658,
+    "idSave": 2666,
     "schemaVersion": 1,
-    "scrapBalance": 14992,
+    "scrapBalance": 15366,
     "droneShards": 841,
     "metaUpgradeIds": [
         "meta_armor_hull",
@@ -29,8 +29,8 @@
     ],
     "unlockedPartArchetypes": [],
     "equippedHullId": "Hull_standard_Common",
-    "dailyRewardTotalClaims": 3,
-    "lastDailyRewardUtcDate": "2026-12-22",
+    "dailyRewardTotalClaims": 4,
+    "lastDailyRewardUtcDate": "2026-12-25",
     "hasDailyUniqueDroneReward": true,
     "equippedSkinId": "Skin_3D_Shogun",
     "ownedSkinIds": [

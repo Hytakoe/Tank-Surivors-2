@@ -69,6 +69,8 @@ namespace Game.UI.Hangar
             public Image CardBg;
             public BeveledBorder CardBorder;
             public Image RarityStrip;
+            public Image IconPlate;
+            public Image IconImg;
             public TMP_Text SlotLabel;
             public TMP_Text ValueLabel;
             public TMP_Text RarityLabel;
@@ -304,27 +306,39 @@ namespace Game.UI.Hangar
         {
             var card = UIThemeConfig.CreatePanel(parent, name, UIThemeConfig.SurfaceCard, UIThemeConfig.BorderSubtle, false, true);
             var le = card.gameObject.AddComponent<LayoutElement>();
-            le.preferredHeight = 42f;
-            le.minHeight = 42f;
+            le.preferredHeight = 52f;
+            le.minHeight = 52f;
 
             var strip = UIThemeConfig.CreateRarityStrip(card.transform, UIThemeConfig.BorderSubtle, 5f, 3f);
 
-            var slot = UIThemeConfig.CreateText(card.transform, "Slot", string.Empty, 13f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, false);
+            var iconPlate = UIThemeConfig.CreatePanel(card.transform, "IconPlate", UIThemeConfig.SurfaceElevated, UIThemeConfig.BorderSubtle, false, true);
+            var ipRt = iconPlate.rectTransform;
+            ipRt.anchorMin = new Vector2(0f, 0.5f);
+            ipRt.anchorMax = new Vector2(0f, 0.5f);
+            ipRt.pivot = new Vector2(0f, 0.5f);
+            ipRt.anchoredPosition = new Vector2(12f, 0f);
+            ipRt.sizeDelta = new Vector2(40f, 40f);
+
+            var iconImg = UIThemeConfig.CreateIconImage(ipRt, "PartIcon", null, Color.white, new Vector2(34f, 34f));
+            iconImg.preserveAspect = true;
+            UIThemeConfig.StretchFull(iconImg.rectTransform, 3f, 3f, 3f, 3f);
+
+            var slot = UIThemeConfig.CreateText(card.transform, "Slot", string.Empty, 12f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, false);
             slot.textWrappingMode = TextWrappingModes.NoWrap;
-            slot.rectTransform.anchorMin = new Vector2(0f, 0f);
-            slot.rectTransform.anchorMax = new Vector2(0.24f, 1f);
-            slot.rectTransform.offsetMin = new Vector2(14f, 2f);
-            slot.rectTransform.offsetMax = new Vector2(-4f, -2f);
+            slot.rectTransform.anchorMin = new Vector2(0f, 0.52f);
+            slot.rectTransform.anchorMax = new Vector2(0.72f, 1f);
+            slot.rectTransform.offsetMin = new Vector2(60f, 0f);
+            slot.rectTransform.offsetMax = new Vector2(-4f, -3f);
 
             var val = UIThemeConfig.CreateText(card.transform, "Value", string.Empty, 15f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
             val.textWrappingMode = TextWrappingModes.NoWrap;
             val.enableAutoSizing = true;
             val.fontSizeMin = 11f;
             val.fontSizeMax = 15f;
-            val.rectTransform.anchorMin = new Vector2(0.24f, 0f);
-            val.rectTransform.anchorMax = new Vector2(0.72f, 1f);
-            val.rectTransform.offsetMin = new Vector2(2f, 2f);
-            val.rectTransform.offsetMax = new Vector2(-4f, -2f);
+            val.rectTransform.anchorMin = new Vector2(0f, 0f);
+            val.rectTransform.anchorMax = new Vector2(0.72f, 0.56f);
+            val.rectTransform.offsetMin = new Vector2(60f, 3f);
+            val.rectTransform.offsetMax = new Vector2(-4f, 0f);
 
             var rar = UIThemeConfig.CreateText(card.transform, "Rarity", string.Empty, 12f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Right, true, FontStyles.Bold);
             rar.textWrappingMode = TextWrappingModes.NoWrap;
@@ -341,6 +355,8 @@ namespace Game.UI.Hangar
                 CardBg = card,
                 CardBorder = card.GetComponent<BeveledBorder>(),
                 RarityStrip = strip,
+                IconPlate = iconPlate,
+                IconImg = iconImg,
                 SlotLabel = slot,
                 ValueLabel = val,
                 RarityLabel = rar
@@ -561,17 +577,17 @@ namespace Game.UI.Hangar
             // Корпус
             TankHullData hull = !string.IsNullOrEmpty(b.HullId) ? _catalog.FindHullByIdOrArchetype(b.HullId) : null;
             Rarity hullRarity = (Rarity)Mathf.Clamp(b.HullRarity, 0, (int)Rarity.Mythic);
-            ApplyPartRow(_hullRow, LocalizationService.T("lb_slot_hull"), hull != null ? hull.title.Get() : LocalizationService.T("lb_unknown_part"), hullRarity);
+            ApplyPartRow(_hullRow, LocalizationService.T("lb_slot_hull"), hull, hull != null ? hull.title.Get() : LocalizationService.T("lb_unknown_part"), hullRarity);
 
             // Башня
             TankTurretData turret = !string.IsNullOrEmpty(b.TurretId) ? _catalog.FindTurretByIdOrArchetype(b.TurretId) : null;
             Rarity turretRarity = (Rarity)Mathf.Clamp(b.TurretRarity, 0, (int)Rarity.Mythic);
-            ApplyPartRow(_turretRow, LocalizationService.T("lb_slot_turret"), turret != null ? turret.title.Get() : LocalizationService.T("lb_unknown_part"), turretRarity);
+            ApplyPartRow(_turretRow, LocalizationService.T("lb_slot_turret"), turret, turret != null ? turret.title.Get() : LocalizationService.T("lb_unknown_part"), turretRarity);
 
             // Оружие
             TankWeaponData weapon = !string.IsNullOrEmpty(b.WeaponId) ? _catalog.FindWeaponByIdOrArchetype(b.WeaponId) : null;
             Rarity weaponRarity = (Rarity)Mathf.Clamp(b.WeaponRarity, 0, (int)Rarity.Mythic);
-            ApplyPartRow(_weaponRow, LocalizationService.T("lb_slot_weapon"), weapon != null ? weapon.title.Get() : LocalizationService.T("lb_unknown_part"), weaponRarity);
+            ApplyPartRow(_weaponRow, LocalizationService.T("lb_slot_weapon"), weapon, weapon != null ? weapon.title.Get() : LocalizationService.T("lb_unknown_part"), weaponRarity);
 
             // Скин
             TankSkinData skin = !string.IsNullOrEmpty(b.SkinId) ? _catalog.FindSkinExact(b.SkinId) : null;
@@ -626,12 +642,24 @@ namespace Game.UI.Hangar
             }
         }
 
-        private static void ApplyPartRow(PartRowRefs row, string slotName, string partName, Rarity rarity)
+        private static void ApplyPartRow(PartRowRefs row, string slotName, TankPartData part, string partName, Rarity rarity)
         {
             Color rarColor = RarityStyles.GetUiColor(rarity);
             if (row.RarityStrip != null) row.RarityStrip.color = rarColor;
             if (row.CardBorder != null) row.CardBorder.effectColor = new Color(rarColor.r, rarColor.g, rarColor.b, 0.55f);
             if (row.CardBg != null) row.CardBg.color = Color.Lerp(UIThemeConfig.SurfaceCard, rarColor, 0.08f);
+            if (row.IconPlate != null)
+            {
+                row.IconPlate.color = new Color(rarColor.r * 0.22f, rarColor.g * 0.22f, rarColor.b * 0.22f, 0.96f);
+                var border = row.IconPlate.GetComponent<BeveledBorder>();
+                if (border != null) border.effectColor = rarColor;
+            }
+            if (row.IconImg != null)
+            {
+                Sprite sp = PartIconProvider.GetIcon(part);
+                row.IconImg.sprite = sp;
+                row.IconImg.gameObject.SetActive(sp != null);
+            }
             UIThemeConfig.SetDualText(row.SlotLabel, slotName);
             UIThemeConfig.SetDualText(row.ValueLabel, partName);
             UIThemeConfig.SetDualText(row.RarityLabel, LocalizationService.T("rarity_" + rarity));

@@ -96,6 +96,8 @@ namespace Game.UI.Modals
         private TMP_Text _inspEmptyHintLabel;
         private GameObject _inspContentObj;
         private TMP_Text _inspTitleLabel;
+        private Image _inspIconFrame;
+        private Image _inspIconImg;
         private Image _inspBranchPillBg;
         private BeveledBorder _inspBranchPillBorder;
         private TMP_Text _inspBranchPillLabel;
@@ -491,7 +493,18 @@ namespace Game.UI.Modals
             UIThemeConfig.StretchFull(contentRt, 14f, 12f, 14f, 12f);
             _inspContentObj = contentRt.gameObject;
 
-            // 1. Шапка: название + плашка ветки (без 2D-иконки)
+            // 1. Шапка: 3D-иконка детали поверх плашки редкости + название + плашка ветки
+            _inspIconFrame = UIThemeConfig.CreatePanel(contentRt, "InspIconFrame", UIThemeConfig.SurfaceElevated, UIThemeConfig.BorderSubtle, false, true);
+            var iIfRt = _inspIconFrame.rectTransform;
+            iIfRt.anchorMin = new Vector2(0f, 1f);
+            iIfRt.anchorMax = new Vector2(0f, 1f);
+            iIfRt.pivot = new Vector2(0f, 1f);
+            iIfRt.offsetMin = new Vector2(0f, -62f);
+            iIfRt.offsetMax = new Vector2(62f, 0f);
+            _inspIconImg = UIThemeConfig.CreateIconImage(iIfRt, "InspPartIcon", null, Color.white, new Vector2(54f, 54f));
+            _inspIconImg.preserveAspect = true;
+            UIThemeConfig.StretchFull(_inspIconImg.rectTransform, 4f, 4f, 4f, 4f);
+
             _inspTitleLabel = UIThemeConfig.CreateText(contentRt, "PartTitle", "", 24f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
             _inspTitleLabel.enableAutoSizing = true;
             _inspTitleLabel.fontSizeMin = 15f;
@@ -500,7 +513,7 @@ namespace Game.UI.Modals
             _inspTitleLabel.rectTransform.anchorMin = new Vector2(0f, 1f);
             _inspTitleLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
             _inspTitleLabel.rectTransform.pivot = new Vector2(0.5f, 1f);
-            _inspTitleLabel.rectTransform.offsetMin = new Vector2(0f, -32f);
+            _inspTitleLabel.rectTransform.offsetMin = new Vector2(72f, -32f);
             _inspTitleLabel.rectTransform.offsetMax = new Vector2(0f, 0f);
 
             var branchPill = UIThemeConfig.CreatePanel(contentRt, "BranchPill", new Color(0.10f, 0.16f, 0.24f, 0.96f), UIThemeConfig.TacticalCyan, false, true);
@@ -508,9 +521,9 @@ namespace Game.UI.Modals
             _inspBranchPillBorder = branchPill.GetComponent<BeveledBorder>();
             var bpRt = branchPill.rectTransform;
             bpRt.anchorMin = new Vector2(0f, 1f);
-            bpRt.anchorMax = new Vector2(0.62f, 1f);
+            bpRt.anchorMax = new Vector2(0.68f, 1f);
             bpRt.pivot = new Vector2(0f, 1f);
-            bpRt.offsetMin = new Vector2(0f, -60f);
+            bpRt.offsetMin = new Vector2(72f, -60f);
             bpRt.offsetMax = new Vector2(0f, -36f);
             _inspBranchPillLabel = UIThemeConfig.CreateText(bpRt, "Label", "", 13f, Color.white, TextAlignmentOptions.Center, true, FontStyles.Bold);
             _inspBranchPillLabel.enableAutoSizing = true;
@@ -1113,22 +1126,51 @@ namespace Game.UI.Modals
 
             var strip = UIThemeConfig.CreateRarityStrip(card.transform, bCol, 5f, 3f);
 
+            // 3D-иконка детали слева на узле дерева (между верхом карточки и полосой pips)
+            float iconSize = isGridManaged ? 52f : 64f;
+            var iconPlate = UIThemeConfig.CreatePanel(card.transform, "IconPlate", new Color(bCol.r * 0.20f, bCol.g * 0.20f, bCol.b * 0.20f, 0.96f), new Color(bCol.r, bCol.g, bCol.b, 0.65f), false, true);
+            var ipRt = iconPlate.rectTransform;
+            ipRt.anchorMin = new Vector2(0f, 0.59f);
+            ipRt.anchorMax = new Vector2(0f, 0.59f);
+            ipRt.pivot = new Vector2(0f, 0.5f);
+            ipRt.anchoredPosition = new Vector2(12f, 0f);
+            ipRt.sizeDelta = new Vector2(iconSize, iconSize);
+            Sprite partSprite = PartIconProvider.GetIcon(node.RepresentativePart);
+            var iconImg = UIThemeConfig.CreateIconImage(ipRt, "PartIcon", partSprite, Color.white, new Vector2(iconSize - 4f, iconSize - 4f));
+            iconImg.preserveAspect = true;
+            UIThemeConfig.StretchFull(iconImg.rectTransform, 2f, 2f, 2f, 2f);
+            iconImg.gameObject.SetActive(partSprite != null);
+
+            float textLeft = 12f + iconSize + 10f;
             string title = node.RepresentativePart != null ? node.RepresentativePart.title.Get() : node.ArchetypeId;
             var titleLbl = UIThemeConfig.CreateText(card.transform, "Title", title, 14f, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
             titleLbl.enableAutoSizing = true;
             titleLbl.fontSizeMin = 10f;
-            titleLbl.fontSizeMax = 14f;
-            titleLbl.rectTransform.anchorMin = new Vector2(0f, 0.52f);
-            titleLbl.rectTransform.anchorMax = new Vector2(1f, 0.96f);
-            titleLbl.rectTransform.offsetMin = new Vector2(14f, 0f);
-            titleLbl.rectTransform.offsetMax = new Vector2(-8f, 0f);
+            titleLbl.fontSizeMax = 15f;
+            titleLbl.rectTransform.anchorMin = new Vector2(0f, 0.54f);
+            titleLbl.rectTransform.anchorMax = new Vector2(1f, 0.94f);
+            titleLbl.rectTransform.offsetMin = new Vector2(textLeft, 0f);
+            titleLbl.rectTransform.offsetMax = new Vector2(-24f, 0f);
+
+            // Правая нижняя строка (справа от иконки): тег ветки + статус/цена без наложения
+            var metaRow = UIThemeConfig.CreateRect(card.transform, "MetaRow");
+            metaRow.anchorMin = new Vector2(0f, 0.25f);
+            metaRow.anchorMax = new Vector2(1f, 0.52f);
+            metaRow.offsetMin = new Vector2(textLeft, 0f);
+            metaRow.offsetMax = new Vector2(-8f, 0f);
+            var metaHl = metaRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            metaHl.spacing = 6f;
+            metaHl.childAlignment = TextAnchor.MiddleLeft;
+            metaHl.childControlWidth = true;
+            metaHl.childControlHeight = true;
+            metaHl.childForceExpandWidth = false;
+            metaHl.childForceExpandHeight = true;
 
             // Цветовой тег ветки
-            var tagBg = UIThemeConfig.CreatePanel(card.transform, "BranchTag", new Color(bCol.r * 0.25f, bCol.g * 0.25f, bCol.b * 0.25f, 0.95f), null, false, true);
-            tagBg.rectTransform.anchorMin = new Vector2(0f, 0.25f);
-            tagBg.rectTransform.anchorMax = new Vector2(0.56f, 0.50f);
-            tagBg.rectTransform.offsetMin = new Vector2(12f, 0f);
-            tagBg.rectTransform.offsetMax = new Vector2(-2f, 0f);
+            var tagBg = UIThemeConfig.CreatePanel(metaRow, "BranchTag", new Color(bCol.r * 0.25f, bCol.g * 0.25f, bCol.b * 0.25f, 0.95f), null, false, true);
+            var tagLe = tagBg.gameObject.AddComponent<LayoutElement>();
+            tagLe.flexibleWidth = 1.15f;
+            tagLe.minWidth = 42f;
             var tagLbl = UIThemeConfig.CreateText(tagBg.transform, "TagText", LocalizationService.T(SkillTreeService.GetBranchLocalizationKey(node.Branch)), 9f, bCol, TextAlignmentOptions.Center, true, FontStyles.Bold);
             tagLbl.enableAutoSizing = true;
             tagLbl.fontSizeMin = 7f;
@@ -1137,15 +1179,14 @@ namespace Game.UI.Modals
             UIThemeConfig.StretchFull(tagLbl.rectTransform, 4f, 1f, 4f, 1f);
 
             // Статус / цена
-            var statusLbl = UIThemeConfig.CreateText(card.transform, "Status", "", 11f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Right, true, FontStyles.Bold);
+            var statusLbl = UIThemeConfig.CreateText(metaRow, "Status", "", 11f, UIThemeConfig.TextSecondary, TextAlignmentOptions.Right, true, FontStyles.Bold);
+            var stLe = statusLbl.gameObject.AddComponent<LayoutElement>();
+            stLe.flexibleWidth = 0.85f;
+            stLe.minWidth = 36f;
             statusLbl.enableAutoSizing = true;
             statusLbl.fontSizeMin = 8f;
             statusLbl.fontSizeMax = 11f;
             statusLbl.textWrappingMode = TextWrappingModes.NoWrap;
-            statusLbl.rectTransform.anchorMin = new Vector2(0.56f, 0.24f);
-            statusLbl.rectTransform.anchorMax = new Vector2(1f, 0.51f);
-            statusLbl.rectTransform.offsetMin = new Vector2(2f, 0f);
-            statusLbl.rectTransform.offsetMax = new Vector2(-8f, 0f);
 
             GameObject lockObj = null;
             if (UIThemeConfig.Assets.LockIcon != null)
@@ -1362,6 +1403,19 @@ namespace Game.UI.Modals
 
             if (_inspBorder != null) _inspBorder.effectColor = bCol;
 
+            if (_inspIconFrame != null)
+            {
+                _inspIconFrame.color = new Color(rarCol.r * 0.22f, rarCol.g * 0.22f, rarCol.b * 0.22f, 0.96f);
+                var ib = _inspIconFrame.GetComponent<BeveledBorder>();
+                if (ib != null) ib.effectColor = rarCol;
+            }
+            if (_inspIconImg != null)
+            {
+                Sprite inspSp = PartIconProvider.GetIcon(rep);
+                _inspIconImg.sprite = inspSp;
+                _inspIconImg.gameObject.SetActive(inspSp != null);
+            }
+
             UIThemeConfig.SetDualText(_inspTitleLabel, rep.title.Get());
             UIThemeConfig.SetDualText(_inspBranchPillLabel, LocalizationService.T(SkillTreeService.GetBranchLocalizationKey(info.Branch)));
             _inspBranchPillBg.color = new Color(bCol.r * 0.24f, bCol.g * 0.24f, bCol.b * 0.24f, 0.96f);
@@ -1574,6 +1628,11 @@ namespace Game.UI.Modals
                 AddStatRow(StatModifier.GetStatDisplayName(t), valText, valColor, isTextLabel);
             }
 
+            if (weapon != null)
+            {
+                BuildWeaponTraitsBlock(weapon);
+            }
+
             LayoutRebuilder.ForceRebuildLayoutImmediate(_inspStatsContentRt);
             Canvas.ForceUpdateCanvases();
             if (_inspStatsScrollRect != null)
@@ -1611,6 +1670,161 @@ namespace Game.UI.Modals
             valTmp.rectTransform.offsetMax = new Vector2(-2f, 0f);
 
             _statRows.Add(rowGo);
+        }
+
+        private void BuildWeaponTraitsBlock(TankWeaponData weapon)
+        {
+            if (weapon == null || _inspStatsContentRt == null) return;
+
+            var traits = new List<(string locKey, Color accent)>(6);
+            bool isLaser = IsLaserWeapon(weapon);
+            bool isRail = weapon.fireMode == WeaponFireMode.HitscanRailBeam && !isLaser;
+            bool isInstant = isRail || isLaser;
+
+            bool hasSplashMod = HasPositiveStatMod(weapon, StatType.BlastRadius);
+            bool hasPierceMod = HasPositiveStatMod(weapon, StatType.Pierce);
+
+            Color colWarn = UIThemeConfig.ActionAmber;
+            Color colPos = UIThemeConfig.HpGreen;
+            Color colTech = UIThemeConfig.TacticalCyan;
+
+            // 1. Снаряды / масштабирование от +Projectiles
+            if (isRail)
+            {
+                traits.Add(("wtrait_fixed_1_beam", colWarn));
+                traits.Add(("wtrait_no_proj_scale", colWarn));
+                traits.Add(("wtrait_instant_beam", colTech));
+                traits.Add(("wtrait_pierce_inf", colPos));
+                traits.Add(("wtrait_no_splash", colWarn));
+            }
+            else if (weapon.fireArchetype == WeaponFireArchetype.LaserBeam)
+            {
+                traits.Add(("wtrait_fixed_1_beam", colWarn));
+                traits.Add(("wtrait_no_proj_scale", colWarn));
+                traits.Add(("wtrait_instant_beam", colTech));
+                traits.Add(("wtrait_heat_ramp", colTech));
+                traits.Add(("wtrait_no_pierce", colWarn));
+                traits.Add(("wtrait_no_splash", colWarn));
+            }
+            else if (weapon.fireArchetype == WeaponFireArchetype.LaserBurst)
+            {
+                traits.Add(("wtrait_fixed_burst_3", colTech));
+                traits.Add(("wtrait_no_proj_scale", colWarn));
+                traits.Add(("wtrait_instant_beam", colTech));
+                traits.Add(("wtrait_no_pierce", colWarn));
+                traits.Add(("wtrait_no_splash", colWarn));
+            }
+            else if (weapon.fireArchetype == WeaponFireArchetype.LaserPrism)
+            {
+                traits.Add(("wtrait_prism_split", colTech));
+                traits.Add(("wtrait_no_proj_scale", colWarn));
+                traits.Add(("wtrait_instant_beam", colTech));
+                traits.Add(("wtrait_no_pierce", colWarn));
+                traits.Add(("wtrait_no_splash", colWarn));
+            }
+            else
+            {
+                traits.Add(("wtrait_scales_proj", colPos));
+
+                switch (weapon.fireArchetype)
+                {
+                    case WeaponFireArchetype.PlasmaPulse:
+                        traits.Add(("wtrait_pulse_bolt", colTech));
+                        traits.Add((hasSplashMod ? "wtrait_splash_blast" : "wtrait_no_splash", hasSplashMod ? colPos : colWarn));
+                        break;
+                    case WeaponFireArchetype.PlasmaMortar:
+                        traits.Add(("wtrait_heavy_mortar", colTech));
+                        traits.Add(("wtrait_splash_blast", colPos));
+                        break;
+                    case WeaponFireArchetype.PlasmaArc:
+                        traits.Add(("wtrait_wide_arc", colTech));
+                        traits.Add(("wtrait_pierce_arc", colPos));
+                        traits.Add(("wtrait_no_splash", colWarn));
+                        break;
+                    case WeaponFireArchetype.RocketSwarm:
+                        traits.Add(("wtrait_homing", colTech));
+                        traits.Add(("wtrait_splash_blast", colPos));
+                        break;
+                    case WeaponFireArchetype.RocketHunter:
+                        traits.Add(("wtrait_homing", colTech));
+                        traits.Add(("wtrait_priority_boss", colTech));
+                        traits.Add(("wtrait_splash_blast", colPos));
+                        break;
+                    case WeaponFireArchetype.RocketSalvo:
+                        traits.Add(("wtrait_fan_salvo", colTech));
+                        traits.Add(("wtrait_knockback", colTech));
+                        traits.Add(("wtrait_splash_blast", colPos));
+                        break;
+                    default:
+                        if (weapon.fireMode == WeaponFireMode.BuckshotSpread)
+                            traits.Add(("wtrait_buckshot", colTech));
+                        else if (weapon.fireMode == WeaponFireMode.AlternatingDuplex)
+                            traits.Add(("wtrait_dual_alt", colTech));
+                        else if (weapon.fireMode == WeaponFireMode.RotaryGatling)
+                            traits.Add(("wtrait_rotary", colTech));
+
+                        if (hasPierceMod)
+                            traits.Add(("wtrait_pierce_arc", colPos));
+                        traits.Add((hasSplashMod ? "wtrait_splash_blast" : "wtrait_no_splash", hasSplashMod ? colPos : colWarn));
+                        break;
+                }
+            }
+
+            if (traits.Count == 0) return;
+
+            var spacer = UIThemeConfig.CreateRect(_inspStatsContentRt, "TraitsSpacer");
+            var spLe = spacer.gameObject.AddComponent<LayoutElement>();
+            spLe.preferredHeight = 6f;
+            spLe.minHeight = 6f;
+            _statRows.Add(spacer.gameObject);
+
+            var hdrGo = new GameObject("WeaponTraitsHeader", typeof(RectTransform), typeof(LayoutElement));
+            hdrGo.transform.SetParent(_inspStatsContentRt, false);
+            var hLe = hdrGo.GetComponent<LayoutElement>();
+            hLe.preferredHeight = 22f;
+            hLe.minHeight = 20f;
+            var hdrTmp = UIThemeConfig.CreateText(hdrGo.transform, "Label", LocalizationService.T("skill_tree_weapon_traits_header"), 12f, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            hdrTmp.textWrappingMode = TextWrappingModes.NoWrap;
+            UIThemeConfig.StretchFull(hdrTmp.rectTransform, 2f, 0f, 2f, 0f);
+            _statRows.Add(hdrGo);
+
+            for (int i = 0; i < traits.Count; i++)
+            {
+                var (locKey, accent) = traits[i];
+                var pill = UIThemeConfig.CreatePanel(
+                    _inspStatsContentRt,
+                    "Trait_" + locKey,
+                    new Color(accent.r * 0.16f, accent.g * 0.16f, accent.b * 0.16f, 0.94f),
+                    new Color(accent.r, accent.g, accent.b, 0.72f),
+                    false,
+                    true);
+                var pLe = pill.gameObject.AddComponent<LayoutElement>();
+                pLe.preferredHeight = 24f;
+                pLe.minHeight = 22f;
+
+                var strip = UIThemeConfig.CreateRarityStrip(pill.transform, accent, 4f, 2f);
+                strip.gameObject.name = "AccentBar";
+
+                var lbl = UIThemeConfig.CreateText(pill.transform, "Text", LocalizationService.T(locKey), 12f, accent, TextAlignmentOptions.Left, true, FontStyles.Bold);
+                lbl.textWrappingMode = TextWrappingModes.NoWrap;
+                lbl.enableAutoSizing = true;
+                lbl.fontSizeMin = 9f;
+                lbl.fontSizeMax = 12f;
+                UIThemeConfig.StretchFull(lbl.rectTransform, 12f, 1f, 8f, 1f);
+
+                _statRows.Add(pill.gameObject);
+            }
+        }
+
+        private static bool HasPositiveStatMod(TankPartData part, StatType type)
+        {
+            if (part == null || part.mods == null) return false;
+            for (int i = 0; i < part.mods.Count; i++)
+            {
+                if (part.mods[i].type == type && part.mods[i].value > 0.01f)
+                    return true;
+            }
+            return false;
         }
 
         private void OnUnlockClicked()
