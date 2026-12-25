@@ -7,9 +7,9 @@
         false,
         false
     ],
-    "idSave": 2684,
+    "idSave": 2701,
     "schemaVersion": 1,
-    "scrapBalance": 15407,
+    "scrapBalance": 2757,
     "droneShards": 841,
     "metaUpgradeIds": [
         "meta_armor_hull",
@@ -175,6 +175,91 @@
             "partId": "barrel_laser_beam",
             "unlocked": true,
             "rarityBoostLevel": 5
+        },
+        {
+            "partId": "turret_twinsync",
+            "unlocked": true,
+            "rarityBoostLevel": 0
+        },
+        {
+            "partId": "turret_pulsecore",
+            "unlocked": true,
+            "rarityBoostLevel": 0
+        },
+        {
+            "partId": "turret_orbital",
+            "unlocked": true,
+            "rarityBoostLevel": 0
+        },
+        {
+            "partId": "barrel_plasma_pulse",
+            "unlocked": true,
+            "rarityBoostLevel": 0
+        },
+        {
+            "partId": "barrel_plasma_mortar",
+            "unlocked": true,
+            "rarityBoostLevel": 0
+        },
+        {
+            "partId": "barrel_plasma_arc",
+            "unlocked": true,
+            "rarityBoostLevel": 0
+        },
+        {
+            "partId": "barrel_rocket_swarm",
+            "unlocked": true,
+            "rarityBoostLevel": 0
+        },
+        {
+            "partId": "barrel_rocket_hunter",
+            "unlocked": true,
+            "rarityBoostLevel": 0
+        },
+        {
+            "partId": "barrel_rocket_salvo",
+            "unlocked": true,
+            "rarityBoostLevel": 0
+        },
+        {
+            "partId": "barrel_laser_burst",
+            "unlocked": true,
+            "rarityBoostLevel": 0
+        },
+        {
+            "partId": "barrel_laser_prism",
+            "unlocked": true,
+            "rarityBoostLevel": 0
+        },
+        {
+            "partId": "hull_walker_strider",
+            "unlocked": true,
+            "rarityBoostLevel": 0
+        },
+        {
+            "partId": "hull_walker_arachnid",
+            "unlocked": true,
+            "rarityBoostLevel": 0
+        },
+        {
+            "partId": "hull_walker_colossus",
+            "unlocked": true,
+            "rarityBoostLevel": 0
+        },
+        {
+            "partId": "hull_hover_dart",
+            "unlocked": true,
+            "rarityBoostLevel": 0
+        },
+        {
+            "partId": "hull_hover_manta",
+            "unlocked": true,
+            "rarityBoostLevel": 0
+        },
+        {
+            "partId": "hull_hover_aegis",
+            "unlocked": true,
+            "rarityBoostLevel": 0
         }
     ],
     "hasSeenSkillTreeTutorial": true,

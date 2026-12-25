@@ -30,6 +30,64 @@ namespace Game.UI.Hangar
     }
 
     /// <summary>
+    /// Держит плашку иконки детали строго квадратной (1:1 на всю высоту строки)
+    /// и сдвигает текстовые подписи ровно от её фактической ширины.
+    /// Zero-Allocation (без Update).
+    /// </summary>
+    internal sealed class LeaderboardPartRowSizer : MonoBehaviour
+    {
+        public RectTransform IconPlate;
+        public RectTransform SlotLabel;
+        public RectTransform ValueLabel;
+        public float LeftPad = 11f;
+        public float VerticalPad = 2f;
+        public float TextGap = 10f;
+
+        private float _lastHeight = -1f;
+
+        private void OnEnable()
+        {
+            Sync(force: true);
+        }
+
+        private void OnRectTransformDimensionsChange()
+        {
+            Sync(force: false);
+        }
+
+        public void Sync(bool force)
+        {
+            if (IconPlate == null) return;
+            var rt = transform as RectTransform;
+            if (rt == null) return;
+
+            float h = rt.rect.height;
+            if (h <= 1f) return;
+            if (!force && Mathf.Abs(h - _lastHeight) <= 0.5f) return;
+            _lastHeight = h;
+
+            float iconSize = Mathf.Max(24f, h - VerticalPad * 2f);
+            float rightEdge = LeftPad + iconSize;
+            float textLeft = rightEdge + TextGap;
+
+            IconPlate.anchorMin = new Vector2(0f, 0f);
+            IconPlate.anchorMax = new Vector2(0f, 1f);
+            IconPlate.pivot = new Vector2(0f, 0.5f);
+            IconPlate.offsetMin = new Vector2(LeftPad, VerticalPad);
+            IconPlate.offsetMax = new Vector2(rightEdge, -VerticalPad);
+
+            if (SlotLabel != null)
+            {
+                SlotLabel.offsetMin = new Vector2(textLeft, SlotLabel.offsetMin.y);
+            }
+            if (ValueLabel != null)
+            {
+                ValueLabel.offsetMin = new Vector2(textLeft, ValueLabel.offsetMin.y);
+            }
+        }
+    }
+
+    /// <summary>
     /// Адаптивная панель 3D-превью и карточки сборки игрока для окна Лидерборд 2.0.
     /// - На широком десктоп-экране отображается справа от списка (зеркально HangarDockPanel).
     /// - На узком/мобильном экране открывается как компактный оверлей поверх списка с кнопкой закрытия.
@@ -303,29 +361,35 @@ namespace Game.UI.Hangar
 
             var iconPlate = UIThemeConfig.CreatePanel(card.transform, "IconPlate", UIThemeConfig.SurfaceElevated, UIThemeConfig.BorderSubtle, false, true);
             var ipRt = iconPlate.rectTransform;
-            ipRt.anchorMin = new Vector2(0f, 0.5f);
-            ipRt.anchorMax = new Vector2(0f, 0.5f);
+            ipRt.anchorMin = new Vector2(0f, 0f);
+            ipRt.anchorMax = new Vector2(0f, 1f);
             ipRt.pivot = new Vector2(0f, 0.5f);
-            ipRt.anchoredPosition = new Vector2(12f, 0f);
-            ipRt.sizeDelta = new Vector2(44f, 44f);
+            ipRt.offsetMin = new Vector2(11f, 2f);
+            ipRt.offsetMax = new Vector2(67f, -2f);
 
-            var iconImg = UIThemeConfig.CreateIconImage(ipRt, "PartIcon", null, Color.white, new Vector2(36f, 36f));
+            var iconImg = UIThemeConfig.CreateIconImage(ipRt, "PartIcon", null, Color.white, new Vector2(52f, 52f));
             iconImg.preserveAspect = true;
-            UIThemeConfig.StretchFull(iconImg.rectTransform, 3f, 3f, 3f, 3f);
+            UIThemeConfig.StretchFull(iconImg.rectTransform, 2f, 2f, 2f, 2f);
 
             var slot = UIThemeConfig.CreateText(card.transform, "Slot", string.Empty, UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, false);
             slot.textWrappingMode = TextWrappingModes.NoWrap;
             slot.rectTransform.anchorMin = new Vector2(0f, 0.52f);
             slot.rectTransform.anchorMax = new Vector2(0.70f, 1f);
-            slot.rectTransform.offsetMin = new Vector2(64f, 0f);
+            slot.rectTransform.offsetMin = new Vector2(76f, 0f);
             slot.rectTransform.offsetMax = new Vector2(-4f, -3f);
 
             var val = UIThemeConfig.CreateText(card.transform, "Value", string.Empty, UITypography.Caption, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
             val.textWrappingMode = TextWrappingModes.NoWrap;
             val.rectTransform.anchorMin = new Vector2(0f, 0f);
             val.rectTransform.anchorMax = new Vector2(0.70f, 0.56f);
-            val.rectTransform.offsetMin = new Vector2(64f, 3f);
+            val.rectTransform.offsetMin = new Vector2(76f, 3f);
             val.rectTransform.offsetMax = new Vector2(-4f, 0f);
+
+            var rowSizer = card.gameObject.AddComponent<LeaderboardPartRowSizer>();
+            rowSizer.IconPlate = ipRt;
+            rowSizer.SlotLabel = slot.rectTransform;
+            rowSizer.ValueLabel = val.rectTransform;
+            rowSizer.Sync(force: true);
 
             var rar = UIThemeConfig.CreateText(card.transform, "Rarity", string.Empty, UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Right, true, FontStyles.Bold);
             rar.textWrappingMode = TextWrappingModes.NoWrap;
@@ -356,32 +420,38 @@ namespace Game.UI.Hangar
 
             _skinSwatchImg = UIThemeConfig.CreatePanel(card.transform, "SkinSwatch", Color.white, UIThemeConfig.BorderSubtle, false, true);
             var swRt = _skinSwatchImg.rectTransform;
-            swRt.anchorMin = new Vector2(0f, 0.5f);
-            swRt.anchorMax = new Vector2(0f, 0.5f);
+            swRt.anchorMin = new Vector2(0f, 0f);
+            swRt.anchorMax = new Vector2(0f, 1f);
             swRt.pivot = new Vector2(0f, 0.5f);
-            swRt.anchoredPosition = new Vector2(10f, 0f);
-            swRt.sizeDelta = new Vector2(48f, 48f);
+            swRt.offsetMin = new Vector2(11f, 2f);
+            swRt.offsetMax = new Vector2(67f, -2f);
 
             _skinSlotLabel = UIThemeConfig.CreateText(card.transform, "Slot", string.Empty, UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, false);
             _skinSlotLabel.textWrappingMode = TextWrappingModes.NoWrap;
-            _skinSlotLabel.rectTransform.anchorMin = new Vector2(0f, 0f);
-            _skinSlotLabel.rectTransform.anchorMax = new Vector2(0.30f, 1f);
-            _skinSlotLabel.rectTransform.offsetMin = new Vector2(68f, 2f);
-            _skinSlotLabel.rectTransform.offsetMax = new Vector2(-4f, -2f);
+            _skinSlotLabel.rectTransform.anchorMin = new Vector2(0f, 0.52f);
+            _skinSlotLabel.rectTransform.anchorMax = new Vector2(0.76f, 1f);
+            _skinSlotLabel.rectTransform.offsetMin = new Vector2(76f, 0f);
+            _skinSlotLabel.rectTransform.offsetMax = new Vector2(-4f, -3f);
 
             _skinValueLabel = UIThemeConfig.CreateText(card.transform, "Value", string.Empty, UITypography.Body, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
             _skinValueLabel.textWrappingMode = TextWrappingModes.NoWrap;
             UITypography.ApplyAutoSize(_skinValueLabel, UITypography.Body, UITypography.Caption);
-            _skinValueLabel.rectTransform.anchorMin = new Vector2(0.30f, 0f);
-            _skinValueLabel.rectTransform.anchorMax = new Vector2(0.76f, 1f);
-            _skinValueLabel.rectTransform.offsetMin = new Vector2(2f, 2f);
-            _skinValueLabel.rectTransform.offsetMax = new Vector2(-4f, -2f);
+            _skinValueLabel.rectTransform.anchorMin = new Vector2(0f, 0f);
+            _skinValueLabel.rectTransform.anchorMax = new Vector2(0.76f, 0.56f);
+            _skinValueLabel.rectTransform.offsetMin = new Vector2(76f, 3f);
+            _skinValueLabel.rectTransform.offsetMax = new Vector2(-4f, 0f);
 
             _skinHexLabel = UIThemeConfig.CreateDigitsText(card.transform, "Hex", string.Empty, UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Right);
             _skinHexLabel.rectTransform.anchorMin = new Vector2(0.76f, 0f);
             _skinHexLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
             _skinHexLabel.rectTransform.offsetMin = Vector2.zero;
             _skinHexLabel.rectTransform.offsetMax = new Vector2(-10f, 0f);
+
+            var skinRowSizer = card.gameObject.AddComponent<LeaderboardPartRowSizer>();
+            skinRowSizer.IconPlate = swRt;
+            skinRowSizer.SlotLabel = _skinSlotLabel.rectTransform;
+            skinRowSizer.ValueLabel = _skinValueLabel.rectTransform;
+            skinRowSizer.Sync(force: true);
         }
 
         private void CreateDroneRow(Transform parent)

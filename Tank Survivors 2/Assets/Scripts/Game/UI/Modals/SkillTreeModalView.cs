@@ -332,25 +332,28 @@ namespace Game.UI.Modals
 
             var scrapPill = UIThemeConfig.CreatePanel(_currenciesRt, "ScrapPill", UIThemeConfig.ScrapBadgeBg, UIThemeConfig.ActionAmber, false, true);
             var scLe = scrapPill.gameObject.AddComponent<LayoutElement>();
-            scLe.preferredWidth = 152f;
+            scLe.preferredWidth = 236f;
+            scLe.minWidth = 132f;
             scLe.flexibleWidth = 0f;
             _scrapLabel = UIThemeConfig.CreateText(scrapPill.transform, "ScrapVal", "0", UITypography.Body, UIThemeConfig.ScrapGold, TextAlignmentOptions.Center, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_scrapLabel, UITypography.Body, UITypography.Caption);
             _scrapLabel.textWrappingMode = TextWrappingModes.NoWrap;
-            UIThemeConfig.StretchFull(_scrapLabel.rectTransform, 8f, 2f, 8f, 2f);
+            UIThemeConfig.StretchFull(_scrapLabel.rectTransform, 14f, 4f, 14f, 4f);
 
             var shardsPill = UIThemeConfig.CreatePanel(_currenciesRt, "ShardsPill", ShardsPillBg, ShardsAccent, false, true);
             var shLe = shardsPill.gameObject.AddComponent<LayoutElement>();
-            shLe.preferredWidth = 136f;
+            shLe.preferredWidth = 188f;
+            shLe.minWidth = 110f;
             shLe.flexibleWidth = 0f;
             _shardsLabel = UIThemeConfig.CreateText(shardsPill.transform, "ShardsVal", "0", UITypography.Body, new Color(0.84f, 0.76f, 1f, 1f), TextAlignmentOptions.Center, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_shardsLabel, UITypography.Body, UITypography.Caption);
             _shardsLabel.textWrappingMode = TextWrappingModes.NoWrap;
-            UIThemeConfig.StretchFull(_shardsLabel.rectTransform, 8f, 2f, 8f, 2f);
+            UIThemeConfig.StretchFull(_shardsLabel.rectTransform, 14f, 4f, 14f, 4f);
 
             var xBtn = UIThemeConfig.CreateButton(_currenciesRt, "CloseXBtn", "X", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
             var xLe = xBtn.button.gameObject.AddComponent<LayoutElement>();
             xLe.preferredWidth = 46f;
+            xLe.minWidth = 46f;
             xLe.flexibleWidth = 0f;
             xBtn.button.onClick.AddListener(() =>
             {
@@ -484,11 +487,11 @@ namespace Game.UI.Modals
                 _headerRt.offsetMax = new Vector2(-12f, -10f);
 
                 _titleLabel.rectTransform.anchorMin = new Vector2(0f, 0.54f);
-                _titleLabel.rectTransform.anchorMax = new Vector2(0.42f, 1f);
+                _titleLabel.rectTransform.anchorMax = new Vector2(0.35f, 1f);
                 _titleLabel.rectTransform.offsetMin = Vector2.zero;
                 _titleLabel.rectTransform.offsetMax = Vector2.zero;
 
-                _currenciesRt.anchorMin = new Vector2(0.42f, 0.54f);
+                _currenciesRt.anchorMin = new Vector2(0.36f, 0.54f);
                 _currenciesRt.anchorMax = new Vector2(1f, 1f);
                 _currenciesRt.offsetMin = Vector2.zero;
                 _currenciesRt.offsetMax = Vector2.zero;
@@ -582,15 +585,15 @@ namespace Game.UI.Modals
             UIThemeConfig.StretchFull(contentRt, 14f, 12f, 14f, 12f);
             _inspContentObj = contentRt.gameObject;
 
-            // 1. Шапка: 3D-иконка детали поверх плашки редкости + название + плашка ветки
+            // 1. Шапка: крупная 3D-иконка детали поверх плашки редкости + название + плашка ветки + краткое описание
             _inspIconFrame = UIThemeConfig.CreatePanel(contentRt, "InspIconFrame", UIThemeConfig.SurfaceElevated, UIThemeConfig.BorderSubtle, false, true);
             var iIfRt = _inspIconFrame.rectTransform;
             iIfRt.anchorMin = new Vector2(0f, 1f);
             iIfRt.anchorMax = new Vector2(0f, 1f);
             iIfRt.pivot = new Vector2(0f, 1f);
-            iIfRt.offsetMin = new Vector2(0f, -66f);
-            iIfRt.offsetMax = new Vector2(66f, 0f);
-            _inspIconImg = UIThemeConfig.CreateIconImage(iIfRt, "InspPartIcon", null, Color.white, new Vector2(58f, 58f));
+            iIfRt.offsetMin = new Vector2(0f, -108f);
+            iIfRt.offsetMax = new Vector2(108f, 0f);
+            _inspIconImg = UIThemeConfig.CreateIconImage(iIfRt, "InspPartIcon", null, Color.white, new Vector2(100f, 100f));
             _inspIconImg.preserveAspect = true;
             UIThemeConfig.StretchFull(_inspIconImg.rectTransform, 4f, 4f, 4f, 4f);
 
@@ -600,7 +603,7 @@ namespace Game.UI.Modals
             _inspTitleLabel.rectTransform.anchorMin = new Vector2(0f, 1f);
             _inspTitleLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
             _inspTitleLabel.rectTransform.pivot = new Vector2(0.5f, 1f);
-            _inspTitleLabel.rectTransform.offsetMin = new Vector2(76f, -34f);
+            _inspTitleLabel.rectTransform.offsetMin = new Vector2(120f, -34f);
             _inspTitleLabel.rectTransform.offsetMax = new Vector2(0f, 0f);
 
             var branchPill = UIThemeConfig.CreatePanel(contentRt, "BranchPill", new Color(0.10f, 0.16f, 0.24f, 0.96f), UIThemeConfig.TacticalCyan, false, true);
@@ -608,20 +611,20 @@ namespace Game.UI.Modals
             _inspBranchPillBorder = branchPill.GetComponent<BeveledBorder>();
             var bpRt = branchPill.rectTransform;
             bpRt.anchorMin = new Vector2(0f, 1f);
-            bpRt.anchorMax = new Vector2(0.68f, 1f);
+            bpRt.anchorMax = new Vector2(0.76f, 1f);
             bpRt.pivot = new Vector2(0f, 1f);
-            bpRt.offsetMin = new Vector2(76f, -64f);
+            bpRt.offsetMin = new Vector2(120f, -64f);
             bpRt.offsetMax = new Vector2(0f, -38f);
             _inspBranchPillLabel = UIThemeConfig.CreateText(bpRt, "Label", "", UITypography.Caption, Color.white, TextAlignmentOptions.Center, true, FontStyles.Bold);
             _inspBranchPillLabel.textWrappingMode = TextWrappingModes.NoWrap;
             UIThemeConfig.StretchFull(_inspBranchPillLabel.rectTransform, 8f, 1f, 8f, 1f);
 
-            // 2. Краткое описание особенности
+            // 2. Краткое описание особенности (справа от увеличенной иконки, без перекрытия)
             _inspDescLabel = UIThemeConfig.CreateText(contentRt, "Desc", "", UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.TopLeft, false);
             _inspDescLabel.rectTransform.anchorMin = new Vector2(0f, 1f);
             _inspDescLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
             _inspDescLabel.rectTransform.pivot = new Vector2(0.5f, 1f);
-            _inspDescLabel.rectTransform.offsetMin = new Vector2(0f, -112f);
+            _inspDescLabel.rectTransform.offsetMin = new Vector2(120f, -110f);
             _inspDescLabel.rectTransform.offsetMax = new Vector2(0f, -68f);
 
             // 3. Переключатель 6 уровней редкости
@@ -629,23 +632,23 @@ namespace Game.UI.Modals
             _inspRarityHeaderLabel.rectTransform.anchorMin = new Vector2(0f, 1f);
             _inspRarityHeaderLabel.rectTransform.anchorMax = new Vector2(0.58f, 1f);
             _inspRarityHeaderLabel.rectTransform.pivot = new Vector2(0f, 1f);
-            _inspRarityHeaderLabel.rectTransform.offsetMin = new Vector2(0f, -136f);
-            _inspRarityHeaderLabel.rectTransform.offsetMax = new Vector2(0f, -114f);
+            _inspRarityHeaderLabel.rectTransform.offsetMin = new Vector2(0f, -138f);
+            _inspRarityHeaderLabel.rectTransform.offsetMax = new Vector2(0f, -116f);
 
             _inspSelectedRarityLabel = UIThemeConfig.CreateText(contentRt, "SelectedRarityName", "", UITypography.Caption, Color.white, TextAlignmentOptions.Right, true, FontStyles.Bold);
             _inspSelectedRarityLabel.textWrappingMode = TextWrappingModes.NoWrap;
             _inspSelectedRarityLabel.rectTransform.anchorMin = new Vector2(0.58f, 1f);
             _inspSelectedRarityLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
             _inspSelectedRarityLabel.rectTransform.pivot = new Vector2(1f, 1f);
-            _inspSelectedRarityLabel.rectTransform.offsetMin = new Vector2(0f, -136f);
-            _inspSelectedRarityLabel.rectTransform.offsetMax = new Vector2(0f, -114f);
+            _inspSelectedRarityLabel.rectTransform.offsetMin = new Vector2(0f, -138f);
+            _inspSelectedRarityLabel.rectTransform.offsetMax = new Vector2(0f, -116f);
 
             var rRow = UIThemeConfig.CreateRect(contentRt, "RarityButtonsRow");
             rRow.anchorMin = new Vector2(0f, 1f);
             rRow.anchorMax = new Vector2(1f, 1f);
             rRow.pivot = new Vector2(0.5f, 1f);
-            rRow.offsetMin = new Vector2(0f, -174f);
-            rRow.offsetMax = new Vector2(0f, -138f);
+            rRow.offsetMin = new Vector2(0f, -176f);
+            rRow.offsetMax = new Vector2(0f, -140f);
             var rHl = rRow.gameObject.AddComponent<HorizontalLayoutGroup>();
             rHl.spacing = 4f;
             rHl.childControlWidth = true;
@@ -677,8 +680,8 @@ namespace Game.UI.Modals
             _inspScaledNoteLabel.rectTransform.anchorMin = new Vector2(0f, 1f);
             _inspScaledNoteLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
             _inspScaledNoteLabel.rectTransform.pivot = new Vector2(0.5f, 1f);
-            _inspScaledNoteLabel.rectTransform.offsetMin = new Vector2(0f, -198f);
-            _inspScaledNoteLabel.rectTransform.offsetMax = new Vector2(0f, -176f);
+            _inspScaledNoteLabel.rectTransform.offsetMin = new Vector2(0f, -200f);
+            _inspScaledNoteLabel.rectTransform.offsetMax = new Vector2(0f, -178f);
 
             // 4. Таблица статов со скроллом (растягивается между редкостями и мифик-блоком)
             var statsBox = UIThemeConfig.CreatePanel(contentRt, "StatsScrollBox", new Color(0.065f, 0.095f, 0.155f, 0.92f), UIThemeConfig.BorderSubtle, true);
@@ -686,7 +689,7 @@ namespace Game.UI.Modals
             sbRt.anchorMin = Vector2.zero;
             sbRt.anchorMax = Vector2.one;
             sbRt.offsetMin = new Vector2(0f, 208f);
-            sbRt.offsetMax = new Vector2(0f, -202f);
+            sbRt.offsetMax = new Vector2(0f, -204f);
 
             _inspStatsScrollRect = statsBox.gameObject.AddComponent<ScrollRect>();
             UIThemeConfig.ConfigureScrollRect(_inspStatsScrollRect, ScrollRect.MovementType.Clamped);
@@ -932,7 +935,7 @@ namespace Game.UI.Modals
             colsHl.childForceExpandWidth = true;
             colsHl.childForceExpandHeight = false;
 
-            float colHeight = 40f + 3f * 102f + 2f * 26f + 16f;
+            float colHeight = 40f + 3f * 128f + 2f * 26f + 16f;
             var colsLe = colsGo.GetComponent<LayoutElement>();
             colsLe.preferredHeight = colHeight;
             colsLe.minHeight = colHeight;
@@ -1034,7 +1037,7 @@ namespace Game.UI.Modals
 
             for (int i = 0; i < baseNodes.Count; i++)
             {
-                CreateNodeCard(gridGo.transform, baseNodes[i], 96f, isGridManaged: true);
+                CreateNodeCard(gridGo.transform, baseNodes[i], 112f, isGridManaged: true);
             }
         }
 
@@ -1149,7 +1152,7 @@ namespace Game.UI.Modals
                     _connectors.Add(new ConnectorRef { Branch = branch, TargetArchetypeId = branchNodes[i].ArchetypeId, Line = line });
                 }
 
-                CreateNodeCard(col.transform, branchNodes[i], 112f, isGridManaged: false);
+                CreateNodeCard(col.transform, branchNodes[i], 128f, isGridManaged: false);
             }
         }
 
@@ -1210,34 +1213,34 @@ namespace Game.UI.Modals
             titleLbl.rectTransform.offsetMin = new Vector2(textLeft, 0f);
             titleLbl.rectTransform.offsetMax = new Vector2(-24f, 0f);
 
-            // Правая нижняя строка (справа от иконки): тег ветки + статус/цена без наложения
+            // Правый блок (справа от иконки): тип детали/ветка и статус разблокировки на 2 отдельных строках
             var metaRow = UIThemeConfig.CreateRect(card.transform, "MetaRow");
-            metaRow.anchorMin = new Vector2(0f, 0.25f);
-            metaRow.anchorMax = new Vector2(1f, 0.52f);
+            metaRow.anchorMin = new Vector2(0f, 0.21f);
+            metaRow.anchorMax = new Vector2(1f, 0.60f);
             metaRow.offsetMin = new Vector2(textLeft, 0f);
             metaRow.offsetMax = new Vector2(-8f, 0f);
-            var metaHl = metaRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-            metaHl.spacing = 6f;
-            metaHl.childAlignment = TextAnchor.MiddleLeft;
-            metaHl.childControlWidth = true;
-            metaHl.childControlHeight = true;
-            metaHl.childForceExpandWidth = false;
-            metaHl.childForceExpandHeight = true;
+            var metaVl = metaRow.gameObject.AddComponent<VerticalLayoutGroup>();
+            metaVl.spacing = 3f;
+            metaVl.childAlignment = TextAnchor.MiddleLeft;
+            metaVl.childControlWidth = true;
+            metaVl.childControlHeight = true;
+            metaVl.childForceExpandWidth = true;
+            metaVl.childForceExpandHeight = true;
 
-            // Цветовой тег ветки
+            // Строка 1: цветовой тег типа детали / ветки
             var tagBg = UIThemeConfig.CreatePanel(metaRow, "BranchTag", new Color(bCol.r * 0.25f, bCol.g * 0.25f, bCol.b * 0.25f, 0.95f), null, false, true);
             var tagLe = tagBg.gameObject.AddComponent<LayoutElement>();
-            tagLe.flexibleWidth = 1.15f;
-            tagLe.minWidth = 42f;
+            tagLe.flexibleHeight = 1f;
+            tagLe.minHeight = 18f;
             var tagLbl = UIThemeConfig.CreateText(tagBg.transform, "TagText", LocalizationService.T(SkillTreeService.GetBranchLocalizationKey(node.Branch)), UITypography.Caption, bCol, TextAlignmentOptions.Center, true, FontStyles.Bold);
             tagLbl.textWrappingMode = TextWrappingModes.NoWrap;
-            UIThemeConfig.StretchFull(tagLbl.rectTransform, 4f, 1f, 4f, 1f);
+            UIThemeConfig.StretchFull(tagLbl.rectTransform, 6f, 1f, 6f, 1f);
 
-            // Статус / цена
-            var statusLbl = UIThemeConfig.CreateText(metaRow, "Status", "", UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Right, true, FontStyles.Bold);
+            // Строка 2: статус разблокировки / цена
+            var statusLbl = UIThemeConfig.CreateText(metaRow, "Status", "", UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, true, FontStyles.Bold);
             var stLe = statusLbl.gameObject.AddComponent<LayoutElement>();
-            stLe.flexibleWidth = 0.85f;
-            stLe.minWidth = 42f;
+            stLe.flexibleHeight = 1f;
+            stLe.minHeight = 18f;
             statusLbl.textWrappingMode = TextWrappingModes.NoWrap;
 
             GameObject lockObj = null;
@@ -1328,7 +1331,7 @@ namespace Game.UI.Modals
                 float spX = availW < 420f ? 6f : 8f;
                 float spY = spX;
                 baseCardW = Mathf.Max(110f, (availW - (colCount - 1) * spX) / colCount);
-                baseCardH = baseCardW < 185f ? 108f : (baseCardW >= 245f ? 98f : 96f);
+                baseCardH = baseCardW < 185f ? 124f : (baseCardW >= 245f ? 114f : 112f);
 
                 _baseGrid.constraintCount = colCount;
                 _baseGrid.spacing = new Vector2(spX, spY);
@@ -1352,7 +1355,7 @@ namespace Game.UI.Modals
                 expColW = (availW - (_expBranchCount - 1) * colSpacing) / _expBranchCount;
                 float innerColW = expColW - colPad * 2f;
                 bool compactExp = innerColW < 168f;
-                expCardH = compactExp ? 124f : (innerColW >= 230f ? 116f : 112f);
+                expCardH = compactExp ? 140f : (innerColW >= 230f ? 132f : 128f);
 
                 for (int i = 0; i < _expBranchColLes.Count; i++)
                 {
@@ -1396,24 +1399,25 @@ namespace Game.UI.Modals
                     r.IconPlateRt.anchorMin = new Vector2(0.5f, 1f);
                     r.IconPlateRt.anchorMax = new Vector2(0.5f, 1f);
                     r.IconPlateRt.pivot = new Vector2(0.5f, 1f);
-                    r.IconPlateRt.anchoredPosition = new Vector2(0f, -6f);
+                    r.IconPlateRt.anchoredPosition = new Vector2(0f, -5f);
                     r.IconPlateRt.sizeDelta = new Vector2(iconSz, iconSz);
 
-                    r.TitleRt.anchorMin = new Vector2(0f, 0.34f);
-                    r.TitleRt.anchorMax = new Vector2(1f, 0.62f);
-                    r.TitleRt.offsetMin = new Vector2(8f, 0f);
-                    r.TitleRt.offsetMax = new Vector2(-8f, 0f);
+                    r.TitleRt.anchorMin = new Vector2(0f, 0.44f);
+                    r.TitleRt.anchorMax = new Vector2(1f, 0.66f);
+                    r.TitleRt.offsetMin = new Vector2(6f, 0f);
+                    r.TitleRt.offsetMax = new Vector2(-6f, 0f);
                     r.TitleLabel.alignment = TextAlignmentOptions.Center;
 
-                    r.MetaRowRt.anchorMin = new Vector2(0f, 0.17f);
-                    r.MetaRowRt.anchorMax = new Vector2(1f, 0.34f);
-                    r.MetaRowRt.offsetMin = new Vector2(8f, 0f);
-                    r.MetaRowRt.offsetMax = new Vector2(-8f, 0f);
+                    r.MetaRowRt.anchorMin = new Vector2(0f, 0.14f);
+                    r.MetaRowRt.anchorMax = new Vector2(1f, 0.43f);
+                    r.MetaRowRt.offsetMin = new Vector2(6f, 0f);
+                    r.MetaRowRt.offsetMax = new Vector2(-6f, 0f);
+                    r.StatusLabel.alignment = TextAlignmentOptions.Center;
 
                     if (r.PipsRowRt != null)
                     {
-                        r.PipsRowRt.anchorMin = new Vector2(0f, 0.05f);
-                        r.PipsRowRt.anchorMax = new Vector2(1f, 0.14f);
+                        r.PipsRowRt.anchorMin = new Vector2(0f, 0.04f);
+                        r.PipsRowRt.anchorMax = new Vector2(1f, 0.11f);
                         r.PipsRowRt.offsetMin = new Vector2(10f, 0f);
                         r.PipsRowRt.offsetMax = new Vector2(-10f, 0f);
                     }
@@ -1428,27 +1432,28 @@ namespace Game.UI.Modals
                     float gap = cardW >= 220f ? 10f : 7f;
                     float textLeft = leftPad + iconSz + gap;
 
-                    r.IconPlateRt.anchorMin = new Vector2(0f, 0.59f);
-                    r.IconPlateRt.anchorMax = new Vector2(0f, 0.59f);
+                    r.IconPlateRt.anchorMin = new Vector2(0f, 0.56f);
+                    r.IconPlateRt.anchorMax = new Vector2(0f, 0.56f);
                     r.IconPlateRt.pivot = new Vector2(0f, 0.5f);
                     r.IconPlateRt.anchoredPosition = new Vector2(leftPad, 0f);
                     r.IconPlateRt.sizeDelta = new Vector2(iconSz, iconSz);
 
-                    r.TitleRt.anchorMin = new Vector2(0f, 0.54f);
-                    r.TitleRt.anchorMax = new Vector2(1f, 0.94f);
+                    r.TitleRt.anchorMin = new Vector2(0f, 0.62f);
+                    r.TitleRt.anchorMax = new Vector2(1f, 0.95f);
                     r.TitleRt.offsetMin = new Vector2(textLeft, 0f);
                     r.TitleRt.offsetMax = new Vector2(-24f, 0f);
                     r.TitleLabel.alignment = TextAlignmentOptions.Left;
 
-                    r.MetaRowRt.anchorMin = new Vector2(0f, 0.25f);
-                    r.MetaRowRt.anchorMax = new Vector2(1f, 0.52f);
+                    r.MetaRowRt.anchorMin = new Vector2(0f, 0.21f);
+                    r.MetaRowRt.anchorMax = new Vector2(1f, 0.60f);
                     r.MetaRowRt.offsetMin = new Vector2(textLeft, 0f);
                     r.MetaRowRt.offsetMax = new Vector2(-8f, 0f);
+                    r.StatusLabel.alignment = TextAlignmentOptions.Left;
 
                     if (r.PipsRowRt != null)
                     {
-                        r.PipsRowRt.anchorMin = new Vector2(0f, 0.06f);
-                        r.PipsRowRt.anchorMax = new Vector2(1f, 0.20f);
+                        r.PipsRowRt.anchorMin = new Vector2(0f, 0.05f);
+                        r.PipsRowRt.anchorMax = new Vector2(1f, 0.16f);
                         r.PipsRowRt.offsetMin = new Vector2(12f, 0f);
                         r.PipsRowRt.offsetMax = new Vector2(-10f, 0f);
                     }

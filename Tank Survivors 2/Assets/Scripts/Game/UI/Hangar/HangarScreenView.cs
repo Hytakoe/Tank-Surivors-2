@@ -8,6 +8,7 @@ using Game.UI.Modals;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using YG;
 
@@ -213,6 +214,53 @@ namespace Game.UI.Hangar
             }
         }
 
+        private void Update()
+        {
+            if (!_isBuilt) return;
+            var boot = GameBootstrapper.Instance;
+            if (boot == null || boot.CurrentState != AppState.HangarHub) return;
+
+            Keyboard kb = Keyboard.current;
+            if (kb == null || !kb.escapeKey.wasPressedThisFrame) return;
+
+            // Не закрываем окна поверх активного диалога обучения, баннера разблокировки или ежедневных наград
+            var run = RunSessionController.Instance;
+            if (run != null && run.Dialogues != null && run.Dialogues.IsPlaying) return;
+            if (_featureUnlockBanner != null && _featureUnlockBanner.IsShowing) return;
+            if (_dailyRewardsModal != null && _dailyRewardsModal.gameObject.activeSelf) return;
+
+            // Строго 5 полноэкранных окон (магазин, лидерборд и ежедневные награды не затрагиваются)
+            if (_skillTreeModal != null && _skillTreeModal.gameObject.activeSelf)
+            {
+                boot.Audio?.PlayUiClick();
+                _skillTreeModal.Hide();
+            }
+            else if (_dronesModal != null && _dronesModal.gameObject.activeSelf)
+            {
+                _dronesModal.Hide();
+            }
+            else if (_challengesModal != null && _challengesModal.gameObject.activeSelf)
+            {
+                _challengesModal.Hide();
+            }
+            else if (_achievementsModal != null && _achievementsModal.gameObject.activeSelf)
+            {
+                _achievementsModal.Hide();
+            }
+            else if (_settingsModal != null && _settingsModal.activeSelf)
+            {
+                CloseSettingsModal();
+            }
+        }
+
+        private void CloseSettingsModal()
+        {
+            if (_settingsModal != null && _settingsModal.activeSelf)
+            {
+                _settingsModal.SetActive(false);
+            }
+        }
+
         private void OnDisable()
         {
             UnsubscribePlatformEvents();
@@ -338,22 +386,28 @@ namespace Game.UI.Hangar
             hl.childForceExpandWidth = false;
             hl.childForceExpandHeight = true;
 
-            // Светлая тёплая капсула баланса техно-лома
+            // Светлая тёплая капсула баланса техно-лома (запас под 7+ цифр)
             var scrapBox = UIThemeConfig.CreatePanel(rightRow, "ScrapBox", UIThemeConfig.ScrapBadgeBg, UIThemeConfig.ActionAmber, false, true);
-            scrapBox.gameObject.AddComponent<LayoutElement>().preferredWidth = 178f;
+            var scrapLe = scrapBox.gameObject.AddComponent<LayoutElement>();
+            scrapLe.preferredWidth = 252f;
+            scrapLe.minWidth = 178f;
+            scrapLe.flexibleWidth = 0f;
             _scrapText = UIThemeConfig.CreateText(scrapBox.transform, "ScrapVal", "0", UITypography.Body, UIThemeConfig.ScrapGold, TextAlignmentOptions.Center, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_scrapText, UITypography.Body, UITypography.Caption);
             _scrapText.textWrappingMode = TextWrappingModes.NoWrap;
-            UIThemeConfig.StretchFull(_scrapText.rectTransform, 8f, 4f, 8f, 4f);
+            UIThemeConfig.StretchFull(_scrapText.rectTransform, 14f, 4f, 14f, 4f);
 
-            // Капсула валюты «Осколки» (для дронов)
+            // Капсула валюты «Осколки» (для дронов, запас под 5+ цифр)
             var shardsBox = UIThemeConfig.CreatePanel(rightRow, "ShardsBox", new Color(0.14f, 0.11f, 0.24f, 0.95f), new Color(0.56f, 0.42f, 1f, 1f), false, true);
             _shardsBox = shardsBox.gameObject;
-            shardsBox.gameObject.AddComponent<LayoutElement>().preferredWidth = 148f;
+            var shardsLe = shardsBox.gameObject.AddComponent<LayoutElement>();
+            shardsLe.preferredWidth = 196f;
+            shardsLe.minWidth = 148f;
+            shardsLe.flexibleWidth = 0f;
             _shardsText = UIThemeConfig.CreateText(shardsBox.transform, "ShardsVal", "0", UITypography.Body, new Color(0.80f, 0.72f, 1f, 1f), TextAlignmentOptions.Center, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_shardsText, UITypography.Body, UITypography.Caption);
             _shardsText.textWrappingMode = TextWrappingModes.NoWrap;
-            UIThemeConfig.StretchFull(_shardsText.rectTransform, 8f, 4f, 8f, 4f);
+            UIThemeConfig.StretchFull(_shardsText.rectTransform, 14f, 4f, 14f, 4f);
 
             // Кнопка ежедневных наград с индикатором доступной награды
             var dailyBtn = UIThemeConfig.CreateButton(rightRow, "DailyRewardsBtn", "", UIThemeConfig.TacticalCyan, Color.white, UITypography.Body, UIThemeConfig.ScrapGold);
@@ -863,7 +917,7 @@ namespace Game.UI.Hangar
             cRt.anchoredPosition = new Vector2(0f, 18f);
             cRt.sizeDelta = new Vector2(260f, 60f);
             _settingsCloseLabel = close.label;
-            close.button.onClick.AddListener(() => _settingsModal.SetActive(false));
+            close.button.onClick.AddListener(CloseSettingsModal);
 
             _settingsModal.SetActive(false);
         }
