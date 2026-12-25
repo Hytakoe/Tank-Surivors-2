@@ -38,6 +38,9 @@ namespace Game.Core
         private AudioClip _pickupClip;
         private AudioClip _uiClickClip;
         private AudioClip _propBreakClip;
+        private AudioClip _dashTrackedClip;
+        private AudioClip _dashWalkerClip;
+        private AudioClip _dashHoverClip;
         private float _lastShootSoundTime;
         private float _lastEchoShootSoundTime;
         private float _lastHitSoundTime;
@@ -234,6 +237,22 @@ namespace Game.Core
         public void PlayPickup() => PlaySfx(_pickupClip, 0.35f, Random.Range(0.98f, 1.12f));
         public void PlayUiClick() => PlaySfx(_uiClickClip, 0.32f, 1f);
 
+        public void PlayHullTacticalAbility(HullLocomotionType hullClass)
+        {
+            switch (hullClass)
+            {
+                case HullLocomotionType.Walker:
+                    PlaySfx(_dashWalkerClip, 0.42f, Random.Range(0.95f, 1.05f));
+                    break;
+                case HullLocomotionType.Hover:
+                    PlaySfx(_dashHoverClip, 0.38f, Random.Range(0.96f, 1.06f));
+                    break;
+                default:
+                    PlaySfx(_dashTrackedClip, 0.42f, Random.Range(0.95f, 1.05f));
+                    break;
+            }
+        }
+
         public void PlayPropBreak()
         {
             if (Time.unscaledTime - _lastPropBreakSoundTime < MinPropBreakSfxInterval) return;
@@ -264,6 +283,9 @@ namespace Game.Core
             _pickupClip = MakeToneClip("sfx_pickup", 0.11f, 520f, 880f, 0.08f);
             _uiClickClip = MakeToneClip("sfx_ui", 0.045f, 640f, 520f, 0.05f);
             _propBreakClip = MakeToneClip("sfx_prop_break", 0.085f, 140f, 52f, 0.78f);
+            _dashTrackedClip = MakeToneClip("sfx_dash_tracked", 0.22f, 220f, 95f, 0.45f);
+            _dashWalkerClip = MakeToneClip("sfx_dash_walker", 0.24f, 160f, 390f, 0.25f);
+            _dashHoverClip = MakeToneClip("sfx_dash_hover", 0.18f, 680f, 1180f, 0.15f);
         }
 
         private static AudioClip MakeToneClip(string name, float duration, float startHz, float endHz, float noiseMix)

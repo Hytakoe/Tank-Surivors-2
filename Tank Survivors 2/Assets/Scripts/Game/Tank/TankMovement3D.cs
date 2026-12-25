@@ -80,6 +80,12 @@ namespace Game.Tank
         public bool IsMoving { get; private set; }
 
         public void SetObstacleLayerMask(LayerMask mask) => obstacleMask = mask;
+        public LayerMask ObstacleLayerMask => obstacleMask;
+
+        public void ResolveObstacleCollisionsPublic(ref Vector3 pos, float radius)
+        {
+            ResolveObstacleCollisions(ref pos, radius);
+        }
 
         public void SetTrackDustPool(TrackDustPool3D pool)
         {
@@ -378,7 +384,8 @@ namespace Game.Tank
             float recoilPitchDeg,
             float dt,
             HullLocomotionType locomotionType = HullLocomotionType.Tracked,
-            WalkerLegAnimator3D walkerAnimator = null)
+            WalkerLegAnimator3D walkerAnimator = null,
+            float extraVisualOffsetY = 0f)
         {
             if (hullRoot == null || hullRoot == transform) return;
 
@@ -410,7 +417,7 @@ namespace Game.Tank
                 _hoverPitchDeg = Mathf.Lerp(_hoverPitchDeg, targetPitchX, smooth);
                 _hoverRollDeg = Mathf.Lerp(_hoverRollDeg, targetRollZ, smooth);
 
-                hullRoot.localPosition = new Vector3(0f, bobY, 0f);
+                hullRoot.localPosition = new Vector3(0f, bobY + extraVisualOffsetY, 0f);
                 hullRoot.localRotation = Quaternion.Euler(_hoverPitchDeg, 0f, _hoverRollDeg);
                 return;
             }
@@ -442,7 +449,7 @@ namespace Game.Tank
                 float walkPitch = walkerAnimator != null ? walkerAnimator.BodyPitchOffsetDeg : 0f;
                 float walkRoll = walkerAnimator != null ? walkerAnimator.BodyRollOffsetDeg : 0f;
                 float walkerPitchX = -(_suspensionPitchDeg * 0.65f + recoilPitchDeg * 0.75f + walkPitch);
-                hullRoot.localPosition = new Vector3(0f, bobY, 0f);
+                hullRoot.localPosition = new Vector3(0f, bobY + extraVisualOffsetY, 0f);
                 hullRoot.localRotation = Quaternion.Euler(walkerPitchX, 0f, _currentRollDeg * 0.65f + walkRoll);
                 return;
             }
@@ -456,7 +463,7 @@ namespace Game.Tank
 
             // В левосторонней СК Unity отрицательный X поднимает нос (+Z) вверх, положительный — клюёт вниз
             float finalPitchX = -(_suspensionPitchDeg + recoilPitchDeg);
-            hullRoot.localPosition = new Vector3(0f, vibY, 0f);
+            hullRoot.localPosition = new Vector3(0f, vibY + extraVisualOffsetY, 0f);
             hullRoot.localRotation = Quaternion.Euler(finalPitchX, 0f, _currentRollDeg);
         }
 

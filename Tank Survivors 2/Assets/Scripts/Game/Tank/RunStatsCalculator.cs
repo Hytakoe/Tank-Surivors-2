@@ -40,7 +40,8 @@ namespace Game.Tank
             float striderFireRateCharge01 = 0f,
             bool isColossusSiegeActive = false,
             float pulseDefuseFireRateBonus = 0f,
-            float mechanicFireRateBonus = 0f)
+            float mechanicFireRateBonus = 0f,
+            float killStreakFireRateBonus = 0f)
         {
             Array.Clear(_flat, 0, StatCount);
             Array.Clear(_percent, 0, StatCount);
@@ -145,6 +146,12 @@ namespace Game.Tank
             if (mechanicFireRateBonus > 0.001f)
             {
                 _final[(int)StatType.FireRate] *= 1f + mechanicFireRateBonus;
+            }
+
+            // Бонус скорострельности от текущей серии убийств (Kill Streak: +5% / +10% / +15% / +20%)
+            if (killStreakFireRateBonus > 0.001f)
+            {
+                _final[(int)StatType.FireRate] *= 1f + killStreakFireRateBonus;
             }
 
             if (turret != null)

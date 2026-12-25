@@ -24,12 +24,15 @@ namespace Game.Tank
         private bool _isHitFlashing;
         private float _currentHullPitch;
         private bool _healingDisabled;
+        private bool _tacticalIntangible;
 
         public float Hp => _hp;
         public float MaxHp => _maxHp;
         public float Shield => _shield;
         public bool IsDead { get; private set; }
         public bool IsHealingDisabled => _healingDisabled;
+        public bool IsTacticalIntangible => _tacticalIntangible;
+        public bool IsInvulnerable => _invulnTimer > 0f;
         public float CurrentRecoilPitch => _currentHullPitch;
         public float HullRadius => _assembler != null && _assembler.HullData != null ? _assembler.HullData.colliderHalfExtent : 1.15f;
 
@@ -52,6 +55,7 @@ namespace Game.Tank
             _incomingDamageMultiplier = 1f;
             IsDead = false;
             _invulnTimer = 0f;
+            _tacticalIntangible = false;
             _currentHullPitch = 0f;
             _movement?.ClearSlow();
             PublishHp();
@@ -245,6 +249,11 @@ namespace Game.Tank
             if (seconds > _invulnTimer) _invulnTimer = seconds;
         }
 
+        public void SetTacticalIntangible(bool intangible)
+        {
+            _tacticalIntangible = intangible;
+        }
+
         public void ReviveFull()
         {
             IsDead = false;
@@ -252,6 +261,7 @@ namespace Game.Tank
             _shield = 0f;
             _lastPublishedShieldInt = 0;
             _invulnTimer = 2.5f;
+            _tacticalIntangible = false;
             _isHitFlashing = false;
             _currentHullPitch = 0f;
             _movement?.ClearSlow();

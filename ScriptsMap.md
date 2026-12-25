@@ -37,6 +37,7 @@
 - `Game/Tank/TankAimAndWeapon3D.cs` — наведение башни на ближайшую цель и автоматическая стрельба.
 - `Game/Tank/RunStatsCalculator.cs` — расчёт итоговых характеристик танка с учётом деталей, мета-апгрейдов и карточек.
 - `Game/Tank/MythicAbilityController3D.cs` — управление мифическими/уникальными способностями танка в бою.
+- `Game/Tank/HullTacticalAbilityController3D.cs` — активная тактическая способность класса корпуса (Таранный щит / Сейсмический скачок / Фазовый дэш), защита от препятствий и единая точка учёта урона корпуса.
 - `Game/Cosmetics/SkinLoadoutService.cs` — выбор и применение косметических скинов танка.
 
 ## Enemies
@@ -80,7 +81,8 @@
 - `Game/UI/Hangar/LeaderboardPreviewPanelView.cs` — панель Лидерборда 2.0 с 3D-превью сборки танка.
 - `Game/UI/Hangar/TitlePickerOverlayView.cs` — оверлей выбора титула игрока.
 - `Game/UI/Hangar/FeatureUnlockBannerView.cs` — процедурное модальное уведомление «Новая возможность открыта!» в ангаре.
-- `Game/UI/Hud/BattleHudView.cs` — боевой HUD: HP, опыт, уровень, таймер, счётчик убийств.
+- `Game/UI/Hud/BattleHudView.cs` — боевой HUD: HP, опыт, уровень, таймер, счётчик убийств, кнопка тактической способности корпуса и бейдж серии убийств (`Kill Streak`).
+- `Game/UI/Hud/HullAbilityIconFactory.cs` — кэширующий процедурный генератор 64x64 иконок тактических способностей корпусов для HUD.
 - `Game/UI/Modals/LevelUpCardsModalView.cs` — окно выбора карточек улучшений при повышении уровня.
 - `Game/UI/Modals/PartComparisonModalView.cs` — окно сравнения найденной детали танка с текущей.
 - `Game/UI/Modals/PauseModalView.cs` — меню паузы в бою.

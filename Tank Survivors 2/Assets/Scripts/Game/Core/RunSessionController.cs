@@ -79,6 +79,7 @@ namespace Game.Core
         public PlayerTankController3D PlayerHealth { get; private set; }
         public PlayerDroneController3D DroneController { get; private set; }
         public MythicAbilityController3D Mythic { get; private set; }
+        public HullTacticalAbilityController3D HullAbility { get; private set; }
         public RunMechanicsController3D RunMechanics { get; private set; }
         public WaveDirector Waves { get; } = new WaveDirector();
 
@@ -93,6 +94,12 @@ namespace Game.Core
         public float RequiredXp { get; private set; }
         public int Kills { get; private set; }
         public int Score { get; private set; }
+        public int CurrentKillStreak { get; private set; }
+        public int MaxKillStreakThisRun { get; private set; }
+        public float KillStreakTimer { get; private set; }
+        public const float KillStreakDecaySeconds = 4.0f;
+        public int CurrentKillStreakTier => ResolveKillStreakTier(CurrentKillStreak);
+        public float KillStreakTimerNormalized => CurrentKillStreak > 0 ? Mathf.Clamp01(KillStreakTimer / KillStreakDecaySeconds) : 0f;
         public int RunScrapEarned { get; private set; }
         public int RunDroneShardsEarned { get; private set; }
         public bool IsNewRecord { get; private set; }
@@ -179,6 +186,8 @@ namespace Game.Core
         private int _endlessBossKillsThisRun;
         private bool _reachedFinalBossPhaseThisRun;
         private bool _defeatConsolationGrantedThisRun;
+        private bool _wasPlayingLastFrame;
+        private int _lastKillStreakTier;
         private System.Action<int> _cachedOnDroneShardPickedUp;
         private System.Action<float> _cachedOnXpCrystalPickedUp;
 
@@ -277,6 +286,19 @@ namespace Game.Core
             _obstacleMask = 1 << obsLayer;
             TankMovement?.SetObstacleLayerMask(_obstacleMask);
             TankAim?.SetObstacleLayerMask(_obstacleMask);
+            HullAbility?.Init(
+                TankAssembler,
+                TankMovement,
+                PlayerHealth,
+                Stats,
+                boot.Pools,
+                boot.EnemyGrid,
+                biomeStreamer,
+                cameraRig,
+                _hitSparkPool,
+                explosionPrefab,
+                shockwaveRingPrefab,
+                _obstacleMask);
             _newWeaponsRig.Initialize(boot.Pools, boot.EnemyGrid, catalog, projectilePlayerPrefab, explosionPrefab, shockwaveRingPrefab, telegraphPrefab, _hitSparkPool, _obstacleMask);
             TankAim?.SetArchetypeShotHandler(HandleArchetypeWeaponShot);
 
@@ -360,6 +382,7 @@ namespace Game.Core
             PlayerHealth = GetOrAdd<PlayerTankController3D>(playerTankRoot.gameObject);
             DroneController = GetOrAdd<PlayerDroneController3D>(playerTankRoot.gameObject);
             Mythic = GetOrAdd<MythicAbilityController3D>(playerTankRoot.gameObject);
+            HullAbility = GetOrAdd<HullTacticalAbilityController3D>(playerTankRoot.gameObject);
             RunMechanics = GetOrAdd<RunMechanicsController3D>(playerTankRoot.gameObject);
 
             TankAim.Init(TankAssembler, cameraRig != null ? cameraRig.CameraComponent : null, PlayerHealth, cameraRig);
@@ -537,6 +560,11 @@ namespace Game.Core
             RequiredXp = 10f;
             Kills = 0;
             Score = 0;
+            CurrentKillStreak = 0;
+            MaxKillStreakThisRun = 0;
+            KillStreakTimer = 0f;
+            _lastKillStreakTier = 0;
+            _wasPlayingLastFrame = false;
             RunScrapEarned = 0;
             RunDroneShardsEarned = 0;
             IsNewRecord = false;
@@ -575,6 +603,7 @@ namespace Game.Core
             TankMovement.SetLocomotionType(TankAssembler.CurrentLocomotionType);
             Mythic.Init(TankAssembler);
             Mythic.ResetCooldowns();
+            HullAbility?.ResetForNewRun();
             RunMechanics?.ResetForNewRun();
             RebuildStats();
             PlayerHealth.Init(TankAssembler, Stats.Get(StatType.MaxHp));
@@ -780,7 +809,12 @@ namespace Game.Core
             _hitSparkPool.ReleaseAll();
             CombatTargetRegistry.ClearAll();
             DroneController?.Deactivate();
+            HullAbility?.Deactivate();
             RunMechanics?.Deactivate();
+            CurrentKillStreak = 0;
+            KillStreakTimer = 0f;
+            _lastKillStreakTier = 0;
+            _wasPlayingLastFrame = false;
             DroneParticipatedThisRun = false;
             RunActiveDroneData = null;
             IsTutorialHintActive = false;
@@ -802,12 +836,23 @@ namespace Game.Core
                 else if (state == AppState.Paused) boot.SetAppState(AppState.Playing);
             }
 
-            if (state != AppState.Playing) return;
+            if (state != AppState.Playing)
+            {
+                _wasPlayingLastFrame = false;
+                return;
+            }
+
+            if (!_wasPlayingLastFrame)
+            {
+                _wasPlayingLastFrame = true;
+                HullAbility?.SetInputGrace(0.18f);
+            }
 
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
 
             RunTime += dt;
+            TickKillStreakTimer(dt);
 
             // 1. Заполняем пространственную сетку (0 аллокаций)
             boot.EnemyGrid.Clear();
@@ -820,15 +865,21 @@ namespace Game.Core
             float hullTurn = activeHull != null ? activeHull.turnSpeedDegPerSec : 420f;
             float hullRadius = activeHull != null ? activeHull.colliderHalfExtent : 1.15f;
 
+            bool isMobile = boot.Platform != null && boot.Platform.IsMobile;
             bool wasMoving = TankMovement.IsMoving;
-            TankMovement.TickMovement(
-                Stats.Get(StatType.MoveSpeed),
-                hullTurn,
-                hullRadius,
-                dt,
-                loco,
-                TankAssembler.WalkerAnimator,
-                Mythic.SiegeCrouchOffsetY);
+            HullAbility?.TickAbility(dt, isMobile);
+
+            if (HullAbility == null || !HullAbility.IsMovementOverridden)
+            {
+                TankMovement.TickMovement(
+                    Stats.Get(StatType.MoveSpeed),
+                    hullTurn,
+                    hullRadius,
+                    dt,
+                    loco,
+                    TankAssembler.WalkerAnimator,
+                    Mythic.SiegeCrouchOffsetY);
+            }
 
             Mythic.TickHullPassives(
                 TankMovement.IsMoving,
@@ -891,7 +942,6 @@ namespace Game.Core
             biomeStreamer?.UpdateChunksAround(playerTankRoot.position);
 
             // 3. Башня, стрельба, здоровье, визуальная подвеска и мифики
-            bool isMobile = boot.Platform != null && boot.Platform.IsMobile;
             TankAim.TickAimAndFire(Stats, Mythic, boot.EnemyGrid, isMobile, SpawnPlayerProjectileFromTurret, FirePlayerRailBeam, dt);
             TankWeaponData activeWeapon = TankAssembler.WeaponData;
             WeaponFireArchetype activeArch = activeWeapon != null ? activeWeapon.fireArchetype : WeaponFireArchetype.Kinetic;
@@ -908,7 +958,8 @@ namespace Game.Core
                 TankAssembler.TurretData,
                 dt);
             PlayerHealth.TickHealth(Stats.Get(StatType.Regen), dt);
-            TankMovement.TickVisualSuspension(TankAssembler.HullRoot, PlayerHealth.CurrentRecoilPitch, dt, loco, TankAssembler.WalkerAnimator);
+            float hullLiftY = HullAbility != null ? HullAbility.VisualLiftOffsetY : 0f;
+            TankMovement.TickVisualSuspension(TankAssembler.HullRoot, PlayerHealth.CurrentRecoilPitch, dt, loco, TankAssembler.WalkerAnimator, hullLiftY);
             Mythic.TickMythics(
                 Stats,
                 boot.EnemyGrid,
@@ -976,6 +1027,79 @@ namespace Game.Core
                 RebuildStats);
         }
 
+        public void TriggerHullTacticalAbilityButton()
+        {
+            var boot = GameBootstrapper.Instance;
+            if (boot == null || boot.CurrentState != AppState.Playing) return;
+            HullAbility?.TryActivate();
+        }
+
+        public static int ResolveKillStreakTier(int streak)
+        {
+            if (streak >= 100) return 4;
+            if (streak >= 50) return 3;
+            if (streak >= 25) return 2;
+            if (streak >= 10) return 1;
+            return 0;
+        }
+
+        public float GetKillStreakScoreMultiplier()
+        {
+            return ResolveKillStreakTier(CurrentKillStreak) switch
+            {
+                4 => 2.00f,
+                3 => 1.60f,
+                2 => 1.35f,
+                1 => 1.15f,
+                _ => 1.00f
+            };
+        }
+
+        public float GetKillStreakFireRateBonus()
+        {
+            return ResolveKillStreakTier(CurrentKillStreak) switch
+            {
+                4 => 0.20f,
+                3 => 0.15f,
+                2 => 0.10f,
+                1 => 0.05f,
+                _ => 0f
+            };
+        }
+
+        private void RegisterKillForStreak()
+        {
+            CurrentKillStreak++;
+            if (CurrentKillStreak > MaxKillStreakThisRun)
+            {
+                MaxKillStreakThisRun = CurrentKillStreak;
+            }
+            KillStreakTimer = KillStreakDecaySeconds;
+
+            int tier = ResolveKillStreakTier(CurrentKillStreak);
+            if (tier != _lastKillStreakTier)
+            {
+                _lastKillStreakTier = tier;
+                RebuildStats();
+            }
+        }
+
+        private void TickKillStreakTimer(float dt)
+        {
+            if (CurrentKillStreak <= 0) return;
+            KillStreakTimer -= dt;
+            if (KillStreakTimer <= 0f)
+            {
+                KillStreakTimer = 0f;
+                CurrentKillStreak = 0;
+                if (_lastKillStreakTier != 0)
+                {
+                    _lastKillStreakTier = 0;
+                    RebuildStats();
+                }
+            }
+        }
+
         public void RebuildStats()
         {
             ChallengePassiveBonuses passiveBonuses = SpecialChallenges != null
@@ -1004,7 +1128,8 @@ namespace Game.Core
                 Mythic != null ? Mythic.StriderFireRateCharge01 : 0f,
                 Mythic != null && Mythic.IsSiegeAnchorActive,
                 Mythic != null ? Mythic.PulseDefuseFireRateBonus : 0f,
-                RunMechanics != null ? RunMechanics.KillAdrenalineFireRateBonus : 0f);
+                RunMechanics != null ? RunMechanics.KillAdrenalineFireRateBonus : 0f,
+                GetKillStreakFireRateBonus());
 
             PlayerHealth?.SyncMaxHpAndArmor(Stats.Get(StatType.MaxHp), Stats.Get(StatType.Armor));
         }
@@ -1406,7 +1531,9 @@ namespace Game.Core
         private void HandleEnemyKilled(HoverEnemyController3D enemy, EnemyArchetypeData data, Vector3 pos)
         {
             Kills++;
-            Score += Mathf.RoundToInt(10 + data.xpReward * 5f + (data.isMiniBoss ? 250f : 0f));
+            RegisterKillForStreak();
+            int baseKillScore = Mathf.RoundToInt(10 + data.xpReward * 5f + (data.isMiniBoss ? 250f : 0f));
+            Score += Mathf.RoundToInt(baseKillScore * GetKillStreakScoreMultiplier());
             Achievements?.NotifyEnemyKilled();
             RunMechanics?.NotifyEnemyKilled(pos);
 
@@ -1557,13 +1684,14 @@ namespace Game.Core
 
         private void HandleFinalBossDefeated(BossEncounterData bossData, Vector3 deathPos)
         {
+            RegisterKillForStreak();
             FeatureUnlocks?.NotifyFirstBossOrMiniBossDefeated();
             Achievements?.NotifyBossKilled();
             RunMechanics?.NotifyEnemyKilled(deathPos);
 
             if (Waves.IsEndlessMode)
             {
-                Score += 2500;
+                Score += Mathf.RoundToInt(2500 * GetKillStreakScoreMultiplier());
                 int endlessScrap = Mathf.RoundToInt(bossData.rewardScrap * Stats.Get(StatType.ScrapGain));
                 RunScrapEarned += endlessScrap;
                 HangarUpgrades?.AddScrap(endlessScrap);
@@ -1616,7 +1744,7 @@ namespace Game.Core
             Waves.ResetAllBossesAndTimers();
             Waves.ResetChallengeModifiers();
             PlayerHealth?.SetHealingDisabled(false);
-            Score += 2500;
+            Score += Mathf.RoundToInt(2500 * GetKillStreakScoreMultiplier());
             int bonusScrap = Mathf.RoundToInt(bossData.rewardScrap * Stats.Get(StatType.ScrapGain));
             LevelConfigData lvl = _currentRunLevel != null ? _currentRunLevel : LevelProgression.GetSelectedLevel();
             if (lvl != null)
@@ -2081,6 +2209,7 @@ namespace Game.Core
                 Achievements?.NotifyLoadoutUpdated(h.rarity, t.rarity, w.rarity);
             }
             Mythic.RefreshEquippedMythics();
+            HullAbility?.SyncHullClass(resetCooldown: true);
             _newWeaponsRig.ResetWeaponState();
             RebuildStats();
             PlayerHealth?.SetIncomingDamageMultiplier(Mythic.IsSiegeAnchorActive ? 0.75f : 1f);
@@ -3400,6 +3529,7 @@ namespace Game.Core
                 TankAssembler.Assemble(hull, TankAssembler.TurretData ?? catalog.defaultTurret, TankAssembler.WeaponData ?? catalog.defaultWeapon, Skins.ActiveSkin, Skins.CustomColor);
                 TankMovement?.SetLocomotionType(TankAssembler.CurrentLocomotionType);
                 Mythic?.RefreshEquippedMythics();
+                HullAbility?.SyncHullClass(resetCooldown: true);
                 RebuildStats();
                 PlayerHealth?.SetIncomingDamageMultiplier(1f);
                 EventBus.Publish(new PartsUpdatedEvent());

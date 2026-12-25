@@ -250,10 +250,10 @@ namespace Game.Core
             ["boss_overtime_title"] = new[] { "ВРЕМЯ ВЫШЛО!", "TIME'S UP!", "SÜRE DOLDU!" },
             ["boss_overtime_ad_btn"] = new[] { "+30 СЕК К БОЮ (ВИДЕО)", "+30 SEC TO FIGHT (VIDEO)", "+30 SN SAVAŞA (REKLAM)" },
             ["boss_overtime_decline_btn"] = new[] { "ЗАВЕРШИТЬ БОЙ", "END BATTLE", "SAVAŞI BİTİR" },
-            ["hud_tut_desktop_autoaim"] = new[] { "WASD / Стрелки — движение  •  Башня стреляет сама", "WASD / Arrows — move  •  Turret auto-aims & fires", "WASD / Ok tuşları — hareket  •  Kule otomatik ateş eder" },
-            ["hud_tut_desktop_twinstick"] = new[] { "WASD / Стрелки — движение  •  Мышь — прицел", "WASD / Arrows — move  •  Mouse — aim & fire", "WASD / Ok tuşları — hareket  •  Fare — nişan ve ateş" },
-            ["hud_tut_mobile_autoaim"] = new[] { "Левый джойстик — движение  •  Башня стреляет сама", "Left joystick — move  •  Turret auto-aims & fires", "Sol joystick — hareket  •  Kule otomatik ateş eder" },
-            ["hud_tut_mobile_twinstick"] = new[] { "Левый стик — движение  •  Правый стик — прицел", "Left stick — move  •  Right stick — aim & fire", "Sol çubuk — hareket  •  Sağ çubuk — nişan ve ateş" },
+            ["hud_tut_desktop_autoaim"] = new[] { "WASD / Стрелки — движение  •  Space — рывок  •  Башня стреляет сама", "WASD / Arrows — move  •  Space — dash  •  Turret auto-fires", "WASD / Oklar — hareket  •  Space — atılım  •  Kule otomatik ateş eder" },
+            ["hud_tut_desktop_twinstick"] = new[] { "WASD / Стрелки — движение  •  Space — рывок  •  Мышь — прицел", "WASD / Arrows — move  •  Space — dash  •  Mouse — aim & fire", "WASD / Oklar — hareket  •  Space — atılım  •  Fare — nişan ve ateş" },
+            ["hud_tut_mobile_autoaim"] = new[] { "Левый стик — движение  •  Кнопка рывка — манёвр  •  Автоогонь", "Left stick — move  •  Dash button — evade  •  Auto-fire", "Sol çubuk — hareket  •  Atılım butonu — manevra  •  Oto ateş" },
+            ["hud_tut_mobile_twinstick"] = new[] { "Левый стик — ход  •  Правый — прицел  •  Кнопка рывка — манёвр", "Left stick — move  •  Right — aim  •  Dash button — evade", "Sol çubuk — hareket  •  Sağ — nişan  •  Atılım butonu — manevra" },
             ["hud_tut_goal"] = new[] { "Уничтожай врагов, собирай опыт и ящики", "Destroy enemies, collect XP and crates", "Düşmanları yok et, XP ve sandıkları topla" },
             ["revive_ad_btn"] = new[] { "ВОЗРОДИТЬСЯ 100% HP (ВИДЕО)", "REVIVE 100% HP (VIDEO)", "CANLAN %100 HP (REKLAM)" },
             ["double_scrap_ad_btn"] = new[] { "x2 ЛОМ (+{0})", "x2 SCRAP (+{0})", "x2 HURDA (+{0})" },
@@ -1227,7 +1227,16 @@ namespace Game.Core
 
             ["card_mech_xp_surge_title"] = new[] { "Магнитный разряд", "Magnetic Surge", "Manyetik Boşalım" },
             ["card_mech_xp_surge_desc_1"] = new[] { "Каждый 12-й кристалл опыта бьёт импульсом 6м вокруг танка на 110% урона", "Every 12th XP crystal picked up triggers a 6m pulse for 110% weapon damage", "Her 12. XP kristali tank çevresinde 6m alana %110 silah hasarı vurur" },
-            ["card_mech_xp_surge_desc_2"] = new[] { "Усиление: каждый 8-й кристалл опыта бьёт импульсом 6м на 160% урона", "Upgraded: every 8th XP crystal triggers a 6m pulse for 160% weapon damage", "Güçlendi: her 8. XP kristali 6m alana %160 silah hasarı vurur" }
+            ["card_mech_xp_surge_desc_2"] = new[] { "Усиление: каждый 8-й кристалл опыта бьёт импульсом 6м на 160% урона", "Upgraded: every 8th XP crystal triggers a 6m pulse for 160% weapon damage", "Güçlendi: her 8. XP kristali 6m alana %160 silah hasarı vurur" },
+
+            // Тактическая способность класса корпуса и система серии убийств (Kill Streak)
+            ["hull_ability_tracked"] = new[] { "ТАРАН", "RAM SHIELD", "KALKAN" },
+            ["hull_ability_walker"] = new[] { "СКАЧОК", "SEISMIC LEAP", "SIÇRAMA" },
+            ["hull_ability_hover"] = new[] { "ФАЗА", "PHASE DASH", "FAZ ATILIM" },
+            ["hull_ability_hotkey_pc"] = new[] { "[SPACE]", "[SPACE]", "[SPACE]" },
+            ["hull_ability_ready_mobile"] = new[] { "РЫВОК", "DASH", "ATILIM" },
+            ["kill_streak_label"] = new[] { "СЕРИЯ", "STREAK", "SERİ" },
+            ["result_best_streak"] = new[] { "Лучшая серия: x{0}", "Best streak: x{0}", "En iyi seri: x{0}" }
         };
     }
 }

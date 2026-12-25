@@ -275,9 +275,13 @@ namespace Game.UI.Modals
             {
                 rewardLine += $"   /   <color=#B89CFF>{LocalizationService.Format("drones_result_shards", run.RunDroneShardsEarned)}</color>";
             }
+            string streakLine = run.MaxKillStreakThisRun >= 10
+                ? $"\n<color=#FBBF24>{LocalizationService.Format("result_best_streak", run.MaxKillStreakThisRun)}</color>"
+                : string.Empty;
             UIThemeConfig.SetDualText(_statsText,
                 $"{min:00}:{sec:00}   /   {LocalizationService.Format("hud_level", run.RunLevel)}\n" +
-                $"{LocalizationService.Format("hud_kills", run.Kills)}   /   {LocalizationService.Format("hud_score", run.Score)}\n" +
+                $"{LocalizationService.Format("hud_kills", run.Kills)}   /   {LocalizationService.Format("hud_score", run.Score)}" +
+                streakLine + "\n" +
                 rewardLine);
 
             bool showChallengeBanner = !isOfferMode &&

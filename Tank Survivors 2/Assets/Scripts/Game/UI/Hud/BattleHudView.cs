@@ -1,9 +1,11 @@
 using Game.Core;
 using Game.Data;
 using Game.Meta;
+using Game.Tank;
 using Game.UI.Common;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Game.UI.Hud
 {
@@ -45,6 +47,36 @@ namespace Game.UI.Hud
         private UnityEngine.UI.Button _mythicBtn;
         private UnityEngine.UI.Image _mythicFill;
         private TMP_Text _mythicLabel;
+
+        // Активная тактическая способность класса корпуса (Zero-Allocation в Update)
+        private GameObject _hullAbilityRoot;
+        private RectTransform _hullAbilityRt;
+        private UnityEngine.UI.Button _hullAbilityBtn;
+        private UnityEngine.UI.Image _hullAbilityBg;
+        private BeveledBorder _hullAbilityBorder;
+        private UnityEngine.UI.Image _hullAbilityCdOverlay;
+        private UnityEngine.UI.Image _hullAbilityIcon;
+        private TMP_Text _hullAbilityNameText;
+        private TMP_Text _hullAbilityStatusText;
+        private HullLocomotionType _displayedHullClass = (HullLocomotionType)(-1);
+        private int _lastHullCdTenths = int.MinValue;
+        private bool _lastHullAbilityReady;
+        private bool _lastHullAbilityMobile;
+        private readonly char[] _hullCdChars = new char[6];
+
+        // Компактный бейдж серии убийств Kill Streak (Zero-Allocation в Update)
+        private GameObject _streakRoot;
+        private RectTransform _streakRt;
+        private CanvasGroup _streakCg;
+        private BeveledBorder _streakBorder;
+        private TMP_Text _streakTitleText;
+        private TMP_Text _streakCountText;
+        private UnityEngine.UI.Image _streakTimerFill;
+        private int _lastDisplayedStreak = -1;
+        private int _lastDisplayedStreakTier = -1;
+        private float _streakPulseTimer;
+        private float _streakAlpha;
+        private readonly char[] _streakChars = new char[8];
 
         private TMP_Text _pauseBtnText;
 
@@ -287,6 +319,9 @@ namespace Game.UI.Hud
             _mythicBtn.onClick.AddListener(() => RunSessionController.Instance?.TriggerActiveMythicButton());
             _mythicBtnRoot.SetActive(false);
 
+            BuildHullAbilityWidget();
+            BuildKillStreakBadge();
+
             // 8. Неблокирующая подсказка управления для 1-го боя (внизу по центру, raycastTarget = false)
             var tutPanel = UIThemeConfig.CreatePanel(transform, "NonBlockingTutorialHint", UIThemeConfig.HudPillBg, UIThemeConfig.TacticalCyan, false, true);
             tutPanel.raycastTarget = false;
@@ -350,10 +385,12 @@ namespace Game.UI.Hud
                 HideBossTimer();
                 if (_bossBarRoot != null) _bossBarRoot.SetActive(false);
                 HideTutorialHintImmediate();
+                ResetKillStreakVisualImmediate();
                 return;
             }
             ApplyResponsiveLayout(Screen.width < Screen.height);
             RefreshParts();
+            RefreshHullAbilityVisual(forceRefresh: true);
             RefreshChallengeBadge();
             RefreshTutorialHintVisibility();
         }
@@ -420,12 +457,16 @@ namespace Game.UI.Hud
                 _tutHintRt.anchoredPosition = new Vector2(0f, isPortrait ? 116f : 108f);
                 _tutHintRt.sizeDelta = new Vector2(isPortrait ? 480f : 680f, isPortrait ? 88f : 80f);
             }
+
+            ApplyHullAbilityAndStreakLayout(isPortrait);
         }
 
         public void RefreshLocalization()
         {
             UIThemeConfig.SetDualText(_pauseBtnText, LocalizationService.T("hud_pause"));
+            if (_streakTitleText != null) UIThemeConfig.SetDualText(_streakTitleText, LocalizationService.T("kill_streak_label"));
             RefreshParts();
+            RefreshHullAbilityVisual(forceRefresh: true);
             RefreshChallengeBadge();
             if (_tutHintActive) RefreshTutorialHintTexts();
         }
@@ -486,6 +527,8 @@ namespace Game.UI.Hud
             if (run == null) return;
 
             TickTutorialHint(run, Time.deltaTime);
+            TickHullAbilityHud(run);
+            TickKillStreakHud(run, Time.unscaledDeltaTime);
 
             if (_bossBarRoot != null && _bossBarRoot.activeSelf && run.HasActiveFinalBoss)
             {
@@ -654,6 +697,7 @@ namespace Game.UI.Hud
             ApplySlot(0, run.TankAssembler.HullData);
             ApplySlot(1, run.TankAssembler.TurretData);
             ApplySlot(2, run.TankAssembler.WeaponData);
+            RefreshHullAbilityVisual(forceRefresh: false);
         }
 
         private void ApplySlot(int idx, TankPartData part)
@@ -794,6 +838,395 @@ namespace Game.UI.Hud
             _tutHintFadeElapsed = 0f;
             if (_tutHintCg != null) _tutHintCg.alpha = 1f;
             if (_tutHintRoot != null) _tutHintRoot.SetActive(false);
+        }
+
+        private static bool ResolveIsMobileHud()
+        {
+            var boot = GameBootstrapper.Instance;
+            if (boot != null && boot.Platform != null && boot.Platform.IsMobile) return true;
+            return YG.YG2.envir != null && YG.YG2.envir.isMobile;
+        }
+
+        private void BuildHullAbilityWidget()
+        {
+            var panel = UIThemeConfig.CreatePanel(transform, "HullTacticalAbilityBtn", UIThemeConfig.HudPillBg, UIThemeConfig.TacticalCyan, true, false);
+            _hullAbilityRoot = panel.gameObject;
+            _hullAbilityBg = panel;
+            _hullAbilityBorder = panel.GetComponent<BeveledBorder>();
+            _hullAbilityRt = panel.rectTransform;
+            _hullAbilityRt.anchorMin = new Vector2(1f, 0f);
+            _hullAbilityRt.anchorMax = new Vector2(1f, 0f);
+            _hullAbilityRt.pivot = new Vector2(1f, 0f);
+
+            _hullAbilityBtn = _hullAbilityRoot.AddComponent<Button>();
+            _hullAbilityBtn.targetGraphic = panel;
+            ColorBlock colors = _hullAbilityBtn.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(0.96f, 0.98f, 1f, 1f);
+            colors.pressedColor = new Color(0.82f, 0.88f, 0.94f, 1f);
+            colors.disabledColor = new Color(0.75f, 0.78f, 0.84f, 0.85f);
+            colors.fadeDuration = 0.08f;
+            _hullAbilityBtn.colors = colors;
+            _hullAbilityBtn.onClick.AddListener(() => RunSessionController.Instance?.TriggerHullTacticalAbilityButton());
+
+            // Вертикальная заливка индикатора КД (обновляется через fillAmount без аллокаций)
+            var cdGo = new GameObject("CooldownOverlay", typeof(RectTransform), typeof(Image));
+            cdGo.transform.SetParent(_hullAbilityRt, false);
+            _hullAbilityCdOverlay = cdGo.GetComponent<Image>();
+            _hullAbilityCdOverlay.sprite = HullAbilityIconFactory.GetSolidWhiteSprite();
+            _hullAbilityCdOverlay.type = Image.Type.Filled;
+            _hullAbilityCdOverlay.fillMethod = Image.FillMethod.Vertical;
+            _hullAbilityCdOverlay.fillOrigin = (int)Image.OriginVertical.Bottom;
+            _hullAbilityCdOverlay.fillAmount = 0f;
+            _hullAbilityCdOverlay.color = new Color(0.03f, 0.05f, 0.09f, 0.72f);
+            _hullAbilityCdOverlay.raycastTarget = false;
+            UIThemeConfig.StretchFull(_hullAbilityCdOverlay.rectTransform, 4f, 4f, 4f, 4f);
+
+            // Иконка способности класса корпуса
+            _hullAbilityIcon = UIThemeConfig.CreateIconImage(_hullAbilityRt, "AbilityIcon", HullAbilityIconFactory.GetIcon(HullLocomotionType.Tracked), UIThemeConfig.TacticalCyan, new Vector2(40f, 40f));
+            _hullAbilityIcon.rectTransform.anchorMin = new Vector2(0.5f, 0.54f);
+            _hullAbilityIcon.rectTransform.anchorMax = new Vector2(0.5f, 0.54f);
+            _hullAbilityIcon.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            _hullAbilityIcon.rectTransform.anchoredPosition = Vector2.zero;
+
+            // Название способности сверху
+            _hullAbilityNameText = UIThemeConfig.CreateText(_hullAbilityRt, "AbilityName", "", UITypography.Caption, UIThemeConfig.TextPrimary, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _hullAbilityNameText.textWrappingMode = TextWrappingModes.NoWrap;
+            UITypography.ApplyAutoSize(_hullAbilityNameText, UITypography.Caption, UITypography.Caption);
+            _hullAbilityNameText.rectTransform.anchorMin = new Vector2(0f, 0.76f);
+            _hullAbilityNameText.rectTransform.anchorMax = new Vector2(1f, 1f);
+            _hullAbilityNameText.rectTransform.offsetMin = new Vector2(6f, 0f);
+            _hullAbilityNameText.rectTransform.offsetMax = new Vector2(-6f, -4f);
+
+            // Нижний бейдж: [SPACE] / РЫВОК или таймер КД (AtariFont через char[])
+            _hullAbilityStatusText = UIThemeConfig.CreateText(_hullAbilityRt, "AbilityStatus", "", UITypography.Caption, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _hullAbilityStatusText.textWrappingMode = TextWrappingModes.NoWrap;
+            UITypography.ApplyAutoSize(_hullAbilityStatusText, UITypography.Body, UITypography.Caption);
+            _hullAbilityStatusText.rectTransform.anchorMin = new Vector2(0f, 0f);
+            _hullAbilityStatusText.rectTransform.anchorMax = new Vector2(1f, 0.30f);
+            _hullAbilityStatusText.rectTransform.offsetMin = new Vector2(6f, 4f);
+            _hullAbilityStatusText.rectTransform.offsetMax = new Vector2(-6f, 0f);
+        }
+
+        private void BuildKillStreakBadge()
+        {
+            var panel = UIThemeConfig.CreatePanel(transform, "KillStreakBadge", UIThemeConfig.HudPillBg, UIThemeConfig.TacticalCyan, false, true);
+            panel.raycastTarget = false;
+            _streakRoot = panel.gameObject;
+            _streakRt = panel.rectTransform;
+            _streakBorder = panel.GetComponent<BeveledBorder>();
+
+            _streakCg = _streakRoot.AddComponent<CanvasGroup>();
+            _streakCg.blocksRaycasts = false;
+            _streakCg.interactable = false;
+            _streakCg.alpha = 0f;
+
+            _streakTitleText = UIThemeConfig.CreateText(_streakRt, "StreakLabel", LocalizationService.T("kill_streak_label"), UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _streakTitleText.textWrappingMode = TextWrappingModes.NoWrap;
+            _streakTitleText.rectTransform.anchorMin = new Vector2(0f, 0.62f);
+            _streakTitleText.rectTransform.anchorMax = new Vector2(1f, 1f);
+            _streakTitleText.rectTransform.offsetMin = new Vector2(8f, 0f);
+            _streakTitleText.rectTransform.offsetMax = new Vector2(-8f, -3f);
+
+            _streakCountText = UIThemeConfig.CreateDigitsText(_streakRt, "StreakCount", "x5", UITypography.Subtitle, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center);
+            UITypography.ApplyAutoSize(_streakCountText, UITypography.Subtitle, UITypography.Body);
+            _streakCountText.rectTransform.anchorMin = new Vector2(0f, 0.16f);
+            _streakCountText.rectTransform.anchorMax = new Vector2(1f, 0.68f);
+            _streakCountText.rectTransform.offsetMin = new Vector2(8f, 0f);
+            _streakCountText.rectTransform.offsetMax = new Vector2(-8f, 0f);
+
+            var timerBar = UIThemeConfig.CreateBar(_streakRt, "StreakTimerBar", UIThemeConfig.SliderTrack, UIThemeConfig.TacticalCyan);
+            RectTransform barRt = timerBar.bg.rectTransform;
+            barRt.anchorMin = new Vector2(0f, 0f);
+            barRt.anchorMax = new Vector2(1f, 0f);
+            barRt.pivot = new Vector2(0.5f, 0f);
+            barRt.anchoredPosition = new Vector2(0f, 4f);
+            barRt.sizeDelta = new Vector2(-16f, 6f);
+            _streakTimerFill = timerBar.fill;
+            _streakTimerFill.rectTransform.offsetMin = new Vector2(1f, 1f);
+            _streakTimerFill.rectTransform.offsetMax = new Vector2(-1f, -1f);
+
+            _streakRoot.SetActive(false);
+        }
+
+        private void ApplyHullAbilityAndStreakLayout(bool isPortrait)
+        {
+            bool isMobile = ResolveIsMobileHud();
+            _lastHullAbilityMobile = isMobile;
+
+            if (_hullAbilityRt != null)
+            {
+                if (isPortrait)
+                {
+                    _hullAbilityRt.anchoredPosition = new Vector2(-18f, 208f);
+                    _hullAbilityRt.sizeDelta = isMobile ? new Vector2(142f, 102f) : new Vector2(134f, 92f);
+                }
+                else if (isMobile)
+                {
+                    _hullAbilityRt.anchoredPosition = new Vector2(-24f, 202f);
+                    _hullAbilityRt.sizeDelta = new Vector2(156f, 104f);
+                }
+                else
+                {
+                    // ПК альбом: компактная иконка/кнопка рядом с зоной Q без перекрытия
+                    _hullAbilityRt.anchoredPosition = new Vector2(-198f, 84f);
+                    _hullAbilityRt.sizeDelta = new Vector2(144f, 94f);
+                }
+            }
+
+            if (_streakRt != null)
+            {
+                if (isPortrait)
+                {
+                    _streakRt.anchorMin = new Vector2(1f, 1f);
+                    _streakRt.anchorMax = new Vector2(1f, 1f);
+                    _streakRt.pivot = new Vector2(1f, 1f);
+                    _streakRt.anchoredPosition = new Vector2(-16f, -84f);
+                    _streakRt.sizeDelta = new Vector2(136f, 62f);
+                }
+                else
+                {
+                    _streakRt.anchorMin = new Vector2(0.5f, 1f);
+                    _streakRt.anchorMax = new Vector2(0.5f, 1f);
+                    _streakRt.pivot = new Vector2(0.5f, 1f);
+                    _streakRt.anchoredPosition = new Vector2(264f, -28f);
+                    _streakRt.sizeDelta = new Vector2(148f, 66f);
+                }
+            }
+        }
+
+        private void RefreshHullAbilityVisual(bool forceRefresh)
+        {
+            if (_hullAbilityRoot == null) return;
+            var run = RunSessionController.Instance;
+            HullLocomotionType hullClass = run != null && run.HullAbility != null
+                ? run.HullAbility.CurrentHullClass
+                : (run != null && run.TankAssembler != null ? run.TankAssembler.CurrentLocomotionType : HullLocomotionType.Tracked);
+
+            if (!forceRefresh && hullClass == _displayedHullClass) return;
+            _displayedHullClass = hullClass;
+
+            Color accent = HullTacticalAbilityController3D.GetAccentColorForClass(hullClass);
+            if (_hullAbilityIcon != null)
+            {
+                _hullAbilityIcon.sprite = HullAbilityIconFactory.GetIcon(hullClass);
+                _hullAbilityIcon.color = accent;
+            }
+            if (_hullAbilityBorder != null)
+            {
+                _hullAbilityBorder.effectColor = accent;
+            }
+            string nameKey = hullClass switch
+            {
+                HullLocomotionType.Walker => "hull_ability_walker",
+                HullLocomotionType.Hover => "hull_ability_hover",
+                _ => "hull_ability_tracked"
+            };
+            UIThemeConfig.SetDualText(_hullAbilityNameText, LocalizationService.T(nameKey));
+
+            // Форсируем обновление текста статуса (готовность / КД)
+            _lastHullCdTenths = int.MinValue;
+            _lastHullAbilityReady = false;
+        }
+
+        private void TickHullAbilityHud(RunSessionController run)
+        {
+            if (_hullAbilityRoot == null || run.HullAbility == null) return;
+
+            HullTacticalAbilityController3D ability = run.HullAbility;
+            if (ability.CurrentHullClass != _displayedHullClass)
+            {
+                RefreshHullAbilityVisual(forceRefresh: true);
+            }
+
+            bool isMobile = ResolveIsMobileHud();
+            if (isMobile != _lastHullAbilityMobile)
+            {
+                ApplyHullAbilityAndStreakLayout(Screen.width < Screen.height);
+                _lastHullCdTenths = int.MinValue;
+            }
+
+            Color accent = HullTacticalAbilityController3D.GetAccentColorForClass(ability.CurrentHullClass);
+            float cdRem = ability.CooldownRemaining;
+            float cdTotal = ability.CooldownTotal;
+            bool isReady = ability.CanActivate;
+            bool isActive = ability.IsAbilityActive;
+
+            if (_hullAbilityCdOverlay != null)
+            {
+                float overlayFill = isActive ? 1f : (cdTotal > 0.001f ? Mathf.Clamp01(cdRem / cdTotal) : 0f);
+                _hullAbilityCdOverlay.fillAmount = overlayFill;
+                _hullAbilityCdOverlay.color = isActive
+                    ? new Color(accent.r, accent.g, accent.b, 0.34f)
+                    : new Color(0.03f, 0.05f, 0.09f, 0.72f);
+            }
+
+            if (_hullAbilityBtn != null)
+            {
+                _hullAbilityBtn.interactable = isReady;
+            }
+
+            if (_hullAbilityBg != null)
+            {
+                _hullAbilityBg.color = isReady
+                    ? new Color(accent.r * 0.24f, accent.g * 0.24f, accent.b * 0.24f, 0.92f)
+                    : UIThemeConfig.HudPillBg;
+            }
+
+            if (_hullAbilityIcon != null)
+            {
+                _hullAbilityIcon.color = isReady || isActive ? accent : UIThemeConfig.TextDisabled;
+            }
+
+            if (_hullAbilityStatusText == null) return;
+
+            if (isReady || isActive)
+            {
+                if (!_lastHullAbilityReady || _lastHullCdTenths != 0)
+                {
+                    _lastHullAbilityReady = true;
+                    _lastHullCdTenths = 0;
+                    if (UIThemeConfig.BulatovFont != null) _hullAbilityStatusText.font = UIThemeConfig.BulatovFont;
+                    _hullAbilityStatusText.color = accent;
+                    UIThemeConfig.SetDualText(_hullAbilityStatusText, LocalizationService.T(isMobile ? "hull_ability_ready_mobile" : "hull_ability_hotkey_pc"));
+                }
+            }
+            else
+            {
+                int tenths = Mathf.Max(1, Mathf.CeilToInt(cdRem * 10f));
+                if (_lastHullAbilityReady || tenths != _lastHullCdTenths)
+                {
+                    _lastHullAbilityReady = false;
+                    _lastHullCdTenths = tenths;
+                    int whole = tenths / 10;
+                    int frac = tenths % 10;
+                    int len = 0;
+                    if (whole >= 10)
+                    {
+                        _hullCdChars[len++] = (char)('0' + (whole / 10));
+                        _hullCdChars[len++] = (char)('0' + (whole % 10));
+                    }
+                    else
+                    {
+                        _hullCdChars[len++] = (char)('0' + whole);
+                    }
+                    _hullCdChars[len++] = '.';
+                    _hullCdChars[len++] = (char)('0' + frac);
+                    if (UIThemeConfig.AtariFont != null) _hullAbilityStatusText.font = UIThemeConfig.AtariFont;
+                    _hullAbilityStatusText.color = UIThemeConfig.TextPrimary;
+                    _hullAbilityStatusText.SetCharArray(_hullCdChars, 0, len);
+                }
+            }
+        }
+
+        private void TickKillStreakHud(RunSessionController run, float dt)
+        {
+            if (_streakRoot == null) return;
+
+            int streak = run.CurrentKillStreak;
+            bool shouldShow = streak >= 5;
+
+            if (shouldShow)
+            {
+                if (!_streakRoot.activeSelf)
+                {
+                    _streakRoot.SetActive(true);
+                }
+                _streakAlpha = Mathf.MoveTowards(_streakAlpha, 1f, dt * 8f);
+                if (_streakCg != null) _streakCg.alpha = _streakAlpha;
+
+                if (streak != _lastDisplayedStreak)
+                {
+                    _lastDisplayedStreak = streak;
+                    WriteKillStreakChars(streak);
+                }
+
+                int tier = run.CurrentKillStreakTier;
+                if (tier != _lastDisplayedStreakTier)
+                {
+                    if (tier > _lastDisplayedStreakTier && tier > 0)
+                    {
+                        _streakPulseTimer = 0.28f;
+                    }
+                    _lastDisplayedStreakTier = tier;
+                    ApplyKillStreakTierColor(tier);
+                }
+
+                if (_streakTimerFill != null)
+                {
+                    _streakTimerFill.rectTransform.localScale = new Vector3(run.KillStreakTimerNormalized, 1f, 1f);
+                }
+
+                if (_streakPulseTimer > 0f)
+                {
+                    _streakPulseTimer -= dt;
+                    if (_streakPulseTimer <= 0f)
+                    {
+                        _streakPulseTimer = 0f;
+                        _streakRt.localScale = Vector3.one;
+                    }
+                    else
+                    {
+                        float p = _streakPulseTimer / 0.28f;
+                        float s = 1f + 0.22f * Mathf.Sin(p * Mathf.PI);
+                        _streakRt.localScale = new Vector3(s, s, 1f);
+                    }
+                }
+            }
+            else if (_streakRoot.activeSelf)
+            {
+                _streakAlpha = Mathf.MoveTowards(_streakAlpha, 0f, dt * 5f);
+                if (_streakCg != null) _streakCg.alpha = _streakAlpha;
+                if (_streakTimerFill != null)
+                {
+                    _streakTimerFill.rectTransform.localScale = new Vector3(0f, 1f, 1f);
+                }
+                if (_streakAlpha <= 0.01f)
+                {
+                    ResetKillStreakVisualImmediate();
+                }
+            }
+        }
+
+        private void WriteKillStreakChars(int streak)
+        {
+            if (_streakCountText == null) return;
+            int val = Mathf.Clamp(streak, 0, 99999);
+            int len = 0;
+            _streakChars[len++] = 'x';
+            if (val >= 10000) _streakChars[len++] = (char)('0' + ((val / 10000) % 10));
+            if (val >= 1000) _streakChars[len++] = (char)('0' + ((val / 1000) % 10));
+            if (val >= 100) _streakChars[len++] = (char)('0' + ((val / 100) % 10));
+            if (val >= 10) _streakChars[len++] = (char)('0' + ((val / 10) % 10));
+            _streakChars[len++] = (char)('0' + (val % 10));
+            _streakCountText.SetCharArray(_streakChars, 0, len);
+        }
+
+        private void ApplyKillStreakTierColor(int tier)
+        {
+            Color col = tier switch
+            {
+                4 => new Color(1.00f, 0.23f, 0.42f, 1f), // 100+ Mythic crimson-magenta
+                3 => new Color(0.98f, 0.45f, 0.12f, 1f), // 50+ Fiery orange
+                2 => UIThemeConfig.ActionAmber,          // 25+ Amber
+                1 => UIThemeConfig.TacticalLime,         // 10+ Lime
+                _ => UIThemeConfig.TacticalCyan          // 5..9 Cyan
+            };
+
+            if (_streakBorder != null) _streakBorder.effectColor = col;
+            if (_streakCountText != null) _streakCountText.color = col;
+            if (_streakTimerFill != null) _streakTimerFill.color = col;
+        }
+
+        private void ResetKillStreakVisualImmediate()
+        {
+            _lastDisplayedStreak = -1;
+            _lastDisplayedStreakTier = -1;
+            _streakPulseTimer = 0f;
+            _streakAlpha = 0f;
+            if (_streakCg != null) _streakCg.alpha = 0f;
+            if (_streakRt != null) _streakRt.localScale = Vector3.one;
+            if (_streakRoot != null) _streakRoot.SetActive(false);
         }
     }
 }

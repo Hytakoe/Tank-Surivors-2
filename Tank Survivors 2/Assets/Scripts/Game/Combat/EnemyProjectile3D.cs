@@ -229,7 +229,7 @@ namespace Game.Combat
             _traveledDistance += _speed * dt;
             _life -= dt;
 
-            if (_player != null && !_player.IsDead)
+            if (_player != null && !_player.IsDead && !_player.IsTacticalIntangible)
             {
                 Vector3 p = _player.transform.position;
                 Vector3 me = transform.position;

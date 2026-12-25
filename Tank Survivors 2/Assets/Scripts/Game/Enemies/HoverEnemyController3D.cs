@@ -467,15 +467,18 @@ namespace Game.Enemies
                 _combatTargetId);
 
             // Мягкое выталкивание врага наружу от центра танка игрока, если его продавила толпа или наехал игрок
-            Vector3 fromPlayer = nextPos - playerPos;
-            fromPlayer.y = 0f;
-            float nextDist = fromPlayer.magnitude;
-            if (nextDist < minPlayerDist)
+            if (!_player.IsTacticalIntangible)
             {
-                Vector3 pushDir = nextDist > 0.001f ? fromPlayer / nextDist : -moveDir;
-                float targetDist = Mathf.Lerp(nextDist, minPlayerDist, 1f - Mathf.Exp(-14f * dt));
-                nextPos = new Vector3(playerPos.x + pushDir.x * targetDist, nextPos.y, playerPos.z + pushDir.z * targetDist);
-                ObstacleCollisionHelper.PushOutOfObstacles(ref nextPos, obstacleRadius, _obstacleMask);
+                Vector3 fromPlayer = nextPos - playerPos;
+                fromPlayer.y = 0f;
+                float nextDist = fromPlayer.magnitude;
+                if (nextDist < minPlayerDist)
+                {
+                    Vector3 pushDir = nextDist > 0.001f ? fromPlayer / nextDist : -moveDir;
+                    float targetDist = Mathf.Lerp(nextDist, minPlayerDist, 1f - Mathf.Exp(-14f * dt));
+                    nextPos = new Vector3(playerPos.x + pushDir.x * targetDist, nextPos.y, playerPos.z + pushDir.z * targetDist);
+                    ObstacleCollisionHelper.PushOutOfObstacles(ref nextPos, obstacleRadius, _obstacleMask);
+                }
             }
             nextPos.y = _data.hoverMinY;
 
@@ -532,7 +535,7 @@ namespace Game.Enemies
             // Контактный урон (учитываем minPlayerDist + небольшой зазор для срабатывания при касании)
             if (_contactTimer > 0f) _contactTimer -= dt * _attackRateMult;
             float contactDist = minPlayerDist + 0.15f;
-            if (dist <= contactDist && _contactTimer <= 0f)
+            if (!_player.IsTacticalIntangible && dist <= contactDist && _contactTimer <= 0f)
             {
                 _contactTimer = _data.contactCooldown;
                 _player.TakeDamage(_data.contactDamage * _damageMult, transform.position);
