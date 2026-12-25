@@ -2313,3 +2313,20 @@ Total: 6.916400 ms (FindLiveObjects: 0.393400 ms CreateObjectMapping: 1.063800 m
 Prepare: number of updated asset objects reloaded= 0
 EnvironmentDependencyValues requested are different than current active one (requested -> active):
   graphicsApiMask: 2048 -> 264192
+========================================================================
+Received Prepare
+AcceleratorClientConnectionCallback - disconnected - :0
+Refreshing native plugins compatible for Editor in 2.67 ms, found 4 plugins.
+Unloading 39 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 40 unused Assets / (3.7 MB). Loaded Objects now: 8675.
+Memory consumption went from 384.2 MB to 380.6 MB.
+Total: 8.772100 ms (FindLiveObjects: 0.422600 ms CreateObjectMapping: 1.028200 ms MarkObjects: 6.448200 ms  DeleteObjects: 0.871100 ms)
+
+Prepare: number of updated asset objects reloaded= 0
+Editor requested this worker to shutdown with reason: Editor is closing down
+EnvironmentDependencyValues requested are different than current active one (requested -> active):
+  graphicsApiMask: 2048 -> 264192
+AcceleratorClientConnectionCallback - disconnected - :0
+AssetImportWorker is now disconnected from the server
+Process exiting
+Exiting without the bug reporter. Application will terminate with return code 0
