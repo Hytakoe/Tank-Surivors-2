@@ -17,19 +17,21 @@ namespace Game.World
         [SerializeField] private Vector3 combatOffset = new Vector3(0f, 20f, -15.5f);
         [SerializeField] private Vector3 combatEuler = new Vector3(52f, 0f, 0f);
         [SerializeField] private float followSpeed = 8f;
-        [SerializeField] private float landscapeFov = 46f;
+        [SerializeField] private float landscapeFov = 48f;
         [SerializeField] private float portraitFov = 58f;
 
         [Header("Hangar Podium Framing")]
-        [SerializeField] private Vector3 hangarCamPos = new Vector3(4.5f, 3.6f, -5.8f);
-        [SerializeField] private Vector3 hangarLookTarget = new Vector3(0f, 0.75f, 0f);
+        [SerializeField] private Vector3 hangarCamPos = new Vector3(-0.8f, 2.35f, -8.8f);
+        [SerializeField] private Vector3 hangarPortraitCamPos = new Vector3(0.0f, 2.75f, -9.8f);
+        [SerializeField] private Vector3 hangarLookTarget = new Vector3(0f, 1.55f, 0f);
+        [SerializeField] private float hangarLandscapeLookOffsetX = -2.8f;
 
         [Header("Atmosphere & Lighting")]
         [SerializeField] private Light directionalLight;
-        [SerializeField] private Color hangarSkyColor = new Color(0.79f, 0.85f, 0.92f, 1f);
-        [SerializeField] private Color hangarAmbientColor = new Color(0.62f, 0.68f, 0.75f, 1f);
+        [SerializeField] private Color hangarSkyColor = new Color(0.075f, 0.095f, 0.125f, 1f);
+        [SerializeField] private Color hangarAmbientColor = new Color(0.48f, 0.52f, 0.58f, 1f);
         [SerializeField] private Color hangarLightColor = new Color(1.0f, 0.965f, 0.918f, 1f);
-        [SerializeField] private float hangarLightIntensity = 1.35f;
+        [SerializeField] private float hangarLightIntensity = 1.25f;
         [SerializeField] private Color combatEdgeColor = new Color(0.16f, 0.20f, 0.25f, 1f);
         [SerializeField] private Color combatAmbientColor = new Color(0.36f, 0.40f, 0.46f, 1f);
 
@@ -121,8 +123,9 @@ namespace Game.World
             {
                 bool isLandscape = Screen.width <= 0 || Screen.width >= Screen.height;
                 Vector3 basePos = _hangarPodiumTarget != null ? _hangarPodiumTarget.position : Vector3.zero;
-                Vector3 lookAt = basePos + new Vector3(isLandscape ? -1.45f : 0f, hangarLookTarget.y, 0f);
-                transform.position = basePos + hangarCamPos;
+                Vector3 camOffset = isLandscape ? hangarCamPos : hangarPortraitCamPos;
+                Vector3 lookAt = basePos + new Vector3(isLandscape ? hangarLandscapeLookOffsetX : 0f, hangarLookTarget.y, hangarLookTarget.z);
+                transform.position = basePos + camOffset;
                 transform.LookAt(lookAt);
             }
             else if (_combatTarget != null)
@@ -147,7 +150,7 @@ namespace Game.World
                 RenderSettings.fog = true;
                 RenderSettings.fogMode = FogMode.ExponentialSquared;
                 RenderSettings.fogColor = hangarSkyColor;
-                RenderSettings.fogDensity = 0.014f;
+                RenderSettings.fogDensity = 0.008f;
                 RenderSettings.ambientLight = hangarAmbientColor;
 
                 if (directionalLight != null)
@@ -197,9 +200,10 @@ namespace Game.World
             {
                 bool isLandscape = Screen.width >= Screen.height;
                 Vector3 basePos = _hangarPodiumTarget != null ? _hangarPodiumTarget.position : Vector3.zero;
-                // В альбомном режиме сдвигаем точку фокуса влево, чтобы танк стоял по центру правой свободной половины экрана
-                Vector3 lookAt = basePos + new Vector3(isLandscape ? -1.45f : 0f, hangarLookTarget.y, 0f);
-                transform.position = Vector3.Lerp(transform.position, basePos + hangarCamPos, dt * 6f);
+                Vector3 camOffset = isLandscape ? hangarCamPos : hangarPortraitCamPos;
+                // В альбомном режиме сдвигаем точку фокуса влево, чтобы танк и ворота дока были в центре правой свободной зоны
+                Vector3 lookAt = basePos + new Vector3(isLandscape ? hangarLandscapeLookOffsetX : 0f, hangarLookTarget.y, hangarLookTarget.z);
+                transform.position = Vector3.Lerp(transform.position, basePos + camOffset, dt * 6f);
                 transform.LookAt(lookAt);
                 return;
             }

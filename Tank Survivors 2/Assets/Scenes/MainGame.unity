@@ -2273,15 +2273,17 @@ MonoBehaviour:
   combatOffset: {x: 0, y: 20, z: -15.5}
   combatEuler: {x: 52, y: 0, z: 0}
   followSpeed: 8
-  landscapeFov: 46
+  landscapeFov: 48
   portraitFov: 58
-  hangarCamPos: {x: 4.5, y: 3.6, z: -5.8}
-  hangarLookTarget: {x: 0, y: 0.75, z: 0}
+  hangarCamPos: {x: -0.8, y: 2.35, z: -8.8}
+  hangarPortraitCamPos: {x: 0, y: 2.75, z: -9.8}
+  hangarLookTarget: {x: 0, y: 1.55, z: 0}
+  hangarLandscapeLookOffsetX: -2.8
   directionalLight: {fileID: 415160698}
-  hangarSkyColor: {r: 0.79, g: 0.85, b: 0.92, a: 1}
-  hangarAmbientColor: {r: 0.62, g: 0.68, b: 0.75, a: 1}
+  hangarSkyColor: {r: 0.075, g: 0.095, b: 0.125, a: 1}
+  hangarAmbientColor: {r: 0.48, g: 0.52, b: 0.58, a: 1}
   hangarLightColor: {r: 1, g: 0.965, b: 0.918, a: 1}
-  hangarLightIntensity: 1.35
+  hangarLightIntensity: 1.25
   combatEdgeColor: {r: 0.16, g: 0.2, b: 0.25, a: 1}
   combatAmbientColor: {r: 0.36, g: 0.4, b: 0.46, a: 1}
 --- !u!81 &1480674310

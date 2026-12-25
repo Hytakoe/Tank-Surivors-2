@@ -46,13 +46,13 @@ namespace Game.EditorTools
             dirLight.shadowStrength = 0.52f;
             lightGo.transform.rotation = Quaternion.Euler(50f, -34f, 0f);
 
-            Color hangarSky = new Color(0.79f, 0.85f, 0.92f, 1f); // #C9D9EB
+            Color hangarSky = new Color(0.075f, 0.095f, 0.125f, 1f); // Тёмно-серый тон ангара (запасной фон)
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.62f, 0.68f, 0.75f, 1f);
+            RenderSettings.ambientLight = new Color(0.48f, 0.52f, 0.58f, 1f);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = hangarSky;
-            RenderSettings.fogDensity = 0.014f;
+            RenderSettings.fogDensity = 0.008f;
 
             // 3. Камера с TopDownCameraRig3D
             var camGo = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener), typeof(TopDownCameraRig3D));
@@ -80,62 +80,32 @@ namespace Game.EditorTools
             SetPrivateField(boot, "poolService", pools);
             SetPrivateField(boot, "audioService", audio);
 
-            // 5. Светлый просторный 3D-двор Ангара (5x5 тайлов бетонного полигона Industrial_Outpost + пропсы на заднем плане)
+            // 5. Закрытый 3D-Ангар (Hangar_Environment_Root) вместо открытого бетонного двора
             var hangarGo = new GameObject("HangarBay3D", typeof(HangarPodiumController3D));
             hangarGo.transform.position = Vector3.zero;
             var podium = hangarGo.GetComponent<HangarPodiumController3D>();
-
-            var concreteTilePrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Environment/Industrial_Outpost/Tile_Concrete_10x10.prefab");
-            if (concreteTilePrefab != null)
-            {
-                var floorRoot = new GameObject("CourtyardGrid5x5");
-                floorRoot.transform.SetParent(hangarGo.transform, false);
-                for (int gz = -2; gz <= 2; gz++)
-                {
-                    for (int gx = -2; gx <= 2; gx++)
-                    {
-                        var tile = (GameObject)PrefabUtility.InstantiatePrefab(concreteTilePrefab, floorRoot.transform);
-                        tile.name = $"HangarFloor_{gx}_{gz}";
-                        tile.transform.localPosition = new Vector3(gx * 10f, -0.02f, gz * 10f);
-                    }
-                }
-            }
-
-            SpawnHangarProp(
-                hangarGo.transform,
-                "Assets/Prefabs/Environment/Industrial_Outpost/Obstacle_ShippingContainer.prefab",
-                new Vector3(-6.5f, 0f, 7.8f),
-                22f);
-            SpawnHangarProp(
-                hangarGo.transform,
-                "Assets/Prefabs/Environment/Industrial_Outpost/Obstacle_ShippingContainer.prefab",
-                new Vector3(7.6f, 0f, 8.8f),
-                -28f);
-            SpawnHangarProp(
-                hangarGo.transform,
-                "Assets/Prefabs/Environment/Arctic_Base/Obstacle_RadarTower.prefab",
-                new Vector3(8.6f, 0f, 4.6f),
-                -15f);
-            SpawnHangarProp(
-                hangarGo.transform,
-                "Assets/Prefabs/Environment/Industrial_Outpost/Obstacle_FuelTank.prefab",
-                new Vector3(-8.2f, 0f, 3.2f),
-                35f);
-            SpawnHangarProp(
-                hangarGo.transform,
-                "Assets/Prefabs/Environment/Industrial_Outpost/Decor_AmmoCrates.prefab",
-                new Vector3(3.1f, 0f, 2.3f),
-                -18f);
-            SpawnHangarProp(
-                hangarGo.transform,
-                "Assets/Prefabs/Environment/Industrial_Outpost/Decor_AmmoCrates.prefab",
-                new Vector3(-3.4f, 0f, 3.6f),
-                40f);
 
             var pivotGo = new GameObject("TurntablePivot");
             pivotGo.transform.SetParent(hangarGo.transform, false);
             pivotGo.transform.localPosition = new Vector3(0.4f, 0f, 0f);
             SetPrivateField(podium, "turntablePivot", pivotGo.transform);
+
+            var envMat = AssetDatabase.LoadAssetAtPath<Material>(HangarEnvironmentSetup.EnvPaletteMatPath);
+            var hangarPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(HangarEnvironmentSetup.HangarPrefabPath);
+            if (hangarPrefab == null && envMat != null)
+            {
+                hangarPrefab = HangarEnvironmentSetup.BuildHangarPrefab(envMat);
+            }
+            if (hangarPrefab != null)
+            {
+                var hangarEnv = (GameObject)PrefabUtility.InstantiatePrefab(hangarPrefab, hangarGo.transform);
+                hangarEnv.name = "Hangar_Environment_Root";
+                hangarEnv.transform.localPosition = new Vector3(pivotGo.transform.localPosition.x, 0f, pivotGo.transform.localPosition.z);
+                hangarEnv.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+                SetPrivateField(podium, "envPaletteMaterial", envMat);
+                SetPrivateField(podium, "hangarEnvironmentPrefab", hangarPrefab);
+                SetPrivateField(podium, "hangarEnvironmentRoot", hangarEnv);
+            }
 
             // 6. Игровой мир и Танк игрока
             var worldGo = new GameObject("RunWorldRoot", typeof(InfiniteBiomeChunkStreamer));

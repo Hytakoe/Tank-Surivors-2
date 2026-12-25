@@ -19,6 +19,11 @@ namespace Game.Meta
         [SerializeField] private ModularTankAssembler previewAssembler;
         [SerializeField] private float idleSpinDegPerSec = 18f;
 
+        [Header("Hangar Environment")]
+        [SerializeField] private Material envPaletteMaterial;
+        [SerializeField] private GameObject hangarEnvironmentPrefab;
+        [SerializeField] private GameObject hangarEnvironmentRoot;
+
         [Header("Drone Preview")]
         [SerializeField] private Material masterPaletteMaterial;
         [SerializeField] private Vector3 droneLocalOffset = new Vector3(1.55f, 1.52f, -1.05f);
@@ -66,9 +71,72 @@ namespace Game.Meta
                     skins != null ? (Color?)skins.DisplayedCustomColor : null);
             }
 
+            EnsureHangarEnvironment();
             EnsureDroneAnchor();
             SubscribeEvents();
             RefreshDroneFromEquipped();
+        }
+
+        private void EnsureHangarEnvironment()
+        {
+            if (hangarEnvironmentRoot == null)
+            {
+                Transform existing = transform.Find("Hangar_Environment_Root");
+                if (existing != null)
+                {
+                    hangarEnvironmentRoot = existing.gameObject;
+                }
+                else if (hangarEnvironmentPrefab != null)
+                {
+                    hangarEnvironmentRoot = Instantiate(hangarEnvironmentPrefab, transform, false);
+                    hangarEnvironmentRoot.name = "Hangar_Environment_Root";
+                }
+            }
+
+            if (hangarEnvironmentRoot == null) return;
+
+            // Точно выравниваем центр площадки ангара под пивот танка (Y = 0.0 для гусениц/шагоходов/ховеров)
+            if (turntablePivot != null)
+            {
+                hangarEnvironmentRoot.transform.localPosition = new Vector3(
+                    turntablePivot.localPosition.x,
+                    0f,
+                    turntablePivot.localPosition.z);
+            }
+            // Поворачиваем ангар на 180° по Y, чтобы шлюзовые ворота, вентиляторы и маячки находились за танком (+Z)
+            hangarEnvironmentRoot.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+
+            _colliderScratch.Clear();
+            hangarEnvironmentRoot.GetComponentsInChildren(true, _colliderScratch);
+            for (int i = 0; i < _colliderScratch.Count; i++)
+            {
+                if (_colliderScratch[i] != null) _colliderScratch[i].enabled = false;
+            }
+            _colliderScratch.Clear();
+
+            Material envMat = envPaletteMaterial;
+#if UNITY_EDITOR
+            if (envMat == null)
+            {
+                envMat = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Mat_EnvPalette.mat");
+            }
+#endif
+            if (envMat != null)
+            {
+                _rendererScratch.Clear();
+                hangarEnvironmentRoot.GetComponentsInChildren(true, _rendererScratch);
+                for (int i = 0; i < _rendererScratch.Count; i++)
+                {
+                    Renderer r = _rendererScratch[i];
+                    if (r != null && (r.sharedMaterial == null || r.sharedMaterial.name.Contains("Default")))
+                    {
+                        r.sharedMaterial = envMat;
+                    }
+                }
+                _rendererScratch.Clear();
+            }
+
+            hangarEnvironmentRoot.SetActive(_isVisible);
         }
 
         private void OnEnable()
@@ -325,6 +393,7 @@ namespace Game.Meta
         public void SetHangarVisible(bool visible)
         {
             _isVisible = visible;
+            if (hangarEnvironmentRoot != null) hangarEnvironmentRoot.SetActive(visible);
             gameObject.SetActive(visible);
         }
 
