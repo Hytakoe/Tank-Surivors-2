@@ -95,6 +95,10 @@ namespace YG
 
         // Система разблокировки возможностей (FeatureUnlockService)
         public int shownFeatureUnlockMask = 0;
+        public bool testDriveUnlocked = false;
+        public bool dailyContractsUnlocked = false;
+        public bool commanderPassUnlocked = false;
+        public bool featureUnlockMigrationV2Done = false;
 
         // Уникальные испытания (SpecialChallengeService)
         public List<string> completedChallengeIds = new List<string>();

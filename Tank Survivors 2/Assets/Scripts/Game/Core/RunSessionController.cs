@@ -353,7 +353,7 @@ namespace Game.Core
             LevelProgression.EnsureThreatProgressMigrated(saveIfChanged: true);
             DailyContracts ??= new DailyContractService(boot.Platform, HangarUpgrades, FeatureUnlocks, SkillTree, Drones);
             DailyContracts.EnsureDailyContractsCurrent(saveIfChanged: true);
-            CommanderPass ??= new CommanderPassService(boot.Platform, HangarUpgrades, Achievements, DailyContracts);
+            CommanderPass ??= new CommanderPassService(boot.Platform, HangarUpgrades, Achievements, DailyContracts, FeatureUnlocks);
             CommanderPass.AttachContracts(DailyContracts);
             CommanderPass.SyncUnlockedTitlesFromClaims(saveIfChanged: true);
             TestDrive ??= new TestDriveService(catalog, boot.Platform, Skins, Drones, SkillTree, FeatureUnlocks);
@@ -445,6 +445,7 @@ namespace Game.Core
             }
 
             EventBus.Subscribe<SkinChangedEvent>(OnSkinChanged);
+            EventBus.Subscribe<CommanderPassStateChangedEvent>(OnCommanderPassStateChanged);
             YandexShop.SyncAndConsumeAtStartup();
 
             StartHangarDialogueChain();
@@ -574,6 +575,7 @@ namespace Game.Core
             _runCompletionCountedThisRun = true;
             int baseCount = GetEffectiveRunsCompleted();
             YG2.saves.runsCompleted = Mathf.Max(YG2.saves.runsCompleted, baseCount) + 1;
+            FeatureUnlocks?.EvaluateUnlocks(saveIfPersistedFlagsChanged: false, emitEventsOnNewUnlocks: true);
         }
 
         private void ClearAppliedTestDriveIfNeeded()
@@ -780,7 +782,8 @@ namespace Game.Core
             }
 
             // Тест-драйв за RV: применяется ТОЛЬКО в обычных миссиях и Endless (НЕ в Особых испытаниях)
-            if (!_hasActiveChallenge && TestDrive != null && TestDrive.IsActiveForNextRun && TestDrive.ActiveRunOffer.IsValid)
+            bool testDriveUnlocked = FeatureUnlocks != null && FeatureUnlocks.IsUnlocked(GameFeatureId.TestDrive);
+            if (!_hasActiveChallenge && testDriveUnlocked && TestDrive != null && TestDrive.IsActiveForNextRun && TestDrive.ActiveRunOffer.IsValid)
             {
                 _testDriveAppliedThisRun = true;
                 _activeRunTestDrive = TestDrive.ActiveRunOffer;
@@ -3037,6 +3040,17 @@ namespace Game.Core
             }
         }
 
+        private void OnCommanderPassStateChanged(CommanderPassStateChangedEvent evt)
+        {
+            if (FeatureUnlocks != null &&
+                YG2.saves != null &&
+                YG2.saves.hasCommanderPassPremium &&
+                !FeatureUnlocks.IsUnlocked(GameFeatureId.CommanderPass))
+            {
+                FeatureUnlocks.EvaluateUnlocks(saveIfPersistedFlagsChanged: true, emitEventsOnNewUnlocks: true);
+            }
+        }
+
         private void PublishHudSnapshot()
         {
             PublishXp();
@@ -3114,6 +3128,7 @@ namespace Game.Core
                 boot.YandexPlatform.OnSdkDataUpdated -= HandleSdkDataUpdated;
             }
             EventBus.Unsubscribe<SkinChangedEvent>(OnSkinChanged);
+            EventBus.Unsubscribe<CommanderPassStateChangedEvent>(OnCommanderPassStateChanged);
             Waves.OnEnemyKilled -= HandleEnemyKilled;
             Waves.OnEnemyProjectileRequested -= HandleEnemyProjectileRequested;
             Waves.OnFinalBossTriggered -= HandleFinalBossTriggered;
@@ -3694,7 +3709,7 @@ namespace Game.Core
         private void ContextSimulateMission1Completed()
         {
             FeatureUnlocks?.DebugSimulateMission1Completed();
-            Debug.Log("[FeatureUnlocks] Mission 1 completion simulated. EndlessMode & SpecialChallenges unlocked.");
+            Debug.Log("[FeatureUnlocks] Mission 1 completion simulated. EndlessMode, SpecialChallenges, DailyContracts & CommanderPass unlocked.");
         }
 
         [ContextMenu("Skill Tree/Simulate Mission 2 Completed (Test)")]

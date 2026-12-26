@@ -67,6 +67,7 @@ namespace Game.Meta
 
         public TestDriveOffer CurrentOffer => _currentOffer;
         public TestDriveOffer ActiveRunOffer => _activeRunOffer;
+        public bool IsUnlocked => _featureUnlocks != null && _featureUnlocks.IsUnlocked(GameFeatureId.TestDrive);
         public bool HasCurrentOffer => _currentOffer.IsValid;
         public bool IsActiveForNextRun { get; private set; }
 
@@ -103,11 +104,12 @@ namespace Game.Meta
 
         public bool CanActivateOffer()
         {
-            return !IsActiveForNextRun && HasCurrentOffer && GetRemainingToday() > 0;
+            return IsUnlocked && !IsActiveForNextRun && HasCurrentOffer && GetRemainingToday() > 0;
         }
 
         public void EnsureOfferReady()
         {
+            if (!IsUnlocked) return;
             if (!IsActiveForNextRun && !_currentOffer.IsValid)
             {
                 RollNewOfferForHangarVisit();
@@ -116,7 +118,7 @@ namespace Game.Meta
 
         public void RollNewOfferForHangarVisit()
         {
-            if (IsActiveForNextRun) return;
+            if (!IsUnlocked || IsActiveForNextRun) return;
             if (_catalog == null)
             {
                 _currentOffer = default;
@@ -170,7 +172,7 @@ namespace Game.Meta
 
         public bool ActivateCurrentOfferFromAd()
         {
-            if (YG2.saves == null || IsActiveForNextRun || !_currentOffer.IsValid) return false;
+            if (!IsUnlocked || YG2.saves == null || IsActiveForNextRun || !_currentOffer.IsValid) return false;
             int used = GetClaimsToday();
             if (used >= MaxClaimsPerDay) return false;
 
@@ -303,8 +305,9 @@ namespace Game.Meta
             _droneUnownedBuf.Clear();
             _droneBelowMaxBuf.Clear();
 
-            bool dronesUnlocked = (_featureUnlocks != null && _featureUnlocks.AreDronesUnlocked) ||
-                                  (YG2.saves != null && YG2.saves.dronesUnlocked);
+            bool dronesUnlocked = _featureUnlocks != null
+                ? _featureUnlocks.AreDronesUnlocked
+                : (YG2.saves != null && YG2.saves.dronesUnlocked);
             if (!dronesUnlocked || _drones == null || _catalog == null || _catalog.drones == null) return;
 
             for (int i = 0; i < _catalog.drones.Count; i++)

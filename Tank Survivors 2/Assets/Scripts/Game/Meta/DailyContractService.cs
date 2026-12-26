@@ -119,7 +119,9 @@ namespace Game.Meta
         private int _runWalkerOrHoverKills;
         private int _runSynergyActivated;
         private bool _runHasPendingCounters;
+        private bool _isTrackingActiveForRun;
 
+        public bool IsUnlocked => _featureUnlocks != null && _featureUnlocks.IsUnlocked(GameFeatureId.DailyContracts);
         public int LastRunNewlyCompletedCount { get; private set; }
 
         /// <summary>
@@ -162,6 +164,7 @@ namespace Game.Meta
 
         public void EnsureDailyContractsCurrent(bool saveIfChanged = true)
         {
+            if (!IsUnlocked) return;
             SavesYG saves = YG2.saves;
             if (saves == null) return;
 
@@ -388,11 +391,12 @@ namespace Game.Meta
 
         public bool CanClaimBonusChest()
         {
-            return YG2.saves != null && !YG2.saves.dailyContractBonusChestClaimed && GetCompletedCount() >= SlotsPerDay;
+            return IsUnlocked && YG2.saves != null && !YG2.saves.dailyContractBonusChestClaimed && GetCompletedCount() >= SlotsPerDay;
         }
 
         public int GetClaimableCount()
         {
+            if (!IsUnlocked) return 0;
             SavesYG saves = YG2.saves;
             if (saves == null) return 0;
             EnsureSaveArraysValid(saves);
@@ -430,6 +434,7 @@ namespace Game.Meta
         public bool TryClaimContract(int slotIndex, out DailyContractClaimResult result)
         {
             result = default;
+            if (!IsUnlocked) return false;
             EnsureDailyContractsCurrent(saveIfChanged: false);
 
             SavesYG saves = YG2.saves;
@@ -463,6 +468,7 @@ namespace Game.Meta
         public bool TryClaimBonusChest(out DailyContractClaimResult result)
         {
             result = default;
+            if (!IsUnlocked) return false;
             EnsureDailyContractsCurrent(saveIfChanged: false);
 
             SavesYG saves = YG2.saves;
@@ -517,7 +523,11 @@ namespace Game.Meta
 
         public void BeginRun()
         {
-            EnsureDailyContractsCurrent(saveIfChanged: false);
+            _isTrackingActiveForRun = IsUnlocked;
+            if (_isTrackingActiveForRun)
+            {
+                EnsureDailyContractsCurrent(saveIfChanged: false);
+            }
             ResetRunCounters();
             _flushedSurvivalSeconds = 0f;
             _flushedDroneDamage = 0f;
@@ -540,6 +550,7 @@ namespace Game.Meta
 
         public void RecordEnemyKill(bool isMiniBoss, bool isExpWeapon, bool isWalkerOrHover)
         {
+            if (!_isTrackingActiveForRun) return;
             _runKills++;
             if (isMiniBoss) _runMiniBossKills++;
             if (isExpWeapon) _runExpWeaponKills++;
@@ -549,12 +560,14 @@ namespace Game.Meta
 
         public void RecordFinalBossKill()
         {
+            if (!_isTrackingActiveForRun) return;
             _runFinalBossKills++;
             _runHasPendingCounters = true;
         }
 
         public void RecordKillStreak(int streak)
         {
+            if (!_isTrackingActiveForRun) return;
             if (streak > _runMaxStreak)
             {
                 _runMaxStreak = streak;
@@ -564,18 +577,21 @@ namespace Game.Meta
 
         public void RecordHullAbilityUsed()
         {
+            if (!_isTrackingActiveForRun) return;
             _runHullAbilityUses++;
             _runHasPendingCounters = true;
         }
 
         public void RecordDynamicEventCompleted()
         {
+            if (!_isTrackingActiveForRun) return;
             _runDynamicEvents++;
             _runHasPendingCounters = true;
         }
 
         public void RecordSynergyActivated()
         {
+            if (!_isTrackingActiveForRun) return;
             if (_runSynergyActivated == 0)
             {
                 _runSynergyActivated = 1;
@@ -585,6 +601,19 @@ namespace Game.Meta
 
         public void FlushRunProgress(float survivalSeconds, float droneDamage, bool isRunEnd, bool saveImmediately = true)
         {
+            if (!_isTrackingActiveForRun || !IsUnlocked)
+            {
+                if (isRunEnd)
+                {
+                    ResetRunCounters();
+                    _flushedSurvivalSeconds = 0f;
+                    _flushedDroneDamage = 0f;
+                    LastRunNewlyCompletedCount = 0;
+                    _isTrackingActiveForRun = false;
+                }
+                return;
+            }
+
             EnsureDailyContractsCurrent(saveIfChanged: false);
 
             SavesYG saves = YG2.saves;

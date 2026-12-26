@@ -351,6 +351,8 @@ namespace Game.UI.Hangar
         public void Show()
         {
             if (!_isBuilt) return;
+            var unlocks = RunSessionController.Instance?.FeatureUnlocks;
+            if (unlocks != null && !unlocks.IsUnlocked(GameFeatureId.CommanderPass)) return;
             gameObject.SetActive(true);
             transform.SetAsLastSibling();
             ApplyResponsiveLayout(Screen.width < Screen.height);

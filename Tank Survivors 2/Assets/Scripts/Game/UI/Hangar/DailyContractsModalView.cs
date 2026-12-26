@@ -354,6 +354,8 @@ namespace Game.UI.Hangar
         public void Show()
         {
             if (!_isBuilt) return;
+            var unlocks = RunSessionController.Instance?.FeatureUnlocks;
+            if (unlocks != null && !unlocks.IsUnlocked(GameFeatureId.DailyContracts)) return;
             RunSessionController.Instance?.DailyContracts?.EnsureDailyContractsCurrent(saveIfChanged: true);
             gameObject.SetActive(true);
             transform.SetAsLastSibling();

@@ -16,6 +16,7 @@ namespace Game.UI.Hangar
     {
         private RectTransform _panelRt;
         private TMP_Text _headerLabel;
+        private TMP_Text _queueStepLabel;
         private TMP_Text _featureNameLabel;
         private TMP_Text _featureDescLabel;
         private TMP_Text _okBtnLabel;
@@ -24,6 +25,8 @@ namespace Game.UI.Hangar
 
         private bool _isBuilt;
         private GameFeatureId _currentFeature;
+        private int _queueIndex;
+        private int _queueTotal;
         private Action _onClosed;
 
         public bool IsShowing => gameObject.activeSelf;
@@ -62,6 +65,16 @@ namespace Game.UI.Hangar
             stripRt.pivot = new Vector2(0.5f, 1f);
             stripRt.offsetMin = new Vector2(18f, -6f);
             stripRt.offsetMax = new Vector2(-18f, -2f);
+
+            // Компактный индикатор очереди (показывается только при 2+ открытых фичах подряд, например после Миссии 1)
+            _queueStepLabel = UIThemeConfig.CreateText(_panelRt, "QueueStep", "", UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Right, true, FontStyles.Bold);
+            _queueStepLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            _queueStepLabel.rectTransform.anchorMin = new Vector2(1f, 1f);
+            _queueStepLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
+            _queueStepLabel.rectTransform.pivot = new Vector2(1f, 1f);
+            _queueStepLabel.rectTransform.anchoredPosition = new Vector2(-18f, -16f);
+            _queueStepLabel.rectTransform.sizeDelta = new Vector2(88f, 24f);
+            _queueStepLabel.gameObject.SetActive(false);
 
             // Бейдж-иконка сверху
             var badgeBg = UIThemeConfig.CreatePanel(_panelRt, "BadgeCircle", UIThemeConfig.ScrapBadgeBg, UIThemeConfig.ScrapGold, false, true);
@@ -126,8 +139,15 @@ namespace Game.UI.Hangar
 
         public void Show(GameFeatureId feature, Action onClosed = null)
         {
+            Show(feature, onClosed, 0, 0);
+        }
+
+        public void Show(GameFeatureId feature, Action onClosed, int queueIndex, int queueTotal)
+        {
             _currentFeature = feature;
             _onClosed = onClosed;
+            _queueIndex = queueIndex;
+            _queueTotal = queueTotal;
             RefreshLocalization();
             transform.SetAsLastSibling();
             gameObject.SetActive(true);
@@ -150,6 +170,15 @@ namespace Game.UI.Hangar
             var unlocks = RunSessionController.Instance?.FeatureUnlocks;
             UIThemeConfig.SetDualText(_headerLabel, LocalizationService.T("feature_unlock_banner_title"));
             UIThemeConfig.SetDualText(_okBtnLabel, LocalizationService.T("feature_unlock_ok_btn"));
+            if (_queueStepLabel != null)
+            {
+                bool showQueue = _queueTotal > 1 && _queueIndex > 0;
+                _queueStepLabel.gameObject.SetActive(showQueue);
+                if (showQueue)
+                {
+                    UIThemeConfig.SetDualText(_queueStepLabel, $"{_queueIndex} / {_queueTotal}");
+                }
+            }
             if (unlocks != null)
             {
                 UIThemeConfig.SetDualText(_featureNameLabel, unlocks.GetFeatureNameLocalized(_currentFeature));

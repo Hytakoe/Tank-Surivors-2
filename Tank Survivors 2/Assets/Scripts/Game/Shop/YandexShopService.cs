@@ -517,6 +517,7 @@ namespace Game.Shop
                     else if (string.Equals(prodId, CommanderPassId, StringComparison.Ordinal) && !YG2.saves.hasCommanderPassPremium)
                     {
                         YG2.saves.hasCommanderPassPremium = true;
+                        EventBus.Publish(new CommanderPassStateChangedEvent());
                         changed = true;
                     }
                 }

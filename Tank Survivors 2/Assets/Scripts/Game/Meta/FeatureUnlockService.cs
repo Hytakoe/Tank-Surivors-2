@@ -19,7 +19,10 @@ namespace Game.Meta
         SpecialChallenges = 3,
         Achievements = 4,
         Drones = 5,
-        SkillTree = 6
+        SkillTree = 6,
+        TestDrive = 7,
+        DailyContracts = 8,
+        CommanderPass = 9
     }
 
     public enum FeatureUnlockRuleType
@@ -27,7 +30,10 @@ namespace Game.Meta
         AlwaysUnlocked = 0,
         EndlessLegacyOrMission1 = 1,
         CompletedStoryMission = 2,
-        BossOrMiniBossAndFirstShard = 3
+        BossOrMiniBossAndFirstShard = 3,
+        CompletedRunsCount = 4,
+        DailyContractsLegacyOrMission1 = 5,
+        CommanderPassLegacyOrMission1 = 6
     }
 
     public readonly struct FeatureDefinition
@@ -36,6 +42,8 @@ namespace Game.Meta
         public readonly FeatureUnlockRuleType RuleType;
         /// <summary>1-based номер сюжетной миссии (1 = первая сюжетная миссия).</summary>
         public readonly int RequiredStoryMissionNumber;
+        /// <summary>Требуемое число завершённых забегов (для CompletedRunsCount).</summary>
+        public readonly int RequiredRunsCount;
         /// <summary>Показывать ли уведомление о разблокировке (false для AlwaysUnlocked и ещё не реализованных экранов).</summary>
         public readonly bool IsImplementedInUi;
         public readonly bool ShowUnlockNotification;
@@ -51,11 +59,13 @@ namespace Game.Meta
             bool showUnlockNotification,
             string nameKey,
             string descriptionKey,
-            string lockReasonKey)
+            string lockReasonKey,
+            int requiredRunsCount = 0)
         {
             Id = id;
             RuleType = ruleType;
             RequiredStoryMissionNumber = requiredStoryMissionNumber;
+            RequiredRunsCount = requiredRunsCount;
             IsImplementedInUi = isImplementedInUi;
             ShowUnlockNotification = showUnlockNotification;
             NameKey = nameKey;
@@ -72,6 +82,8 @@ namespace Game.Meta
     /// </summary>
     public sealed class FeatureUnlockService
     {
+        public const string CommanderPassProductId = "commander_pass";
+
         /// <summary>
         /// Единая таблица правил разблокировки.
         /// Чтобы изменить условие открытия фичи (например, Achievements или SkillTree) —
@@ -147,7 +159,38 @@ namespace Game.Meta
                 showUnlockNotification: true,
                 nameKey: "feature_skill_tree_name",
                 descriptionKey: "feature_skill_tree_desc",
-                lockReasonKey: "feature_lock_complete_mission_n")
+                lockReasonKey: "feature_lock_complete_mission_n"),
+
+            new FeatureDefinition(
+                GameFeatureId.TestDrive,
+                FeatureUnlockRuleType.CompletedRunsCount,
+                requiredStoryMissionNumber: 0,
+                isImplementedInUi: true,
+                showUnlockNotification: true,
+                nameKey: "feature_test_drive_name",
+                descriptionKey: "feature_test_drive_desc",
+                lockReasonKey: "feature_lock_complete_run_1",
+                requiredRunsCount: 1),
+
+            new FeatureDefinition(
+                GameFeatureId.DailyContracts,
+                FeatureUnlockRuleType.DailyContractsLegacyOrMission1,
+                requiredStoryMissionNumber: 1,
+                isImplementedInUi: true,
+                showUnlockNotification: true,
+                nameKey: "feature_daily_contracts_name",
+                descriptionKey: "feature_daily_contracts_desc",
+                lockReasonKey: "feature_lock_complete_mission_1"),
+
+            new FeatureDefinition(
+                GameFeatureId.CommanderPass,
+                FeatureUnlockRuleType.CommanderPassLegacyOrMission1,
+                requiredStoryMissionNumber: 1,
+                isImplementedInUi: true,
+                showUnlockNotification: true,
+                nameKey: "feature_commander_pass_name",
+                descriptionKey: "feature_commander_pass_desc",
+                lockReasonKey: "feature_lock_complete_mission_1")
         };
 
         private readonly GameCatalogDatabase _catalog;
@@ -178,23 +221,31 @@ namespace Game.Meta
 
         public bool AreDronesUnlocked => IsUnlocked(GameFeatureId.Drones);
         public bool IsSkillTreeUnlocked => IsUnlocked(GameFeatureId.SkillTree);
+        public bool IsTestDriveUnlocked => IsUnlocked(GameFeatureId.TestDrive);
+        public bool AreDailyContractsUnlocked => IsUnlocked(GameFeatureId.DailyContracts);
+        public bool IsCommanderPassUnlocked => IsUnlocked(GameFeatureId.CommanderPass);
 
         public FeatureUnlockService(GameCatalogDatabase catalog, IPlatformService platform)
         {
             _catalog = catalog;
             _platform = platform;
-            RefreshFromSaves();
+            RefreshFromSaves(allowMigration: false);
         }
 
         /// <summary>
         /// Перечитывает состояние сохранений и пересчитывает битовую маску анлоков
-        /// (с обратной совместимостью для старых JSON-сохранений).
+        /// (с однократной безопасной миграцией старых JSON-сохранений без спама баннерами).
         /// </summary>
-        public void RefreshFromSaves()
+        public void RefreshFromSaves(bool allowMigration = true)
         {
             _hasBaseline = false;
-            EvaluateUnlocks(saveIfPersistedFlagsChanged: false, emitEventsOnNewUnlocks: false);
+            bool migrationDirty = allowMigration && (_platform == null || _platform.IsInitialized) && MigrateLegacySavesIfNeeded();
+            EvaluateUnlocks(saveIfPersistedFlagsChanged: false, emitEventsOnNewUnlocks: false, out bool persistedFlagChanged);
             _hasBaseline = true;
+            if (migrationDirty || persistedFlagChanged)
+            {
+                _platform?.SaveProgress(true);
+            }
         }
 
         public bool IsUnlocked(GameFeatureId feature)
@@ -249,9 +300,14 @@ namespace Game.Meta
         /// </summary>
         public void EvaluateUnlocks(bool saveIfPersistedFlagsChanged = true, bool emitEventsOnNewUnlocks = true)
         {
+            EvaluateUnlocks(saveIfPersistedFlagsChanged, emitEventsOnNewUnlocks, out _);
+        }
+
+        private void EvaluateUnlocks(bool saveIfPersistedFlagsChanged, bool emitEventsOnNewUnlocks, out bool persistedFlagChanged)
+        {
             int previousMask = _unlockedMask;
             int newMask = 0;
-            bool persistedFlagChanged = false;
+            persistedFlagChanged = false;
 
             for (int i = 0; i < Definitions.Length; i++)
             {
@@ -272,6 +328,21 @@ namespace Game.Meta
                     else if (def.Id == GameFeatureId.Drones && !YG2.saves.dronesUnlocked)
                     {
                         YG2.saves.dronesUnlocked = true;
+                        persistedFlagChanged = true;
+                    }
+                    else if (def.Id == GameFeatureId.TestDrive && !YG2.saves.testDriveUnlocked)
+                    {
+                        YG2.saves.testDriveUnlocked = true;
+                        persistedFlagChanged = true;
+                    }
+                    else if (def.Id == GameFeatureId.DailyContracts && !YG2.saves.dailyContractsUnlocked)
+                    {
+                        YG2.saves.dailyContractsUnlocked = true;
+                        persistedFlagChanged = true;
+                    }
+                    else if (def.Id == GameFeatureId.CommanderPass && !YG2.saves.commanderPassUnlocked)
+                    {
+                        YG2.saves.commanderPassUnlocked = true;
                         persistedFlagChanged = true;
                     }
                 }
@@ -346,6 +417,26 @@ namespace Game.Meta
             return false;
         }
 
+        public int GetPendingNotificationCount()
+        {
+            if (YG2.saves == null) return 0;
+
+            int shownMask = YG2.saves.shownFeatureUnlockMask;
+            int count = 0;
+            for (int i = 0; i < Definitions.Length; i++)
+            {
+                ref readonly FeatureDefinition def = ref Definitions[i];
+                if (!def.IsImplementedInUi || !def.ShowUnlockNotification) continue;
+
+                int bit = 1 << (int)def.Id;
+                if ((_unlockedMask & bit) != 0 && (shownMask & bit) == 0)
+                {
+                    count++;
+                }
+            }
+            return count;
+        }
+
         // ------------------------------------------------------------------
         // Хуки и триггеры для Этапа 5 (Дроны и обучение)
         // ------------------------------------------------------------------
@@ -395,6 +486,135 @@ namespace Game.Meta
         // Внутренняя логика оценки правил
         // ------------------------------------------------------------------
 
+        private bool MigrateLegacySavesIfNeeded()
+        {
+            SavesYG saves = YG2.saves;
+            if (saves == null || saves.featureUnlockMigrationV2Done) return false;
+
+            bool dirty = false;
+            bool mission1Done = IsStoryMissionCompleted(1);
+            bool mission1OrLegacyEndless = mission1Done || saves.endlessModeUnlocked;
+            bool hasLegacyPass = HasLegacyCommanderPassActivity(saves);
+            bool hasLegacyContracts = HasCompletedOrClaimedDailyContracts(saves);
+            bool hasLegacyTestDrive = HasLegacyTestDriveActivity(saves) || RunSessionController.GetEffectiveRunsCompleted() >= 1;
+
+            // Если в старом сейве уже был куплен/прокачан Пропуск Командира — тихо разблокируем его
+            if (hasLegacyPass || hasLegacyContracts || mission1OrLegacyEndless)
+            {
+                if (!saves.commanderPassUnlocked)
+                {
+                    saves.commanderPassUnlocked = true;
+                    dirty = true;
+                }
+                int passBit = 1 << (int)GameFeatureId.CommanderPass;
+                if ((saves.shownFeatureUnlockMask & passBit) == 0)
+                {
+                    saves.shownFeatureUnlockMask |= passBit;
+                    dirty = true;
+                }
+            }
+
+            // Если в старом сейве есть выполненные/забранные контракты или пройдена Миссия 1
+            if (hasLegacyContracts || mission1OrLegacyEndless)
+            {
+                if (!saves.dailyContractsUnlocked)
+                {
+                    saves.dailyContractsUnlocked = true;
+                    dirty = true;
+                }
+                int contractsBit = 1 << (int)GameFeatureId.DailyContracts;
+                if ((saves.shownFeatureUnlockMask & contractsBit) == 0)
+                {
+                    saves.shownFeatureUnlockMask |= contractsBit;
+                    dirty = true;
+                }
+            }
+
+            if (hasLegacyTestDrive || hasLegacyContracts || mission1OrLegacyEndless)
+            {
+                if (!saves.testDriveUnlocked)
+                {
+                    saves.testDriveUnlocked = true;
+                    dirty = true;
+                }
+                int tdBit = 1 << (int)GameFeatureId.TestDrive;
+                if ((saves.shownFeatureUnlockMask & tdBit) == 0)
+                {
+                    saves.shownFeatureUnlockMask |= tdBit;
+                    dirty = true;
+                }
+            }
+
+            // Чтобы ветеран, уже прошедший Миссию 1, не получил серию старых баннеров при входе
+            if (mission1OrLegacyEndless)
+            {
+                int endlessBit = 1 << (int)GameFeatureId.EndlessMode;
+                int challengesBit = 1 << (int)GameFeatureId.SpecialChallenges;
+                if ((saves.shownFeatureUnlockMask & endlessBit) == 0)
+                {
+                    saves.shownFeatureUnlockMask |= endlessBit;
+                    dirty = true;
+                }
+                if ((saves.shownFeatureUnlockMask & challengesBit) == 0)
+                {
+                    saves.shownFeatureUnlockMask |= challengesBit;
+                    dirty = true;
+                }
+            }
+
+            saves.featureUnlockMigrationV2Done = true;
+            return dirty;
+        }
+
+        private static bool HasLegacyTestDriveActivity(SavesYG saves)
+        {
+            if (saves == null) return false;
+            return saves.testDriveAdClaimsToday > 0 || !string.IsNullOrEmpty(saves.lastTestDriveAdUtcDate);
+        }
+
+        private static bool HasLegacyCommanderPassActivity(SavesYG saves)
+        {
+            if (saves == null) return false;
+            if (saves.hasCommanderPassPremium ||
+                saves.commanderPassXp > 0 ||
+                saves.commanderPassFreeClaimedMask != 0 ||
+                saves.commanderPassPremiumClaimedMask != 0)
+            {
+                return true;
+            }
+            return saves.ownedPermanentProductIds != null &&
+                   saves.ownedPermanentProductIds.Contains(CommanderPassProductId);
+        }
+
+        private static bool HasCompletedOrClaimedDailyContracts(SavesYG saves)
+        {
+            if (saves == null) return false;
+            if (saves.dailyContractBonusChestClaimed) return true;
+
+            if (saves.dailyContractClaimed != null)
+            {
+                for (int i = 0; i < saves.dailyContractClaimed.Length; i++)
+                {
+                    if (saves.dailyContractClaimed[i]) return true;
+                }
+            }
+
+            if (saves.dailyContractIds != null && saves.dailyContractProgress != null)
+            {
+                int len = Math.Min(saves.dailyContractIds.Length, saves.dailyContractProgress.Length);
+                for (int i = 0; i < len; i++)
+                {
+                    if (DailyContractService.TryGetTemplateById(saves.dailyContractIds[i], out DailyContractDefinition def) &&
+                        saves.dailyContractProgress[i] >= def.Target)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
         private bool EvaluateRule(in FeatureDefinition def)
         {
             switch (def.RuleType)
@@ -413,6 +633,21 @@ namespace Game.Meta
                     if (YG2.saves == null) return false;
                     if (YG2.saves.dronesUnlocked) return true;
                     return HasDefeatedFirstBossOrMiniBoss && YG2.saves.hasPickedUpFirstDroneShard;
+
+                case FeatureUnlockRuleType.CompletedRunsCount:
+                    if (YG2.saves == null) return false;
+                    if (YG2.saves.testDriveUnlocked || HasLegacyTestDriveActivity(YG2.saves)) return true;
+                    return RunSessionController.GetEffectiveRunsCompleted() >= def.RequiredRunsCount || IsStoryMissionCompleted(1);
+
+                case FeatureUnlockRuleType.DailyContractsLegacyOrMission1:
+                    if (YG2.saves == null) return false;
+                    if (YG2.saves.dailyContractsUnlocked || HasCompletedOrClaimedDailyContracts(YG2.saves)) return true;
+                    return IsStoryMissionCompleted(def.RequiredStoryMissionNumber);
+
+                case FeatureUnlockRuleType.CommanderPassLegacyOrMission1:
+                    if (YG2.saves == null) return false;
+                    if (YG2.saves.commanderPassUnlocked || HasLegacyCommanderPassActivity(YG2.saves)) return true;
+                    return IsStoryMissionCompleted(def.RequiredStoryMissionNumber);
 
                 default:
                     return false;
@@ -474,6 +709,26 @@ namespace Game.Meta
             if (YG2.saves == null) return;
             YG2.saves.endlessModeUnlocked = false;
             YG2.saves.shownFeatureUnlockMask = 0;
+            YG2.saves.testDriveUnlocked = false;
+            YG2.saves.dailyContractsUnlocked = false;
+            YG2.saves.commanderPassUnlocked = false;
+            YG2.saves.featureUnlockMigrationV2Done = true;
+            YG2.saves.runsCompleted = 0;
+            YG2.saves.totalMissionVictories = 0;
+            YG2.saves.tutorialCompleted = false;
+            YG2.saves.bestScore = 0;
+            YG2.saves.bestKills = 0;
+            YG2.saves.bestSurvivalTime = 0f;
+            YG2.saves.totalEnemiesKilled = 0;
+            YG2.saves.lastTestDriveAdUtcDate = string.Empty;
+            YG2.saves.testDriveAdClaimsToday = 0;
+            YG2.saves.dailyContractBonusChestClaimed = false;
+            if (YG2.saves.dailyContractProgress != null) Array.Clear(YG2.saves.dailyContractProgress, 0, YG2.saves.dailyContractProgress.Length);
+            if (YG2.saves.dailyContractClaimed != null) Array.Clear(YG2.saves.dailyContractClaimed, 0, YG2.saves.dailyContractClaimed.Length);
+            YG2.saves.commanderPassXp = 0;
+            YG2.saves.hasCommanderPassPremium = false;
+            YG2.saves.commanderPassFreeClaimedMask = 0;
+            YG2.saves.commanderPassPremiumClaimedMask = 0;
             YG2.saves.hasDefeatedFirstBossOrMiniBoss = false;
             YG2.saves.dronesUnlocked = false;
             YG2.saves.hasPickedUpFirstDroneShard = false;
@@ -497,6 +752,11 @@ namespace Game.Meta
         {
             if (YG2.saves == null) return;
             YG2.saves.endlessModeUnlocked = true;
+            YG2.saves.testDriveUnlocked = true;
+            YG2.saves.dailyContractsUnlocked = true;
+            YG2.saves.commanderPassUnlocked = true;
+            YG2.saves.featureUnlockMigrationV2Done = true;
+            if (YG2.saves.runsCompleted < 1) YG2.saves.runsCompleted = 1;
             YG2.saves.hasDefeatedFirstBossOrMiniBoss = true;
             YG2.saves.hasPickedUpFirstDroneShard = true;
             YG2.saves.dronesUnlocked = true;
@@ -561,6 +821,9 @@ namespace Game.Meta
             if (YG2.saves.highestUnlockedLevelIndex < 1)
                 YG2.saves.highestUnlockedLevelIndex = 1;
 
+            if (YG2.saves.runsCompleted < 1)
+                YG2.saves.runsCompleted = 1;
+            YG2.saves.featureUnlockMigrationV2Done = true;
             YG2.saves.endlessModeUnlocked = true;
             EvaluateUnlocks(saveIfPersistedFlagsChanged: false, emitEventsOnNewUnlocks: true);
             _platform?.SaveProgress(true);
@@ -573,6 +836,7 @@ namespace Game.Meta
         {
             if (YG2.saves == null) return;
             YG2.saves.shownFeatureUnlockMask = 0;
+            YG2.saves.featureUnlockMigrationV2Done = true;
             _platform?.SaveProgress(true);
         }
 #endif

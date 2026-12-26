@@ -377,7 +377,8 @@ namespace Game.UI.Modals
                 }
             }
 
-            int completedContractsCount = (!isOfferMode && run.DailyContracts != null)
+            bool contractsUnlocked = run.FeatureUnlocks != null && run.FeatureUnlocks.IsUnlocked(GameFeatureId.DailyContracts);
+            int completedContractsCount = (!isOfferMode && contractsUnlocked && run.DailyContracts != null)
                 ? run.DailyContracts.LastRunNewlyCompletedCount
                 : 0;
             bool showContractsBanner = completedContractsCount > 0;
@@ -397,7 +398,8 @@ namespace Game.UI.Modals
                 }
             }
 
-            int passXpEarned = (!isOfferMode && run.CommanderPass != null) ? run.CommanderPass.LastRunXpEarned : 0;
+            bool passUnlocked = run.FeatureUnlocks != null && run.FeatureUnlocks.IsUnlocked(GameFeatureId.CommanderPass);
+            int passXpEarned = (!isOfferMode && passUnlocked && run.CommanderPass != null) ? run.CommanderPass.LastRunXpEarned : 0;
             bool showPassXpBanner = passXpEarned > 0;
             if (_passXpBanner != null)
             {

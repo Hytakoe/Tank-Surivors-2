@@ -119,9 +119,11 @@ namespace Game.Meta
         private readonly IPlatformService _platform;
         private readonly HangarUpgradeService _upgrades;
         private readonly AchievementService _achievements;
+        private readonly FeatureUnlockService _featureUnlocks;
         private DailyContractService _contracts;
         private bool _disposed;
 
+        public bool IsUnlocked => _featureUnlocks != null && _featureUnlocks.IsUnlocked(GameFeatureId.CommanderPass);
         public int TotalXp => YG2.saves != null ? Mathf.Max(0, YG2.saves.commanderPassXp) : 0;
         public int CurrentLevel => GetLevelFromXp(TotalXp);
         public bool HasPremium => YG2.saves != null && YG2.saves.hasCommanderPassPremium;
@@ -135,11 +137,13 @@ namespace Game.Meta
             IPlatformService platform,
             HangarUpgradeService upgrades,
             AchievementService achievements,
-            DailyContractService contracts)
+            DailyContractService contracts,
+            FeatureUnlockService featureUnlocks)
         {
             _platform = platform;
             _upgrades = upgrades;
             _achievements = achievements;
+            _featureUnlocks = featureUnlocks;
             AttachContracts(contracts);
             SyncUnlockedTitlesFromClaims(saveIfChanged: false);
         }
@@ -261,7 +265,7 @@ namespace Game.Meta
 
         public int GetClaimableCount()
         {
-            if (YG2.saves == null) return 0;
+            if (!IsUnlocked || YG2.saves == null) return 0;
             int count = 0;
             for (int lvl = 1; lvl <= MaxLevel; lvl++)
             {
@@ -291,7 +295,7 @@ namespace Game.Meta
 
         public int AddPassXp(int amount, bool saveImmediately = true)
         {
-            if (amount <= 0 || YG2.saves == null) return 0;
+            if (!IsUnlocked || amount <= 0 || YG2.saves == null) return 0;
 
             int beforeXp = Mathf.Max(0, YG2.saves.commanderPassXp);
             int beforeLvl = GetLevelFromXp(beforeXp);
@@ -326,6 +330,14 @@ namespace Game.Meta
             int endlessBossKills,
             bool saveImmediately = false)
         {
+            if (!IsUnlocked)
+            {
+                LastRunXpEarned = 0;
+                LastRunLeveledUp = false;
+                LastRunNewLevel = CurrentLevel;
+                return 0;
+            }
+
             int rawXp = 0;
             if (isChallenge)
             {
@@ -361,6 +373,7 @@ namespace Game.Meta
             if (YG2.saves == null) return;
             bool changed = !YG2.saves.hasCommanderPassPremium;
             YG2.saves.hasCommanderPassPremium = true;
+            _featureUnlocks?.EvaluateUnlocks(saveIfPersistedFlagsChanged: false, emitEventsOnNewUnlocks: true);
             if (changed && saveImmediately) SaveNow();
             EventBus.Publish(new CommanderPassStateChangedEvent());
         }
@@ -368,7 +381,7 @@ namespace Game.Meta
         public bool TryClaimFree(int levelOneBased, out PassClaimResult result)
         {
             result = default;
-            if (!CanClaimFree(levelOneBased)) return false;
+            if (!IsUnlocked || !CanClaimFree(levelOneBased)) return false;
 
             ApplyRewardCell(isPremium: false, levelOneBased, ref result);
             SaveNow();
@@ -379,7 +392,7 @@ namespace Game.Meta
         public bool TryClaimPremium(int levelOneBased, out PassClaimResult result)
         {
             result = default;
-            if (!CanClaimPremium(levelOneBased)) return false;
+            if (!IsUnlocked || !CanClaimPremium(levelOneBased)) return false;
 
             ApplyRewardCell(isPremium: true, levelOneBased, ref result);
             SaveNow();
@@ -397,7 +410,7 @@ namespace Game.Meta
         public bool ClaimAllAvailable(out PassClaimResult totalResult)
         {
             totalResult = default;
-            if (YG2.saves == null) return false;
+            if (!IsUnlocked || YG2.saves == null) return false;
 
             bool any = false;
             for (int lvl = 1; lvl <= MaxLevel; lvl++)

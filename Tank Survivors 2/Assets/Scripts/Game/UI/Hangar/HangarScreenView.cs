@@ -65,11 +65,15 @@ namespace Game.UI.Hangar
         private DailyContractsModalView _dailyContractsModal;
         private CommanderPassModalView _commanderPassModal;
         private UnityEngine.UI.Button _contractsBtn;
+        private UnityEngine.UI.Image _contractsBtnBg;
         private TMP_Text _contractsBtnLabel;
         private GameObject _contractsBadgeDot;
         private UnityEngine.UI.Button _passBtn;
+        private UnityEngine.UI.Image _passBtnBg;
         private TMP_Text _passBtnLabel;
         private GameObject _passBadgeDot;
+        private int _unlockBannerBatchIndex;
+        private int _unlockBannerBatchTotal;
         private ChallengesModalView _challengesModal;
         private AchievementsModalView _achievementsModal;
         private DronesModalView _dronesModal;
@@ -599,12 +603,13 @@ namespace Game.UI.Hangar
             _dailyRewardsBadgeDot.SetActive(false);
             _dailyRewardsBtn.onClick.AddListener(OpenDailyRewardsModal);
 
-            // Кнопка ежедневных контрактов (появляется после 1-го сыгранного боя)
+            // Кнопка ежедневных контрактов (показывается после 1-го боя с замком, открывается после Миссии 1)
             var contractsBtn = UIThemeConfig.CreateButton(rightRow, "DailyContractsBtn", "", new Color(0.08f, 0.44f, 0.62f, 1f), Color.white, UITypography.Body, UIThemeConfig.TacticalCyan);
             var ctLe = contractsBtn.button.gameObject.AddComponent<LayoutElement>();
-            ctLe.preferredWidth = 130f;
-            ctLe.minWidth = 96f;
+            ctLe.preferredWidth = 152f;
+            ctLe.minWidth = 106f;
             _contractsBtn = contractsBtn.button;
+            _contractsBtnBg = contractsBtn.bg;
             _contractsBtnLabel = contractsBtn.label;
             UITypography.ApplyAutoSize(_contractsBtnLabel, UITypography.Body, UITypography.Caption);
             _contractsBtnLabel.textWrappingMode = TextWrappingModes.NoWrap;
@@ -629,12 +634,13 @@ namespace Game.UI.Hangar
             _contractsBtn.onClick.AddListener(OpenDailyContractsModal);
             _contractsBtn.gameObject.SetActive(false);
 
-            // Кнопка Пропуска Командира (появляется после 1-го сыгранного боя)
+            // Кнопка Пропуска Командира (показывается после 1-го боя с замком, открывается после Миссии 1 или покупки)
             var passBtn = UIThemeConfig.CreateButton(rightRow, "CommanderPassBtn", "", new Color(0.10f, 0.38f, 0.42f, 1f), Color.white, UITypography.Body, CommanderPassService.FrameGoldAccent);
             var pLe = passBtn.button.gameObject.AddComponent<LayoutElement>();
-            pLe.preferredWidth = 124f;
-            pLe.minWidth = 92f;
+            pLe.preferredWidth = 136f;
+            pLe.minWidth = 96f;
             _passBtn = passBtn.button;
+            _passBtnBg = passBtn.bg;
             _passBtnLabel = passBtn.label;
             UITypography.ApplyAutoSize(_passBtnLabel, UITypography.Body, UITypography.Caption);
             _passBtnLabel.textWrappingMode = TextWrappingModes.NoWrap;
@@ -1436,7 +1442,8 @@ namespace Game.UI.Hangar
         private void OnTestDriveDockClicked()
         {
             var run = RunSessionController.Instance;
-            var td = run != null ? run.TestDrive : null;
+            if (run == null || run.FeatureUnlocks == null || !run.FeatureUnlocks.IsUnlocked(GameFeatureId.TestDrive)) return;
+            var td = run.TestDrive;
             var platform = GameBootstrapper.Instance?.Platform;
             if (td == null || platform == null || platform.IsAdShowing) return;
             if (!td.CanActivateOffer()) return;
@@ -1474,8 +1481,9 @@ namespace Game.UI.Hangar
             if (_customColorPanel != null) _customColorPanel.SetActive(showCustomColor);
 
             // 2. Закреплённая карточка «Тест-драйв» (вкладка ВЫСАДКА, над кнопкой «В бой!»)
+            bool testDriveUnlocked = run != null && run.FeatureUnlocks != null && run.FeatureUnlocks.IsUnlocked(GameFeatureId.TestDrive);
             bool showTestDrive = false;
-            if (_testDriveDockPanel != null && _activeTab == HangarTab.Operations && run != null && run.TestDrive != null && RunSessionController.GetEffectiveRunsCompleted() >= 1)
+            if (_testDriveDockPanel != null && _activeTab == HangarTab.Operations && run != null && run.TestDrive != null && testDriveUnlocked)
             {
                 run.TestDrive.EnsureOfferReady();
                 showTestDrive = run.TestDrive.IsActiveForNextRun || run.TestDrive.HasCurrentOffer;
@@ -1590,7 +1598,10 @@ namespace Game.UI.Hangar
             if (visible)
             {
                 var run = RunSessionController.Instance;
-                run?.TestDrive?.EnsureOfferReady();
+                if (run != null && run.FeatureUnlocks != null && run.FeatureUnlocks.IsUnlocked(GameFeatureId.TestDrive))
+                {
+                    run.TestDrive?.EnsureOfferReady();
+                }
                 RefreshHeaderAndTabs();
                 RebuildActiveTabContent();
                 if (run != null && run.IsDeployHighlightPending)
@@ -1837,6 +1848,7 @@ namespace Game.UI.Hangar
             var run = RunSessionController.Instance;
             if (run == null || run.YandexShop == null) return;
             if (run.Dialogues != null && run.IsIntroDialoguePendingOrPlaying) return;
+            if (run.FeatureUnlocks != null && run.FeatureUnlocks.TryGetPendingNotificationFeature(out _)) return;
             if (YG2.saves == null || YG2.saves.hasStarterPackPurchased || YG2.saves.hasSeenStarterOfferPopup) return;
             if (RunSessionController.GetEffectiveRunsCompleted() < 2) return;
             if (!run.YandexShop.TryGetShopItem(YandexShopService.StarterPackId, out _)) return;
@@ -2002,12 +2014,17 @@ namespace Game.UI.Hangar
             if (_featureUnlockBanner == null || _featureUnlockBanner.IsShowing) return;
             if (GameBootstrapper.Instance == null || GameBootstrapper.Instance.CurrentState != AppState.HangarHub) return;
             if (_settingsModal != null && _settingsModal.activeSelf) return;
+            if (_dailyRewardsModal != null && _dailyRewardsModal.gameObject.activeSelf) return;
+            if (_starterOfferModal != null && _starterOfferModal.activeSelf) return;
 
             var run = RunSessionController.Instance;
             if (run == null || run.FeatureUnlocks == null) return;
 
-            if (!run.FeatureUnlocks.TryGetPendingNotificationFeature(out GameFeatureId feature))
+            int pendingCount = run.FeatureUnlocks.GetPendingNotificationCount();
+            if (pendingCount <= 0 || !run.FeatureUnlocks.TryGetPendingNotificationFeature(out GameFeatureId feature))
             {
+                _unlockBannerBatchIndex = 0;
+                _unlockBannerBatchTotal = 0;
                 return;
             }
 
@@ -2021,6 +2038,23 @@ namespace Game.UI.Hangar
                 return;
             }
 
+            if (_unlockBannerBatchTotal <= 0)
+            {
+                _unlockBannerBatchTotal = pendingCount;
+                _unlockBannerBatchIndex = 1;
+            }
+            else
+            {
+                _unlockBannerBatchIndex++;
+                if (_unlockBannerBatchIndex > _unlockBannerBatchTotal)
+                {
+                    _unlockBannerBatchTotal = _unlockBannerBatchIndex;
+                }
+            }
+
+            int showIdx = _unlockBannerBatchTotal > 1 ? _unlockBannerBatchIndex : 0;
+            int showTotal = _unlockBannerBatchTotal > 1 ? _unlockBannerBatchTotal : 0;
+
             run.FeatureUnlocks.MarkNotificationShown(feature, saveImmediately: true);
             _featureUnlockBanner.Show(feature, () =>
             {
@@ -2029,9 +2063,16 @@ namespace Game.UI.Hangar
                     {
                         if (this == null || !gameObject.activeInHierarchy) return;
                         if (run.FeatureUnlocks != null && run.FeatureUnlocks.TryGetPendingNotificationFeature(out _))
+                        {
                             TryShowPendingFeatureUnlockBanner();
+                        }
                         else
+                        {
+                            _unlockBannerBatchIndex = 0;
+                            _unlockBannerBatchTotal = 0;
                             TryAutoOpenDailyRewards();
+                            TryShowStarterOfferPopupIfEligible();
+                        }
                     }))
                 {
                     return;
@@ -2042,9 +2083,12 @@ namespace Game.UI.Hangar
                 }
                 else
                 {
+                    _unlockBannerBatchIndex = 0;
+                    _unlockBannerBatchTotal = 0;
                     TryAutoOpenDailyRewards();
+                    TryShowStarterOfferPopupIfEligible();
                 }
-            });
+            }, showIdx, showTotal);
         }
 
         private void HandleDialogueClosedForUnlockBanner()
@@ -2085,12 +2129,32 @@ namespace Game.UI.Hangar
 
         public void OpenDailyContractsModal()
         {
+            var unlocks = RunSessionController.Instance?.FeatureUnlocks;
+            if (unlocks != null && !unlocks.IsUnlocked(GameFeatureId.DailyContracts))
+            {
+                EventBus.Publish(new ToastEvent
+                {
+                    Message = unlocks.GetLockReasonLocalized(GameFeatureId.DailyContracts),
+                    AccentColor = UIThemeConfig.DangerRed
+                });
+                return;
+            }
             GameBootstrapper.Instance?.Audio?.PlayUiClick();
             _dailyContractsModal?.Show();
         }
 
         public void OpenCommanderPassModal()
         {
+            var unlocks = RunSessionController.Instance?.FeatureUnlocks;
+            if (unlocks != null && !unlocks.IsUnlocked(GameFeatureId.CommanderPass))
+            {
+                EventBus.Publish(new ToastEvent
+                {
+                    Message = unlocks.GetLockReasonLocalized(GameFeatureId.CommanderPass),
+                    AccentColor = UIThemeConfig.DangerRed
+                });
+                return;
+            }
             GameBootstrapper.Instance?.Audio?.PlayUiClick();
             _commanderPassModal?.Show();
         }
@@ -2104,6 +2168,7 @@ namespace Game.UI.Hangar
 
             var run = RunSessionController.Instance;
             if (run == null || run.DailyRewards == null) return;
+            if (run.FeatureUnlocks != null && run.FeatureUnlocks.TryGetPendingNotificationFeature(out _)) return;
             if (run.FeatureUnlocks != null && !run.FeatureUnlocks.IsUnlocked(GameFeatureId.DailyRewards))
             {
                 return;
@@ -2139,7 +2204,9 @@ namespace Game.UI.Hangar
             UnsubscribeDialogueUnlockBanner();
             if (this != null && gameObject.activeInHierarchy)
             {
+                TryShowPendingFeatureUnlockBanner();
                 TryAutoOpenDailyRewards();
+                TryShowStarterOfferPopupIfEligible();
             }
         }
 
@@ -4207,14 +4274,16 @@ namespace Game.UI.Hangar
             Color unlockedTextColor,
             string unlockedText,
             bool showReasonOnButton = false,
-            TMP_Text externalReasonLabel = null)
+            TMP_Text externalReasonLabel = null,
+            bool keepInteractableWhenLocked = false,
+            bool keepUnlockedTextWhenLocked = false)
         {
             if (button == null) return;
 
             const string lockIconName = "FeatureLockIcon";
             Transform existingIcon = button.transform.Find(lockIconName);
 
-            button.interactable = isUnlocked;
+            button.interactable = isUnlocked || keepInteractableWhenLocked;
 
             if (isUnlocked)
             {
@@ -4246,7 +4315,9 @@ namespace Game.UI.Hangar
             if (label != null)
             {
                 label.color = Color.white;
-                string lockedCaption = showReasonOnButton ? reason : LocalizationService.T("locked_short");
+                string lockedCaption = keepUnlockedTextWhenLocked
+                    ? unlockedText
+                    : (showReasonOnButton ? reason : LocalizationService.T("locked_short"));
                 UIThemeConfig.SetDualText(label, lockedCaption);
             }
 
@@ -4407,12 +4478,40 @@ namespace Game.UI.Hangar
         private void RefreshPassButtonState()
         {
             if (_passBtn == null) return;
-            bool showBtn = RunSessionController.GetEffectiveRunsCompleted() >= 1;
+            var run = RunSessionController.Instance;
+            var unlocks = run?.FeatureUnlocks;
+            bool unlocked = unlocks != null && unlocks.IsUnlocked(GameFeatureId.CommanderPass);
+            bool showBtn = unlocked || (unlocks != null && unlocks.IsUnlocked(GameFeatureId.TestDrive));
             _passBtn.gameObject.SetActive(showBtn);
-            if (!showBtn) return;
+            if (!showBtn)
+            {
+                if (_passBadgeDot != null) _passBadgeDot.SetActive(false);
+                return;
+            }
 
-            UIThemeConfig.SetDualText(_passBtnLabel, LocalizationService.T("pass_btn"));
-            bool hasClaimable = RunSessionController.Instance?.CommanderPass?.HasClaimableRewards() ?? false;
+            ApplyFeatureButtonLockState(
+                _passBtn,
+                _passBtnLabel,
+                _passBtnBg,
+                unlocked,
+                GameFeatureId.CommanderPass,
+                new Color(0.10f, 0.38f, 0.42f, 1f),
+                Color.white,
+                LocalizationService.T("pass_btn"),
+                showReasonOnButton: false,
+                externalReasonLabel: null,
+                keepInteractableWhenLocked: true,
+                keepUnlockedTextWhenLocked: true);
+
+            var border = _passBtn.GetComponent<BeveledBorder>();
+            if (border != null && border.BorderImage != null)
+            {
+                border.BorderImage.color = unlocked
+                    ? CommanderPassService.FrameGoldAccent
+                    : UIThemeConfig.DangerRed;
+            }
+
+            bool hasClaimable = unlocked && (run?.CommanderPass?.HasClaimableRewards() ?? false);
             if (_passBadgeDot != null) _passBadgeDot.SetActive(hasClaimable);
         }
 
@@ -4424,12 +4523,40 @@ namespace Game.UI.Hangar
         private void RefreshContractsButtonState()
         {
             if (_contractsBtn == null) return;
-            bool showBtn = RunSessionController.GetEffectiveRunsCompleted() >= 1;
+            var run = RunSessionController.Instance;
+            var unlocks = run?.FeatureUnlocks;
+            bool unlocked = unlocks != null && unlocks.IsUnlocked(GameFeatureId.DailyContracts);
+            bool showBtn = unlocked || (unlocks != null && unlocks.IsUnlocked(GameFeatureId.TestDrive));
             _contractsBtn.gameObject.SetActive(showBtn);
-            if (!showBtn) return;
+            if (!showBtn)
+            {
+                if (_contractsBadgeDot != null) _contractsBadgeDot.SetActive(false);
+                return;
+            }
 
-            UIThemeConfig.SetDualText(_contractsBtnLabel, LocalizationService.T("daily_contracts_btn"));
-            bool hasClaimable = RunSessionController.Instance?.DailyContracts?.HasClaimableRewards() ?? false;
+            ApplyFeatureButtonLockState(
+                _contractsBtn,
+                _contractsBtnLabel,
+                _contractsBtnBg,
+                unlocked,
+                GameFeatureId.DailyContracts,
+                new Color(0.08f, 0.44f, 0.62f, 1f),
+                Color.white,
+                LocalizationService.T("daily_contracts_btn"),
+                showReasonOnButton: false,
+                externalReasonLabel: null,
+                keepInteractableWhenLocked: true,
+                keepUnlockedTextWhenLocked: true);
+
+            var border = _contractsBtn.GetComponent<BeveledBorder>();
+            if (border != null && border.BorderImage != null)
+            {
+                border.BorderImage.color = unlocked
+                    ? UIThemeConfig.TacticalCyan
+                    : UIThemeConfig.DangerRed;
+            }
+
+            bool hasClaimable = unlocked && (run?.DailyContracts?.HasClaimableRewards() ?? false);
             if (_contractsBadgeDot != null) _contractsBadgeDot.SetActive(hasClaimable);
         }
 
@@ -4517,6 +4644,10 @@ namespace Game.UI.Hangar
         private void OnFeatureUnlocked(FeatureUnlockedEvent e)
         {
             RefreshHeaderAndTabs();
+            if (e.Feature == GameFeatureId.TestDrive && _activeTab == HangarTab.Operations)
+            {
+                SyncBottomDockPanels();
+            }
         }
 
         private void RefreshChallengesButtonState()
