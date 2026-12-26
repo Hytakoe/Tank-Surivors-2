@@ -228,6 +228,7 @@ namespace Game.UI.Hangar
             public BeveledBorder CardBorder;
             public TMP_Text TitleText;
             public TMP_Text DescText;
+            public TMP_Text DescRightText;
             public UnityEngine.UI.Button ActionBtn;
             public Image BtnBg;
             public BeveledBorder BtnBorder;
@@ -1080,7 +1081,7 @@ namespace Game.UI.Hangar
             _sfxIcon = sRow.soundIcon;
 
             // Переключатель режима управления (Автоприцел / Твин-стик)
-            var aim = UIThemeConfig.CreateButton(rt, "AimBtn", "", UIThemeConfig.SurfaceCard, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
+            var aim = UIThemeConfig.CreateButton(rt, "AimBtn", "", UITheme.BgCard, UITheme.TextPrimary, UITypography.Body, UITheme.BorderNeutral);
             PlaceModalRow(aim.button.GetComponent<RectTransform>(), -222f, 54f);
             _settingsAimLabel = aim.label;
             _settingsAimBg = aim.bg;
@@ -1094,7 +1095,7 @@ namespace Game.UI.Hangar
             });
 
             // Опция автострельбы для ПК-твин-стика
-            var autoFire = UIThemeConfig.CreateButton(rt, "TwinStickAutoFireBtn", "", UIThemeConfig.SurfaceCard, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
+            var autoFire = UIThemeConfig.CreateButton(rt, "TwinStickAutoFireBtn", "", UITheme.BgCard, UITheme.TextPrimary, UITypography.Body, UITheme.BorderNeutral);
             PlaceModalRow(autoFire.button.GetComponent<RectTransform>(), -286f, 54f);
             _settingsAutoFireBtn = autoFire.button;
             _settingsAutoFireLabel = autoFire.label;
@@ -1121,7 +1122,7 @@ namespace Game.UI.Hangar
             for (int i = 0; i < langs.Length; i++)
             {
                 GameLanguage l = langs[i];
-                var lb = UIThemeConfig.CreateButton(langRow, "Lang_" + l, LocalizationService.GetNativeName(l), UIThemeConfig.SurfaceElevated, UIThemeConfig.TacticalCyan, UITypography.Body, UIThemeConfig.BorderSubtle);
+                var lb = UIThemeConfig.CreateButton(langRow, "Lang_" + l, LocalizationService.GetNativeName(l), UITheme.NavBtnBg, UITheme.AccentCyanLight, UITypography.Body, UITheme.NavBtnBorder);
                 lb.button.onClick.AddListener(() =>
                 {
                     LocalizationService.SetLanguage(l, GameBootstrapper.Instance?.Platform);
@@ -1130,13 +1131,13 @@ namespace Game.UI.Hangar
             }
 
             // Блок ввода секретных кодов для разблокировки скинов
-            _secretCodeTitleLabel = UIThemeConfig.CreateText(rt, "SecretCodeTitle", "", UITypography.Body, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _secretCodeTitleLabel = UIThemeConfig.CreateText(rt, "SecretCodeTitle", "", UITypography.Body, UITheme.AccentCyanLight, TextAlignmentOptions.Left, true, FontStyles.Bold);
             PlaceModalRow(_secretCodeTitleLabel.rectTransform, -420f, 24f);
 
             var codeRow = UIThemeConfig.CreateRect(rt, "SecretCodeRow");
             PlaceModalRow(codeRow, -448f, 52f);
 
-            var inputPanel = UIThemeConfig.CreatePanel(codeRow, "CodeInputBg", UIThemeConfig.SurfaceCard, UIThemeConfig.BorderSubtle, true);
+            var inputPanel = UIThemeConfig.CreatePanel(codeRow, "CodeInputBg", UITheme.BgInset, UITheme.BorderNeutral, true);
             var ipRt = inputPanel.rectTransform;
             ipRt.anchorMin = new Vector2(0f, 0f);
             ipRt.anchorMax = new Vector2(0.68f, 1f);
@@ -1189,7 +1190,7 @@ namespace Game.UI.Hangar
             _settingsSupportLabel = UIThemeConfig.CreateText(rt, "SupportEmail", "", UITypography.Body, UIThemeConfig.TextSecondary, TextAlignmentOptions.Center);
             PlaceModalRow(_settingsSupportLabel.rectTransform, -668f, 36f);
 
-            var close = UIThemeConfig.CreateButton(rt, "CloseBtn", LocalizationService.T("close_btn"), UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
+            var close = UIThemeConfig.CreateButton(rt, "CloseBtn", LocalizationService.T("close_btn"), UITheme.NavBtnBg, UITheme.TextPrimary, UITypography.Body, UITheme.NavBtnBorder);
             var cRt = close.button.GetComponent<RectTransform>();
             cRt.anchorMin = new Vector2(0.5f, 0f);
             cRt.anchorMax = new Vector2(0.5f, 0f);
@@ -3020,12 +3021,23 @@ namespace Game.UI.Hangar
             t.rectTransform.offsetMin = new Vector2(16f, 0f);
             t.rectTransform.offsetMax = new Vector2(-6f, 0f);
 
-            var d = UIThemeConfig.CreateText(card.transform, "SynthDesc", string.Empty, UITypography.Body, UITheme.TextSecondary);
+            var d = UIThemeConfig.CreateText(card.transform, "SynthDesc", string.Empty, UITypography.Body, UITheme.TextSecondary, TextAlignmentOptions.Left);
+            d.textWrappingMode = TextWrappingModes.NoWrap;
+            d.overflowMode = TextOverflowModes.Ellipsis;
             UITypography.ApplyAutoSize(d, UITypography.Body, UITypography.Caption);
             d.rectTransform.anchorMin = new Vector2(0f, 0.10f);
-            d.rectTransform.anchorMax = new Vector2(0.70f, 0.50f);
+            d.rectTransform.anchorMax = new Vector2(0.42f, 0.50f);
             d.rectTransform.offsetMin = new Vector2(16f, 0f);
-            d.rectTransform.offsetMax = new Vector2(-6f, 0f);
+            d.rectTransform.offsetMax = new Vector2(-4f, 0f);
+
+            var dRight = UIThemeConfig.CreateText(card.transform, "SynthCostDesc", string.Empty, UITypography.Body, UITheme.TextSecondary, TextAlignmentOptions.Right);
+            dRight.textWrappingMode = TextWrappingModes.NoWrap;
+            dRight.overflowMode = TextOverflowModes.Ellipsis;
+            UITypography.ApplyAutoSize(dRight, UITypography.Body, UITypography.Caption);
+            dRight.rectTransform.anchorMin = new Vector2(0.42f, 0.10f);
+            dRight.rectTransform.anchorMax = new Vector2(0.70f, 0.50f);
+            dRight.rectTransform.offsetMin = new Vector2(4f, 0f);
+            dRight.rectTransform.offsetMax = new Vector2(-8f, 0f);
 
             var btn = UIThemeConfig.CreateButton(
                 card.transform,
@@ -3071,6 +3083,7 @@ namespace Game.UI.Hangar
                 CardBorder = card.GetComponent<BeveledBorder>(),
                 TitleText = t,
                 DescText = d,
+                DescRightText = dRight,
                 ActionBtn = btn.button,
                 BtnBg = btn.bg,
                 BtnBorder = btn.button.GetComponent<BeveledBorder>(),
@@ -3113,10 +3126,30 @@ namespace Game.UI.Hangar
                 }
                 if (_shardSynthCardRef.DescText != null)
                 {
-                    string descText = hasLimit
-                        ? LocalizationService.Format("shard_synth_desc", remaining, maxPerDay, cost)
-                        : LocalizationService.Format("shard_synth_limit_desc", 0, maxPerDay);
-                    UIThemeConfig.SetDualText(_shardSynthCardRef.DescText, descText);
+                    if (hasLimit)
+                    {
+                        string fullDesc = LocalizationService.Format("shard_synth_desc", remaining, maxPerDay, cost);
+                        int splitIdx = fullDesc.IndexOf("  /  ", System.StringComparison.Ordinal);
+                        if (splitIdx >= 0 && _shardSynthCardRef.DescRightText != null)
+                        {
+                            _shardSynthCardRef.DescText.rectTransform.anchorMax = new Vector2(0.42f, 0.50f);
+                            UIThemeConfig.SetDualText(_shardSynthCardRef.DescText, fullDesc.Substring(0, splitIdx));
+                            _shardSynthCardRef.DescRightText.gameObject.SetActive(true);
+                            UIThemeConfig.SetDualText(_shardSynthCardRef.DescRightText, fullDesc.Substring(splitIdx + 5));
+                        }
+                        else
+                        {
+                            _shardSynthCardRef.DescText.rectTransform.anchorMax = new Vector2(0.70f, 0.50f);
+                            UIThemeConfig.SetDualText(_shardSynthCardRef.DescText, fullDesc);
+                            if (_shardSynthCardRef.DescRightText != null) _shardSynthCardRef.DescRightText.gameObject.SetActive(false);
+                        }
+                    }
+                    else
+                    {
+                        _shardSynthCardRef.DescText.rectTransform.anchorMax = new Vector2(0.70f, 0.50f);
+                        UIThemeConfig.SetDualText(_shardSynthCardRef.DescText, LocalizationService.Format("shard_synth_limit_desc", 0, maxPerDay));
+                        if (_shardSynthCardRef.DescRightText != null) _shardSynthCardRef.DescRightText.gameObject.SetActive(false);
+                    }
                 }
                 if (_shardSynthCardRef.BtnLabel != null)
                 {
@@ -3744,11 +3777,12 @@ namespace Game.UI.Hangar
             {
                 var pill = UITheme.CreateStatusPill(titleRow, "TagPill", badgeText, badgeBg, badgeBorder, badgeFg, out TMP_Text pillLbl);
                 pillLbl.overflowMode = TextOverflowModes.Ellipsis;
-                float pillW = Mathf.Clamp(badgeText.Length * 9.5f + 22f, 68f, 148f);
+                float measuredW = pillLbl.GetPreferredValues(pillLbl.text, float.PositiveInfinity, 24f).x;
+                float pillW = Mathf.Clamp(measuredW + 24f, 72f, 200f);
                 pill.rectTransform.sizeDelta = new Vector2(pillW, 24f);
                 var pillLe = pill.gameObject.AddComponent<LayoutElement>();
                 pillLe.preferredWidth = pillW;
-                pillLe.minWidth = 64f;
+                pillLe.minWidth = pillW;
                 pillLe.flexibleWidth = 0f;
             }
 

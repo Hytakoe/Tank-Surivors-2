@@ -48,11 +48,11 @@ namespace Game.UI.Modals
 
         public void Build(Transform parent)
         {
-            var backdrop = UIThemeConfig.CreatePanel(transform, "Backdrop", UIThemeConfig.ModalBackdrop, null, true);
+            var backdrop = UIThemeConfig.CreatePanel(transform, "Backdrop", UITheme.BgBackdrop, null, true);
             backdrop.sprite = null;
             UIThemeConfig.StretchFull(backdrop.rectTransform);
 
-            var frame = UIThemeConfig.CreatePanel(backdrop.transform, "Panel", UIThemeConfig.SurfaceDark, UIThemeConfig.BorderSubtle, true);
+            var frame = UIThemeConfig.CreatePanel(backdrop.transform, "Panel", UITheme.BgPanel, UITheme.BorderStrong, true);
             var fRt = frame.rectTransform;
             fRt.anchorMin = new Vector2(0.08f, 0.07f);
             fRt.anchorMax = new Vector2(0.92f, 0.93f);
@@ -67,7 +67,7 @@ namespace Game.UI.Modals
             _titleText.rectTransform.sizeDelta = new Vector2(0f, 46f);
 
             // Левая карточка (Новая деталь)
-            var newCard = UIThemeConfig.CreatePanel(frame.transform, "NewCard", UIThemeConfig.SurfaceCard, UIThemeConfig.TacticalCyan, false);
+            var newCard = UIThemeConfig.CreatePanel(frame.transform, "NewCard", UITheme.BgCard, UITheme.AccentCyanBorder, false);
             _newCardOutline = newCard.GetComponent<BeveledBorder>();
             if (_newCardOutline != null) _newCardOutline.effectDistance = new Vector2(2.5f, -2.5f);
             newCard.rectTransform.anchorMin = new Vector2(0.04f, 0.64f);
@@ -125,7 +125,7 @@ namespace Game.UI.Modals
             _newSynergyPill.SetActive(false);
 
             // Правая карточка (Текущая деталь)
-            var curCard = UIThemeConfig.CreatePanel(frame.transform, "CurCard", UIThemeConfig.SurfaceCard, UIThemeConfig.BorderSubtle, false);
+            var curCard = UIThemeConfig.CreatePanel(frame.transform, "CurCard", UITheme.BgCard, UITheme.BorderNeutral, false);
             _curCardOutline = curCard.GetComponent<BeveledBorder>();
             curCard.rectTransform.anchorMin = new Vector2(0.52f, 0.64f);
             curCard.rectTransform.anchorMax = new Vector2(0.96f, 0.88f);
@@ -151,7 +151,7 @@ namespace Game.UI.Modals
             _curHeaderText.rectTransform.offsetMax = Vector2.zero;
 
             // Таблица сравнения посередине со скроллом (raycastTarget = true для колеса мыши/тачпада/тача)
-            var statsBox = UIThemeConfig.CreatePanel(frame.transform, "StatsComparison", UIThemeConfig.SurfaceCard, UIThemeConfig.BorderSubtle, true);
+            var statsBox = UIThemeConfig.CreatePanel(frame.transform, "StatsComparison", UITheme.BgInset, UITheme.BorderNeutral, true);
             statsBox.rectTransform.anchorMin = new Vector2(0.04f, 0.30f);
             statsBox.rectTransform.anchorMax = new Vector2(0.96f, 0.615f);
             statsBox.rectTransform.offsetMin = Vector2.zero;
@@ -213,7 +213,7 @@ namespace Game.UI.Modals
             UIThemeConfig.StretchFull(_mythicFooterText.rectTransform, 48f, 4f, 16f, 4f);
 
             // Кнопка RV: «Редкость +1 (Видео)» (1 раз за забег)
-            var upgBtn = UIThemeConfig.CreateButton(frame.transform, "UpgradeRarityAdBtn", "", new Color(0.56f, 0.26f, 0.92f, 1f), Color.white, UITypography.Body, UIThemeConfig.ScrapGold);
+            var upgBtn = UIThemeConfig.CreateButton(frame.transform, "UpgradeRarityAdBtn", "", UITheme.AccentShard, UITheme.TextOnAccent, UITypography.Body, UITheme.AccentShardBorder);
             UITypography.ApplyAutoSize(upgBtn.label, UITypography.Body, UITypography.Caption);
             var upgRt = upgBtn.button.GetComponent<RectTransform>();
             upgRt.anchorMin = new Vector2(0.20f, 0.145f);

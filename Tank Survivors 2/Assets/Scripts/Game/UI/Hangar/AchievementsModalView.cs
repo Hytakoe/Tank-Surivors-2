@@ -16,12 +16,12 @@ namespace Game.UI.Hangar
     /// </summary>
     public sealed class AchievementsModalView : MonoBehaviour
     {
-        private static readonly Color ClaimableCardBg = new Color(0.16f, 0.14f, 0.24f, 0.98f);
-        private static readonly Color CompletedCardBg = new Color(0.08f, 0.18f, 0.15f, 0.95f);
-        private static readonly Color SecretCardBg = new Color(0.14f, 0.10f, 0.22f, 0.98f);
-        private static readonly Color NormalCardBg = new Color(0.118f, 0.157f, 0.212f, 0.96f);
-        private static readonly Color ClaimableBorderBase = new Color(0.961f, 0.620f, 0.043f, 1f);
-        private static readonly Color ClaimableBorderPulse = new Color(1f, 0.92f, 0.50f, 1f);
+        private static readonly Color ClaimableCardBg = new Color(0.14f, 0.13f, 0.10f, 0.98f);
+        private static readonly Color CompletedCardBg = UITheme.AccentEmeraldBg;
+        private static readonly Color SecretCardBg = new Color(0.12f, 0.09f, 0.18f, 0.98f);
+        private static readonly Color NormalCardBg = UITheme.BgCard;
+        private static readonly Color ClaimableBorderBase = UITheme.AccentAmber;
+        private static readonly Color ClaimableBorderPulse = UITheme.AccentAmberSoft;
 
         private sealed class AchCardRefs
         {
@@ -60,13 +60,13 @@ namespace Game.UI.Hangar
         private TMP_Text _progressLabel;
         private Button _claimAllBtn;
         private Image _claimAllBg;
+        private BeveledBorder _claimAllBorder;
         private TMP_Text _claimAllLabel;
         private TMP_Text _titleBarCaption;
         private Image _currentTitlePillBg;
         private BeveledBorder _currentTitlePillBorder;
         private TMP_Text _currentTitlePillLabel;
         private TMP_Text _changeTitleBtnLabel;
-        private TMP_Text _closeLabel;
         private GameObject _secretHeaderObj;
         private TMP_Text _secretHeaderLabel;
         private TitlePickerOverlayView _titlePicker;
@@ -87,10 +87,10 @@ namespace Game.UI.Hangar
 
             var backdrop = GetComponent<Image>();
             if (backdrop == null) backdrop = gameObject.AddComponent<Image>();
-            backdrop.color = UIThemeConfig.ModalBackdrop;
+            backdrop.color = UITheme.BgBackdrop;
             backdrop.raycastTarget = true;
 
-            var panel = UIThemeConfig.CreatePanel(transform, "Panel", UIThemeConfig.SurfaceDark, UIThemeConfig.ScrapGold, true);
+            var panel = UIThemeConfig.CreatePanel(transform, "Panel", UITheme.BgPanel, UITheme.BorderStrong, true);
             _panelRt = panel.rectTransform;
             _panelRt.anchorMin = new Vector2(0.5f, 0.5f);
             _panelRt.anchorMax = new Vector2(0.5f, 0.5f);
@@ -100,16 +100,6 @@ namespace Game.UI.Hangar
             BuildHeader();
             BuildTitleBar();
             BuildScrollList();
-
-            var closeBtn = UIThemeConfig.CreateButton(_panelRt, "CloseBtn", "", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
-            var clRt = closeBtn.button.GetComponent<RectTransform>();
-            clRt.anchorMin = new Vector2(0.5f, 0f);
-            clRt.anchorMax = new Vector2(0.5f, 0f);
-            clRt.pivot = new Vector2(0.5f, 0f);
-            clRt.anchoredPosition = new Vector2(0f, 14f);
-            clRt.sizeDelta = new Vector2(240f, 52f);
-            _closeLabel = closeBtn.label;
-            closeBtn.button.onClick.AddListener(Hide);
 
             var pickerGo = new GameObject("TitlePickerOverlay", typeof(RectTransform));
             pickerGo.transform.SetParent(transform, false);
@@ -130,7 +120,7 @@ namespace Game.UI.Hangar
 
         private void BuildHeader()
         {
-            _titleLabel = UIThemeConfig.CreateText(_panelRt, "Title", "", UITypography.Title, UIThemeConfig.ScrapGold, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _titleLabel = UIThemeConfig.CreateText(_panelRt, "Title", "", UITypography.Title, UITheme.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_titleLabel, UITypography.Title, UITypography.Body);
             _titleLabel.textWrappingMode = TextWrappingModes.NoWrap;
             _titleLabel.rectTransform.anchorMin = new Vector2(0.03f, 1f);
@@ -139,17 +129,17 @@ namespace Game.UI.Hangar
             _titleLabel.rectTransform.anchoredPosition = new Vector2(0f, -15f);
             _titleLabel.rectTransform.sizeDelta = new Vector2(0f, 44f);
 
-            var progPill = UIThemeConfig.CreatePanel(_panelRt, "ProgressPill", UIThemeConfig.SurfaceCard, UIThemeConfig.ActionAmber, false, true);
+            var progPill = UIThemeConfig.CreatePanel(_panelRt, "ProgressPill", UITheme.AccentAmberBg, UITheme.AccentAmberBorder, false, true);
             progPill.rectTransform.anchorMin = new Vector2(0.40f, 1f);
             progPill.rectTransform.anchorMax = new Vector2(0.67f, 1f);
             progPill.rectTransform.pivot = new Vector2(0.5f, 1f);
             progPill.rectTransform.anchoredPosition = new Vector2(0f, -17f);
             progPill.rectTransform.sizeDelta = new Vector2(0f, 40f);
-            _progressLabel = UIThemeConfig.CreateText(progPill.transform, "ProgressText", "", UITypography.Body, UIThemeConfig.ScrapGold, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _progressLabel = UIThemeConfig.CreateText(progPill.transform, "ProgressText", "", UITypography.Body, UITheme.AccentAmberSoft, TextAlignmentOptions.Center, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_progressLabel, UITypography.Body, UITypography.Caption);
             UIThemeConfig.StretchFull(_progressLabel.rectTransform, 8f, 2f, 8f, 2f);
 
-            var claimAll = UIThemeConfig.CreateButton(_panelRt, "ClaimAllBtn", "", UIThemeConfig.HpGreen, Color.white, UITypography.Body);
+            var claimAll = UIThemeConfig.CreateButton(_panelRt, "ClaimAllBtn", "", UITheme.AccentEmerald, UITheme.TextOnAccent, UITypography.Body, UITheme.AccentEmeraldBorder);
             var caRt = claimAll.button.GetComponent<RectTransform>();
             caRt.anchorMin = new Vector2(0.69f, 1f);
             caRt.anchorMax = new Vector2(0.90f, 1f);
@@ -158,11 +148,12 @@ namespace Game.UI.Hangar
             caRt.sizeDelta = new Vector2(0f, 42f);
             _claimAllBtn = claimAll.button;
             _claimAllBg = claimAll.bg;
+            _claimAllBorder = claimAll.button.GetComponent<BeveledBorder>();
             _claimAllLabel = claimAll.label;
             UITypography.ApplyAutoSize(_claimAllLabel, UITypography.Body, UITypography.Caption);
             _claimAllBtn.onClick.AddListener(OnClaimAllClicked);
 
-            var xBtn = UIThemeConfig.CreateButton(_panelRt, "CloseXBtn", "X", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
+            var xBtn = UIThemeConfig.CreateButton(_panelRt, "CloseXBtn", "X", UITheme.NavBtnBg, UITheme.TextPrimary, UITypography.Body, UITheme.NavBtnBorder);
             var xRt = xBtn.button.GetComponent<RectTransform>();
             xRt.anchorMin = new Vector2(1f, 1f);
             xRt.anchorMax = new Vector2(1f, 1f);
@@ -174,7 +165,7 @@ namespace Game.UI.Hangar
 
         private void BuildTitleBar()
         {
-            var bar = UIThemeConfig.CreatePanel(_panelRt, "EquippedTitleBar", new Color(0.08f, 0.14f, 0.22f, 0.96f), UIThemeConfig.TacticalCyan, false, true);
+            var bar = UIThemeConfig.CreatePanel(_panelRt, "EquippedTitleBar", UITheme.BgInset, UITheme.BorderNeutral, false, true);
             var rt = bar.rectTransform;
             rt.anchorMin = new Vector2(0.03f, 1f);
             rt.anchorMax = new Vector2(0.97f, 1f);
@@ -217,13 +208,13 @@ namespace Game.UI.Hangar
             var scrollGo = new GameObject("AchievementsScroll", typeof(RectTransform), typeof(Image), typeof(ScrollRect));
             scrollGo.transform.SetParent(_panelRt, false);
             var sImg = scrollGo.GetComponent<Image>();
-            sImg.color = new Color(0.05f, 0.08f, 0.13f, 0.48f);
+            sImg.color = UITheme.BgInset;
             sImg.raycastTarget = true;
             if (UIThemeConfig.Assets.RoundedPanelSprite != null) { sImg.sprite = UIThemeConfig.Assets.RoundedPanelSprite; sImg.type = Image.Type.Sliced; }
             var sRt = scrollGo.GetComponent<RectTransform>();
             sRt.anchorMin = new Vector2(0.03f, 0f);
             sRt.anchorMax = new Vector2(0.97f, 1f);
-            sRt.offsetMin = new Vector2(0f, 80f);
+            sRt.offsetMin = new Vector2(0f, 18f);
             sRt.offsetMax = new Vector2(0f, -122f);
 
             var vpGo = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(RectMask2D));
@@ -287,31 +278,37 @@ namespace Game.UI.Hangar
 
             r.TextBlock = UIThemeConfig.CreateRect(r.Root, "TextBlock");
 
-            r.TitleLabel = UIThemeConfig.CreateText(r.TextBlock, "Title", "", UITypography.Subtitle, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            r.TitleLabel = UIThemeConfig.CreateText(r.TextBlock, "Title", "", UITypography.Subtitle, UITheme.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(r.TitleLabel, UITypography.Subtitle, UITypography.Body); r.TitleLabel.textWrappingMode = TextWrappingModes.NoWrap;
-            r.TitleLabel.rectTransform.anchorMin = new Vector2(0f, 0.70f); r.TitleLabel.rectTransform.anchorMax = new Vector2(0.76f, 1f);
+            r.TitleLabel.rectTransform.anchorMin = new Vector2(0f, 0.72f); r.TitleLabel.rectTransform.anchorMax = new Vector2(0.76f, 1f);
             r.TitleLabel.rectTransform.offsetMin = Vector2.zero; r.TitleLabel.rectTransform.offsetMax = Vector2.zero;
 
-            var tp = UIThemeConfig.CreatePanel(r.TextBlock, "TierPill", UIThemeConfig.SurfaceElevated, UIThemeConfig.TacticalCyan, false, true);
+            var tp = UIThemeConfig.CreatePanel(r.TextBlock, "TierPill", UITheme.NavBtnBg, UITheme.AccentCyanBorder, false, true);
             r.TierPillBg = tp;
-            tp.rectTransform.anchorMin = new Vector2(0.77f, 0.73f); tp.rectTransform.anchorMax = new Vector2(1f, 0.98f);
+            tp.rectTransform.anchorMin = new Vector2(0.77f, 0.75f); tp.rectTransform.anchorMax = new Vector2(1f, 0.98f);
             tp.rectTransform.offsetMin = Vector2.zero; tp.rectTransform.offsetMax = Vector2.zero;
-            r.TierPillLabel = UIThemeConfig.CreateText(tp.transform, "TierText", "", UITypography.Caption, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            r.TierPillLabel = UIThemeConfig.CreateText(tp.transform, "TierText", "", UITypography.Caption, UITheme.AccentCyanLight, TextAlignmentOptions.Center, true, FontStyles.Bold);
             UIThemeConfig.StretchFull(r.TierPillLabel.rectTransform, 4f, 1f, 4f, 1f);
 
-            r.DescLabel = UIThemeConfig.CreateText(r.TextBlock, "Desc", "", UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, false);
-            r.DescLabel.rectTransform.anchorMin = new Vector2(0f, 0.44f); r.DescLabel.rectTransform.anchorMax = new Vector2(1f, 0.70f);
+            r.DescLabel = UIThemeConfig.CreateText(r.TextBlock, "Desc", "", UITypography.Caption, UITheme.TextSecondary, TextAlignmentOptions.Left, false);
+            r.DescLabel.rectTransform.anchorMin = new Vector2(0f, 0.49f); r.DescLabel.rectTransform.anchorMax = new Vector2(1f, 0.72f);
             r.DescLabel.rectTransform.offsetMin = Vector2.zero; r.DescLabel.rectTransform.offsetMax = Vector2.zero;
 
-            var bar = UIThemeConfig.CreateBar(r.TextBlock, "ProgressBar", UIThemeConfig.SliderTrack, UIThemeConfig.TacticalCyan);
+            var bar = UIThemeConfig.CreateBar(r.TextBlock, "ProgressBar", UITheme.BgInset, UITheme.AccentCyan);
             r.BarRoot = bar.bg.gameObject; r.BarFill = bar.fill;
-            bar.bg.rectTransform.anchorMin = new Vector2(0f, 0.22f); bar.bg.rectTransform.anchorMax = new Vector2(1f, 0.43f);
+            bar.bg.rectTransform.anchorMin = new Vector2(0f, 0.21f); bar.bg.rectTransform.anchorMax = new Vector2(1f, 0.47f);
             bar.bg.rectTransform.offsetMin = Vector2.zero; bar.bg.rectTransform.offsetMax = Vector2.zero;
-            r.BarText = UIThemeConfig.CreateDigitsText(bar.bg.transform, "BarDigits", "0 / 1", UITypography.Caption, Color.white, TextAlignmentOptions.Center);
-            UIThemeConfig.StretchFull(r.BarText.rectTransform, 4f, 0f, 4f, 0f);
+            UIThemeConfig.AddBeveledBorder(bar.bg.gameObject, UITheme.BorderNeutral, 1.4f);
+            r.BarText = UIThemeConfig.CreateDigitsText(bar.bg.transform, "BarDigits", "0 / 1", UITypography.Caption, UITheme.TextPrimary, TextAlignmentOptions.Center);
+            r.BarText.enableAutoSizing = false;
+            r.BarText.fontSize = UITypography.Caption;
+            var barShadow = r.BarText.gameObject.AddComponent<Shadow>();
+            barShadow.effectColor = new Color(0f, 0f, 0f, 0.85f);
+            barShadow.effectDistance = new Vector2(1f, -1f);
+            UIThemeConfig.StretchFull(r.BarText.rectTransform, 8f, 3f, 8f, 3f);
 
-            r.RewardLabel = UIThemeConfig.CreateText(r.TextBlock, "Reward", "", UITypography.Caption, UIThemeConfig.ScrapGold, TextAlignmentOptions.Left, true, FontStyles.Bold);
-            r.RewardLabel.rectTransform.anchorMin = new Vector2(0f, 0f); r.RewardLabel.rectTransform.anchorMax = new Vector2(1f, 0.22f);
+            r.RewardLabel = UIThemeConfig.CreateText(r.TextBlock, "Reward", "", UITypography.Caption, UITheme.AccentAmberSoft, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            r.RewardLabel.rectTransform.anchorMin = new Vector2(0f, 0f); r.RewardLabel.rectTransform.anchorMax = new Vector2(1f, 0.20f);
             r.RewardLabel.rectTransform.offsetMin = Vector2.zero; r.RewardLabel.rectTransform.offsetMax = Vector2.zero;
 
             r.ActionSlot = UIThemeConfig.CreateRect(r.Root, "ActionSlot");
@@ -375,18 +372,18 @@ namespace Game.UI.Hangar
         {
             if (isPortrait)
             {
-                c.Layout.preferredHeight = 208f; c.Layout.minHeight = 200f;
-                c.TextBlock.anchorMin = new Vector2(0f, 0.28f); c.TextBlock.anchorMax = new Vector2(1f, 1f);
-                c.TextBlock.offsetMin = new Vector2(18f, 4f); c.TextBlock.offsetMax = new Vector2(-12f, -8f);
-                c.ActionSlot.anchorMin = new Vector2(0f, 0f); c.ActionSlot.anchorMax = new Vector2(1f, 0.27f);
+                c.Layout.preferredHeight = 220f; c.Layout.minHeight = 212f;
+                c.TextBlock.anchorMin = new Vector2(0f, 0.27f); c.TextBlock.anchorMax = new Vector2(1f, 1f);
+                c.TextBlock.offsetMin = new Vector2(18f, 6f); c.TextBlock.offsetMax = new Vector2(-12f, -8f);
+                c.ActionSlot.anchorMin = new Vector2(0f, 0f); c.ActionSlot.anchorMax = new Vector2(1f, 0.26f);
                 c.ActionSlot.offsetMin = new Vector2(18f, 8f); c.ActionSlot.offsetMax = new Vector2(-12f, -2f);
             }
             else
             {
-                c.Layout.preferredHeight = 148f; c.Layout.minHeight = 144f;
+                c.Layout.preferredHeight = 160f; c.Layout.minHeight = 156f;
                 c.TextBlock.anchorMin = new Vector2(0f, 0f); c.TextBlock.anchorMax = new Vector2(0.75f, 1f);
-                c.TextBlock.offsetMin = new Vector2(20f, 8f); c.TextBlock.offsetMax = new Vector2(-10f, -8f);
-                c.ActionSlot.anchorMin = new Vector2(0.76f, 0.20f); c.ActionSlot.anchorMax = new Vector2(0.98f, 0.80f);
+                c.TextBlock.offsetMin = new Vector2(20f, 10f); c.TextBlock.offsetMax = new Vector2(-10f, -8f);
+                c.ActionSlot.anchorMin = new Vector2(0.76f, 0.22f); c.ActionSlot.anchorMax = new Vector2(0.98f, 0.78f);
                 c.ActionSlot.offsetMin = Vector2.zero; c.ActionSlot.offsetMax = Vector2.zero;
             }
         }
@@ -410,12 +407,12 @@ namespace Game.UI.Hangar
             UIThemeConfig.SetDualText(_titleBarCaption, LocalizationService.T("ach_title_bar_label"));
             UIThemeConfig.SetDualText(_changeTitleBtnLabel, LocalizationService.T("ach_change_title_btn"));
             UIThemeConfig.SetDualText(_secretHeaderLabel, LocalizationService.T("ach_secret_section"));
-            UIThemeConfig.SetDualText(_closeLabel, LocalizationService.T("close_btn"));
 
             bool hasUnclaimed = ach.HasUnclaimedRewards;
             _claimAllBtn.interactable = hasUnclaimed;
-            _claimAllBg.color = hasUnclaimed ? UIThemeConfig.HpGreen : UIThemeConfig.SurfaceElevated;
-            _claimAllLabel.color = hasUnclaimed ? Color.white : UIThemeConfig.TextDisabled;
+            _claimAllBg.color = hasUnclaimed ? UITheme.AccentEmerald : UITheme.BtnDisabledBg;
+            if (_claimAllBorder != null) _claimAllBorder.effectColor = hasUnclaimed ? UITheme.AccentEmeraldBorder : UITheme.BtnDisabledBorder;
+            _claimAllLabel.color = hasUnclaimed ? UITheme.TextOnAccent : UITheme.TextMuted;
 
             RefreshEquippedTitleBar(ach);
 
@@ -514,7 +511,7 @@ namespace Game.UI.Hangar
             Color secretAccent = def.IsSecret ? AchievementCatalog.GetTitleAccentColor(finalTid) : UIThemeConfig.TacticalCyan;
             c.Bg.color = state == AchievementCardState.Completed ? CompletedCardBg : (state == AchievementCardState.Claimable ? ClaimableCardBg : (def.IsSecret ? SecretCardBg : NormalCardBg));
             c.Strip.color = state == AchievementCardState.Completed ? UIThemeConfig.HpGreen : (state == AchievementCardState.Claimable ? UIThemeConfig.ScrapGold : secretAccent);
-            if (c.Border != null) c.Border.effectColor = state == AchievementCardState.Completed ? UIThemeConfig.HpGreen : (state == AchievementCardState.Claimable ? ClaimableBorderBase : (def.IsSecret ? secretAccent : UIThemeConfig.BorderSubtle));
+            if (c.Border != null) c.Border.effectColor = state == AchievementCardState.Completed ? UITheme.AccentEmeraldBorder : (state == AchievementCardState.Claimable ? ClaimableBorderBase : (def.IsSecret ? secretAccent : UITheme.BorderNeutral));
 
             c.ClaimBtn.gameObject.SetActive(state == AchievementCardState.Claimable);
             c.StatusPill.SetActive(state != AchievementCardState.Claimable);
@@ -525,17 +522,21 @@ namespace Game.UI.Hangar
             }
             else if (state == AchievementCardState.Completed)
             {
-                c.StatusPillBg.color = new Color(0.06f, 0.32f, 0.24f, 0.96f);
+                c.StatusPillBg.color = UITheme.AccentEmeraldBg;
+                var spb = c.StatusPillBg.GetComponent<BeveledBorder>();
+                if (spb != null) spb.effectColor = UITheme.AccentEmeraldBorder;
                 c.StatusIcon.gameObject.SetActive(UIThemeConfig.Assets.CheckIcon != null);
-                c.StatusLabel.color = UIThemeConfig.HpGreen;
+                c.StatusLabel.color = UITheme.AccentEmeraldLight;
                 c.StatusLabel.rectTransform.offsetMin = new Vector2(UIThemeConfig.Assets.CheckIcon != null ? 32f : 8f, 2f);
                 UIThemeConfig.SetDualText(c.StatusLabel, LocalizationService.T("ach_claimed_status"));
             }
             else
             {
-                c.StatusPillBg.color = UIThemeConfig.SurfaceElevated;
+                c.StatusPillBg.color = UITheme.BtnDisabledBg;
+                var spb = c.StatusPillBg.GetComponent<BeveledBorder>();
+                if (spb != null) spb.effectColor = UITheme.BtnDisabledBorder;
                 c.StatusIcon.gameObject.SetActive(false);
-                c.StatusLabel.color = UIThemeConfig.TextSecondary;
+                c.StatusLabel.color = UITheme.TextMuted;
                 c.StatusLabel.rectTransform.offsetMin = new Vector2(8f, 2f);
                 UIThemeConfig.SetDualText(c.StatusLabel, LocalizationService.T("ach_in_progress_status"));
             }

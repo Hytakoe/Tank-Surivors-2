@@ -14,13 +14,13 @@ namespace Game.UI.Hangar
     /// </summary>
     public sealed class DailyRewardsModalView : MonoBehaviour
     {
-        private static readonly Color ShardsAccent = new Color(0.56f, 0.42f, 1.00f, 1f);
-        private static readonly Color ShardsBadgeBg = new Color(0.14f, 0.11f, 0.24f, 0.95f);
-        private static readonly Color ShogunSwatchBg = new Color(0.31f, 0.35f, 0.39f, 1f);
-        private static readonly Color ShogunSwatchBorder = new Color(0.90f, 0.61f, 0.23f, 1f);
-        private static readonly Color ClaimedCardBg = new Color(0.08f, 0.18f, 0.15f, 0.95f);
-        private static readonly Color AvailableCardBg = new Color(0.14f, 0.22f, 0.30f, 0.98f);
-        private static readonly Color FutureCardBg = new Color(0.10f, 0.13f, 0.18f, 0.92f);
+        private static readonly Color ShardsAccent = UITheme.AccentShard;
+        private static readonly Color ShardsBadgeBg = UITheme.AccentShardBg;
+        private static readonly Color ShogunSwatchBg = new Color(0.24f, 0.28f, 0.34f, 1f);
+        private static readonly Color ShogunSwatchBorder = UITheme.AccentAmberBorder;
+        private static readonly Color ClaimedCardBg = UITheme.AccentEmeraldBg;
+        private static readonly Color AvailableCardBg = UITheme.BgCardSelected;
+        private static readonly Color FutureCardBg = UITheme.BgCard;
 
         private sealed class DayCardRefs
         {
@@ -59,8 +59,6 @@ namespace Game.UI.Hangar
         private TMP_Text _bottomClaimLabel;
         private Button _bottomClaimDoubleAdBtn;
         private TMP_Text _bottomClaimDoubleAdLabel;
-        private Button _closeBtn;
-        private TMP_Text _closeLabel;
 
         private readonly DayCardRefs[] _cards = new DayCardRefs[DailyRewardService.CycleLength];
         private readonly char[] _timerCharBuf = new char[8];
@@ -82,10 +80,10 @@ namespace Game.UI.Hangar
 
             var selfImg = gameObject.GetComponent<Image>();
             if (selfImg == null) selfImg = gameObject.AddComponent<Image>();
-            selfImg.color = UIThemeConfig.ModalBackdrop;
+            selfImg.color = UITheme.BgBackdrop;
             selfImg.raycastTarget = true;
 
-            var panel = UIThemeConfig.CreatePanel(transform, "Panel", UIThemeConfig.SurfaceDark, UIThemeConfig.TacticalCyan, true);
+            var panel = UIThemeConfig.CreatePanel(transform, "Panel", UITheme.BgPanel, UITheme.BorderStrong, true);
             _panelRt = panel.rectTransform;
             _panelRt.anchorMin = new Vector2(0.5f, 0.5f);
             _panelRt.anchorMax = new Vector2(0.5f, 0.5f);
@@ -93,7 +91,7 @@ namespace Game.UI.Hangar
             _panelRt.sizeDelta = new Vector2(1000f, 620f);
 
             // Заголовок и подзаголовок недели
-            _titleLabel = UIThemeConfig.CreateText(_panelRt, "Title", "", UITypography.Title, UIThemeConfig.ScrapGold, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _titleLabel = UIThemeConfig.CreateText(_panelRt, "Title", "", UITypography.Title, UITheme.TextPrimary, TextAlignmentOptions.Center, true, FontStyles.Bold);
             _titleLabel.rectTransform.anchorMin = new Vector2(0.08f, 1f);
             _titleLabel.rectTransform.anchorMax = new Vector2(0.92f, 1f);
             _titleLabel.rectTransform.pivot = new Vector2(0.5f, 1f);
@@ -107,39 +105,39 @@ namespace Game.UI.Hangar
             weekRow.anchoredPosition = new Vector2(0f, -64f);
             weekRow.sizeDelta = new Vector2(0f, 34f);
 
-            var weekPill = UIThemeConfig.CreatePanel(weekRow, "WeekPill", UIThemeConfig.SurfaceCard, UIThemeConfig.BorderSubtle, false, true);
+            var weekPill = UIThemeConfig.CreatePanel(weekRow, "WeekPill", UITheme.BgInset, UITheme.BorderNeutral, false, true);
             weekPill.rectTransform.anchorMin = new Vector2(0f, 0f);
             weekPill.rectTransform.anchorMax = new Vector2(0.60f, 1f);
             weekPill.rectTransform.offsetMin = Vector2.zero;
             weekPill.rectTransform.offsetMax = new Vector2(-8f, 0f);
-            _weekLabel = UIThemeConfig.CreateText(weekPill.transform, "WeekText", "", UITypography.Body, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _weekLabel = UIThemeConfig.CreateText(weekPill.transform, "WeekText", "", UITypography.Body, UITheme.AccentCyanLight, TextAlignmentOptions.Center, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_weekLabel, UITypography.Body, UITypography.Caption);
             UIThemeConfig.StretchFull(_weekLabel.rectTransform, 10f, 2f, 10f, 2f);
 
-            var progPill = UIThemeConfig.CreatePanel(weekRow, "ProgressPill", UIThemeConfig.SurfaceCard, UIThemeConfig.ActionAmber, false, true);
+            var progPill = UIThemeConfig.CreatePanel(weekRow, "ProgressPill", UITheme.AccentAmberBg, UITheme.AccentAmberBorder, false, true);
             progPill.rectTransform.anchorMin = new Vector2(0.60f, 0f);
             progPill.rectTransform.anchorMax = new Vector2(1f, 1f);
             progPill.rectTransform.offsetMin = new Vector2(8f, 0f);
             progPill.rectTransform.offsetMax = Vector2.zero;
-            _progressLabel = UIThemeConfig.CreateText(progPill.transform, "ProgText", "", UITypography.Body, UIThemeConfig.ScrapGold, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _progressLabel = UIThemeConfig.CreateText(progPill.transform, "ProgText", "", UITypography.Body, UITheme.AccentAmberSoft, TextAlignmentOptions.Center, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_progressLabel, UITypography.Body, UITypography.Caption);
             UIThemeConfig.StretchFull(_progressLabel.rectTransform, 10f, 2f, 10f, 2f);
 
             // Кнопка закрытия X в правом верхнем углу
-            var xBtn = UIThemeConfig.CreateButton(_panelRt, "CloseXBtn", "X", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
+            var xBtn = UIThemeConfig.CreateButton(_panelRt, "CloseXBtn", "X", UITheme.NavBtnBg, UITheme.TextPrimary, UITypography.Body, UITheme.NavBtnBorder);
             var xRt = xBtn.button.GetComponent<RectTransform>();
             xRt.anchorMin = new Vector2(1f, 1f);
             xRt.anchorMax = new Vector2(1f, 1f);
             xRt.pivot = new Vector2(1f, 1f);
             xRt.anchoredPosition = new Vector2(-16f, -14f);
-            xRt.sizeDelta = new Vector2(46f, 44f);
+            xRt.sizeDelta = new Vector2(46f, 42f);
             xBtn.button.onClick.AddListener(Hide);
 
             // Область карточек (ScrollRect для безопасного отображения в портретном режиме и на маленьких экранах)
             var scrollGo = new GameObject("CardsScroll", typeof(RectTransform), typeof(Image), typeof(ScrollRect));
             scrollGo.transform.SetParent(_panelRt, false);
             var sImg = scrollGo.GetComponent<Image>();
-            sImg.color = new Color(0.05f, 0.08f, 0.13f, 0.45f);
+            sImg.color = UITheme.BgInset;
             sImg.raycastTarget = true;
             if (UIThemeConfig.Assets.RoundedPanelSprite != null)
             {
@@ -195,59 +193,51 @@ namespace Game.UI.Hangar
             bottomRow.anchoredPosition = new Vector2(0f, 16f);
             bottomRow.sizeDelta = new Vector2(0f, 62f);
 
-            var timerBox = UIThemeConfig.CreatePanel(bottomRow, "TimerBox", UIThemeConfig.SurfaceCard, UIThemeConfig.BorderSubtle, false, true);
+            var timerBox = UIThemeConfig.CreatePanel(bottomRow, "TimerBox", UITheme.BgInset, UITheme.BorderNeutral, false, true);
             var tRt = timerBox.rectTransform;
             _timerBoxRt = tRt;
             tRt.anchorMin = new Vector2(0f, 0.08f);
-            tRt.anchorMax = new Vector2(0.50f, 0.92f);
+            tRt.anchorMax = new Vector2(1f, 0.92f);
             tRt.offsetMin = Vector2.zero;
-            tRt.offsetMax = new Vector2(-8f, 0f);
+            tRt.offsetMax = Vector2.zero;
 
             _timerPrefixLabel = UIThemeConfig.CreateText(tRt, "TimerPrefix", "", UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Right, true, FontStyles.Normal);
             _timerPrefixLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            UITypography.ApplyAutoSize(_timerPrefixLabel, UITypography.Caption, UITypography.Caption);
             _timerPrefixLabel.rectTransform.anchorMin = new Vector2(0f, 0f);
-            _timerPrefixLabel.rectTransform.anchorMax = new Vector2(0.68f, 1f);
+            _timerPrefixLabel.rectTransform.anchorMax = new Vector2(0.58f, 1f);
             _timerPrefixLabel.rectTransform.offsetMin = new Vector2(12f, 2f);
             _timerPrefixLabel.rectTransform.offsetMax = new Vector2(-4f, -2f);
 
             _timerDigitsLabel = UIThemeConfig.CreateDigitsText(tRt, "TimerDigits", "00:00:00", UITypography.Body, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left);
-            _timerDigitsLabel.rectTransform.anchorMin = new Vector2(0.69f, 0f);
+            UITypography.ApplyAutoSize(_timerDigitsLabel, UITypography.Body, UITypography.Caption);
+            _timerDigitsLabel.rectTransform.anchorMin = new Vector2(0.59f, 0f);
             _timerDigitsLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
-            _timerDigitsLabel.rectTransform.offsetMin = new Vector2(2f, 2f);
-            _timerDigitsLabel.rectTransform.offsetMax = new Vector2(-10f, -2f);
+            _timerDigitsLabel.rectTransform.offsetMin = new Vector2(4f, 2f);
+            _timerDigitsLabel.rectTransform.offsetMax = new Vector2(-12f, -2f);
 
-            var claimBtn = UIThemeConfig.CreateButton(bottomRow, "ClaimTodayBtn", "", UIThemeConfig.HpGreen, Color.white, UITypography.Body);
+            var claimBtn = UIThemeConfig.CreateButton(bottomRow, "ClaimTodayBtn", "", UITheme.AccentEmerald, UITheme.TextOnAccent, UITypography.Body, UITheme.AccentEmeraldBorder);
             UITypography.ApplyAutoSize(claimBtn.label, UITypography.Body, UITypography.Caption);
             var cRt = claimBtn.button.GetComponent<RectTransform>();
-            cRt.anchorMin = new Vector2(0.51f, 0f);
-            cRt.anchorMax = new Vector2(0.76f, 1f);
-            cRt.offsetMin = new Vector2(6f, 0f);
-            cRt.offsetMax = new Vector2(-6f, 0f);
+            cRt.anchorMin = new Vector2(0.62f, 0f);
+            cRt.anchorMax = new Vector2(1f, 1f);
+            cRt.offsetMin = Vector2.zero;
+            cRt.offsetMax = Vector2.zero;
             _bottomClaimBtn = claimBtn.button;
             _bottomClaimLabel = claimBtn.label;
             _bottomClaimBtn.onClick.AddListener(OnClaimClicked);
 
-            var claimDoubleBtn = UIThemeConfig.CreateButton(bottomRow, "ClaimTodayDoubleAdBtn", "", UIThemeConfig.ActionAmber, Color.white, UITypography.Caption, UIThemeConfig.ScrapGold);
+            var claimDoubleBtn = UIThemeConfig.CreateButton(bottomRow, "ClaimTodayDoubleAdBtn", "", UITheme.AccentAmber, UITheme.TextOnLight, UITypography.Caption, UITheme.AccentAmberBorder);
             UITypography.ApplyAutoSize(claimDoubleBtn.label, UITypography.Body, UITypography.Caption);
             var cdRt = claimDoubleBtn.button.GetComponent<RectTransform>();
-            cdRt.anchorMin = new Vector2(0.54f, 0f);
-            cdRt.anchorMax = new Vector2(0.81f, 1f);
-            cdRt.offsetMin = new Vector2(4f, 0f);
-            cdRt.offsetMax = new Vector2(-4f, 0f);
+            cdRt.anchorMin = new Vector2(0.705f, 0f);
+            cdRt.anchorMax = new Vector2(1f, 1f);
+            cdRt.offsetMin = Vector2.zero;
+            cdRt.offsetMax = Vector2.zero;
             _bottomClaimDoubleAdBtn = claimDoubleBtn.button;
             _bottomClaimDoubleAdLabel = claimDoubleBtn.label;
             _bottomClaimDoubleAdBtn.onClick.AddListener(OnClaimDoubleAdClicked);
             _bottomClaimDoubleAdBtn.gameObject.SetActive(false);
-
-            var closeBtn = UIThemeConfig.CreateButton(bottomRow, "CloseBtn", "", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
-            var clRt = closeBtn.button.GetComponent<RectTransform>();
-            clRt.anchorMin = new Vector2(0.76f, 0f);
-            clRt.anchorMax = new Vector2(1f, 1f);
-            clRt.offsetMin = new Vector2(6f, 0f);
-            clRt.offsetMax = Vector2.zero;
-            _closeBtn = closeBtn.button;
-            _closeLabel = closeBtn.label;
-            _closeBtn.onClick.AddListener(Hide);
 
             ApplyResponsiveLayout(Screen.width < Screen.height);
             EventBus.Subscribe<DailyRewardStateChangedEvent>(OnStateChanged);
@@ -526,9 +516,9 @@ namespace Game.UI.Hangar
                 : LocalizationService.Format("daily_rewards_week_repeat", weekNum);
             UIThemeConfig.SetDualText(_weekLabel, weekStr);
             UIThemeConfig.SetDualText(_progressLabel, LocalizationService.Format("daily_rewards_progress", daily.TotalClaims));
-            UIThemeConfig.SetDualText(_timerPrefixLabel, LocalizationService.T("daily_next_timer"));
+            string timerPrefix = LocalizationService.T("daily_next_timer").Replace("{0}", string.Empty).Trim();
+            UIThemeConfig.SetDualText(_timerPrefixLabel, timerPrefix);
             UIThemeConfig.SetDualText(_bottomClaimLabel, LocalizationService.T("daily_claim_btn"));
-            UIThemeConfig.SetDualText(_closeLabel, LocalizationService.T("close_btn"));
 
             bool rollback = daily.IsClockRollbackDetected;
             _clockWarningLabel.gameObject.SetActive(rollback);
@@ -554,28 +544,36 @@ namespace Game.UI.Hangar
                 }
             }
 
-            if (_timerBoxRt != null && _bottomClaimBtn != null && _closeBtn != null)
+            if (_timerBoxRt != null && _bottomClaimBtn != null)
             {
                 var cRt = _bottomClaimBtn.GetComponent<RectTransform>();
-                var clRt = _closeBtn.GetComponent<RectTransform>();
                 if (canDouble && _bottomClaimDoubleAdBtn != null)
                 {
-                    _timerBoxRt.anchorMax = new Vector2(0.35f, 0.92f);
-                    cRt.anchorMin = new Vector2(0.36f, 0f);
-                    cRt.anchorMax = new Vector2(0.54f, 1f);
                     var cdRt = _bottomClaimDoubleAdBtn.GetComponent<RectTransform>();
-                    cdRt.anchorMin = new Vector2(0.55f, 0f);
-                    cdRt.anchorMax = new Vector2(0.81f, 1f);
-                    clRt.anchorMin = new Vector2(0.82f, 0f);
-                    clRt.anchorMax = new Vector2(1f, 1f);
+                    if (canClaim)
+                    {
+                        _timerBoxRt.anchorMax = new Vector2(0.44f, 0.92f);
+                        cRt.anchorMin = new Vector2(0.455f, 0f);
+                        cRt.anchorMax = new Vector2(0.69f, 1f);
+                        cdRt.anchorMin = new Vector2(0.705f, 0f);
+                        cdRt.anchorMax = new Vector2(1f, 1f);
+                    }
+                    else
+                    {
+                        _timerBoxRt.anchorMax = new Vector2(0.62f, 0.92f);
+                        cdRt.anchorMin = new Vector2(0.64f, 0f);
+                        cdRt.anchorMax = new Vector2(1f, 1f);
+                    }
+                }
+                else if (canClaim)
+                {
+                    _timerBoxRt.anchorMax = new Vector2(0.60f, 0.92f);
+                    cRt.anchorMin = new Vector2(0.62f, 0f);
+                    cRt.anchorMax = new Vector2(1f, 1f);
                 }
                 else
                 {
-                    _timerBoxRt.anchorMax = new Vector2(0.50f, 0.92f);
-                    cRt.anchorMin = new Vector2(0.51f, 0f);
-                    cRt.anchorMax = new Vector2(0.76f, 1f);
-                    clRt.anchorMin = new Vector2(0.76f, 0f);
-                    clRt.anchorMax = new Vector2(1f, 1f);
+                    _timerBoxRt.anchorMax = new Vector2(1f, 0.92f);
                 }
             }
 
@@ -656,10 +654,10 @@ namespace Game.UI.Hangar
             if (card.Border != null)
             {
                 card.Border.effectColor = isClaimed
-                    ? UIThemeConfig.HpGreen
-                    : (isAvailable ? UIThemeConfig.ScrapGold : UIThemeConfig.BorderSubtle);
+                    ? UITheme.AccentEmeraldBorder
+                    : (isAvailable ? UITheme.AccentAmber : UITheme.BorderNeutral);
             }
-            card.DayLabel.color = isAvailable ? UIThemeConfig.ScrapGold : (isClaimed ? UIThemeConfig.HpGreen : UIThemeConfig.TextSecondary);
+            card.DayLabel.color = isAvailable ? UITheme.AccentAmberSoft : (isClaimed ? UITheme.AccentEmeraldLight : UITheme.TextSecondary);
 
             card.ClaimBtn.gameObject.SetActive(isAvailable);
             card.StatusPill.SetActive(!isAvailable);
@@ -670,20 +668,20 @@ namespace Game.UI.Hangar
             }
             else if (isClaimed)
             {
-                card.StatusPillBg.color = new Color(0.06f, 0.32f, 0.24f, 0.95f);
+                card.StatusPillBg.color = UITheme.AccentEmeraldBg;
                 card.StatusIcon.sprite = UIThemeConfig.Assets.CheckIcon;
-                card.StatusIcon.color = UIThemeConfig.HpGreen;
+                card.StatusIcon.color = UITheme.AccentEmeraldLight;
                 card.StatusIcon.gameObject.SetActive(UIThemeConfig.Assets.CheckIcon != null);
-                card.StatusLabel.color = UIThemeConfig.HpGreen;
+                card.StatusLabel.color = UITheme.AccentEmeraldLight;
                 UIThemeConfig.SetDualText(card.StatusLabel, LocalizationService.T("daily_status_claimed"));
             }
             else
             {
-                card.StatusPillBg.color = UIThemeConfig.SurfaceElevated;
+                card.StatusPillBg.color = UITheme.BtnDisabledBg;
                 card.StatusIcon.sprite = UIThemeConfig.Assets.LockIcon;
-                card.StatusIcon.color = UIThemeConfig.TextSecondary;
+                card.StatusIcon.color = UITheme.TextMuted;
                 card.StatusIcon.gameObject.SetActive(UIThemeConfig.Assets.LockIcon != null);
-                card.StatusLabel.color = UIThemeConfig.TextSecondary;
+                card.StatusLabel.color = UITheme.TextMuted;
                 UIThemeConfig.SetDualText(card.StatusLabel, LocalizationService.T("daily_status_future"));
             }
         }

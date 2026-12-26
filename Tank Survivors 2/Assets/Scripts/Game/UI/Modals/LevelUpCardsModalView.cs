@@ -41,11 +41,11 @@ namespace Game.UI.Modals
 
         public void Build(Transform parent)
         {
-            var backdrop = UIThemeConfig.CreatePanel(transform, "Backdrop", UIThemeConfig.ModalBackdrop, null, true);
+            var backdrop = UIThemeConfig.CreatePanel(transform, "Backdrop", UITheme.BgBackdrop, null, true);
             backdrop.sprite = null;
             UIThemeConfig.StretchFull(backdrop.rectTransform);
 
-            var frame = UIThemeConfig.CreatePanel(backdrop.transform, "Panel", UIThemeConfig.SurfaceDark, UIThemeConfig.BorderSubtle, true);
+            var frame = UIThemeConfig.CreatePanel(backdrop.transform, "Panel", UITheme.BgPanel, UITheme.BorderStrong, true);
             var fRt = frame.rectTransform;
             fRt.anchorMin = new Vector2(0.08f, 0.10f);
             fRt.anchorMax = new Vector2(0.92f, 0.90f);
@@ -68,7 +68,7 @@ namespace Game.UI.Modals
             for (int i = 0; i < 3; i++)
             {
                 int idx = i;
-                var cardBtnTuple = UIThemeConfig.CreateButton(_cardsContainer, "Card_" + i, string.Empty, UIThemeConfig.SurfaceCard, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
+                var cardBtnTuple = UIThemeConfig.CreateButton(_cardsContainer, "Card_" + i, string.Empty, UITheme.BgCard, UITheme.TextPrimary, UITypography.Body, UITheme.BorderNeutral);
                 _cardButtons[i] = cardBtnTuple.button;
                 _cardBgs[i] = cardBtnTuple.bg;
                 _cardOutlines[i] = cardBtnTuple.button.GetComponent<BeveledBorder>();
@@ -325,7 +325,7 @@ namespace Game.UI.Modals
                 UpgradeCardData up = cards[i];
                 bool isMech = up.IsMechanical;
                 Color rCol = RarityStyles.GetUiColor(up.rarity);
-                if (_cardBgs[i] != null) _cardBgs[i].color = isMech ? MechanicalCardBg : UIThemeConfig.SurfaceCard;
+                if (_cardBgs[i] != null) _cardBgs[i].color = isMech ? MechanicalCardBg : UITheme.BgCard;
                 if (_cardOutlines[i] != null)
                 {
                     _cardOutlines[i].effectColor = rCol;

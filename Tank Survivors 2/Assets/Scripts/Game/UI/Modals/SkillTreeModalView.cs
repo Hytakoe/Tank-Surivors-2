@@ -45,9 +45,9 @@ namespace Game.UI.Modals
             Rarity.Mythic
         };
 
-        private static readonly Color ShardsAccent = new Color(0.56f, 0.42f, 1f, 1f);
-        private static readonly Color ShardsPillBg = new Color(0.14f, 0.11f, 0.24f, 0.96f);
-        private static readonly Color ConnectorLockedColor = new Color(0.24f, 0.31f, 0.42f, 0.95f);
+        private static readonly Color ShardsAccent = UITheme.AccentShard;
+        private static readonly Color ShardsPillBg = UITheme.AccentShardBg;
+        private static readonly Color ConnectorLockedColor = UITheme.BorderNeutral;
 
         private sealed class TreeNodeCardRef
         {
@@ -93,6 +93,8 @@ namespace Game.UI.Modals
         private TMP_Text _scrapLabel;
         private TMP_Text _shardsLabel;
         private Button _freeShardsAdBtn;
+        private Image _freeShardsAdBg;
+        private BeveledBorder _freeShardsAdBorder;
         private TMP_Text _freeShardsAdLabel;
         private readonly Button[] _catTabBtns = new Button[3];
         private readonly Image[] _catTabBgs = new Image[3];
@@ -128,6 +130,7 @@ namespace Game.UI.Modals
         private GameObject _unlockActionObj;
         private Button _unlockBtn;
         private Image _unlockBtnBg;
+        private BeveledBorder _unlockBtnBorder;
         private TMP_Text _unlockBtnLabel;
         private TMP_Text _unlockHintLabel;
         private GameObject _parentHintObj;
@@ -137,6 +140,7 @@ namespace Game.UI.Modals
         private readonly Image[] _boostPips = new Image[5];
         private Button _boostBtn;
         private Image _boostBtnBg;
+        private BeveledBorder _boostBtnBorder;
         private TMP_Text _boostBtnLabel;
         private GameObject _boostMaxBadgeObj;
         private TMP_Text _boostMaxBadgeLabel;
@@ -194,10 +198,10 @@ namespace Game.UI.Modals
 
             var backdrop = GetComponent<Image>();
             if (backdrop == null) backdrop = gameObject.AddComponent<Image>();
-            backdrop.color = UIThemeConfig.ModalBackdrop;
+            backdrop.color = UITheme.BgBackdrop;
             backdrop.raycastTarget = true;
 
-            var panel = UIThemeConfig.CreatePanel(transform, "Panel", UIThemeConfig.SurfaceDark, UIThemeConfig.TacticalCyan, true);
+            var panel = UIThemeConfig.CreatePanel(transform, "Panel", UITheme.BgPanel, UITheme.BorderStrong, true);
             _panelRt = panel.rectTransform;
 
             BuildHeader();
@@ -304,7 +308,7 @@ namespace Game.UI.Modals
         {
             _headerRt = UIThemeConfig.CreateRect(_panelRt, "HeaderBar");
 
-            _titleLabel = UIThemeConfig.CreateText(_headerRt, "Title", "", UITypography.Title, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _titleLabel = UIThemeConfig.CreateText(_headerRt, "Title", "", UITypography.Title, UITheme.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_titleLabel, UITypography.Title, UITypography.Body);
             _titleLabel.textWrappingMode = TextWrappingModes.NoWrap;
 
@@ -319,7 +323,7 @@ namespace Game.UI.Modals
             for (int i = 0; i < 3; i++)
             {
                 PartSlotType slot = SlotOrder[i];
-                var btn = UIThemeConfig.CreateButton(_tabsRowRt, "CatTab_" + slot, "", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body);
+                var btn = UIThemeConfig.CreateButton(_tabsRowRt, "CatTab_" + slot, "", UITheme.NavBtnBg, UITheme.TextPrimary, UITypography.Body, UITheme.NavBtnBorder);
                 UITypography.ApplyAutoSize(btn.label, UITypography.Body, UITypography.Caption);
                 btn.label.textWrappingMode = TextWrappingModes.NoWrap;
                 btn.button.onClick.AddListener(() =>
@@ -341,16 +345,16 @@ namespace Game.UI.Modals
             curHl.childForceExpandWidth = false;
             curHl.childForceExpandHeight = true;
 
-            var scrapPill = UIThemeConfig.CreatePanel(_currenciesRt, "ScrapPill", UIThemeConfig.ScrapBadgeBg, UIThemeConfig.ActionAmber, false, true);
+            var scrapPill = UIThemeConfig.CreatePanel(_currenciesRt, "ScrapPill", UITheme.AccentAmberBg, UITheme.AccentAmberBorder, false, true);
             var scLe = scrapPill.gameObject.AddComponent<LayoutElement>();
-            scLe.preferredWidth = 186f;
-            scLe.minWidth = 118f;
+            scLe.preferredWidth = 196f;
+            scLe.minWidth = 128f;
             scLe.flexibleWidth = 0f;
-            _scrapLabel = UIThemeConfig.CreateText(scrapPill.transform, "ScrapVal", "0", UITypography.Body, UIThemeConfig.ScrapGold, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _scrapLabel = UIThemeConfig.CreateText(scrapPill.transform, "ScrapVal", "0", UITypography.Body, UITheme.AccentAmberSoft, TextAlignmentOptions.Center, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_scrapLabel, UITypography.Body, UITypography.Caption);
             _scrapLabel.textWrappingMode = TextWrappingModes.NoWrap;
-            UIThemeConfig.StretchFull(_scrapLabel.rectTransform, 10f, 4f, 34f, 4f);
-            _scrapPlusBadge = CreateHeaderPlusBadge(scrapPill.transform, UIThemeConfig.ActionAmber);
+            UIThemeConfig.StretchFull(_scrapLabel.rectTransform, 14f, 4f, 44f, 4f);
+            _scrapPlusBadge = CreateHeaderPlusBadge(scrapPill.transform, UITheme.AccentAmber, UITheme.TextOnLight);
             scrapPill.raycastTarget = true;
             _scrapPillBtn = scrapPill.gameObject.AddComponent<Button>();
             _scrapPillBtn.targetGraphic = scrapPill;
@@ -362,16 +366,16 @@ namespace Game.UI.Modals
                 _onOpenShopSection.Invoke(ShopFocusSection.Scrap);
             });
 
-            var shardsPill = UIThemeConfig.CreatePanel(_currenciesRt, "ShardsPill", ShardsPillBg, ShardsAccent, false, true);
+            var shardsPill = UIThemeConfig.CreatePanel(_currenciesRt, "ShardsPill", UITheme.AccentShardBg, UITheme.AccentShardBorder, false, true);
             var shLe = shardsPill.gameObject.AddComponent<LayoutElement>();
-            shLe.preferredWidth = 158f;
-            shLe.minWidth = 104f;
+            shLe.preferredWidth = 172f;
+            shLe.minWidth = 114f;
             shLe.flexibleWidth = 0f;
-            _shardsLabel = UIThemeConfig.CreateText(shardsPill.transform, "ShardsVal", "0", UITypography.Body, new Color(0.84f, 0.76f, 1f, 1f), TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _shardsLabel = UIThemeConfig.CreateText(shardsPill.transform, "ShardsVal", "0", UITypography.Body, UITheme.AccentShardLight, TextAlignmentOptions.Center, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_shardsLabel, UITypography.Body, UITypography.Caption);
             _shardsLabel.textWrappingMode = TextWrappingModes.NoWrap;
-            UIThemeConfig.StretchFull(_shardsLabel.rectTransform, 10f, 4f, 34f, 4f);
-            _shardsPlusBadge = CreateHeaderPlusBadge(shardsPill.transform, ShardsAccent);
+            UIThemeConfig.StretchFull(_shardsLabel.rectTransform, 14f, 4f, 44f, 4f);
+            _shardsPlusBadge = CreateHeaderPlusBadge(shardsPill.transform, UITheme.AccentShard, UITheme.TextOnAccent);
             shardsPill.raycastTarget = true;
             _shardsPillBtn = shardsPill.gameObject.AddComponent<Button>();
             _shardsPillBtn.targetGraphic = shardsPill;
@@ -383,7 +387,7 @@ namespace Game.UI.Modals
                 _onOpenShopSection.Invoke(ShopFocusSection.Shards);
             });
 
-            var rvShardsBtn = UIThemeConfig.CreateButton(_currenciesRt, "FreeShardsAdBtn", "", new Color(0.50f, 0.28f, 0.88f, 1f), Color.white, UITypography.Caption, UIThemeConfig.ScrapGold);
+            var rvShardsBtn = UIThemeConfig.CreateButton(_currenciesRt, "FreeShardsAdBtn", "", UITheme.AccentShard, UITheme.TextOnAccent, UITypography.Caption, UITheme.AccentShardBorder);
             var rvLe = rvShardsBtn.button.gameObject.AddComponent<LayoutElement>();
             rvLe.preferredWidth = 200f;
             rvLe.minWidth = 128f;
@@ -391,10 +395,12 @@ namespace Game.UI.Modals
             UITypography.ApplyAutoSize(rvShardsBtn.label, UITypography.Body, UITypography.Caption);
             rvShardsBtn.label.textWrappingMode = TextWrappingModes.NoWrap;
             _freeShardsAdBtn = rvShardsBtn.button;
+            _freeShardsAdBg = rvShardsBtn.bg;
+            _freeShardsAdBorder = rvShardsBtn.button.GetComponent<BeveledBorder>();
             _freeShardsAdLabel = rvShardsBtn.label;
             _freeShardsAdBtn.onClick.AddListener(OnFreeShardsAdClicked);
 
-            var xBtn = UIThemeConfig.CreateButton(_currenciesRt, "CloseXBtn", "X", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
+            var xBtn = UIThemeConfig.CreateButton(_currenciesRt, "CloseXBtn", "X", UITheme.NavBtnBg, UITheme.TextPrimary, UITypography.Body, UITheme.NavBtnBorder);
             var xLe = xBtn.button.gameObject.AddComponent<LayoutElement>();
             xLe.preferredWidth = 46f;
             xLe.minWidth = 46f;
@@ -408,7 +414,7 @@ namespace Game.UI.Modals
 
         private void BuildTreeArea()
         {
-            var treeBg = UIThemeConfig.CreatePanel(_bodyRt, "TreeScrollArea", new Color(0.055f, 0.082f, 0.142f, 0.78f), UIThemeConfig.BorderSubtle, true);
+            var treeBg = UIThemeConfig.CreatePanel(_bodyRt, "TreeScrollArea", UITheme.BgInset, UITheme.BorderNeutral, true);
             _treeAreaRt = treeBg.rectTransform;
 
             _treeScrollRect = treeBg.gameObject.AddComponent<ScrollRect>();
@@ -611,7 +617,7 @@ namespace Game.UI.Modals
 
         private void BuildInspectorArea()
         {
-            var panel = UIThemeConfig.CreatePanel(_bodyRt, "InspectorPanel", UIThemeConfig.SurfaceCard, UIThemeConfig.BorderSubtle, true);
+            var panel = UIThemeConfig.CreatePanel(_bodyRt, "InspectorPanel", UITheme.BgCard, UITheme.BorderStrong, true);
             _inspBorderBg = panel;
             _inspBorder = panel.GetComponent<BeveledBorder>();
             _inspectorAreaRt = panel.rectTransform;
@@ -728,7 +734,7 @@ namespace Game.UI.Modals
             _inspScaledNoteLabel.rectTransform.offsetMax = new Vector2(0f, -178f);
 
             // 4. Таблица статов со скроллом (растягивается между редкостями и мифик-блоком)
-            var statsBox = UIThemeConfig.CreatePanel(contentRt, "StatsScrollBox", new Color(0.065f, 0.095f, 0.155f, 0.92f), UIThemeConfig.BorderSubtle, true);
+            var statsBox = UIThemeConfig.CreatePanel(contentRt, "StatsScrollBox", UITheme.BgInset, UITheme.BorderNeutral, true);
             var sbRt = statsBox.rectTransform;
             sbRt.anchorMin = Vector2.zero;
             sbRt.anchorMax = Vector2.one;
@@ -756,10 +762,10 @@ namespace Game.UI.Modals
             _inspStatsScrollRect.content = _inspStatsContentRt;
 
             var sVl = sc.GetComponent<VerticalLayoutGroup>();
-            sVl.spacing = 4f;
-            sVl.padding = new RectOffset(0, 0, 2, 4);
+            sVl.spacing = 2f;
+            sVl.padding = new RectOffset(4, 4, 4, 6);
             sVl.childControlWidth = true;
-            sVl.childControlHeight = false;
+            sVl.childControlHeight = true;
             sVl.childForceExpandWidth = true;
             sVl.childForceExpandHeight = false;
 
@@ -820,7 +826,7 @@ namespace Game.UI.Modals
             _unlockActionObj = new GameObject("UnlockAction", typeof(RectTransform));
             _unlockActionObj.transform.SetParent(footer, false);
             UIThemeConfig.StretchFull(_unlockActionObj.GetComponent<RectTransform>());
-            var uBtn = UIThemeConfig.CreateButton(_unlockActionObj.transform, "UnlockBtn", "", UIThemeConfig.HpGreen, Color.white, UITypography.Body, UIThemeConfig.ScrapGold);
+            var uBtn = UIThemeConfig.CreateButton(_unlockActionObj.transform, "UnlockBtn", "", UITheme.AccentEmerald, UITheme.TextOnAccent, UITypography.Body, UITheme.AccentEmeraldBorder);
             var uRt = uBtn.button.GetComponent<RectTransform>();
             uRt.anchorMin = new Vector2(0f, 0.04f);
             uRt.anchorMax = new Vector2(1f, 0.66f);
@@ -828,6 +834,7 @@ namespace Game.UI.Modals
             uRt.offsetMax = Vector2.zero;
             _unlockBtn = uBtn.button;
             _unlockBtnBg = uBtn.bg;
+            _unlockBtnBorder = uBtn.button.GetComponent<BeveledBorder>();
             _unlockBtnLabel = uBtn.label;
             UITypography.ApplyAutoSize(_unlockBtnLabel, UITypography.Body, UITypography.Caption);
             _unlockBtn.onClick.AddListener(OnUnlockClicked);
@@ -882,7 +889,7 @@ namespace Game.UI.Modals
                 _boostPips[i] = UIThemeConfig.CreatePanel(bPipsRow, "Pip_" + i, UIThemeConfig.SurfaceElevated, UIThemeConfig.BorderSubtle, false);
             }
 
-            var boostBtn = UIThemeConfig.CreateButton(_boostActionObj.transform, "BoostBtn", "", ShardsAccent, Color.white, UITypography.Body, UIThemeConfig.ScrapGold);
+            var boostBtn = UIThemeConfig.CreateButton(_boostActionObj.transform, "BoostBtn", "", UITheme.AccentShard, UITheme.TextOnAccent, UITypography.Body, UITheme.AccentShardBorder);
             var bbRt = boostBtn.button.GetComponent<RectTransform>();
             bbRt.anchorMin = new Vector2(0f, 0f);
             bbRt.anchorMax = new Vector2(1f, 0.50f);
@@ -890,18 +897,19 @@ namespace Game.UI.Modals
             bbRt.offsetMax = Vector2.zero;
             _boostBtn = boostBtn.button;
             _boostBtnBg = boostBtn.bg;
+            _boostBtnBorder = boostBtn.button.GetComponent<BeveledBorder>();
             _boostBtnLabel = boostBtn.label;
             UITypography.ApplyAutoSize(_boostBtnLabel, UITypography.Body, UITypography.Caption);
             _boostBtn.onClick.AddListener(OnUpgradeBoostClicked);
 
-            var maxBadge = UIThemeConfig.CreatePanel(_boostActionObj.transform, "BoostMaxBadge", new Color(0.10f, 0.34f, 0.20f, 0.96f), UIThemeConfig.HpGreen, false, true);
+            var maxBadge = UIThemeConfig.CreatePanel(_boostActionObj.transform, "BoostMaxBadge", UITheme.BtnDisabledBg, UITheme.BtnDisabledBorder, false, true);
             _boostMaxBadgeObj = maxBadge.gameObject;
             var mbxRt = maxBadge.rectTransform;
             mbxRt.anchorMin = new Vector2(0f, 0f);
             mbxRt.anchorMax = new Vector2(1f, 0.50f);
             mbxRt.offsetMin = Vector2.zero;
             mbxRt.offsetMax = Vector2.zero;
-            _boostMaxBadgeLabel = UIThemeConfig.CreateText(mbxRt, "Label", "", UITypography.Body, UIThemeConfig.HpGreen, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _boostMaxBadgeLabel = UIThemeConfig.CreateText(mbxRt, "Label", "", UITypography.Body, UITheme.AccentEmeraldLight, TextAlignmentOptions.Center, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_boostMaxBadgeLabel, UITypography.Body, UITypography.Caption);
             UIThemeConfig.StretchFull(_boostMaxBadgeLabel.rectTransform, 8f, 2f, 8f, 2f);
             _boostMaxBadgeObj.SetActive(false);
@@ -1026,7 +1034,7 @@ namespace Game.UI.Modals
         private void BuildBaseBranchSection(PartBranch baseBranch, List<SkillTreeNodeInfo> baseNodes)
         {
             Color bCol = SkillTreeService.GetBranchColor(baseBranch);
-            var box = UIThemeConfig.CreatePanel(_treeContentRt, "BaseBranchBox", new Color(0.085f, 0.125f, 0.195f, 0.94f), bCol, false);
+            var box = UIThemeConfig.CreatePanel(_treeContentRt, "BaseBranchBox", UITheme.BgCard, UITheme.BorderNeutral, false);
             _treeObjects.Add(box.gameObject);
 
             var vl = box.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -1139,7 +1147,7 @@ namespace Game.UI.Modals
         private void BuildExperimentalBranchColumn(Transform parent, PartBranch branch, List<SkillTreeNodeInfo> branchNodes)
         {
             Color bCol = SkillTreeService.GetBranchColor(branch);
-            var col = UIThemeConfig.CreatePanel(parent, "BranchCol_" + branch, new Color(0.075f, 0.105f, 0.165f, 0.88f), new Color(bCol.r, bCol.g, bCol.b, 0.55f), false);
+            var col = UIThemeConfig.CreatePanel(parent, "BranchCol_" + branch, UITheme.BgCard, UITheme.BorderNeutral, false);
             var cLe = col.gameObject.AddComponent<LayoutElement>();
             cLe.flexibleWidth = 1f;
             cLe.minWidth = 80f;
@@ -1257,35 +1265,27 @@ namespace Game.UI.Modals
             titleLbl.rectTransform.offsetMin = new Vector2(textLeft, 0f);
             titleLbl.rectTransform.offsetMax = new Vector2(-24f, 0f);
 
-            // Правый блок (справа от иконки): тип детали/ветка и статус разблокировки на 2 отдельных строках
+            // Правый блок (справа от иконки): чистый статус без дублирующей плашки категории
             var metaRow = UIThemeConfig.CreateRect(card.transform, "MetaRow");
             metaRow.anchorMin = new Vector2(0f, 0.21f);
-            metaRow.anchorMax = new Vector2(1f, 0.60f);
+            metaRow.anchorMax = new Vector2(1f, 0.54f);
             metaRow.offsetMin = new Vector2(textLeft, 0f);
-            metaRow.offsetMax = new Vector2(-8f, 0f);
+            metaRow.offsetMax = new Vector2(-10f, 0f);
             var metaVl = metaRow.gameObject.AddComponent<VerticalLayoutGroup>();
-            metaVl.spacing = 3f;
+            metaVl.spacing = 2f;
             metaVl.childAlignment = TextAnchor.MiddleLeft;
             metaVl.childControlWidth = true;
             metaVl.childControlHeight = true;
             metaVl.childForceExpandWidth = true;
             metaVl.childForceExpandHeight = true;
 
-            // Строка 1: цветовой тег типа детали / ветки
-            var tagBg = UIThemeConfig.CreatePanel(metaRow, "BranchTag", new Color(bCol.r * 0.25f, bCol.g * 0.25f, bCol.b * 0.25f, 0.95f), null, false, true);
-            var tagLe = tagBg.gameObject.AddComponent<LayoutElement>();
-            tagLe.flexibleHeight = 1f;
-            tagLe.minHeight = 18f;
-            var tagLbl = UIThemeConfig.CreateText(tagBg.transform, "TagText", LocalizationService.T(SkillTreeService.GetBranchLocalizationKey(node.Branch)), UITypography.Caption, bCol, TextAlignmentOptions.Center, true, FontStyles.Bold);
-            tagLbl.textWrappingMode = TextWrappingModes.NoWrap;
-            UIThemeConfig.StretchFull(tagLbl.rectTransform, 6f, 1f, 6f, 1f);
-
-            // Строка 2: статус разблокировки / цена
-            var statusLbl = UIThemeConfig.CreateText(metaRow, "Status", "", UITypography.Caption, UIThemeConfig.TextSecondary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            // Статус разблокировки / цена (избыточный повтор категории убран, т.к. блок уже озаглавлен веткой)
+            var statusLbl = UIThemeConfig.CreateText(metaRow, "Status", "", UITypography.Caption, UITheme.TextSecondary, TextAlignmentOptions.Left, true, FontStyles.Bold);
             var stLe = statusLbl.gameObject.AddComponent<LayoutElement>();
             stLe.flexibleHeight = 1f;
-            stLe.minHeight = 18f;
+            stLe.minHeight = 20f;
             statusLbl.textWrappingMode = TextWrappingModes.NoWrap;
+            UITypography.ApplyAutoSize(statusLbl, UITypography.Body, UITypography.Caption);
 
             GameObject lockObj = null;
             if (UIThemeConfig.Assets.LockIcon != null)
@@ -1331,8 +1331,8 @@ namespace Game.UI.Modals
                 MetaRowRt = metaRow,
                 PipsRowRt = pipsRow,
                 CardLe = cardLe,
-                BranchTagBg = tagBg,
-                BranchTagLabel = tagLbl,
+                BranchTagBg = null,
+                BranchTagLabel = null,
                 TitleLabel = titleLbl,
                 StatusLabel = statusLbl,
                 LockIconObj = lockObj,
@@ -1446,22 +1446,22 @@ namespace Game.UI.Modals
                     r.IconPlateRt.anchoredPosition = new Vector2(0f, -5f);
                     r.IconPlateRt.sizeDelta = new Vector2(iconSz, iconSz);
 
-                    r.TitleRt.anchorMin = new Vector2(0f, 0.44f);
-                    r.TitleRt.anchorMax = new Vector2(1f, 0.66f);
+                    r.TitleRt.anchorMin = new Vector2(0f, 0.40f);
+                    r.TitleRt.anchorMax = new Vector2(1f, 0.65f);
                     r.TitleRt.offsetMin = new Vector2(6f, 0f);
                     r.TitleRt.offsetMax = new Vector2(-6f, 0f);
                     r.TitleLabel.alignment = TextAlignmentOptions.Center;
 
-                    r.MetaRowRt.anchorMin = new Vector2(0f, 0.14f);
-                    r.MetaRowRt.anchorMax = new Vector2(1f, 0.43f);
+                    r.MetaRowRt.anchorMin = new Vector2(0f, 0.17f);
+                    r.MetaRowRt.anchorMax = new Vector2(1f, 0.39f);
                     r.MetaRowRt.offsetMin = new Vector2(6f, 0f);
                     r.MetaRowRt.offsetMax = new Vector2(-6f, 0f);
                     r.StatusLabel.alignment = TextAlignmentOptions.Center;
 
                     if (r.PipsRowRt != null)
                     {
-                        r.PipsRowRt.anchorMin = new Vector2(0f, 0.04f);
-                        r.PipsRowRt.anchorMax = new Vector2(1f, 0.11f);
+                        r.PipsRowRt.anchorMin = new Vector2(0f, 0.05f);
+                        r.PipsRowRt.anchorMax = new Vector2(1f, 0.13f);
                         r.PipsRowRt.offsetMin = new Vector2(10f, 0f);
                         r.PipsRowRt.offsetMax = new Vector2(-10f, 0f);
                     }
@@ -1476,28 +1476,28 @@ namespace Game.UI.Modals
                     float gap = cardW >= 220f ? 10f : 7f;
                     float textLeft = leftPad + iconSz + gap;
 
-                    r.IconPlateRt.anchorMin = new Vector2(0f, 0.56f);
-                    r.IconPlateRt.anchorMax = new Vector2(0f, 0.56f);
+                    r.IconPlateRt.anchorMin = new Vector2(0f, 0.54f);
+                    r.IconPlateRt.anchorMax = new Vector2(0f, 0.54f);
                     r.IconPlateRt.pivot = new Vector2(0f, 0.5f);
                     r.IconPlateRt.anchoredPosition = new Vector2(leftPad, 0f);
                     r.IconPlateRt.sizeDelta = new Vector2(iconSz, iconSz);
 
-                    r.TitleRt.anchorMin = new Vector2(0f, 0.62f);
-                    r.TitleRt.anchorMax = new Vector2(1f, 0.95f);
+                    r.TitleRt.anchorMin = new Vector2(0f, 0.55f);
+                    r.TitleRt.anchorMax = new Vector2(1f, 0.93f);
                     r.TitleRt.offsetMin = new Vector2(textLeft, 0f);
                     r.TitleRt.offsetMax = new Vector2(-24f, 0f);
                     r.TitleLabel.alignment = TextAlignmentOptions.Left;
 
-                    r.MetaRowRt.anchorMin = new Vector2(0f, 0.21f);
-                    r.MetaRowRt.anchorMax = new Vector2(1f, 0.60f);
+                    r.MetaRowRt.anchorMin = new Vector2(0f, 0.24f);
+                    r.MetaRowRt.anchorMax = new Vector2(1f, 0.54f);
                     r.MetaRowRt.offsetMin = new Vector2(textLeft, 0f);
-                    r.MetaRowRt.offsetMax = new Vector2(-8f, 0f);
+                    r.MetaRowRt.offsetMax = new Vector2(-10f, 0f);
                     r.StatusLabel.alignment = TextAlignmentOptions.Left;
 
                     if (r.PipsRowRt != null)
                     {
-                        r.PipsRowRt.anchorMin = new Vector2(0f, 0.05f);
-                        r.PipsRowRt.anchorMax = new Vector2(1f, 0.16f);
+                        r.PipsRowRt.anchorMin = new Vector2(0f, 0.06f);
+                        r.PipsRowRt.anchorMax = new Vector2(1f, 0.17f);
                         r.PipsRowRt.offsetMin = new Vector2(12f, 0f);
                         r.PipsRowRt.offsetMax = new Vector2(-10f, 0f);
                     }
@@ -1544,8 +1544,10 @@ namespace Game.UI.Modals
             {
                 bool active = SlotOrder[i] == _activeSlot;
                 UIThemeConfig.SetDualText(_catTabLabels[i], LocalizationService.T(CategoryTabKeys[i]));
-                _catTabBgs[i].color = active ? UIThemeConfig.TacticalCyan : UIThemeConfig.SurfaceElevated;
-                _catTabLabels[i].color = active ? Color.white : UIThemeConfig.TextPrimary;
+                _catTabBgs[i].color = active ? UITheme.AccentCyan : UITheme.NavBtnBg;
+                _catTabLabels[i].color = active ? UITheme.TextOnAccent : UITheme.TextPrimary;
+                var tabBorder = _catTabBtns[i] != null ? _catTabBtns[i].GetComponent<BeveledBorder>() : null;
+                if (tabBorder != null) tabBorder.effectColor = active ? UITheme.AccentCyanLight : UITheme.NavBtnBorder;
             }
 
             RefreshNodeVisuals();
@@ -1565,6 +1567,12 @@ namespace Game.UI.Modals
             int remaining = upgrades != null ? upgrades.GetFreeShardsAdRemainingToday() : 0;
             bool canClaim = upgrades != null && upgrades.CanClaimFreeShardsAd();
             _freeShardsAdBtn.interactable = canClaim;
+            if (_freeShardsAdBg != null)
+                _freeShardsAdBg.color = canClaim ? UITheme.AccentShard : UITheme.BtnDisabledBg;
+            if (_freeShardsAdBorder != null)
+                _freeShardsAdBorder.effectColor = canClaim ? UITheme.AccentShardBorder : UITheme.BtnDisabledBorder;
+            if (_freeShardsAdLabel != null)
+                _freeShardsAdLabel.color = canClaim ? UITheme.TextOnAccent : UITheme.TextMuted;
             UIThemeConfig.SetDualText(_freeShardsAdLabel, LocalizationService.Format(
                 "free_shards_rv_btn",
                 HangarUpgradeService.FreeShardsAdRewardAmount,
@@ -1615,27 +1623,27 @@ namespace Game.UI.Modals
 
                 if (selected)
                 {
-                    r.Bg.color = new Color(0.17f, 0.23f, 0.35f, 0.99f);
-                    if (r.Border != null) r.Border.effectColor = UIThemeConfig.ScrapGold;
+                    r.Bg.color = UITheme.BgCardSelected;
+                    if (r.Border != null) r.Border.effectColor = UITheme.AccentAmberSoft;
                 }
                 else if (unlocked)
                 {
-                    r.Bg.color = UIThemeConfig.SurfaceCard;
-                    if (r.Border != null) r.Border.effectColor = bCol;
+                    r.Bg.color = UITheme.BgCard;
+                    if (r.Border != null) r.Border.effectColor = UITheme.BorderNeutral;
                 }
                 else if (canUnlock)
                 {
-                    r.Bg.color = new Color(0.10f, 0.18f, 0.16f, 0.96f);
-                    if (r.Border != null) r.Border.effectColor = UIThemeConfig.HpGreen;
+                    r.Bg.color = UITheme.AccentEmeraldBg;
+                    if (r.Border != null) r.Border.effectColor = UITheme.AccentEmeraldBorder;
                 }
                 else if (parentUnlocked)
                 {
-                    r.Bg.color = new Color(0.10f, 0.13f, 0.19f, 0.94f);
-                    if (r.Border != null) r.Border.effectColor = new Color(bCol.r, bCol.g, bCol.b, 0.55f);
+                    r.Bg.color = UITheme.BgInset;
+                    if (r.Border != null) r.Border.effectColor = UITheme.BorderNeutral;
                 }
                 else
                 {
-                    r.Bg.color = new Color(0.07f, 0.09f, 0.13f, 0.90f);
+                    r.Bg.color = UITheme.BtnDisabledBg;
                     if (r.Border != null) r.Border.effectColor = ConnectorLockedColor;
                 }
 
@@ -1721,11 +1729,11 @@ namespace Game.UI.Modals
             Color rarCol = RarityStyles.GetUiColor(_selectedRarity);
             TankPartData rep = info.RepresentativePart;
 
-            if (_inspBorder != null) _inspBorder.effectColor = bCol;
+            if (_inspBorder != null) _inspBorder.effectColor = UITheme.BorderStrong;
 
             if (_inspIconFrame != null)
             {
-                _inspIconFrame.color = new Color(rarCol.r * 0.22f, rarCol.g * 0.22f, rarCol.b * 0.22f, 0.96f);
+                _inspIconFrame.color = new Color(rarCol.r * 0.20f, rarCol.g * 0.20f, rarCol.b * 0.20f, 0.96f);
                 var ib = _inspIconFrame.GetComponent<BeveledBorder>();
                 if (ib != null) ib.effectColor = rarCol;
             }
@@ -1738,11 +1746,10 @@ namespace Game.UI.Modals
 
             UIThemeConfig.SetDualText(_inspTitleLabel, rep.title.Get());
             UIThemeConfig.SetDualText(_inspBranchPillLabel, LocalizationService.T(SkillTreeService.GetBranchLocalizationKey(info.Branch)));
-            _inspBranchPillBg.color = new Color(bCol.r * 0.24f, bCol.g * 0.24f, bCol.b * 0.24f, 0.96f);
-            if (_inspBranchPillBorder != null) _inspBranchPillBorder.effectColor = bCol;
+            _inspBranchPillBg.color = new Color(bCol.r * 0.20f, bCol.g * 0.20f, bCol.b * 0.20f, 0.94f);
+            if (_inspBranchPillBorder != null) _inspBranchPillBorder.effectColor = new Color(bCol.r, bCol.g, bCol.b, 0.72f);
             _inspBranchPillLabel.color = bCol;
 
-            UIThemeConfig.SetDualText(_inspDescLabel, StripMythicAndFirstStatLine(rep.description.Get()));
             UIThemeConfig.SetDualText(_inspRarityHeaderLabel, LocalizationService.T("skill_tree_rarity_header"));
             UIThemeConfig.SetDualText(_inspSelectedRarityLabel, LocalizationService.T("rarity_" + _selectedRarity));
             _inspSelectedRarityLabel.color = rarCol;
@@ -1760,7 +1767,7 @@ namespace Game.UI.Modals
                 _rarityLabels[i].color = active ? (lum > 0.58f ? UIThemeConfig.TextOnLight : Color.white) : c;
             }
 
-            // Получение реальных характеристик выбранной редкости
+            // Получение реальных характеристик выбранной редкости (сначала агрегируем в _statAggMap)
             TankPartData previewPart = tree.GetPreviewPartAndScale(info.ArchetypeId, _selectedRarity, out float scaleRatio, out bool isExactAsset);
             bool showScaledNote = !isExactAsset && previewPart != null;
             _inspScaledNoteLabel.gameObject.SetActive(showScaledNote);
@@ -1770,6 +1777,11 @@ namespace Game.UI.Modals
             }
 
             BuildInspectorStatsRows(previewPart, scaleRatio, isExactAsset);
+
+            // Краткая сводка в шапке инспектора: если описание — сырой список статов (часто с дублями Регенерации в ассетах),
+            // формируем чистую агрегированную строку из _statAggMap под выбранную редкость.
+            string rawDesc = StripMythicAndFirstStatLine(rep.description.Get());
+            UIThemeConfig.SetDualText(_inspDescLabel, ResolveInspectorSummary(rawDesc, previewPart, scaleRatio, isExactAsset));
 
             // Отдельный блок «Мифический бонус» (виден ВСЕГДА!)
             UIThemeConfig.SetDualText(_mythicHeaderLabel, LocalizationService.T("skill_tree_mythic_header"));
@@ -1802,8 +1814,9 @@ namespace Game.UI.Modals
                 if (canUnlock || !canRedirectToShop)
                 {
                     _unlockBtn.interactable = canUnlock;
-                    _unlockBtnBg.color = canUnlock ? UIThemeConfig.HpGreen : UIThemeConfig.SurfaceElevated;
-                    _unlockBtnLabel.color = canUnlock ? Color.white : UIThemeConfig.TextDisabled;
+                    _unlockBtnBg.color = canUnlock ? UITheme.AccentEmerald : UITheme.BtnDisabledBg;
+                    if (_unlockBtnBorder != null) _unlockBtnBorder.effectColor = canUnlock ? UITheme.AccentEmeraldBorder : UITheme.BtnDisabledBorder;
+                    _unlockBtnLabel.color = canUnlock ? UITheme.TextOnAccent : UITheme.TextMuted;
                     UIThemeConfig.SetDualText(_unlockBtnLabel, LocalizationService.Format("skill_tree_unlock_btn", cost));
                 }
                 else
@@ -1812,8 +1825,9 @@ namespace Game.UI.Modals
                     long deficit = Math.Max(1L, cost - scrapBal);
                     _unlockOpensShop = true;
                     _unlockBtn.interactable = true;
-                    _unlockBtnBg.color = new Color(0.32f, 0.22f, 0.08f, 1f);
-                    _unlockBtnLabel.color = UIThemeConfig.ScrapGold;
+                    _unlockBtnBg.color = UITheme.AccentAmberBg;
+                    if (_unlockBtnBorder != null) _unlockBtnBorder.effectColor = UITheme.AccentAmberBorder;
+                    _unlockBtnLabel.color = UITheme.AccentAmberSoft;
                     UIThemeConfig.SetDualText(_unlockBtnLabel, LocalizationService.Format("deficit_scrap_to_shop", deficit));
                 }
                 if (_unlockHintLabel != null)
@@ -1858,8 +1872,9 @@ namespace Game.UI.Modals
                     if (canUp || !canRedirectToShop)
                     {
                         _boostBtn.interactable = canUp;
-                        _boostBtnBg.color = canUp ? ShardsAccent : UIThemeConfig.SurfaceElevated;
-                        _boostBtnLabel.color = canUp ? Color.white : UIThemeConfig.TextDisabled;
+                        _boostBtnBg.color = canUp ? UITheme.AccentShard : UITheme.BtnDisabledBg;
+                        if (_boostBtnBorder != null) _boostBtnBorder.effectColor = canUp ? UITheme.AccentShardBorder : UITheme.BtnDisabledBorder;
+                        _boostBtnLabel.color = canUp ? UITheme.TextOnAccent : UITheme.TextMuted;
                         UIThemeConfig.SetDualText(_boostBtnLabel, LocalizationService.Format("skill_tree_boost_btn", shardCost));
                     }
                     else
@@ -1868,8 +1883,9 @@ namespace Game.UI.Modals
                         int deficit = Mathf.Max(1, shardCost - shardsBal);
                         _boostOpensShop = true;
                         _boostBtn.interactable = true;
-                        _boostBtnBg.color = new Color(0.28f, 0.19f, 0.48f, 1f);
-                        _boostBtnLabel.color = new Color(0.92f, 0.86f, 1f, 1f);
+                        _boostBtnBg.color = UITheme.AccentShardBg;
+                        if (_boostBtnBorder != null) _boostBtnBorder.effectColor = UITheme.AccentShardBorder;
+                        _boostBtnLabel.color = UITheme.AccentShardLight;
                         UIThemeConfig.SetDualText(_boostBtnLabel, LocalizationService.Format("deficit_shards_to_shop", deficit));
                     }
                 }
@@ -1999,17 +2015,25 @@ namespace Game.UI.Modals
 
         private void AddStatRow(string label, string valueText, Color valueColor, bool isLabelVal)
         {
-            var rowGo = new GameObject("StatRow", typeof(RectTransform), typeof(LayoutElement));
+            var rowGo = new GameObject("StatRow", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
             rowGo.transform.SetParent(_inspStatsContentRt, false);
-            var le = rowGo.GetComponent<LayoutElement>();
-            le.preferredHeight = 32f;
-            le.minHeight = 30f;
+            var rowRt = rowGo.GetComponent<RectTransform>();
+            rowRt.sizeDelta = new Vector2(0f, 30f);
 
-            var nameTmp = UIThemeConfig.CreateText(rowGo.transform, "Name", label, UITypography.Caption, UIThemeConfig.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            var rowBg = rowGo.GetComponent<Image>();
+            bool isOdd = (_statRows.Count & 1) == 1;
+            rowBg.color = isOdd ? new Color(1f, 1f, 1f, 0.035f) : new Color(0f, 0f, 0f, 0f);
+            rowBg.raycastTarget = false;
+
+            var le = rowGo.GetComponent<LayoutElement>();
+            le.preferredHeight = 30f;
+            le.minHeight = 28f;
+
+            var nameTmp = UIThemeConfig.CreateText(rowGo.transform, "Name", label, UITypography.Caption, UITheme.TextSecondary, TextAlignmentOptions.Left, true, FontStyles.Bold);
             nameTmp.textWrappingMode = TextWrappingModes.NoWrap;
             nameTmp.rectTransform.anchorMin = new Vector2(0f, 0f);
             nameTmp.rectTransform.anchorMax = new Vector2(0.66f, 1f);
-            nameTmp.rectTransform.offsetMin = new Vector2(2f, 0f);
+            nameTmp.rectTransform.offsetMin = new Vector2(8f, 0f);
             nameTmp.rectTransform.offsetMax = new Vector2(-4f, 0f);
 
             TMP_Text valTmp = isLabelVal
@@ -2019,7 +2043,7 @@ namespace Game.UI.Modals
             valTmp.rectTransform.anchorMin = new Vector2(0.66f, 0f);
             valTmp.rectTransform.anchorMax = new Vector2(1f, 1f);
             valTmp.rectTransform.offsetMin = new Vector2(4f, 0f);
-            valTmp.rectTransform.offsetMax = new Vector2(-2f, 0f);
+            valTmp.rectTransform.offsetMax = new Vector2(-8f, 0f);
 
             _statRows.Add(rowGo);
         }
@@ -2176,7 +2200,7 @@ namespace Game.UI.Modals
             return false;
         }
 
-        private static GameObject CreateHeaderPlusBadge(Transform parent, Color bgColor)
+        private static GameObject CreateHeaderPlusBadge(Transform parent, Color bgColor, Color glyphColor)
         {
             var badge = UIThemeConfig.CreatePanel(parent, "PlusBadge", bgColor, null, false, true);
             badge.raycastTarget = false;
@@ -2184,9 +2208,9 @@ namespace Game.UI.Modals
             rt.anchorMin = new Vector2(1f, 0.5f);
             rt.anchorMax = new Vector2(1f, 0.5f);
             rt.pivot = new Vector2(1f, 0.5f);
-            rt.anchoredPosition = new Vector2(-5f, 0f);
-            rt.sizeDelta = new Vector2(24f, 24f);
-            var txt = UIThemeConfig.CreateDigitsText(rt, "PlusTxt", "+", UITypography.Body, Color.white, TextAlignmentOptions.Center);
+            rt.anchoredPosition = new Vector2(-7f, 0f);
+            rt.sizeDelta = new Vector2(26f, 26f);
+            var txt = UIThemeConfig.CreateDigitsText(rt, "PlusTxt", "+", UITypography.Body, glyphColor, TextAlignmentOptions.Center);
             txt.raycastTarget = false;
             UIThemeConfig.StretchFull(txt.rectTransform);
             return badge.gameObject;
@@ -2269,6 +2293,37 @@ namespace Game.UI.Modals
 
             mythicTitle = string.Empty;
             mythicDesc = LocalizationService.T("skill_tree_mythic_none");
+        }
+
+        private string ResolveInspectorSummary(string rawDesc, TankPartData previewPart, float scaleRatio, bool isExactAsset)
+        {
+            if (previewPart != null && _statAggMap.Count > 0 && LooksLikeRawStatList(rawDesc))
+            {
+                var sb = new System.Text.StringBuilder(96);
+                foreach (StatType t in Enum.GetValues(typeof(StatType)))
+                {
+                    if (!_statAggMap.TryGetValue(t, out float val)) continue;
+                    if (!isExactAsset && (t == StatType.MaxHp || t == StatType.Projectiles || t == StatType.Pierce))
+                        val = Mathf.Round(val);
+                    else if (t == StatType.MaxHp)
+                        val = Mathf.Round(val);
+
+                    if (sb.Length > 0) sb.Append(", ");
+                    sb.Append(FormatStatModifierValue(t, val));
+                    sb.Append(' ');
+                    sb.Append(StatModifier.GetStatDisplayName(t));
+                }
+                if (sb.Length > 0) return sb.ToString();
+            }
+            return rawDesc;
+        }
+
+        private static bool LooksLikeRawStatList(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return true;
+            string trimmed = text.TrimStart();
+            if (trimmed.Length < 2) return false;
+            return (trimmed[0] == '+' || trimmed[0] == '-') && char.IsDigit(trimmed[1]);
         }
 
         private static string StripMythicAndFirstStatLine(string raw)

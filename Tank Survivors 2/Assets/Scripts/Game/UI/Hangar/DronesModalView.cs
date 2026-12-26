@@ -91,8 +91,9 @@ namespace Game.UI.Hangar
         private TMP_Text _titleLabel;
         private TMP_Text _shardsLabel;
         private Button _freeShardsAdBtn;
+        private Image _freeShardsAdBg;
+        private BeveledBorder _freeShardsAdBorder;
         private TMP_Text _freeShardsAdLabel;
-        private TMP_Text _closeLabel;
 
         // Детали выбранного дрона
         private Image _detailBg;
@@ -110,6 +111,7 @@ namespace Game.UI.Hangar
         private Image _abilityCardBg;
         private BeveledBorder _abilityCardBorder;
         private TMP_Text _abilityHeaderLabel;
+        private TMP_Text _abilityMasteryLabel;
         private TMP_Text _abilityNameLabel;
         private TMP_Text _abilityDescLabel;
         private TMP_Text _abilityStatLabel;
@@ -142,10 +144,10 @@ namespace Game.UI.Hangar
 
             var backdrop = GetComponent<Image>();
             if (backdrop == null) backdrop = gameObject.AddComponent<Image>();
-            backdrop.color = UIThemeConfig.ModalBackdrop;
+            backdrop.color = UITheme.BgBackdrop;
             backdrop.raycastTarget = true;
 
-            var panel = UIThemeConfig.CreatePanel(transform, "Panel", UIThemeConfig.SurfaceDark, new Color(0.56f, 0.42f, 1f, 1f), true);
+            var panel = UIThemeConfig.CreatePanel(transform, "Panel", UITheme.BgPanel, UITheme.BorderStrong, true);
             _panelRt = panel.rectTransform;
             _panelRt.anchorMin = new Vector2(0.5f, 0.5f);
             _panelRt.anchorMax = new Vector2(0.5f, 0.5f);
@@ -155,20 +157,10 @@ namespace Game.UI.Hangar
             BuildHeader();
 
             _bodyRt = UIThemeConfig.CreateRect(_panelRt, "Body");
-            UIThemeConfig.StretchFull(_bodyRt, 18f, 74f, 18f, 72f);
+            UIThemeConfig.StretchFull(_bodyRt, 18f, 18f, 18f, 74f);
 
             BuildDroneList();
             BuildDetailCard();
-
-            var closeBtn = UIThemeConfig.CreateButton(_panelRt, "CloseBtn", "", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
-            var clRt = closeBtn.button.GetComponent<RectTransform>();
-            clRt.anchorMin = new Vector2(0.5f, 0f);
-            clRt.anchorMax = new Vector2(0.5f, 0f);
-            clRt.pivot = new Vector2(0.5f, 0f);
-            clRt.anchoredPosition = new Vector2(0f, 14f);
-            clRt.sizeDelta = new Vector2(240f, 50f);
-            _closeLabel = closeBtn.label;
-            closeBtn.button.onClick.AddListener(Hide);
 
             EventBus.Subscribe<DroneShardsChangedEvent>(OnShardsOrStateChanged);
             EventBus.Subscribe<DroneStateChangedEvent>(OnDroneStateChanged);
@@ -202,34 +194,47 @@ namespace Game.UI.Hangar
 
         private void BuildHeader()
         {
-            _titleLabel = UIThemeConfig.CreateText(_panelRt, "Title", "", UITypography.Title, new Color(0.80f, 0.72f, 1f, 1f), TextAlignmentOptions.Left, true, FontStyles.Bold);
+            var headerRule = new GameObject("HeaderRule", typeof(RectTransform), typeof(Image));
+            headerRule.transform.SetParent(_panelRt, false);
+            var hrImg = headerRule.GetComponent<Image>();
+            hrImg.color = UITheme.DividerLine;
+            hrImg.raycastTarget = false;
+            var hrRt = hrImg.rectTransform;
+            hrRt.anchorMin = new Vector2(0f, 1f);
+            hrRt.anchorMax = new Vector2(1f, 1f);
+            hrRt.pivot = new Vector2(0.5f, 1f);
+            hrRt.offsetMin = new Vector2(18f, -66f);
+            hrRt.offsetMax = new Vector2(-18f, -64.5f);
+
+            _titleLabel = UIThemeConfig.CreateText(_panelRt, "Title", "", UITypography.Title, UITheme.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_titleLabel, UITypography.Title, UITypography.Body);
             _titleLabel.textWrappingMode = TextWrappingModes.NoWrap;
             _titleLabel.rectTransform.anchorMin = new Vector2(0.03f, 1f);
             _titleLabel.rectTransform.anchorMax = new Vector2(0.46f, 1f);
             _titleLabel.rectTransform.pivot = new Vector2(0f, 1f);
-            _titleLabel.rectTransform.anchoredPosition = new Vector2(0f, -15f);
+            _titleLabel.rectTransform.anchoredPosition = new Vector2(0f, -14f);
             _titleLabel.rectTransform.sizeDelta = new Vector2(0f, 44f);
 
-            var shardsPill = UIThemeConfig.CreatePanel(_panelRt, "ShardsPill", new Color(0.14f, 0.11f, 0.24f, 0.96f), new Color(0.56f, 0.42f, 1f, 1f), false, true);
-            shardsPill.rectTransform.anchorMin = new Vector2(0.47f, 1f);
+            var shardsPill = UIThemeConfig.CreatePanel(_panelRt, "ShardsPill", UITheme.AccentShardBg, UITheme.AccentShardBorder, false, true);
+            shardsPill.rectTransform.anchorMin = new Vector2(0.48f, 1f);
             shardsPill.rectTransform.anchorMax = new Vector2(0.68f, 1f);
             shardsPill.rectTransform.pivot = new Vector2(0.5f, 1f);
-            shardsPill.rectTransform.anchoredPosition = new Vector2(0f, -16f);
+            shardsPill.rectTransform.anchoredPosition = new Vector2(0f, -15f);
             shardsPill.rectTransform.sizeDelta = new Vector2(0f, 42f);
-            _shardsLabel = UIThemeConfig.CreateText(shardsPill.transform, "ShardsVal", "0", UITypography.Body, new Color(0.86f, 0.78f, 1f, 1f), TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _shardsLabel = UIThemeConfig.CreateText(shardsPill.transform, "ShardsVal", "0", UITypography.Body, UITheme.AccentShardLight, TextAlignmentOptions.Center, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_shardsLabel, UITypography.Body, UITypography.Caption);
-            UIThemeConfig.StretchFull(_shardsLabel.rectTransform, 10f, 2f, 34f, 2f);
+            _shardsLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            UIThemeConfig.StretchFull(_shardsLabel.rectTransform, 14f, 4f, 44f, 4f);
 
-            var plusBg = UIThemeConfig.CreatePanel(shardsPill.transform, "PlusBadge", new Color(0.56f, 0.42f, 1f, 1f), null, false, true);
+            var plusBg = UIThemeConfig.CreatePanel(shardsPill.transform, "PlusBadge", UITheme.AccentShard, null, false, true);
             plusBg.raycastTarget = false;
             var pRt = plusBg.rectTransform;
             pRt.anchorMin = new Vector2(1f, 0.5f);
             pRt.anchorMax = new Vector2(1f, 0.5f);
             pRt.pivot = new Vector2(1f, 0.5f);
-            pRt.anchoredPosition = new Vector2(-5f, 0f);
+            pRt.anchoredPosition = new Vector2(-7f, 0f);
             pRt.sizeDelta = new Vector2(26f, 26f);
-            var pTxt = UIThemeConfig.CreateDigitsText(pRt, "PlusTxt", "+", UITypography.Body, Color.white, TextAlignmentOptions.Center);
+            var pTxt = UIThemeConfig.CreateDigitsText(pRt, "PlusTxt", "+", UITypography.Body, UITheme.TextOnAccent, TextAlignmentOptions.Center);
             pTxt.raycastTarget = false;
             UIThemeConfig.StretchFull(pTxt.rectTransform);
             _shardsPlusBadge = plusBg.gameObject;
@@ -245,25 +250,27 @@ namespace Game.UI.Hangar
                 _onOpenShopSection.Invoke(ShopFocusSection.Shards);
             });
 
-            var rvBtn = UIThemeConfig.CreateButton(_panelRt, "FreeShardsAdBtn", "", new Color(0.50f, 0.28f, 0.88f, 1f), Color.white, UITypography.Caption, UIThemeConfig.ScrapGold);
+            var rvBtn = UIThemeConfig.CreateButton(_panelRt, "FreeShardsAdBtn", "", UITheme.AccentShard, UITheme.TextOnAccent, UITypography.Caption, UITheme.AccentShardBorder);
             UITypography.ApplyAutoSize(rvBtn.label, UITypography.Body, UITypography.Caption);
             rvBtn.label.textWrappingMode = TextWrappingModes.NoWrap;
             var rvRt = rvBtn.button.GetComponent<RectTransform>();
-            rvRt.anchorMin = new Vector2(0.69f, 1f);
+            rvRt.anchorMin = new Vector2(0.695f, 1f);
             rvRt.anchorMax = new Vector2(0.93f, 1f);
             rvRt.pivot = new Vector2(0.5f, 1f);
-            rvRt.anchoredPosition = new Vector2(0f, -16f);
+            rvRt.anchoredPosition = new Vector2(0f, -15f);
             rvRt.sizeDelta = new Vector2(0f, 42f);
             _freeShardsAdBtn = rvBtn.button;
+            _freeShardsAdBg = rvBtn.bg;
+            _freeShardsAdBorder = rvBtn.button.GetComponent<BeveledBorder>();
             _freeShardsAdLabel = rvBtn.label;
             _freeShardsAdBtn.onClick.AddListener(OnFreeShardsAdClicked);
 
-            var xBtn = UIThemeConfig.CreateButton(_panelRt, "CloseXBtn", "X", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
+            var xBtn = UIThemeConfig.CreateButton(_panelRt, "CloseXBtn", "X", UITheme.NavBtnBg, UITheme.TextPrimary, UITypography.Body, UITheme.NavBtnBorder);
             var xRt = xBtn.button.GetComponent<RectTransform>();
             xRt.anchorMin = new Vector2(1f, 1f);
             xRt.anchorMax = new Vector2(1f, 1f);
             xRt.pivot = new Vector2(1f, 1f);
-            xRt.anchoredPosition = new Vector2(-16f, -15f);
+            xRt.anchoredPosition = new Vector2(-18f, -15f);
             xRt.sizeDelta = new Vector2(46f, 42f);
             xBtn.button.onClick.AddListener(Hide);
         }
@@ -316,7 +323,7 @@ namespace Game.UI.Hangar
 
         private void BuildDetailCard()
         {
-            var card = UIThemeConfig.CreatePanel(_bodyRt, "DetailCard", UIThemeConfig.SurfaceCard, UIThemeConfig.BorderSubtle, false);
+            var card = UIThemeConfig.CreatePanel(_bodyRt, "DetailCard", UITheme.BgCard, UITheme.BorderStrong, false);
             _detailBg = card;
             _detailBorder = card.GetComponent<BeveledBorder>();
             _detailRt = card.rectTransform;
@@ -328,7 +335,7 @@ namespace Game.UI.Hangar
             _artContainerRt.offsetMin = Vector2.zero;
             _artContainerRt.offsetMax = Vector2.zero;
 
-            var artBg = UIThemeConfig.CreatePanel(_artContainerRt, "ArtBg", new Color(0.06f, 0.09f, 0.15f, 0.90f), UIThemeConfig.BorderSubtle, false);
+            var artBg = UIThemeConfig.CreatePanel(_artContainerRt, "ArtBg", UITheme.BgInset, UITheme.BorderNeutral, false);
             _artFallbackBg = artBg;
             UIThemeConfig.StretchFull(artBg.rectTransform);
 
@@ -410,7 +417,7 @@ namespace Game.UI.Hangar
             }
 
             // Блок численных характеристик
-            var statsBox = UIThemeConfig.CreatePanel(info, "StatsBox", new Color(0.08f, 0.11f, 0.18f, 0.92f), UIThemeConfig.BorderSubtle, false);
+            var statsBox = UIThemeConfig.CreatePanel(info, "StatsBox", UITheme.BgInset, UITheme.BorderNeutral, false);
             var sbRt = statsBox.rectTransform;
             sbRt.anchorMin = new Vector2(0f, 1f);
             sbRt.anchorMax = new Vector2(1f, 1f);
@@ -431,7 +438,7 @@ namespace Game.UI.Hangar
             _statsValueLabel.rectTransform.offsetMax = new Vector2(-12f, 0f);
 
             // Карточка «Усиление танка (Ур. 5)»
-            var abCard = UIThemeConfig.CreatePanel(info, "AbilityCard", new Color(0.10f, 0.13f, 0.22f, 0.94f), UIThemeConfig.BorderSubtle, false);
+            var abCard = UIThemeConfig.CreatePanel(info, "AbilityCard", UITheme.BgInset, UITheme.BorderNeutral, false);
             _abilityCardBg = abCard;
             _abilityCardBorder = abCard.GetComponent<BeveledBorder>();
             var abRt = abCard.rectTransform;
@@ -440,11 +447,21 @@ namespace Game.UI.Hangar
             abRt.offsetMin = new Vector2(0f, 68f);
             abRt.offsetMax = new Vector2(0f, -246f);
 
-            _abilityHeaderLabel = UIThemeConfig.CreateText(abRt, "AbilityHeader", "", UITypography.Caption, UIThemeConfig.ScrapGold, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _abilityHeaderLabel = UIThemeConfig.CreateText(abRt, "AbilityHeader", "", UITypography.Caption, UITheme.AccentAmberSoft, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _abilityHeaderLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            UITypography.ApplyAutoSize(_abilityHeaderLabel, UITypography.Caption, UITypography.Caption);
             _abilityHeaderLabel.rectTransform.anchorMin = new Vector2(0f, 0.78f);
-            _abilityHeaderLabel.rectTransform.anchorMax = new Vector2(1f, 0.98f);
+            _abilityHeaderLabel.rectTransform.anchorMax = new Vector2(0.62f, 0.98f);
             _abilityHeaderLabel.rectTransform.offsetMin = new Vector2(12f, 0f);
-            _abilityHeaderLabel.rectTransform.offsetMax = new Vector2(-12f, 0f);
+            _abilityHeaderLabel.rectTransform.offsetMax = new Vector2(-4f, 0f);
+
+            _abilityMasteryLabel = UIThemeConfig.CreateText(abRt, "AbilityMastery", "", UITypography.Caption, UITheme.TextSecondary, TextAlignmentOptions.Right, true, FontStyles.Bold);
+            _abilityMasteryLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            UITypography.ApplyAutoSize(_abilityMasteryLabel, UITypography.Caption, UITypography.Caption);
+            _abilityMasteryLabel.rectTransform.anchorMin = new Vector2(0.62f, 0.78f);
+            _abilityMasteryLabel.rectTransform.anchorMax = new Vector2(1f, 0.98f);
+            _abilityMasteryLabel.rectTransform.offsetMin = new Vector2(4f, 0f);
+            _abilityMasteryLabel.rectTransform.offsetMax = new Vector2(-12f, 0f);
 
             _abilityNameLabel = UIThemeConfig.CreateText(abRt, "AbilityName", "", UITypography.Body, Color.white, TextAlignmentOptions.Left, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_abilityNameLabel, UITypography.Body, UITypography.Caption);
@@ -479,14 +496,14 @@ namespace Game.UI.Hangar
             UITypography.ApplyAutoSize(_actionBtnLabel, UITypography.Body, UITypography.Caption);
             _actionBtn.onClick.AddListener(OnActionClicked);
 
-            var maxPill = UIThemeConfig.CreatePanel(info, "MaxBadge", new Color(0.10f, 0.34f, 0.20f, 0.96f), UIThemeConfig.HpGreen, false, true);
+            var maxPill = UIThemeConfig.CreatePanel(info, "MaxBadge", UITheme.BtnDisabledBg, UITheme.BtnDisabledBorder, false, true);
             var mpRt = maxPill.rectTransform;
             mpRt.anchorMin = new Vector2(0f, 0f);
             mpRt.anchorMax = new Vector2(1f, 0f);
             mpRt.pivot = new Vector2(0.5f, 0f);
             mpRt.anchoredPosition = Vector2.zero;
             mpRt.sizeDelta = new Vector2(0f, 56f);
-            _maxBadgeLabel = UIThemeConfig.CreateText(mpRt, "MaxLabel", "", UITypography.Subtitle, UIThemeConfig.HpGreen, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _maxBadgeLabel = UIThemeConfig.CreateText(mpRt, "MaxLabel", "", UITypography.Body, UITheme.AccentEmeraldLight, TextAlignmentOptions.Center, true, FontStyles.Bold);
             UIThemeConfig.StretchFull(_maxBadgeLabel.rectTransform);
             _maxBadge = maxPill.gameObject;
             _maxBadge.SetActive(false);
@@ -677,7 +694,6 @@ namespace Game.UI.Hangar
 
             UIThemeConfig.SetDualText(_titleLabel, LocalizationService.T("drones_modal_title"));
             UIThemeConfig.SetDualText(_shardsLabel, LocalizationService.Format("drones_shards_short", drones.DroneShardsBalance));
-            UIThemeConfig.SetDualText(_closeLabel, LocalizationService.T("close_btn"));
             RefreshFreeShardsAdButton();
 
             string equippedId = drones.EquippedDroneId;
@@ -713,11 +729,11 @@ namespace Game.UI.Hangar
                 }
 
                 r.Bg.color = selected
-                    ? new Color(0.16f, 0.22f, 0.34f, 0.98f)
-                    : (unlocked ? UIThemeConfig.SurfaceCard : new Color(0.08f, 0.10f, 0.15f, 0.92f));
+                    ? UITheme.BgCardSelected
+                    : (unlocked ? UITheme.BgCard : UITheme.BtnDisabledBg);
                 if (r.Border != null)
                 {
-                    r.Border.effectColor = selected ? data.accentColor : (unlocked ? new Color(data.accentColor.r, data.accentColor.g, data.accentColor.b, 0.45f) : UIThemeConfig.BorderSubtle);
+                    r.Border.effectColor = selected ? data.accentColor : UITheme.BorderNeutral;
                 }
                 bool canAct = drones.CanUnlockDrone(r.DroneId) || drones.CanUpgradeDroneLevel(r.DroneId) || drones.CanUpgradeDroneMastery(r.DroneId);
                 r.BadgeDot.SetActive(canAct);
@@ -732,7 +748,7 @@ namespace Game.UI.Hangar
             int level = selUnlocked ? Mathf.Clamp(selProg.level, 1, selData.maxLevel) : 1;
             int mastery = selUnlocked && level >= selData.maxLevel ? Mathf.Clamp(selProg.masteryLevel, 0, selData.maxAbilityMasteryLevel) : 0;
 
-            if (_detailBorder != null) _detailBorder.effectColor = selData.accentColor;
+            if (_detailBorder != null) _detailBorder.effectColor = UITheme.BorderStrong;
             if (_artFallbackBg != null) _artFallbackBg.color = new Color(selData.accentColor.r * 0.14f, selData.accentColor.g * 0.14f, selData.accentColor.b * 0.14f, 0.92f);
 
             Sprite fullArt = LoadCachedSprite(selData.fullArtResourcePath);
@@ -757,7 +773,10 @@ namespace Game.UI.Hangar
             if (selUnlocked)
             {
                 _equipBtn.interactable = !selEquipped;
-                _equipBtnBg.color = selEquipped ? UIThemeConfig.HpGreen : UIThemeConfig.TacticalCyan;
+                _equipBtnBg.color = selEquipped ? UITheme.BtnDisabledBg : UITheme.AccentCyan;
+                _equipBtnLabel.color = selEquipped ? UITheme.AccentEmeraldLight : UITheme.TextOnAccent;
+                var eqBorder = _equipBtn.GetComponent<BeveledBorder>();
+                if (eqBorder != null) eqBorder.effectColor = selEquipped ? UITheme.BtnDisabledBorder : UITheme.AccentCyanBorder;
                 UIThemeConfig.SetDualText(_equipBtnLabel, LocalizationService.T(selEquipped ? "drones_equipped_btn" : "drones_equip_btn"));
             }
 
@@ -774,18 +793,26 @@ namespace Game.UI.Hangar
 
             // Карточка усиления танка (ур. 5)
             bool abilityUnlocked = selUnlocked && level >= selData.maxLevel;
-            UIThemeConfig.SetDualText(_abilityHeaderLabel, abilityUnlocked
-                ? $"{LocalizationService.T("drones_ability_header")}  •  {LocalizationService.Format("drones_mastery_label", mastery, selData.maxAbilityMasteryLevel)}"
-                : LocalizationService.T("drones_ability_header"));
+            UIThemeConfig.SetDualText(_abilityHeaderLabel, LocalizationService.T("drones_ability_header"));
+            if (_abilityMasteryLabel != null)
+            {
+                _abilityMasteryLabel.gameObject.SetActive(abilityUnlocked);
+                if (abilityUnlocked)
+                {
+                    string masteryRaw = LocalizationService.Format("drones_mastery_label", mastery, selData.maxAbilityMasteryLevel).Replace(" / ", "/");
+                    UIThemeConfig.SetDualText(_abilityMasteryLabel, masteryRaw);
+                    _abilityMasteryLabel.color = mastery >= selData.maxAbilityMasteryLevel ? UITheme.AccentEmeraldLight : UITheme.TextSecondary;
+                }
+            }
             UIThemeConfig.SetDualText(_abilityNameLabel, selData.abilityName.Get());
             UIThemeConfig.SetDualText(_abilityDescLabel, selData.abilityDescription.Get());
             UIThemeConfig.SetDualText(_abilityStatLabel, abilityUnlocked
                 ? FormatAbilityStatsText(selData, mastery, mastery < selData.maxAbilityMasteryLevel)
                 : LocalizationService.T("drones_ability_locked_hint"));
-            _abilityStatLabel.color = abilityUnlocked ? selData.accentColor : UIThemeConfig.TextSecondary;
+            _abilityStatLabel.color = abilityUnlocked ? selData.accentColor : UITheme.TextSecondary;
             if (_abilityCardBorder != null)
             {
-                _abilityCardBorder.effectColor = abilityUnlocked ? selData.accentColor : UIThemeConfig.BorderSubtle;
+                _abilityCardBorder.effectColor = abilityUnlocked ? new Color(selData.accentColor.r, selData.accentColor.g, selData.accentColor.b, 0.55f) : UITheme.BorderNeutral;
             }
 
             // Кнопка действия внизу карточки
@@ -880,6 +907,12 @@ namespace Game.UI.Hangar
             bool canClaim = upgrades != null && upgrades.CanClaimFreeShardsAd();
             _freeShardsAdBtn.gameObject.SetActive(true);
             _freeShardsAdBtn.interactable = canClaim;
+            if (_freeShardsAdBg != null)
+                _freeShardsAdBg.color = canClaim ? UITheme.AccentShard : UITheme.BtnDisabledBg;
+            if (_freeShardsAdBorder != null)
+                _freeShardsAdBorder.effectColor = canClaim ? UITheme.AccentShardBorder : UITheme.BtnDisabledBorder;
+            if (_freeShardsAdLabel != null)
+                _freeShardsAdLabel.color = canClaim ? UITheme.TextOnAccent : UITheme.TextMuted;
             UIThemeConfig.SetDualText(_freeShardsAdLabel, LocalizationService.Format(
                 "free_shards_rv_btn",
                 HangarUpgradeService.FreeShardsAdRewardAmount,

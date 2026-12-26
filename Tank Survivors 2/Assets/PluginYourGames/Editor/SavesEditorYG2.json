@@ -7,10 +7,10 @@
         false,
         false
     ],
-    "idSave": 3918,
+    "idSave": 3927,
     "schemaVersion": 1,
-    "scrapBalance": 1762,
-    "droneShards": 722,
+    "scrapBalance": 962,
+    "droneShards": 673,
     "metaUpgradeIds": [
         "meta_armor_hull",
         "meta_ordnance",
@@ -135,7 +135,7 @@
     "completedChallengeIds": [],
     "claimedChallengeRewardIds": [],
     "hasVisitedChallengesScreen": true,
-    "totalEnemiesKilled": 7523,
+    "totalEnemiesKilled": 7526,
     "totalBossesKilled": 18,
     "totalDecorDestroyed": 721,
     "totalScrapCollected": 15974,
@@ -235,7 +235,18 @@
             "masteryLevel": 5
         }
     ],
-    "skillTreeNodes": [],
+    "skillTreeNodes": [
+        {
+            "partId": "barrel_laser_beam",
+            "unlocked": true,
+            "rarityBoostLevel": 5
+        },
+        {
+            "partId": "barrel_laser_burst",
+            "unlocked": true,
+            "rarityBoostLevel": 1
+        }
+    ],
     "hasSeenSkillTreeTutorial": true,
     "bestScore": 85785,
     "bestSurvivalTime": 1203.3499755859375,

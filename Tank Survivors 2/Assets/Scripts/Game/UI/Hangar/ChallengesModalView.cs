@@ -13,12 +13,12 @@ namespace Game.UI.Hangar
     /// </summary>
     public sealed class ChallengesModalView : MonoBehaviour
     {
-        private static readonly Color ChallengesAccent = new Color(0.56f, 0.36f, 0.98f, 1f);
-        private static readonly Color AvailableCardBg = new Color(0.118f, 0.157f, 0.212f, 0.96f);
-        private static readonly Color ClaimableCardBg = new Color(0.16f, 0.14f, 0.26f, 0.98f);
-        private static readonly Color ClaimedCardBg = new Color(0.08f, 0.18f, 0.15f, 0.95f);
-        private static readonly Color ClaimableBorderBase = new Color(0.961f, 0.620f, 0.043f, 1f);
-        private static readonly Color ClaimableBorderPulse = new Color(1f, 0.92f, 0.50f, 1f);
+        private static readonly Color ChallengesAccent = UITheme.AccentShard;
+        private static readonly Color AvailableCardBg = UITheme.BgCard;
+        private static readonly Color ClaimableCardBg = new Color(0.14f, 0.13f, 0.10f, 0.98f);
+        private static readonly Color ClaimedCardBg = UITheme.AccentEmeraldBg;
+        private static readonly Color ClaimableBorderBase = UITheme.AccentAmber;
+        private static readonly Color ClaimableBorderPulse = UITheme.AccentAmberSoft;
 
         private sealed class ChallengeCardRefs
         {
@@ -37,6 +37,7 @@ namespace Game.UI.Hangar
             public RectTransform ActionSlot;
             public Button ActionBtn;
             public Image ActionBtnBg;
+            public BeveledBorder ActionBtnBorder;
             public TMP_Text ActionBtnLabel;
             public GameObject ClaimedPill;
             public Image ClaimedIcon;
@@ -50,7 +51,6 @@ namespace Game.UI.Hangar
         private TMP_Text _titleLabel;
         private TMP_Text _progressLabel;
         private TMP_Text _passiveSummaryLabel;
-        private TMP_Text _closeLabel;
         private ChallengeCardRefs[] _cards;
 
         private bool _isBuilt;
@@ -68,18 +68,18 @@ namespace Game.UI.Hangar
 
             var backdropImg = GetComponent<Image>();
             if (backdropImg == null) backdropImg = gameObject.AddComponent<Image>();
-            backdropImg.color = UIThemeConfig.ModalBackdrop;
+            backdropImg.color = UITheme.BgBackdrop;
             backdropImg.raycastTarget = true;
 
-            var panel = UIThemeConfig.CreatePanel(transform, "Panel", UIThemeConfig.SurfaceDark, ChallengesAccent, true);
+            var panel = UIThemeConfig.CreatePanel(transform, "Panel", UITheme.BgPanel, UITheme.BorderStrong, true);
             _panelRt = panel.rectTransform;
             _panelRt.anchorMin = new Vector2(0.5f, 0.5f);
             _panelRt.anchorMax = new Vector2(0.5f, 0.5f);
             _panelRt.pivot = new Vector2(0.5f, 0.5f);
-            _panelRt.sizeDelta = new Vector2(1020f, 650f);
+            _panelRt.sizeDelta = new Vector2(1060f, 650f);
 
             // Заголовок и прогресс
-            _titleLabel = UIThemeConfig.CreateText(_panelRt, "Title", "", UITypography.Title, UIThemeConfig.ScrapGold, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _titleLabel = UIThemeConfig.CreateText(_panelRt, "Title", "", UITypography.Title, UITheme.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_titleLabel, UITypography.Title, UITypography.Body);
             _titleLabel.textWrappingMode = TextWrappingModes.NoWrap;
             _titleLabel.rectTransform.anchorMin = new Vector2(0.03f, 1f);
@@ -88,27 +88,27 @@ namespace Game.UI.Hangar
             _titleLabel.rectTransform.anchoredPosition = new Vector2(0f, -16f);
             _titleLabel.rectTransform.sizeDelta = new Vector2(0f, 44f);
 
-            var progPill = UIThemeConfig.CreatePanel(_panelRt, "ProgressPill", UIThemeConfig.SurfaceCard, UIThemeConfig.ActionAmber, false, true);
+            var progPill = UIThemeConfig.CreatePanel(_panelRt, "ProgressPill", UITheme.AccentAmberBg, UITheme.AccentAmberBorder, false, true);
             progPill.rectTransform.anchorMin = new Vector2(0.64f, 1f);
             progPill.rectTransform.anchorMax = new Vector2(0.90f, 1f);
             progPill.rectTransform.pivot = new Vector2(0.5f, 1f);
             progPill.rectTransform.anchoredPosition = new Vector2(0f, -18f);
             progPill.rectTransform.sizeDelta = new Vector2(0f, 40f);
-            _progressLabel = UIThemeConfig.CreateText(progPill.transform, "ProgressText", "", UITypography.Body, UIThemeConfig.ScrapGold, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _progressLabel = UIThemeConfig.CreateText(progPill.transform, "ProgressText", "", UITypography.Body, UITheme.AccentAmberSoft, TextAlignmentOptions.Center, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_progressLabel, UITypography.Body, UITypography.Caption);
             UIThemeConfig.StretchFull(_progressLabel.rectTransform, 10f, 2f, 10f, 2f);
 
-            var xBtn = UIThemeConfig.CreateButton(_panelRt, "CloseXBtn", "X", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
+            var xBtn = UIThemeConfig.CreateButton(_panelRt, "CloseXBtn", "X", UITheme.NavBtnBg, UITheme.TextPrimary, UITypography.Body, UITheme.NavBtnBorder);
             var xRt = xBtn.button.GetComponent<RectTransform>();
             xRt.anchorMin = new Vector2(1f, 1f);
             xRt.anchorMax = new Vector2(1f, 1f);
             xRt.pivot = new Vector2(1f, 1f);
             xRt.anchoredPosition = new Vector2(-16f, -16f);
-            xRt.sizeDelta = new Vector2(46f, 44f);
+            xRt.sizeDelta = new Vector2(46f, 42f);
             xBtn.button.onClick.AddListener(Hide);
 
             // Компактная сводка уже активных постоянных бонусов от испытаний
-            var summaryBar = UIThemeConfig.CreatePanel(_panelRt, "PassiveSummaryBar", new Color(0.08f, 0.16f, 0.22f, 0.96f), UIThemeConfig.TacticalCyan, false, true);
+            var summaryBar = UIThemeConfig.CreatePanel(_panelRt, "PassiveSummaryBar", UITheme.BgInset, UITheme.BorderNeutral, false, true);
             var sbRt = summaryBar.rectTransform;
             sbRt.anchorMin = new Vector2(0.03f, 1f);
             sbRt.anchorMax = new Vector2(0.97f, 1f);
@@ -116,7 +116,7 @@ namespace Game.UI.Hangar
             sbRt.anchoredPosition = new Vector2(0f, -68f);
             sbRt.sizeDelta = new Vector2(0f, 42f);
 
-            _passiveSummaryLabel = UIThemeConfig.CreateText(summaryBar.transform, "PassiveSummaryText", "", UITypography.Body, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _passiveSummaryLabel = UIThemeConfig.CreateText(summaryBar.transform, "PassiveSummaryText", "", UITypography.Body, UITheme.AccentCyanLight, TextAlignmentOptions.Center, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_passiveSummaryLabel, UITypography.Body, UITypography.Caption);
             _passiveSummaryLabel.textWrappingMode = TextWrappingModes.NoWrap;
             UIThemeConfig.StretchFull(_passiveSummaryLabel.rectTransform, 14f, 4f, 14f, 4f);
@@ -125,7 +125,7 @@ namespace Game.UI.Hangar
             var scrollGo = new GameObject("ChallengesScroll", typeof(RectTransform), typeof(Image), typeof(ScrollRect));
             scrollGo.transform.SetParent(_panelRt, false);
             var sImg = scrollGo.GetComponent<Image>();
-            sImg.color = new Color(0.05f, 0.08f, 0.13f, 0.48f);
+            sImg.color = UITheme.BgInset;
             sImg.raycastTarget = true;
             if (UIThemeConfig.Assets.RoundedPanelSprite != null)
             {
@@ -135,7 +135,7 @@ namespace Game.UI.Hangar
             var sRt = scrollGo.GetComponent<RectTransform>();
             sRt.anchorMin = new Vector2(0.03f, 0f);
             sRt.anchorMax = new Vector2(0.97f, 1f);
-            sRt.offsetMin = new Vector2(0f, 90f);
+            sRt.offsetMin = new Vector2(0f, 18f);
             sRt.offsetMax = new Vector2(0f, -120f);
 
             var viewportGo = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(RectMask2D));
@@ -179,17 +179,6 @@ namespace Game.UI.Hangar
                 ref readonly SpecialChallengeDefinition def = ref SpecialChallengeService.GetByIndex(i);
                 _cards[i] = CreateChallengeCard(_contentRt, in def);
             }
-
-            // Нижняя кнопка закрытия
-            var closeBtn = UIThemeConfig.CreateButton(_panelRt, "CloseBtn", "", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
-            var clRt = closeBtn.button.GetComponent<RectTransform>();
-            clRt.anchorMin = new Vector2(0.5f, 0f);
-            clRt.anchorMax = new Vector2(0.5f, 0f);
-            clRt.pivot = new Vector2(0.5f, 0f);
-            clRt.anchoredPosition = new Vector2(0f, 16f);
-            clRt.sizeDelta = new Vector2(260f, 58f);
-            _closeLabel = closeBtn.label;
-            closeBtn.button.onClick.AddListener(Hide);
 
             EventBus.Subscribe<ChallengeStateChangedEvent>(OnChallengeStateChanged);
             ApplyResponsiveLayout(Screen.width < Screen.height);
@@ -248,7 +237,9 @@ namespace Game.UI.Hangar
             refs.ConditionLabel.rectTransform.offsetMin = Vector2.zero;
             refs.ConditionLabel.rectTransform.offsetMax = Vector2.zero;
 
-            refs.RewardLabel = UIThemeConfig.CreateText(refs.TextBlock, "Reward", "", UITypography.Caption, UIThemeConfig.ScrapGold, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            refs.RewardLabel = UIThemeConfig.CreateText(refs.TextBlock, "Reward", "", UITypography.Caption, UITheme.AccentAmberSoft, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            refs.RewardLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            refs.RewardLabel.overflowMode = TextOverflowModes.Ellipsis;
             refs.RewardLabel.rectTransform.anchorMin = new Vector2(0f, 0f);
             refs.RewardLabel.rectTransform.anchorMax = new Vector2(1f, 0.34f);
             refs.RewardLabel.rectTransform.offsetMin = Vector2.zero;
@@ -257,17 +248,18 @@ namespace Game.UI.Hangar
             // Слот кнопки действия / статуса справа (или снизу в портретном режиме)
             refs.ActionSlot = UIThemeConfig.CreateRect(refs.Root, "ActionSlot");
 
-            var btn = UIThemeConfig.CreateButton(refs.ActionSlot, "ActionBtn", "", UIThemeConfig.ActionAmber, Color.white, UITypography.Body);
+            var btn = UIThemeConfig.CreateButton(refs.ActionSlot, "ActionBtn", "", UITheme.AccentCyanBg, UITheme.AccentCyanLight, UITypography.Body, UITheme.AccentCyanBorder);
             UIThemeConfig.StretchFull(btn.button.GetComponent<RectTransform>());
             refs.ActionBtn = btn.button;
             refs.ActionBtnBg = btn.bg;
+            refs.ActionBtnBorder = btn.button.GetComponent<BeveledBorder>();
             refs.ActionBtnLabel = btn.label;
             UITypography.ApplyAutoSize(refs.ActionBtnLabel, UITypography.Body, UITypography.Caption);
 
             string cid = def.Id;
             refs.ActionBtn.onClick.AddListener(() => OnCardActionClicked(cid));
 
-            var claimedPill = UIThemeConfig.CreatePanel(refs.ActionSlot, "ClaimedPill", new Color(0.06f, 0.32f, 0.24f, 0.96f), UIThemeConfig.HpGreen, false, true);
+            var claimedPill = UIThemeConfig.CreatePanel(refs.ActionSlot, "ClaimedPill", UITheme.AccentEmeraldBg, UITheme.AccentEmeraldBorder, false, true);
             UIThemeConfig.StretchFull(claimedPill.rectTransform);
             refs.ClaimedPill = claimedPill.gameObject;
 
@@ -327,7 +319,7 @@ namespace Game.UI.Hangar
             {
                 _panelRt.anchorMin = new Vector2(0.5f, 0.5f);
                 _panelRt.anchorMax = new Vector2(0.5f, 0.5f);
-                _panelRt.sizeDelta = new Vector2(1020f, 650f);
+                _panelRt.sizeDelta = new Vector2(1060f, 650f);
                 _panelRt.anchoredPosition = Vector2.zero;
             }
 
@@ -368,12 +360,12 @@ namespace Game.UI.Hangar
                 card.Layout.minHeight = 138f;
 
                 card.TextBlock.anchorMin = new Vector2(0f, 0f);
-                card.TextBlock.anchorMax = new Vector2(0.73f, 1f);
+                card.TextBlock.anchorMax = new Vector2(0.775f, 1f);
                 card.TextBlock.offsetMin = new Vector2(20f, 10f);
-                card.TextBlock.offsetMax = new Vector2(-10f, -10f);
+                card.TextBlock.offsetMax = new Vector2(-12f, -10f);
 
-                card.ActionSlot.anchorMin = new Vector2(0.74f, 0.18f);
-                card.ActionSlot.anchorMax = new Vector2(0.98f, 0.82f);
+                card.ActionSlot.anchorMin = new Vector2(0.785f, 0.22f);
+                card.ActionSlot.anchorMax = new Vector2(0.98f, 0.78f);
                 card.ActionSlot.offsetMin = Vector2.zero;
                 card.ActionSlot.offsetMax = Vector2.zero;
             }
@@ -394,7 +386,6 @@ namespace Game.UI.Hangar
             UIThemeConfig.SetDualText(_titleLabel, LocalizationService.T("challenges_title"));
             UIThemeConfig.SetDualText(_progressLabel, LocalizationService.Format("ch_progress_counter", svc.CompletedCount, SpecialChallengeService.ChallengeCount));
             UIThemeConfig.SetDualText(_passiveSummaryLabel, SpecialChallengeService.BuildPassiveSummaryText(svc.GetPassiveBonuses()));
-            UIThemeConfig.SetDualText(_closeLabel, LocalizationService.T("close_btn"));
 
             for (int i = 0; i < _cards.Length; i++)
             {
@@ -415,18 +406,19 @@ namespace Game.UI.Hangar
             UIThemeConfig.SetDualText(card.TitleLabel, LocalizationService.T(def.TitleKey));
             UIThemeConfig.SetDualText(card.TargetLabel, LocalizationService.T(def.TargetLevelLabelKey));
             UIThemeConfig.SetDualText(card.ConditionLabel, LocalizationService.T(def.ConditionKey));
-            UIThemeConfig.SetDualText(card.RewardLabel, LocalizationService.Format("ch_reward_line", LocalizationService.T(def.RewardDescKey), def.RewardScrap, def.RewardDroneShards));
+            string rewardLine = LocalizationService.Format("ch_reward_line", LocalizationService.T(def.RewardDescKey), def.RewardScrap, def.RewardDroneShards);
+            UIThemeConfig.SetDualText(card.RewardLabel, rewardLine.Replace("  /  ", " / "));
 
             bool isClaimed = status == ChallengeCardStatus.Claimed;
             bool isClaimable = status == ChallengeCardStatus.Claimable;
 
             card.Bg.color = isClaimed ? ClaimedCardBg : (isClaimable ? ClaimableCardBg : AvailableCardBg);
-            card.AccentStrip.color = isClaimed ? UIThemeConfig.HpGreen : (isClaimable ? UIThemeConfig.ScrapGold : ChallengesAccent);
+            card.AccentStrip.color = isClaimed ? UITheme.AccentEmerald : (isClaimable ? UITheme.AccentAmber : UITheme.AccentCyanBorder);
             if (card.Border != null)
             {
                 card.Border.effectColor = isClaimed
-                    ? UIThemeConfig.HpGreen
-                    : (isClaimable ? ClaimableBorderBase : UIThemeConfig.BorderSubtle);
+                    ? UITheme.AccentEmeraldBorder
+                    : (isClaimable ? ClaimableBorderBase : UITheme.BorderNeutral);
             }
 
             card.ActionBtn.gameObject.SetActive(!isClaimed);
@@ -434,14 +426,16 @@ namespace Game.UI.Hangar
 
             if (isClaimable)
             {
-                card.ActionBtnBg.color = UIThemeConfig.HpGreen;
-                card.ActionBtnLabel.color = Color.white;
+                card.ActionBtnBg.color = UITheme.AccentEmerald;
+                if (card.ActionBtnBorder != null) card.ActionBtnBorder.effectColor = UITheme.AccentEmeraldBorder;
+                card.ActionBtnLabel.color = UITheme.TextOnAccent;
                 UIThemeConfig.SetDualText(card.ActionBtnLabel, LocalizationService.T("ch_claim_reward_btn"));
             }
             else if (!isClaimed)
             {
-                card.ActionBtnBg.color = UIThemeConfig.TacticalCyan;
-                card.ActionBtnLabel.color = Color.white;
+                card.ActionBtnBg.color = UITheme.AccentCyanBg;
+                if (card.ActionBtnBorder != null) card.ActionBtnBorder.effectColor = UITheme.AccentCyanBorder;
+                card.ActionBtnLabel.color = UITheme.AccentCyanLight;
                 UIThemeConfig.SetDualText(card.ActionBtnLabel, LocalizationService.T("ch_start_btn"));
             }
             else

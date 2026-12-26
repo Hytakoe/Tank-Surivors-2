@@ -44,17 +44,17 @@ namespace Game.UI.Modals
 
         public void Build(Transform parent)
         {
-            var backdrop = UIThemeConfig.CreatePanel(transform, "Backdrop", UIThemeConfig.ModalBackdrop, null, true);
+            var backdrop = UIThemeConfig.CreatePanel(transform, "Backdrop", UITheme.BgBackdrop, null, true);
             backdrop.sprite = null;
             UIThemeConfig.StretchFull(backdrop.rectTransform);
 
-            var panel = UIThemeConfig.CreatePanel(backdrop.transform, "PausePanel", UIThemeConfig.SurfaceDark, UIThemeConfig.BorderSubtle, true);
+            var panel = UIThemeConfig.CreatePanel(backdrop.transform, "PausePanel", UITheme.BgPanel, UITheme.BorderStrong, true);
             var pRt = panel.rectTransform;
             pRt.anchorMin = new Vector2(0.5f, 0.5f);
             pRt.anchorMax = new Vector2(0.5f, 0.5f);
             pRt.sizeDelta = new Vector2(640f, 848f);
 
-            _titleText = UIThemeConfig.CreateText(pRt, "Title", LocalizationService.T("pause_title"), UITypography.Title, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _titleText = UIThemeConfig.CreateText(pRt, "Title", LocalizationService.T("pause_title"), UITypography.Title, UITheme.TextPrimary, TextAlignmentOptions.Center, true, FontStyles.Bold);
             _titleText.rectTransform.anchorMin = new Vector2(0f, 1f);
             _titleText.rectTransform.anchorMax = new Vector2(1f, 1f);
             _titleText.rectTransform.pivot = new Vector2(0.5f, 1f);
@@ -171,7 +171,7 @@ namespace Game.UI.Modals
             lang.button.onClick.AddListener(() => LocalizationService.CycleLanguage(GameBootstrapper.Instance?.Platform));
 
             // Компактный блок «Активные синергии» (помогает видеть, какую деталь искать в ящиках)
-            var synBox = UIThemeConfig.CreatePanel(pRt, "SynergiesBox", UIThemeConfig.SurfaceCard, UIThemeConfig.BorderSubtle, false);
+            var synBox = UIThemeConfig.CreatePanel(pRt, "SynergiesBox", UITheme.BgCard, UITheme.BorderNeutral, false);
             PlaceRow(synBox.rectTransform, -572f, 166f);
 
             _synergyHeaderText = UIThemeConfig.CreateText(synBox.rectTransform, "SynHeader", LocalizationService.T("pause_synergies_title"), UITypography.Body, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);

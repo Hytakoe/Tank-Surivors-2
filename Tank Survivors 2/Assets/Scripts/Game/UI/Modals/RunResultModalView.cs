@@ -68,11 +68,11 @@ namespace Game.UI.Modals
 
         public void Build(Transform parent)
         {
-            var backdrop = UIThemeConfig.CreatePanel(transform, "Backdrop", UIThemeConfig.ModalBackdrop, null, true);
+            var backdrop = UIThemeConfig.CreatePanel(transform, "Backdrop", UITheme.BgBackdrop, null, true);
             backdrop.sprite = null;
             UIThemeConfig.StretchFull(backdrop.rectTransform);
 
-            var panel = UIThemeConfig.CreatePanel(backdrop.transform, "ResultPanel", UIThemeConfig.SurfaceDark, UIThemeConfig.BorderSubtle, true);
+            var panel = UIThemeConfig.CreatePanel(backdrop.transform, "ResultPanel", UITheme.BgPanel, UITheme.BorderStrong, true);
             var rt = panel.rectTransform;
             _panelRt = rt;
             rt.anchorMin = new Vector2(0.5f, 0.5f);
@@ -86,7 +86,7 @@ namespace Game.UI.Modals
             _titleText.rectTransform.anchoredPosition = new Vector2(0f, -22f);
             _titleText.rectTransform.sizeDelta = new Vector2(0f, 52f);
 
-            var statsCard = UIThemeConfig.CreatePanel(rt, "StatsCard", UIThemeConfig.SurfaceCard, UIThemeConfig.BorderSubtle, false);
+            var statsCard = UIThemeConfig.CreatePanel(rt, "StatsCard", UITheme.BgCard, UITheme.BorderNeutral, false);
             _statsCardRt = statsCard.rectTransform;
             _statsCardRt.anchorMin = new Vector2(0.08f, 1f);
             _statsCardRt.anchorMax = new Vector2(0.92f, 1f);
@@ -241,7 +241,7 @@ namespace Game.UI.Modals
             _retryLabel = retry.label;
             _retryBtn.onClick.AddListener(() => RunSessionController.Instance?.RetryLastOrStartSelectedOperation());
 
-            var hangar = UIThemeConfig.CreateButton(rt, "HangarBtn", LocalizationService.T("hangar_return_btn"), UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
+            var hangar = UIThemeConfig.CreateButton(rt, "HangarBtn", LocalizationService.T("hangar_return_btn"), UITheme.NavBtnBg, UITheme.TextPrimary, UITypography.Body, UITheme.NavBtnBorder);
             PlaceBtn(hangar.button, 22f);
             _hangarBtn = hangar.button;
             _hangarLabel = hangar.label;

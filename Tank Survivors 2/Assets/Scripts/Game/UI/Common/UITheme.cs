@@ -19,23 +19,23 @@ namespace Game.UI.Common
         // 60% — БАЗОВЫЕ ПОВЕРХНОСТИ И НЕЙТРАЛЬНЫЕ РАМКИ
         // =====================================================================
 
-        /// <summary>Плотное затемнение под модалками (~86%) для чистого разделения слоёв.</summary>
-        public static readonly Color BgBackdrop = new Color(0.020f, 0.031f, 0.059f, 0.86f);        // #05080F a220
+        /// <summary>Плотное затемнение под модалками (~95%) — полностью убирает просвечивание кнопок и заголовков Ангара.</summary>
+        public static readonly Color BgBackdrop = new Color(0.020f, 0.031f, 0.059f, 0.95f);        // #05080F a242
 
-        /// <summary>Основная поверхность док-панели, верхнего бара и тела модалок.</summary>
-        public static readonly Color BgPanel = new Color(0.067f, 0.094f, 0.141f, 0.94f);           // #111824
+        /// <summary>Основная поверхность док-панели, верхнего бара и тела модалок (непрозрачная).</summary>
+        public static readonly Color BgPanel = new Color(0.067f, 0.094f, 0.141f, 1.00f);           // #111824
 
         /// <summary>Углублённый контейнер (область прокрутки, 3D-вьюпорт, треки).</summary>
-        public static readonly Color BgInset = new Color(0.043f, 0.063f, 0.102f, 0.78f);           // #0B101A
+        public static readonly Color BgInset = new Color(0.043f, 0.063f, 0.102f, 0.96f);           // #0B101A
 
-        /// <summary>Базовая карточка списка.</summary>
-        public static readonly Color BgCard = new Color(0.086f, 0.122f, 0.180f, 0.96f);            // #161F2E
+        /// <summary>Базовая карточка списка (непрозрачная).</summary>
+        public static readonly Color BgCard = new Color(0.086f, 0.122f, 0.180f, 1.00f);            // #161F2E
 
-        /// <summary>Спокойная подсветка выбранной карточки.</summary>
-        public static readonly Color BgCardSelected = new Color(0.106f, 0.161f, 0.239f, 0.98f);    // #1B293D
+        /// <summary>Спокойная подсветка выбранной карточки (непрозрачная).</summary>
+        public static readonly Color BgCardSelected = new Color(0.106f, 0.161f, 0.239f, 1.00f);    // #1B293D
 
         /// <summary>Единая шапка модального окна (Чат 4А / 4Б).</summary>
-        public static readonly Color BgModalHeader = new Color(0.078f, 0.114f, 0.169f, 0.98f);     // #141D2B
+        public static readonly Color BgModalHeader = new Color(0.078f, 0.114f, 0.169f, 1.00f);     // #141D2B
 
         /// <summary>Тонкая нейтральная рамка карточек и внутренних блоков.</summary>
         public static readonly Color BorderNeutral = new Color(0.173f, 0.227f, 0.310f, 1f);        // #2C3A4F

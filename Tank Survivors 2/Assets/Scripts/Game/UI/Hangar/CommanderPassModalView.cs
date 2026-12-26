@@ -15,13 +15,13 @@ namespace Game.UI.Hangar
     /// </summary>
     public sealed class CommanderPassModalView : MonoBehaviour
     {
-        private static readonly Color LockedBg = new Color(0.085f, 0.110f, 0.155f, 0.94f);
-        private static readonly Color LockedPremBg = new Color(0.145f, 0.125f, 0.082f, 0.94f);
-        private static readonly Color ReadyFreeBg = new Color(0.075f, 0.235f, 0.220f, 0.98f);
-        private static readonly Color ReadyPremBg = new Color(0.245f, 0.195f, 0.075f, 0.98f);
-        private static readonly Color ClaimedBg = new Color(0.065f, 0.155f, 0.135f, 0.88f);
-        private static readonly Color PulseGoldBase = new Color(0.961f, 0.720f, 0.120f, 1f);
-        private static readonly Color PulseGoldBright = new Color(1f, 0.95f, 0.58f, 1f);
+        private static readonly Color LockedBg = UITheme.BgCard;
+        private static readonly Color LockedPremBg = new Color(0.118f, 0.110f, 0.088f, 0.94f);
+        private static readonly Color ReadyFreeBg = new Color(0.070f, 0.180f, 0.175f, 0.98f);
+        private static readonly Color ReadyPremBg = UITheme.AccentAmberBg;
+        private static readonly Color ClaimedBg = UITheme.AccentEmeraldBg;
+        private static readonly Color PulseGoldBase = UITheme.AccentAmber;
+        private static readonly Color PulseGoldBright = UITheme.AccentAmberSoft;
 
         private sealed class CellRefs
         {
@@ -54,6 +54,7 @@ namespace Game.UI.Hangar
         private TMP_Text _xpText;
         private Button _claimAllBtn;
         private Image _claimAllBg;
+        private BeveledBorder _claimAllBorder;
         private TMP_Text _claimAllLabel;
         private Button _buyPremBtn;
         private TMP_Text _buyPremLabel;
@@ -62,7 +63,6 @@ namespace Game.UI.Hangar
         private TMP_Text _premActiveLabel;
         private TMP_Text _colFreeLabel;
         private TMP_Text _colPremLabel;
-        private TMP_Text _closeLabel;
 
         private readonly RowRefs[] _rows = new RowRefs[CommanderPassService.MaxLevel];
         private bool _isBuilt;
@@ -80,10 +80,10 @@ namespace Game.UI.Hangar
 
             var backdrop = GetComponent<Image>();
             if (backdrop == null) backdrop = gameObject.AddComponent<Image>();
-            backdrop.color = UIThemeConfig.ModalBackdrop;
+            backdrop.color = UITheme.BgBackdrop;
             backdrop.raycastTarget = true;
 
-            var panel = UIThemeConfig.CreatePanel(transform, "PassPanel", UIThemeConfig.SurfaceDark, CommanderPassService.FrameAccentColor, true);
+            var panel = UIThemeConfig.CreatePanel(transform, "PassPanel", UITheme.BgPanel, UITheme.BorderStrong, true);
             _panelRt = panel.rectTransform;
             _panelRt.anchorMin = new Vector2(0.5f, 0.5f);
             _panelRt.anchorMax = new Vector2(0.5f, 0.5f);
@@ -93,16 +93,6 @@ namespace Game.UI.Hangar
             BuildHeader();
             BuildColumnHeaders();
             BuildScrollList();
-
-            var closeBtn = UIThemeConfig.CreateButton(_panelRt, "CloseBtn", "", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
-            var clRt = closeBtn.button.GetComponent<RectTransform>();
-            clRt.anchorMin = new Vector2(0.5f, 0f);
-            clRt.anchorMax = new Vector2(0.5f, 0f);
-            clRt.pivot = new Vector2(0.5f, 0f);
-            clRt.anchoredPosition = new Vector2(0f, 12f);
-            clRt.sizeDelta = new Vector2(240f, 48f);
-            _closeLabel = closeBtn.label;
-            closeBtn.button.onClick.AddListener(Hide);
 
             EventBus.Subscribe<CommanderPassStateChangedEvent>(OnPassStateChanged);
             var shop = RunSessionController.Instance?.YandexShop;
@@ -121,7 +111,7 @@ namespace Game.UI.Hangar
 
         private void BuildHeader()
         {
-            _titleLabel = UIThemeConfig.CreateText(_panelRt, "Title", "", UITypography.Title, CommanderPassService.FrameGoldAccent, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _titleLabel = UIThemeConfig.CreateText(_panelRt, "Title", "", UITypography.Title, UITheme.TextPrimary, TextAlignmentOptions.Left, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_titleLabel, UITypography.Title, UITypography.Body);
             _titleLabel.textWrappingMode = TextWrappingModes.NoWrap;
             _titleLabel.rectTransform.anchorMin = new Vector2(0.03f, 1f);
@@ -130,59 +120,64 @@ namespace Game.UI.Hangar
             _titleLabel.rectTransform.anchoredPosition = new Vector2(0f, -12f);
             _titleLabel.rectTransform.sizeDelta = new Vector2(0f, 38f);
 
-            var xBtn = UIThemeConfig.CreateButton(_panelRt, "CloseXBtn", "X", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
+            var xBtn = UIThemeConfig.CreateButton(_panelRt, "CloseXBtn", "X", UITheme.NavBtnBg, UITheme.TextPrimary, UITypography.Body, UITheme.NavBtnBorder);
             var xRt = xBtn.button.GetComponent<RectTransform>();
             xRt.anchorMin = new Vector2(1f, 1f);
             xRt.anchorMax = new Vector2(1f, 1f);
             xRt.pivot = new Vector2(1f, 1f);
-            xRt.anchoredPosition = new Vector2(-14f, -12f);
-            xRt.sizeDelta = new Vector2(44f, 40f);
+            xRt.anchoredPosition = new Vector2(-16f, -12f);
+            xRt.sizeDelta = new Vector2(46f, 40f);
             xBtn.button.onClick.AddListener(Hide);
 
             // Уровень + Полоса XP
-            _levelLabel = UIThemeConfig.CreateText(_panelRt, "LevelLabel", "", UITypography.Subtitle, CommanderPassService.FrameAccentColor, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _levelLabel = UIThemeConfig.CreateText(_panelRt, "LevelLabel", "", UITypography.Subtitle, UITheme.AccentCyanLight, TextAlignmentOptions.Left, true, FontStyles.Bold);
             _levelLabel.textWrappingMode = TextWrappingModes.NoWrap;
             UITypography.ApplyAutoSize(_levelLabel, UITypography.Subtitle, UITypography.Body);
             _levelLabel.rectTransform.anchorMin = new Vector2(0.03f, 1f);
-            _levelLabel.rectTransform.anchorMax = new Vector2(0.20f, 1f);
+            _levelLabel.rectTransform.anchorMax = new Vector2(0.19f, 1f);
             _levelLabel.rectTransform.pivot = new Vector2(0f, 1f);
             _levelLabel.rectTransform.anchoredPosition = new Vector2(0f, -54f);
-            _levelLabel.rectTransform.sizeDelta = new Vector2(0f, 30f);
+            _levelLabel.rectTransform.sizeDelta = new Vector2(0f, 34f);
 
-            var xpBar = UIThemeConfig.CreateBar(_panelRt, "PassXpBar", UIThemeConfig.SliderTrack, CommanderPassService.FrameAccentColor);
-            xpBar.bg.rectTransform.anchorMin = new Vector2(0.20f, 1f);
-            xpBar.bg.rectTransform.anchorMax = new Vector2(0.49f, 1f);
+            var xpBar = UIThemeConfig.CreateBar(_panelRt, "PassXpBar", UITheme.BgInset, UITheme.AccentCyan);
+            xpBar.bg.rectTransform.anchorMin = new Vector2(0.195f, 1f);
+            xpBar.bg.rectTransform.anchorMax = new Vector2(0.495f, 1f);
             xpBar.bg.rectTransform.pivot = new Vector2(0f, 1f);
-            xpBar.bg.rectTransform.anchoredPosition = new Vector2(0f, -58f);
-            xpBar.bg.rectTransform.sizeDelta = new Vector2(0f, 24f);
+            xpBar.bg.rectTransform.anchoredPosition = new Vector2(0f, -54f);
+            xpBar.bg.rectTransform.sizeDelta = new Vector2(0f, 34f);
+            UIThemeConfig.AddBeveledBorder(xpBar.bg.gameObject, UITheme.BorderNeutral, 1.4f);
             _xpBarFill = xpBar.fill;
 
-            _xpText = UIThemeConfig.CreateDigitsText(xpBar.bg.transform, "XpText", "0 / 100", UITypography.Caption, Color.white, TextAlignmentOptions.Center);
-            UIThemeConfig.StretchFull(_xpText.rectTransform, 4f, 1f, 4f, 1f);
+            _xpText = UIThemeConfig.CreateDigitsText(xpBar.bg.transform, "XpText", "0 / 100", UITypography.Caption, UITheme.TextPrimary, TextAlignmentOptions.Center);
+            var xpShadow = _xpText.gameObject.AddComponent<Shadow>();
+            xpShadow.effectColor = new Color(0f, 0f, 0f, 0.85f);
+            xpShadow.effectDistance = new Vector2(1f, -1f);
+            UIThemeConfig.StretchFull(_xpText.rectTransform, 8f, 2f, 8f, 2f);
 
-            // Кнопка «Забрать всё»
-            var caBtn = UIThemeConfig.CreateButton(_panelRt, "ClaimAllBtn", "", UIThemeConfig.ActionAmber, UIThemeConfig.TextOnLight, UITypography.Body, CommanderPassService.FrameGoldAccent);
+            // Кнопка «Забрать всё» (без жёлтой рамки в неактивном состоянии)
+            var caBtn = UIThemeConfig.CreateButton(_panelRt, "ClaimAllBtn", "", UITheme.BtnDisabledBg, UITheme.TextMuted, UITypography.Body, UITheme.BtnDisabledBorder);
             UITypography.ApplyAutoSize(caBtn.label, UITypography.Body, UITypography.Caption);
             var caRt = caBtn.button.GetComponent<RectTransform>();
             caRt.anchorMin = new Vector2(0.51f, 1f);
             caRt.anchorMax = new Vector2(0.71f, 1f);
             caRt.pivot = new Vector2(0f, 1f);
-            caRt.anchoredPosition = new Vector2(0f, -50f);
-            caRt.sizeDelta = new Vector2(0f, 40f);
+            caRt.anchoredPosition = new Vector2(0f, -52f);
+            caRt.sizeDelta = new Vector2(0f, 38f);
             _claimAllBtn = caBtn.button;
             _claimAllBg = caBtn.bg;
+            _claimAllBorder = caBtn.button.GetComponent<BeveledBorder>();
             _claimAllLabel = caBtn.label;
             _claimAllBtn.onClick.AddListener(OnClaimAllClicked);
 
             // Кнопка «Открыть Премиум» / бейдж «Премиум активен»
-            var buyBtn = UIThemeConfig.CreateButton(_panelRt, "BuyPremiumBtn", "", UIThemeConfig.HpGreen, Color.white, UITypography.Body, CommanderPassService.FrameGoldAccent);
+            var buyBtn = UIThemeConfig.CreateButton(_panelRt, "BuyPremiumBtn", "", UITheme.AccentAmber, UITheme.TextOnLight, UITypography.Body, UITheme.AccentAmberBorder);
             UITypography.ApplyAutoSize(buyBtn.label, UITypography.Body, UITypography.Caption);
             var bRt = buyBtn.button.GetComponent<RectTransform>();
             bRt.anchorMin = new Vector2(0.725f, 1f);
             bRt.anchorMax = new Vector2(0.97f, 1f);
             bRt.pivot = new Vector2(0f, 1f);
-            bRt.anchoredPosition = new Vector2(0f, -50f);
-            bRt.sizeDelta = new Vector2(0f, 40f);
+            bRt.anchoredPosition = new Vector2(0f, -52f);
+            bRt.sizeDelta = new Vector2(0f, 38f);
             _buyPremBtn = buyBtn.button;
             _buyPremLabel = buyBtn.label;
             _buyPremYanIcon = UIThemeConfig.CreateIconImage(buyBtn.button.transform, "YanIcon", null, Color.white, new Vector2(22f, 22f));
@@ -193,15 +188,15 @@ namespace Game.UI.Hangar
             _buyPremYanIcon.gameObject.SetActive(false);
             _buyPremBtn.onClick.AddListener(OnBuyPremiumClicked);
 
-            var badge = UIThemeConfig.CreatePanel(_panelRt, "PremiumActiveBadge", new Color(0.06f, 0.32f, 0.24f, 0.96f), UIThemeConfig.HpGreen, false, true);
+            var badge = UIThemeConfig.CreatePanel(_panelRt, "PremiumActiveBadge", UITheme.AccentEmeraldBg, UITheme.AccentEmeraldBorder, false, true);
             _premActiveBadge = badge.gameObject;
             var pbRt = badge.rectTransform;
             pbRt.anchorMin = new Vector2(0.725f, 1f);
             pbRt.anchorMax = new Vector2(0.97f, 1f);
             pbRt.pivot = new Vector2(0f, 1f);
-            pbRt.anchoredPosition = new Vector2(0f, -50f);
-            pbRt.sizeDelta = new Vector2(0f, 40f);
-            _premActiveLabel = UIThemeConfig.CreateText(pbRt, "Label", "", UITypography.Caption, UIThemeConfig.HpGreen, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            pbRt.anchoredPosition = new Vector2(0f, -52f);
+            pbRt.sizeDelta = new Vector2(0f, 38f);
+            _premActiveLabel = UIThemeConfig.CreateText(pbRt, "Label", "", UITypography.Caption, UITheme.AccentEmeraldLight, TextAlignmentOptions.Center, true, FontStyles.Bold);
             UITypography.ApplyAutoSize(_premActiveLabel, UITypography.Body, UITypography.Caption);
             UIThemeConfig.StretchFull(_premActiveLabel.rectTransform, 8f, 2f, 8f, 2f);
             _premActiveBadge.SetActive(false);
@@ -209,19 +204,27 @@ namespace Game.UI.Hangar
 
         private void BuildColumnHeaders()
         {
-            _colFreeLabel = UIThemeConfig.CreateText(_panelRt, "ColFree", "", UITypography.Caption, CommanderPassService.FrameAccentColor, TextAlignmentOptions.Center, true, FontStyles.Bold);
-            _colFreeLabel.rectTransform.anchorMin = new Vector2(0.14f, 1f);
-            _colFreeLabel.rectTransform.anchorMax = new Vector2(0.55f, 1f);
-            _colFreeLabel.rectTransform.pivot = new Vector2(0.5f, 1f);
-            _colFreeLabel.rectTransform.anchoredPosition = new Vector2(0f, -98f);
-            _colFreeLabel.rectTransform.sizeDelta = new Vector2(0f, 22f);
+            // Точные горизонтальные отступы, идентичные PassScroll (0.03..0.97) + Viewport (right 12) + Content padding (8/8)
+            var hdrRow = UIThemeConfig.CreateRect(_panelRt, "ColumnHeadersRow");
+            hdrRow.anchorMin = new Vector2(0.03f, 1f);
+            hdrRow.anchorMax = new Vector2(0.97f, 1f);
+            hdrRow.pivot = new Vector2(0.5f, 1f);
+            hdrRow.offsetMin = new Vector2(8f, -120f);
+            hdrRow.offsetMax = new Vector2(-20f, -96f);
 
-            _colPremLabel = UIThemeConfig.CreateText(_panelRt, "ColPrem", "", UITypography.Caption, CommanderPassService.FrameGoldAccent, TextAlignmentOptions.Center, true, FontStyles.Bold);
-            _colPremLabel.rectTransform.anchorMin = new Vector2(0.56f, 1f);
-            _colPremLabel.rectTransform.anchorMax = new Vector2(0.96f, 1f);
-            _colPremLabel.rectTransform.pivot = new Vector2(0.5f, 1f);
-            _colPremLabel.rectTransform.anchoredPosition = new Vector2(0f, -98f);
-            _colPremLabel.rectTransform.sizeDelta = new Vector2(0f, 22f);
+            _colFreeLabel = UIThemeConfig.CreateText(hdrRow, "ColFree", "", UITypography.Caption, UITheme.AccentCyanLight, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _colFreeLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            _colFreeLabel.rectTransform.anchorMin = new Vector2(0.125f, 0f);
+            _colFreeLabel.rectTransform.anchorMax = new Vector2(0.555f, 1f);
+            _colFreeLabel.rectTransform.offsetMin = Vector2.zero;
+            _colFreeLabel.rectTransform.offsetMax = Vector2.zero;
+
+            _colPremLabel = UIThemeConfig.CreateText(hdrRow, "ColPrem", "", UITypography.Caption, UITheme.AccentAmberSoft, TextAlignmentOptions.Center, true, FontStyles.Bold);
+            _colPremLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            _colPremLabel.rectTransform.anchorMin = new Vector2(0.57f, 0f);
+            _colPremLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
+            _colPremLabel.rectTransform.offsetMin = Vector2.zero;
+            _colPremLabel.rectTransform.offsetMax = Vector2.zero;
         }
 
         private void BuildScrollList()
@@ -229,7 +232,7 @@ namespace Game.UI.Hangar
             var scrollGo = new GameObject("PassScroll", typeof(RectTransform), typeof(Image), typeof(ScrollRect));
             scrollGo.transform.SetParent(_panelRt, false);
             var sImg = scrollGo.GetComponent<Image>();
-            sImg.color = new Color(0.045f, 0.072f, 0.115f, 0.56f);
+            sImg.color = UITheme.BgInset;
             sImg.raycastTarget = true;
             if (UIThemeConfig.Assets.RoundedPanelSprite != null)
             {
@@ -239,7 +242,7 @@ namespace Game.UI.Hangar
             var sRt = scrollGo.GetComponent<RectTransform>();
             sRt.anchorMin = new Vector2(0.03f, 0f);
             sRt.anchorMax = new Vector2(0.97f, 1f);
-            sRt.offsetMin = new Vector2(0f, 68f);
+            sRt.offsetMin = new Vector2(0f, 18f);
             sRt.offsetMax = new Vector2(0f, -122f);
 
             var vpGo = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(RectMask2D));
@@ -406,7 +409,6 @@ namespace Game.UI.Hangar
             UIThemeConfig.SetDualText(_titleLabel, LocalizationService.T("pass_modal_title"));
             UIThemeConfig.SetDualText(_colFreeLabel, LocalizationService.T("pass_free_col"));
             UIThemeConfig.SetDualText(_colPremLabel, LocalizationService.T("pass_premium_col"));
-            UIThemeConfig.SetDualText(_closeLabel, LocalizationService.T("close_btn"));
 
             pass.GetLevelProgress(out int curLvl, out int curInLvl, out int reqNext);
             UIThemeConfig.SetDualText(_levelLabel, LocalizationService.Format("pass_level_label", curLvl, CommanderPassService.MaxLevel));
@@ -418,8 +420,9 @@ namespace Game.UI.Hangar
 
             int claimable = pass.GetClaimableCount();
             _claimAllBtn.interactable = claimable > 0;
-            _claimAllBg.color = claimable > 0 ? UIThemeConfig.ActionAmber : UIThemeConfig.SurfaceElevated;
-            _claimAllLabel.color = claimable > 0 ? UIThemeConfig.TextOnLight : UIThemeConfig.TextSecondary;
+            _claimAllBg.color = claimable > 0 ? UITheme.AccentAmber : UITheme.BtnDisabledBg;
+            if (_claimAllBorder != null) _claimAllBorder.effectColor = claimable > 0 ? UITheme.AccentAmberSoft : UITheme.BtnDisabledBorder;
+            _claimAllLabel.color = claimable > 0 ? UITheme.TextOnLight : UITheme.TextMuted;
             UIThemeConfig.SetDualText(_claimAllLabel, claimable > 0
                 ? LocalizationService.Format("pass_claim_all_btn", claimable)
                 : LocalizationService.T("pass_claim_all_empty"));
@@ -487,32 +490,32 @@ namespace Game.UI.Hangar
             if (claimed)
             {
                 c.Bg.color = ClaimedBg;
-                if (c.Border != null) c.Border.effectColor = UIThemeConfig.HpGreen;
-                c.RewardText.color = UIThemeConfig.TextSecondary;
-                c.StateText.color = UIThemeConfig.HpGreen;
+                if (c.Border != null) c.Border.effectColor = UITheme.AccentEmeraldBorder;
+                c.RewardText.color = UITheme.TextSecondary;
+                c.StateText.color = UITheme.AccentEmeraldLight;
                 UIThemeConfig.SetDualText(c.StateText, LocalizationService.T("pass_status_claimed"));
                 c.StateIcon.sprite = UIThemeConfig.Assets.CheckIcon;
-                c.StateIcon.color = UIThemeConfig.HpGreen;
+                c.StateIcon.color = UITheme.AccentEmeraldLight;
                 c.StateIcon.gameObject.SetActive(UIThemeConfig.Assets.CheckIcon != null);
             }
             else if (ready)
             {
                 c.Bg.color = isPremium ? ReadyPremBg : ReadyFreeBg;
                 if (c.Border != null) c.Border.effectColor = PulseGoldBase;
-                c.RewardText.color = Color.white;
-                c.StateText.color = CommanderPassService.FrameGoldAccent;
+                c.RewardText.color = UITheme.TextPrimary;
+                c.StateText.color = UITheme.AccentAmberSoft;
                 UIThemeConfig.SetDualText(c.StateText, LocalizationService.T("pass_status_claim"));
                 c.StateIcon.gameObject.SetActive(false);
             }
             else
             {
                 c.Bg.color = isPremium ? LockedPremBg : LockedBg;
-                if (c.Border != null) c.Border.effectColor = isPremium ? new Color(0.75f, 0.58f, 0.22f, 0.55f) : UIThemeConfig.BorderSubtle;
-                c.RewardText.color = isPremium ? new Color(0.95f, 0.86f, 0.62f, 0.85f) : UIThemeConfig.TextSecondary;
-                c.StateText.color = UIThemeConfig.TextDisabled;
+                if (c.Border != null) c.Border.effectColor = isPremium ? new Color(UITheme.AccentAmberBorder.r, UITheme.AccentAmberBorder.g, UITheme.AccentAmberBorder.b, 0.50f) : UITheme.BorderNeutral;
+                c.RewardText.color = isPremium ? new Color(0.92f, 0.84f, 0.64f, 0.85f) : UITheme.TextSecondary;
+                c.StateText.color = UITheme.TextMuted;
                 UIThemeConfig.SetDualText(c.StateText, LocalizationService.T("pass_status_locked"));
                 c.StateIcon.sprite = UIThemeConfig.Assets.LockIcon;
-                c.StateIcon.color = isPremium ? CommanderPassService.FrameGoldAccent : UIThemeConfig.TextDisabled;
+                c.StateIcon.color = isPremium ? UITheme.AccentAmberBorder : UITheme.TextMuted;
                 c.StateIcon.gameObject.SetActive(UIThemeConfig.Assets.LockIcon != null);
             }
         }
@@ -527,17 +530,17 @@ namespace Game.UI.Hangar
             if (def.Scrap > 0)
             {
                 string part = LocalizationService.Format("pass_reward_scrap", def.Scrap);
-                s = string.IsNullOrEmpty(s) ? part : (s + "  +  " + part);
+                s = string.IsNullOrEmpty(s) ? part : (s + "  /  " + part);
             }
             if (def.Shards > 0)
             {
                 string part = LocalizationService.Format("pass_reward_shards", def.Shards);
-                s = string.IsNullOrEmpty(s) ? part : (s + "  +  " + part);
+                s = string.IsNullOrEmpty(s) ? part : (s + "  /  " + part);
             }
             if (!string.IsNullOrEmpty(def.TitleId) && AchievementCatalog.TryGetTitle(def.TitleId, out TitleDefinition tDef))
             {
                 string part = LocalizationService.Format("pass_reward_title_short", LocalizationService.T(tDef.NameKey));
-                s = string.IsNullOrEmpty(s) ? part : (s + "  +  " + part);
+                s = string.IsNullOrEmpty(s) ? part : (s + "  /  " + part);
             }
             return s;
         }
