@@ -177,7 +177,7 @@ namespace Game.UI.Hangar
 
             _backdropImg = gameObject.GetComponent<Image>();
             if (_backdropImg == null) _backdropImg = gameObject.AddComponent<Image>();
-            _backdropImg.color = new Color(0.02f, 0.03f, 0.06f, 0.72f);
+            _backdropImg.color = UITheme.BgBackdrop;
             _backdropImg.raycastTarget = true;
 
             var backdropBtn = gameObject.GetComponent<Button>();
@@ -191,12 +191,12 @@ namespace Game.UI.Hangar
             _preview3D = rigGo.AddComponent<LeaderboardTankPreview3D>();
             _preview3D.SetPreviewActive(false);
 
-            _panelBg = UIThemeConfig.CreatePanel(transform, "LbPreviewCard", UIThemeConfig.SurfaceDark, UIThemeConfig.TacticalCyan, true);
+            _panelBg = UIThemeConfig.CreatePanel(transform, "LbPreviewCard", UITheme.BgPanel, UITheme.BorderStrong, true);
             _panelBorder = _panelBg.GetComponent<BeveledBorder>();
             _panelRt = _panelBg.rectTransform;
 
             // Шапка панели
-            _headerTitle = UIThemeConfig.CreateText(_panelRt, "HeaderTitle", LocalizationService.T("lb_build_title"), UITypography.Caption, UIThemeConfig.TacticalCyan, TextAlignmentOptions.Left, true, FontStyles.Bold);
+            _headerTitle = UIThemeConfig.CreateText(_panelRt, "HeaderTitle", LocalizationService.T("lb_build_title"), UITypography.Caption, UITheme.AccentCyanLight, TextAlignmentOptions.Left, true, FontStyles.Bold);
             _headerTitle.textWrappingMode = TextWrappingModes.NoWrap;
             _headerTitle.rectTransform.anchorMin = new Vector2(0.04f, 1f);
             _headerTitle.rectTransform.anchorMax = new Vector2(0.65f, 1f);
@@ -204,7 +204,7 @@ namespace Game.UI.Hangar
             _headerTitle.rectTransform.anchoredPosition = new Vector2(0f, -12f);
             _headerTitle.rectTransform.sizeDelta = new Vector2(0f, 22f);
 
-            var closeTuple = UIThemeConfig.CreateButton(_panelRt, "ClosePreviewBtn", "X", UIThemeConfig.SurfaceElevated, UIThemeConfig.TextPrimary, UITypography.Body, UIThemeConfig.BorderSubtle);
+            var closeTuple = UIThemeConfig.CreateButton(_panelRt, "ClosePreviewBtn", "X", UITheme.NavBtnBg, UITheme.TextPrimary, UITypography.Body, UITheme.NavBtnBorder);
             _closeBtn = closeTuple.button;
             var clRt = _closeBtn.GetComponent<RectTransform>();
             clRt.anchorMin = new Vector2(1f, 1f);
@@ -252,7 +252,7 @@ namespace Game.UI.Hangar
             _titlePillObj.SetActive(false);
 
             // 3D Viewport (RawImage + IDragHandler + Legacy Overlay)
-            _viewportBorderImg = UIThemeConfig.CreatePanel(_panelRt, "ViewportFrame", new Color(0.055f, 0.082f, 0.130f, 1f), UIThemeConfig.BorderSubtle, true);
+            _viewportBorderImg = UIThemeConfig.CreatePanel(_panelRt, "ViewportFrame", UITheme.BgInset, UITheme.BorderNeutral, true);
             var vfRt = _viewportBorderImg.rectTransform;
             vfRt.anchorMin = new Vector2(0.04f, 0.44f);
             vfRt.anchorMax = new Vector2(0.96f, 1f);
@@ -352,14 +352,14 @@ namespace Game.UI.Hangar
 
         private static PartRowRefs CreatePartRow(Transform parent, string name)
         {
-            var card = UIThemeConfig.CreatePanel(parent, name, UIThemeConfig.SurfaceCard, UIThemeConfig.BorderSubtle, false, true);
+            var card = UIThemeConfig.CreatePanel(parent, name, UITheme.BgCard, UITheme.BorderNeutral, false, true);
             var le = card.gameObject.AddComponent<LayoutElement>();
             le.preferredHeight = 60f;
             le.minHeight = 60f;
 
-            var strip = UIThemeConfig.CreateRarityStrip(card.transform, UIThemeConfig.BorderSubtle, 5f, 3f);
+            var strip = UIThemeConfig.CreateRarityStrip(card.transform, UITheme.BorderNeutral, 5f, 3f);
 
-            var iconPlate = UIThemeConfig.CreatePanel(card.transform, "IconPlate", UIThemeConfig.SurfaceElevated, UIThemeConfig.BorderSubtle, false, true);
+            var iconPlate = UIThemeConfig.CreatePanel(card.transform, "IconPlate", UITheme.BgInset, UITheme.BorderNeutral, false, true);
             var ipRt = iconPlate.rectTransform;
             ipRt.anchorMin = new Vector2(0f, 0f);
             ipRt.anchorMax = new Vector2(0f, 1f);
@@ -413,12 +413,12 @@ namespace Game.UI.Hangar
 
         private void CreateSkinRow(Transform parent)
         {
-            var card = UIThemeConfig.CreatePanel(parent, "SkinRow", UIThemeConfig.SurfaceCard, UIThemeConfig.BorderSubtle, false, true);
+            var card = UIThemeConfig.CreatePanel(parent, "SkinRow", UITheme.BgCard, UITheme.BorderNeutral, false, true);
             var le = card.gameObject.AddComponent<LayoutElement>();
             le.preferredHeight = 66f;
             le.minHeight = 66f;
 
-            _skinSwatchImg = UIThemeConfig.CreatePanel(card.transform, "SkinSwatch", Color.white, UIThemeConfig.BorderSubtle, false, true);
+            _skinSwatchImg = UIThemeConfig.CreatePanel(card.transform, "SkinSwatch", Color.white, UITheme.BorderNeutral, false, true);
             var swRt = _skinSwatchImg.rectTransform;
             swRt.anchorMin = new Vector2(0f, 0f);
             swRt.anchorMax = new Vector2(0f, 1f);
@@ -456,12 +456,12 @@ namespace Game.UI.Hangar
 
         private void CreateDroneRow(Transform parent)
         {
-            var card = UIThemeConfig.CreatePanel(parent, "DroneRow", UIThemeConfig.SurfaceCard, UIThemeConfig.BorderSubtle, false, true);
+            var card = UIThemeConfig.CreatePanel(parent, "DroneRow", UITheme.BgCard, UITheme.BorderNeutral, false, true);
             var le = card.gameObject.AddComponent<LayoutElement>();
             le.preferredHeight = 120f;
             le.minHeight = 120f;
 
-            _droneAvatarFrame = UIThemeConfig.CreatePanel(card.transform, "DroneAvatarFrame", UIThemeConfig.SurfaceElevated, UIThemeConfig.BorderSubtle, false, true);
+            _droneAvatarFrame = UIThemeConfig.CreatePanel(card.transform, "DroneAvatarFrame", UITheme.BgInset, UITheme.BorderNeutral, false, true);
             var afRt = _droneAvatarFrame.rectTransform;
             afRt.anchorMin = new Vector2(0f, 0.5f);
             afRt.anchorMax = new Vector2(0f, 0.5f);
@@ -736,7 +736,7 @@ namespace Game.UI.Hangar
 
         private void ApplyFrameAccentVisual(string frameId)
         {
-            Color accent = UIThemeConfig.TacticalCyan;
+            Color accent = UITheme.BorderStrong;
             if (!string.IsNullOrEmpty(frameId))
             {
                 TankSkinData frameSkin = _skins != null ? _skins.ResolveLeaderboardFrameSkin(frameId) : null;
@@ -751,9 +751,9 @@ namespace Game.UI.Hangar
             }
 
             if (_panelBorder != null) _panelBorder.effectColor = accent;
-            if (_panelBg != null) _panelBg.color = Color.Lerp(UIThemeConfig.SurfaceDark, accent, 0.06f);
+            if (_panelBg != null) _panelBg.color = Color.Lerp(UITheme.BgPanel, accent, 0.05f);
             var vpBorder = _viewportBorderImg != null ? _viewportBorderImg.GetComponent<BeveledBorder>() : null;
-            if (vpBorder != null) vpBorder.effectColor = new Color(accent.r, accent.g, accent.b, 0.65f);
+            if (vpBorder != null) vpBorder.effectColor = new Color(accent.r, accent.g, accent.b, 0.55f);
         }
 
         private void LateUpdate()

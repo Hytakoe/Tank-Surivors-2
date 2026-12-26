@@ -7,10 +7,10 @@
         false,
         false
     ],
-    "idSave": 3917,
+    "idSave": 3918,
     "schemaVersion": 1,
     "scrapBalance": 1762,
-    "droneShards": 697,
+    "droneShards": 722,
     "metaUpgradeIds": [
         "meta_armor_hull",
         "meta_ordnance",
@@ -172,7 +172,7 @@
         1
     ],
     "achievementClaimedTiers": [
-        2,
+        3,
         2,
         2,
         2,
