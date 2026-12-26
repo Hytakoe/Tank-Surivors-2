@@ -750,7 +750,8 @@ namespace Game.Enemies
                     if (isEndlessCyclicBoss && _level != null && _level.waveConfig != null)
                     {
                         _endlessBossCooldownTimer = Mathf.Max(30f, _level.waveConfig.endlessBossIntervalSeconds);
-                        _waveBreatherTimer = Mathf.Max(0f, _level.waveConfig.endlessBossBreatherSeconds);
+                        _waveBreatherTimer = 0f;
+                        _spawnTimer = 0f;
                     }
                     OnFinalBossDefeated?.Invoke(data, pos);
                 },

@@ -7,9 +7,9 @@
         false,
         false
     ],
-    "idSave": 3879,
+    "idSave": 3914,
     "schemaVersion": 1,
-    "scrapBalance": 1536,
+    "scrapBalance": 1762,
     "droneShards": 697,
     "metaUpgradeIds": [
         "meta_armor_hull",
@@ -131,10 +131,10 @@
     "completedChallengeIds": [],
     "claimedChallengeRewardIds": [],
     "hasVisitedChallengesScreen": true,
-    "totalEnemiesKilled": 7349,
+    "totalEnemiesKilled": 7523,
     "totalBossesKilled": 18,
-    "totalDecorDestroyed": 710,
-    "totalScrapCollected": 15748,
+    "totalDecorDestroyed": 721,
+    "totalScrapCollected": 15974,
     "bestEndlessSeconds": 619,
     "totalMissionVictories": 4,
     "achievementIds": [
@@ -153,7 +153,7 @@
         "ach_secret_victoria"
     ],
     "achievementUnlockedTiers": [
-        2,
+        3,
         2,
         2,
         2,
@@ -189,7 +189,8 @@
         "title_architect",
         "title_victoria",
         "title_mythic_ace",
-        "title_absolute"
+        "title_absolute",
+        "title_steel_reaper"
     ],
     "equippedTitleId": "title_architect",
     "hasDefeatedFirstBossOrMiniBoss": true,

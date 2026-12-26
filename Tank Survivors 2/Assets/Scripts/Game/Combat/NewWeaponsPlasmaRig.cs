@@ -290,7 +290,7 @@ namespace Game.Combat
                 }
             }
 
-            float blast = Mathf.Max(3.6f, 3.8f + blastBonus * 2.5f);
+            float blast = Mathf.Max(2.77f, 2.92f + blastBonus * 2.5f);
             float mortarSpeed = Mathf.Clamp(speed * 0.58f, 8.5f, 16f);
             SpawnBolt(pos, dir * mortarSpeed, damage, isCrit, blast, 0.58f, 3.0f, targetDist, 0.85f, LimeColor, true, false, mythicMoltenZone);
         }

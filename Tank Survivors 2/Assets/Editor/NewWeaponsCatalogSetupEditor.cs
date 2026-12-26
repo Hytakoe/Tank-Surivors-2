@@ -51,6 +51,7 @@ namespace Game.EditorTools
             public float CritBase;
             public float CritDmgBase;
             public float BlastBase;
+            public float BlastStep = 0.08f;
             public int ProjBonus;
         }
 
@@ -153,7 +154,7 @@ namespace Game.EditorTools
                     Mode = WeaponFireMode.SingleProjectile, Archetype = WeaponFireArchetype.PlasmaMortar,
                     MythicId = MythicAbilityId.WeaponPlasmaMortarMoltenZone, Recoil = 0.24f, AllowSkinOverlays = false,
                     Tint = new Color(0.82f, 1f, 0.72f, 1f), FallbackIconAsset = "Barrel_cannon_Common.asset",
-                    DmgBase = 0.62f, RateMod = -0.35f, BlastBase = 0.65f,
+                    DmgBase = 0.62f, RateMod = -0.35f, BlastBase = 0.50f, BlastStep = 0.08f / 1.3f,
                     Title = new LocalizedText("Плазма-мортира", "Plasma Mortar", "Plazma Havanı"),
                     Mech = new LocalizedText("Крупный медленный лайм-шар с большим взрывом", "Slow lime plasma orb with wide blast", "Geniş patlamalı ağır yeşil plazma küresi"),
                     Mythic = new LocalizedText("МИФ: Расплавленная зона — лужа 3с с DoT каждые 0,4с", "MYTH: Molten Zone — 3s plasma puddle, DoT every 0.4s", "MİT: Eriyik Alan — 3sn gölet, 0.4sn'de bir DoT")
@@ -343,7 +344,7 @@ namespace Game.EditorTools
             if (Mathf.Abs(s.RateMod) > 0.001f) data.mods.Add(new StatModifier { type = StatType.FireRate, value = s.RateMod, isPercent = true });
             if (s.CritBase > 0f) data.mods.Add(new StatModifier { type = StatType.CritChance, value = Mathf.Round((s.CritBase + rIdx * 0.02f) * 100f) / 100f, isPercent = false });
             if (s.CritDmgBase > 0f) data.mods.Add(new StatModifier { type = StatType.CritDamage, value = Mathf.Round((s.CritDmgBase + rIdx * 0.08f) * 100f) / 100f, isPercent = false });
-            if (s.BlastBase > 0f) data.mods.Add(new StatModifier { type = StatType.BlastRadius, value = Mathf.Round((s.BlastBase + rIdx * 0.08f) * 100f) / 100f, isPercent = false });
+            if (s.BlastBase > 0f) data.mods.Add(new StatModifier { type = StatType.BlastRadius, value = Mathf.Round((s.BlastBase + rIdx * s.BlastStep) * 100f) / 100f, isPercent = false });
             if (s.ProjBonus > 0) data.mods.Add(new StatModifier { type = StatType.Projectiles, value = s.ProjBonus + (rIdx >= 3 ? 1 : 0), isPercent = false });
 
             string ru = $"+{Mathf.RoundToInt(dmgPct * 100f)}% урон\n{s.Mech.ru}";
