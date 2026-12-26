@@ -4,6 +4,7 @@ Run:
     blender.exe --background --python Blender/scripts/build_hangar_env.py
 """
 
+import math
 import os
 import sys
 import bpy
@@ -80,27 +81,48 @@ def build_shell(collection):
     cy = 0.5 * (y_min + y_max)
     h = 12.6
 
-    # 1. Floor slab & industrial deck striping (top surface at Z = 0.0)
-    k.box((0.0, cy, -0.25), (w + 1.0, d + 1.0, 0.50), P["conc_dark"], bevel=0.0, top_uv=P["dark_blue_2"])
-    # Side floor grating strips
-    for sx in (-1.0, 1.0):
-        k.box((sx * 10.6, cy, 0.006), (6.0, d - 2.0, 0.012), P["dark_blue_3"], bevel=0.0)
-        for y in range(-12, 16, 4):
-            k.box((sx * 10.6, float(y), 0.012), (5.6, 0.14, 0.012), P["steel_mid"], bevel=0.0)
-        # Loading bay yellow lane markings
-        k.box((sx * 5.6, 2.0, 0.010), (0.34, 24.0, 0.010), P["ochre"], bevel=0.0)
-        k.box((sx * 6.05, 2.0, 0.010), (0.14, 24.0, 0.010), P["steel_light"], bevel=0.0)
+    # 1. Outer floor slabs around recessed central landing bay (top at Z = 0.000).
+    # Splitting the floor around [-5.10, +5.10] eliminates coplanar Z=0 faces under the landing pad
+    # (prevents 16-bit mobile WebGL Z-fighting & pad clipping through tank hull) while keeping
+    # all walls, lane markings, and Hangar_Props flush on Z = 0.000.
+    x_lo, x_hi = -(w * 0.5 + 0.5), (w * 0.5 + 0.5)
+    y_lo, y_hi = y_min - 0.5, y_max + 0.5
+    pit_half = 5.10
 
-    # Central octagonal landing pad around (0,0,0) - strictly flush/low so tank sits cleanly
-    k.cyl((0.0, 0.0, -0.04), 4.85, 0.08, 8, P["conc_mid3"], bevel=0.02, top_uv=P["conc_mid2"])
-    k.ring((0.0, 0.0, 0.006), 4.75, 4.30, 0.016, 8, P["ochre"])
-    k.ring((0.0, 0.0, 0.008), 4.10, 3.88, 0.014, 8, P["dark_blue_3"])
-    # Subtle glowing edge ticks around central pad
+    k.box((0.5 * (x_lo - pit_half), cy, -0.25), (-pit_half - x_lo, d + 1.0, 0.50),
+          P["conc_dark"], bevel=0.0, top_uv=P["dark_blue_2"])
+    k.box((0.5 * (pit_half + x_hi), cy, -0.25), (x_hi - pit_half, d + 1.0, 0.50),
+          P["conc_dark"], bevel=0.0, top_uv=P["dark_blue_2"])
+    k.box((0.0, 0.5 * (y_lo - pit_half), -0.25), (2.0 * pit_half, -pit_half - y_lo, 0.50),
+          P["conc_dark"], bevel=0.0, top_uv=P["dark_blue_2"])
+    k.box((0.0, 0.5 * (pit_half + y_hi), -0.25), (2.0 * pit_half, y_hi - pit_half, 0.50),
+          P["conc_dark"], bevel=0.0, top_uv=P["dark_blue_2"])
+
+    # Side floor grating strips & yellow lane markings (clean vertical separation for 16-bit depth)
+    for sx in (-1.0, 1.0):
+        k.box((sx * 10.6, cy, 0.005), (6.0, d - 2.0, 0.018), P["dark_blue_3"], bevel=0.0)
+        for y in range(-12, 16, 4):
+            k.box((sx * 10.6, float(y), 0.017), (5.6, 0.14, 0.014), P["steel_mid"], bevel=0.0)
+        # Loading bay yellow lane markings (X = +-5.6, strictly outside pit_half = 5.10)
+        k.box((sx * 5.6, 2.0, 0.007), (0.34, 24.0, 0.018), P["ochre"], bevel=0.0)
+        k.box((sx * 6.05, 2.0, 0.007), (0.14, 24.0, 0.018), P["steel_light"], bevel=0.0)
+
+    # Recessed central bay sub-floor (top at Z = -0.070, 4cm below landing pad, zero overlap with Z=0)
+    k.box((0.0, 0.0, -0.320), (2.0 * pit_half + 0.08, 2.0 * pit_half + 0.08, 0.50),
+          P["conc_dark"], bevel=0.0, top_uv=P["dark_blue_2"])
+
+    # Central octagonal landing pad around (0,0,0):
+    # Top at Z = -0.030 (4cm above pit sub-floor, 3cm below tank contact plane Z = 0.000 ->
+    # ~7x 16-bit depth-buffer clearance on mobile WebGL so the light-gray pad never clips the hull).
+    k.cyl((0.0, 0.0, -0.070), 4.85, 0.08, 8, P["conc_mid3"], bevel=0.02, top_uv=P["conc_mid2"])
+    k.ring((0.0, 0.0, -0.024), 4.75, 4.30, 0.018, 8, P["ochre"])
+    k.ring((0.0, 0.0, -0.024), 4.10, 3.88, 0.018, 8, P["dark_blue_3"])
+    # Subtle glowing edge ticks around central pad (top at Z = -0.012, cleanly below Z = 0.000)
     for i in range(4):
         ang = 45.0 + i * 90.0
-        rad = 3.14159265 / 180.0 * ang
-        k.box((4.18 * __import__("math").cos(rad), 4.18 * __import__("math").sin(rad), 0.014),
-              (0.95, 0.14, 0.014), P["glow_cyan"], bevel=0.0, rot_deg=(0, 0, ang + 90.0))
+        rad = math.radians(ang)
+        k.box((4.18 * math.cos(rad), 4.18 * math.sin(rad), -0.022),
+              (0.95, 0.14, 0.020), P["glow_cyan"], bevel=0.0, rot_deg=(0, 0, ang + 90.0))
 
     # 2. Rear massive wall & closed blast-door gate (Y = +16.0)
     k.box((0.0, y_max + 0.5, h * 0.5), (w + 1.0, 1.0, h), P["dark_blue_2"], bevel=0.0)
@@ -137,7 +159,7 @@ def build_shell(collection):
     k.box((0.0, y_max - 0.45, 10.6), (26.0, 0.8, 0.34), P["steel_light"], bevel=0.03)
     k.box((0.0, y_max - 0.82, 10.6), (8.0, 0.14, 0.20), P["glow_amber"], bevel=0.0)
 
-    # 3. Sloped armored side walls & structural ribs (X = ±17.0)
+    # 3. Sloped armored side walls & structural ribs (X = +-17.0)
     for sx in (-1.0, 1.0):
         k.box((sx * (w * 0.5 + 0.5), cy, h * 0.5), (1.0, d + 1.0, h), P["dark_blue_2"], bevel=0.0)
         # Sloped lower armor skirt
