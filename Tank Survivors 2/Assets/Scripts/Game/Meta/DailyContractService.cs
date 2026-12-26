@@ -701,6 +701,7 @@ namespace Game.Meta
                 ResetRunCounters();
                 _flushedSurvivalSeconds = 0f;
                 _flushedDroneDamage = 0f;
+                _isTrackingActiveForRun = false;
             }
             else if (dirty)
             {

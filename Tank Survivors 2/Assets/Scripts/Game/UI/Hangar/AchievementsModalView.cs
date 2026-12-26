@@ -342,6 +342,16 @@ namespace Game.UI.Hangar
             if (_scrollRect != null) { _scrollRect.StopMovement(); _scrollRect.verticalNormalizedPosition = 1f; }
         }
 
+        public bool TryCloseChildOverlay()
+        {
+            if (_titlePicker != null && _titlePicker.gameObject.activeSelf)
+            {
+                _titlePicker.Hide();
+                return true;
+            }
+            return false;
+        }
+
         public void Hide()
         {
             if (_titlePicker != null && _titlePicker.gameObject.activeSelf) _titlePicker.gameObject.SetActive(false);

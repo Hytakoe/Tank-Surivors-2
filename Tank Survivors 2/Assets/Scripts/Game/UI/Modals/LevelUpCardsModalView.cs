@@ -472,6 +472,7 @@ namespace Game.UI.Modals
         private void Update()
         {
             if (!gameObject.activeSelf) return;
+            if (GameBootstrapper.Instance?.Platform?.IsAdShowing == true) return;
             Keyboard kb = Keyboard.current;
             if (kb == null) return;
             if (kb.digit1Key.wasPressedThisFrame && _cardButtons[0].gameObject.activeSelf) RunSessionController.Instance?.SelectUpgradeCard(0);

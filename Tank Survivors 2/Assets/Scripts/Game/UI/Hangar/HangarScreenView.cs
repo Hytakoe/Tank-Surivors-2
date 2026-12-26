@@ -384,7 +384,11 @@ namespace Game.UI.Hangar
             }
             else if (_achievementsModal != null && _achievementsModal.gameObject.activeSelf)
             {
-                _achievementsModal.Hide();
+                if (!_achievementsModal.TryCloseChildOverlay()) _achievementsModal.Hide();
+            }
+            else if (_lbPreviewPanel != null && _lbPreviewPanel.IsShowing)
+            {
+                _lbPreviewPanel.Hide();
             }
             else if (_starterOfferModal != null && _starterOfferModal.activeSelf)
             {
@@ -1797,6 +1801,13 @@ namespace Game.UI.Hangar
             if (_settingsModal != null && _settingsModal.activeSelf) return;
             if (_featureUnlockBanner != null && _featureUnlockBanner.IsShowing) return;
             if (_dailyRewardsModal != null && _dailyRewardsModal.gameObject.activeSelf) return;
+            if (_dronesModal != null && _dronesModal.gameObject.activeSelf) return;
+            if (_skillTreeModal != null && _skillTreeModal.gameObject.activeSelf) return;
+            if (_challengesModal != null && _challengesModal.gameObject.activeSelf) return;
+            if (_achievementsModal != null && _achievementsModal.gameObject.activeSelf) return;
+            if (_dailyContractsModal != null && _dailyContractsModal.gameObject.activeSelf) return;
+            if (_commanderPassModal != null && _commanderPassModal.gameObject.activeSelf) return;
+            if (_lbPreviewPanel != null && _lbPreviewPanel.IsShowing) return;
 
             var run = RunSessionController.Instance;
             if (run == null || run.YandexShop == null) return;

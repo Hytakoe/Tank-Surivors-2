@@ -45,32 +45,32 @@ namespace Game.UI.Common
     public static class UIThemeConfig
     {
         // Холодный тёмно-синий графит (Stylized Tactical Sci-Fi)
-        public static readonly Color SurfaceDark = new Color(0.094f, 0.125f, 0.173f, 0.863f);     // #18202C a220 (окна, пауза)
-        public static readonly Color SurfaceElevated = new Color(0.137f, 0.180f, 0.247f, 0.96f);  // #232E3F (второстепенные кнопки, табы)
-        public static readonly Color SurfaceCard = new Color(0.118f, 0.157f, 0.212f, 0.94f);      // #1E2836 (карточки списков)
+        public static readonly Color SurfaceDark = UITheme.BgPanel;
+        public static readonly Color SurfaceElevated = UITheme.NavBtnBg;
+        public static readonly Color SurfaceCard = UITheme.BgCard;
         public static readonly Color HudPillBg = new Color(0.094f, 0.125f, 0.173f, 0.843f);       // #18202C a215 (плашки HUD, слоты)
-        public static readonly Color ModalBackdrop = new Color(0.027f, 0.043f, 0.071f, 0.62f);    // #070B12 затемнение
-        public static readonly Color BorderSubtle = new Color(0.231f, 0.302f, 0.400f, 1f);        // #3B4D66 стальная рамка
-        public static readonly Color BorderButton = new Color(0.278f, 0.333f, 0.412f, 1f);        // #475569 рамка второстепенных кнопок
+        public static readonly Color ModalBackdrop = UITheme.BgBackdrop;
+        public static readonly Color BorderSubtle = UITheme.BorderNeutral;
+        public static readonly Color BorderButton = UITheme.NavBtnBorder;
         public static readonly Color SliderTrack = new Color(0.059f, 0.090f, 0.165f, 1f);         // #0F172A
         public static readonly Color ButtonInnerContour = new Color(0.059f, 0.090f, 0.165f, 0.42f); // тёмный внутренний контур цветных кнопок
 
         // Сочные игровые акценты
-        public static readonly Color TacticalCyan = new Color(0.055f, 0.647f, 0.914f, 1f);        // #0EA5E9
+        public static readonly Color TacticalCyan = UITheme.AccentCyan;
         public static readonly Color TacticalLime = new Color(0.518f, 0.800f, 0.086f, 1f);        // #84CC16
-        public static readonly Color ActionAmber = new Color(0.961f, 0.620f, 0.043f, 1f);         // #F59E0B
-        public static readonly Color HpGreen = new Color(0.063f, 0.725f, 0.506f, 1f);             // #10B981
-        public static readonly Color DangerRed = new Color(0.937f, 0.267f, 0.267f, 1f);           // #EF4444
-        public static readonly Color ScrapGold = new Color(0.984f, 0.749f, 0.141f, 1f);           // #FBBF24
+        public static readonly Color ActionAmber = UITheme.AccentAmber;
+        public static readonly Color HpGreen = UITheme.AccentEmerald;
+        public static readonly Color DangerRed = UITheme.AccentDanger;
+        public static readonly Color ScrapGold = UITheme.AccentAmberSoft;
         public static readonly Color ScrapBadgeBg = new Color(0.169f, 0.141f, 0.086f, 0.95f);     // #2B2416 тёплая тёмная плашка валюты
         public static readonly Color MythicFooterBg = new Color(0.227f, 0.102f, 0.125f, 0.95f);   // #3A1A20
 
         // Типографика на тёмном фоне
-        public static readonly Color TextPrimary = new Color(0.973f, 0.980f, 0.988f, 1f);         // #F8FAFC
-        public static readonly Color TextSecondary = new Color(0.580f, 0.639f, 0.722f, 1f);       // #94A3B8
-        public static readonly Color TextDisabled = new Color(0.392f, 0.455f, 0.545f, 1f);        // #64748B
-        public static readonly Color TextOnLight = new Color(0.059f, 0.090f, 0.165f, 1f);         // #0F172A (на янтарных кнопках)
-        public static readonly Color TextOnAccent = Color.white;
+        public static readonly Color TextPrimary = UITheme.TextPrimary;
+        public static readonly Color TextSecondary = UITheme.TextSecondary;
+        public static readonly Color TextDisabled = UITheme.TextMuted;
+        public static readonly Color TextOnLight = UITheme.TextOnLight;
+        public static readonly Color TextOnAccent = UITheme.TextOnAccent;
 
         public const float DefaultScrollSensitivity = 12f;
 
@@ -126,6 +126,14 @@ namespace Game.UI.Common
                 if (c == '\u221E')
                 {
                     sb.Append("<font=\"TMP_AtariFont\">\u221E</font>");
+                    i++;
+                    continue;
+                }
+
+                // Стрелка → (U+2192) отсутствует в Bulatov: рисуем через AtariFont как "->"
+                if (c == '\u2192')
+                {
+                    sb.Append("<font=\"TMP_AtariFont\">-></font>");
                     i++;
                     continue;
                 }

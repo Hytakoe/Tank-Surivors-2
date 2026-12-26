@@ -47,6 +47,7 @@ namespace Game.Combat
             public bool Active;
             public int RicochetsLeft;
             public int LastHitId;
+            public int PrevHitId;
             public bool IsRicochetBounce;
         }
 
@@ -376,6 +377,7 @@ namespace Game.Combat
                 ? RunMechanicsController3D.ActiveInstance.GetRicochetCount()
                 : 0;
             slot.LastHitId = -1;
+            slot.PrevHitId = -1;
             slot.IsRicochetBounce = false;
 
             slot.Tr.position = pos;
@@ -483,7 +485,7 @@ namespace Game.Combat
                     if (s.BlastRadius > 0f)
                     {
                         Color fxCol = s.IsMortar ? LimeColor : (s.IsOverload ? OverloadColor : CyanColor);
-                        DetonatePlasma(s.Pos, s.BlastRadius, s.Damage * (s.IsMortar ? 1f : 0.85f), s.IsCrit, directTargetId, fxCol, s.SpawnMoltenZone);
+                        DetonatePlasma(s.Pos, s.BlastRadius, s.Damage * (s.IsMortar ? 1f : 0.85f), s.IsCrit, directTargetId, fxCol, s.SpawnMoltenZone, s.IsRicochetBounce);
                     }
                     if (!s.IsMortar && directTargetId >= 0 && s.RicochetsLeft > 0 && TryRicochetBolt(ref s, directTargetId))
                     {
@@ -501,10 +503,11 @@ namespace Game.Combat
             }
         }
 
-        private void DetonatePlasma(Vector3 center, float radius, float dmg, bool isCrit, int excludeId, Color color, bool spawnMoltenZone)
+        private void DetonatePlasma(Vector3 center, float radius, float dmg, bool isCrit, int excludeId, Color color, bool spawnMoltenZone, bool isRicochetBounce = false)
         {
             if (_grid != null)
             {
+                float ricochetDmg = 0f;
                 int c = _grid.QueryRadiusNonAlloc(center.x, center.z, radius, _aoeBuf);
                 for (int i = 0; i < c; i++)
                 {
@@ -514,6 +517,11 @@ namespace Game.Combat
                     if (t == null || !t.IsTargetAlive) continue;
                     t.ApplyDamage(dmg, isCrit);
                     PlayerDroneController3D.NotifyWeaponDamageDealt(t, dmg, isCrit);
+                    if (isRicochetBounce) ricochetDmg += dmg;
+                }
+                if (ricochetDmg > 0f)
+                {
+                    RunMechanicsController3D.ActiveInstance?.RecordExternalMechanicDamage(RunMechanicId.Ricochet, ricochetDmg);
                 }
             }
 
@@ -628,7 +636,7 @@ namespace Game.Combat
             for (int i = 0; i < candCount; i++)
             {
                 int cid = _ricochetCandIds[i];
-                if (cid == hitTargetId || cid == s.LastHitId) continue;
+                if (cid == hitTargetId || cid == s.LastHitId || cid == s.PrevHitId) continue;
                 ICombatTarget cand = CombatTargetRegistry.Get(cid);
                 if (cand == null || !cand.IsTargetAlive) continue;
                 if (!(cand is HoverEnemyController3D || cand is BossController3D || cand is IStatusEffectTarget)) continue;
@@ -642,6 +650,7 @@ namespace Game.Combat
                 Vector3 nextDir = toNext.normalized;
 
                 s.RicochetsLeft--;
+                s.PrevHitId = s.LastHitId;
                 s.LastHitId = hitTargetId;
                 s.IsRicochetBounce = true;
                 s.Damage *= RunMechanicsController3D.RicochetDamageMultiplier;

@@ -7,10 +7,10 @@
         false,
         false
     ],
-    "idSave": 3927,
+    "idSave": 4077,
     "schemaVersion": 1,
-    "scrapBalance": 962,
-    "droneShards": 673,
+    "scrapBalance": 3073,
+    "droneShards": 680,
     "metaUpgradeIds": [
         "meta_armor_hull",
         "meta_ordnance",
@@ -38,8 +38,8 @@
     "hasDailyUniqueDroneReward": true,
     "lastShardSynthesisUtcDate": "2026-12-25",
     "shardSynthesisClaimsToday": 4,
-    "lastFreeSupplyAdUtcDate": "2026-12-25",
-    "freeSupplyAdClaimsToday": 5,
+    "lastFreeSupplyAdUtcDate": "2026-12-26",
+    "freeSupplyAdClaimsToday": 1,
     "lastFreeShardsAdUtcDate": "2026-12-25",
     "freeShardsAdClaimsToday": 1,
     "lastTestDriveAdUtcDate": "2026-12-25",
@@ -70,7 +70,7 @@
     "hasNoAds": true,
     "hasStarterPackPurchased": false,
     "hasSeenStarterOfferPopup": true,
-    "runsCompleted": 5,
+    "runsCompleted": 7,
     "processedPurchaseTokens": [],
     "highestUnlockedLevelIndex": 2,
     "completedLevelIds": [
@@ -114,8 +114,8 @@
     ],
     "dailyContractProgress": [
         0,
-        0,
-        0
+        1,
+        1
     ],
     "dailyContractClaimed": [
         false,
@@ -123,7 +123,7 @@
         false
     ],
     "dailyContractBonusChestClaimed": false,
-    "commanderPassXp": 0,
+    "commanderPassXp": 15,
     "hasCommanderPassPremium": true,
     "commanderPassFreeClaimedMask": 0,
     "commanderPassPremiumClaimedMask": 1,
@@ -135,10 +135,10 @@
     "completedChallengeIds": [],
     "claimedChallengeRewardIds": [],
     "hasVisitedChallengesScreen": true,
-    "totalEnemiesKilled": 7526,
-    "totalBossesKilled": 18,
-    "totalDecorDestroyed": 721,
-    "totalScrapCollected": 15974,
+    "totalEnemiesKilled": 7944,
+    "totalBossesKilled": 19,
+    "totalDecorDestroyed": 751,
+    "totalScrapCollected": 17403,
     "bestEndlessSeconds": 619,
     "totalMissionVictories": 4,
     "achievementIds": [
@@ -200,9 +200,9 @@
     "hasDefeatedFirstBossOrMiniBoss": true,
     "dronesUnlocked": true,
     "hasPickedUpFirstDroneShard": true,
-    "hasSeenDroneShardDialogue": false,
+    "hasSeenDroneShardDialogue": true,
     "hasCompletedDroneHangarTutorial": true,
-    "equippedDroneId": "drone_nova",
+    "equippedDroneId": "drone_volta",
     "droneProgress": [
         {
             "id": "drone_mira",

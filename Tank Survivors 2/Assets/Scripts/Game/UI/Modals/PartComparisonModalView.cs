@@ -313,6 +313,7 @@ namespace Game.UI.Modals
                 DroneData dr = run != null ? run.RunActiveDroneData : null;
                 bool hasSynGain = BuildSynergyEvaluator.PreviewPartUpgrade(ch, ct, cw, dr, newPart, out BuildSynergyId synId, out int nextTier);
                 _newSynergyPill.SetActive(hasSynGain);
+                _newHeaderText.rectTransform.anchorMin = new Vector2(0.38f, hasSynGain ? 0.26f : 0.08f);
                 if (hasSynGain && _newSynergyPillText != null)
                 {
                     string synName = LocalizationService.T(BuildSynergyEvaluator.GetNameLocKey(synId));
@@ -547,6 +548,7 @@ namespace Game.UI.Modals
         private void Update()
         {
             if (!gameObject.activeSelf) return;
+            if (GameBootstrapper.Instance?.Platform?.IsAdShowing == true) return;
             Keyboard kb = Keyboard.current;
             if (kb == null) return;
             if (kb.digit1Key.wasPressedThisFrame) RunSessionController.Instance?.EquipPendingPart();

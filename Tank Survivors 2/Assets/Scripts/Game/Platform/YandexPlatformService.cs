@@ -68,6 +68,9 @@ namespace Game.Platform
         private bool _isSdkPaused;
         private bool _isGameplayLogicalActive;
         private bool _hasBlockingModal;
+        // Оверлеи платформы держим отдельно от боевых модалок, чтобы их закрытие не затирало/не залипало _hasBlockingModal.
+        private bool _isPurchaseOverlayOpen;
+        private bool _isRewardedOverlayOpen;
         private float _lastCloudSaveTime = -100f;
         private bool _dirtyPendingCloudSave;
         private bool _lastObservedAuth;
@@ -299,7 +302,8 @@ namespace Game.Platform
 
         private void EvaluateGameplayMarkup()
         {
-            bool shouldPlay = _isGameplayLogicalActive && !_hasBlockingModal && !YG2.nowAdsShow && _hasFocus && !_isSdkPaused;
+            bool shouldPlay = _isGameplayLogicalActive && !_hasBlockingModal && !_isPurchaseOverlayOpen && !_isRewardedOverlayOpen
+                && !YG2.nowAdsShow && _hasFocus && !_isSdkPaused;
             if (shouldPlay)
             {
                 if (!YG2.isGameplaying) YG2.GameplayStart();
@@ -328,7 +332,7 @@ namespace Game.Platform
 
         private void RequestPauseIfPlaying()
         {
-            if (_isGameplayLogicalActive && !_hasBlockingModal && !YG2.nowAdsShow)
+            if (_isGameplayLogicalActive && !_hasBlockingModal && !_isPurchaseOverlayOpen && !_isRewardedOverlayOpen && !YG2.nowAdsShow)
             {
                 OnFocusLostPauseRequested?.Invoke();
             }
@@ -342,11 +346,13 @@ namespace Game.Platform
 
         private void HandleCloseAnyAd()
         {
+            _isRewardedOverlayOpen = false;
             StartCoroutine(RestoreStateNextFrameAfterAd());
         }
 
         private void HandleErrorAnyAd()
         {
+            _isRewardedOverlayOpen = false;
             StartCoroutine(RestoreStateNextFrameAfterAd());
         }
 
@@ -367,7 +373,8 @@ namespace Game.Platform
             AudioListener.pause = muteAudio;
             AudioListener.volume = muteAudio ? 0f : (YG2.saves != null ? Mathf.Clamp01(YG2.saves.masterVolume) : 1f);
 
-            bool shouldPauseTime = _hasBlockingModal || _isSdkPaused || YG2.nowAdsShow || !_hasFocus;
+            bool shouldPauseTime = _hasBlockingModal || _isPurchaseOverlayOpen || _isRewardedOverlayOpen
+                || _isSdkPaused || YG2.nowAdsShow || !_hasFocus;
             Time.timeScale = shouldPauseTime ? 0f : 1f;
 
             OnAudioOrPauseStateChanged?.Invoke();
@@ -427,7 +434,9 @@ namespace Game.Platform
 
             _pendingRewardedSuccess = onRewarded;
             _pendingRewardedClosed = onClosed;
-            SetGameplayState(false, true);
+            _isRewardedOverlayOpen = true;
+            ApplyAudioAndTimeScale();
+            EvaluateGameplayMarkup();
             YG2.RewardedAdvShow(placementId);
         }
 
@@ -443,7 +452,9 @@ namespace Game.Platform
             _pendingRewardedSuccess = null;
             Action cb = _pendingRewardedClosed;
             _pendingRewardedClosed = null;
+            _isRewardedOverlayOpen = false;
             ApplyAudioAndTimeScale();
+            EvaluateGameplayMarkup();
             cb?.Invoke();
         }
 
@@ -466,8 +477,15 @@ namespace Game.Platform
             // Безопасное авто-потребление незавершённых покупок (если AutoConsume включён — придут в onPurchaseSuccess,
             // если выключен — через GetPendingPurchases / onPurchaseReceived с проверкой токена).
             // Не вызываем _onGrantPurchaseReward вручную перед ConsumePurchases(true), чтобы исключить двойную выдачу.
-            YG2.ConsumePurchases(true);
-            YG2.GetPendingPurchases();
+            // Ровно один путь восстановления, иначе расходуемые паки могли выдаваться дважды.
+            if (YG2.infoYG != null && YG2.infoYG.Payments != null && YG2.infoYG.Payments.AutoConsume)
+            {
+                YG2.ConsumePurchases(true);
+            }
+            else
+            {
+                YG2.GetPendingPurchases();
+            }
 #else
 #if UNITY_EDITOR
             Debug.Log("[YandexPlatformService] Payments module (Payments_yg) not imported yet. Editor preview catalog active.");
@@ -521,7 +539,9 @@ namespace Game.Platform
             _pendingBuyFailed = onFailed;
 
 #if Payments_yg
-            SetGameplayState(false, true);
+            _isPurchaseOverlayOpen = true;
+            ApplyAudioAndTimeScale();
+            EvaluateGameplayMarkup();
             YG2.BuyPayments(productId);
 #else
             _pendingBuySuccess = null;
@@ -547,7 +567,9 @@ namespace Game.Platform
             Action<string> cb = _pendingBuySuccess;
             _pendingBuySuccess = null;
             _pendingBuyFailed = null;
+            _isPurchaseOverlayOpen = false;
             ApplyAudioAndTimeScale();
+            EvaluateGameplayMarkup();
             cb?.Invoke(productId);
         }
 
@@ -556,7 +578,9 @@ namespace Game.Platform
             Action<string> cb = _pendingBuyFailed;
             _pendingBuySuccess = null;
             _pendingBuyFailed = null;
+            _isPurchaseOverlayOpen = false;
             ApplyAudioAndTimeScale();
+            EvaluateGameplayMarkup();
             cb?.Invoke(productId ?? string.Empty);
         }
 
@@ -615,7 +639,9 @@ namespace Game.Platform
                 Action<string> cb = _pendingBuySuccess;
                 _pendingBuySuccess = null;
                 _pendingBuyFailed = null;
+                _isPurchaseOverlayOpen = false;
                 ApplyAudioAndTimeScale();
+                EvaluateGameplayMarkup();
                 cb?.Invoke(tx.productID);
             }
         }

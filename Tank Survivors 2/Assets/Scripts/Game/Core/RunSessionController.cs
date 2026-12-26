@@ -974,6 +974,14 @@ namespace Game.Core
 
             void GoHangar()
             {
+                if (!_runCompletionCountedThisRun && RunTime > 0f)
+                {
+                    // Досрочный выход через паузу: финализируем забег (XP пропуска, рекорды) до очистки челлендж-состояния.
+                    RecordRunCompletedIfNeeded();
+                    DailyContracts?.FlushRunProgress(RunTime, GetRunDroneDamage(), isRunEnd: true, saveImmediately: false);
+                    CommanderPass?.AwardXpForRunEnd(isVictory: false, isEndless: Waves != null && Waves.IsEndlessMode, isChallenge: _hasActiveChallenge, threatLevel: ActiveRunThreatLevel, survivalSeconds: RunTime, endlessBossKills: _endlessBossKillsThisRun, saveImmediately: false);
+                    SaveRunRecords();
+                }
                 Achievements?.FlushCombatCounters(saveIfDirty: true);
                 DailyContracts?.FlushRunProgress(RunTime, GetRunDroneDamage(), isRunEnd: false, saveImmediately: true);
                 CleanupRunEntities();
@@ -1006,6 +1014,10 @@ namespace Game.Core
             ClearActiveChallengeState(clearLastRunChallenge: true);
             Dialogues?.Cancel();
             Waves.ClearAllEnemies();
+            Waves.ResetAllBossesAndTimers();
+            Waves.ResetChallengeModifiers();
+            Waves.ResetThreatModifiers();
+            PlayerHealth?.SetHealingDisabled(false);
             MidRunEvents?.DeactivateAndCleanup();
             if (biomeStreamer != null) biomeStreamer.ClearWorld();
             GameBootstrapper.Instance?.Pools?.ReleaseAllActive();
@@ -2220,8 +2232,8 @@ namespace Game.Core
                 PlayerHealth?.SetHealingDisabled(false);
                 LastRunVictory = false;
                 GameBootstrapper.Instance.SetAppState(AppState.DefeatResult);
+                OnRunEnded?.Invoke(false);
             }
-            OnRunEnded?.Invoke(false);
         }
 
         public void TryReviveViaRewardedAd()
@@ -2256,6 +2268,7 @@ namespace Game.Core
             PlayerHealth?.SetHealingDisabled(false);
             LastRunVictory = false;
             GameBootstrapper.Instance.SetAppState(AppState.DefeatResult);
+            OnRunEnded?.Invoke(false);
         }
 
         public void TryDoubleRunScrapViaRewardedAd(System.Action onDoubled = null)
