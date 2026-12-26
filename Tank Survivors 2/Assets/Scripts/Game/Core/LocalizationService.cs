@@ -104,7 +104,7 @@ namespace Game.Core
         private static readonly Dictionary<string, string[]> Table = new Dictionary<string, string[]>
         {
             // Брендинг (пп. 5.1.3, 6.5-6.6)
-            ["game_title"] = new[] { "ТАНКОВЫЙ РУБЕЖ 2", "TANK FRONTIER 2", "TANK CEPHESİ 2" },
+            ["game_title"] = new[] { "ТАНКИ: ВЫЖИВАНИЕ 2", "TANK SURVIVORS 2", "TANKLAR: HAYATTA KALMA 2" },
             ["game_subtitle"] = new[] { "Модульный 3D рогалик-выживание", "Modular 3D Roguelike Survival", "Modüler 3D Hayatta Kalma" },
 
             // Редкости
